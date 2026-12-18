@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heart sound capture</title>
+<meta name="claude:search" content="A phonocardiogram feasibility tool: record heart sounds through a phone microphone held against the chest, or open an audio file, then see the filtered waveform with S1 and S2 marked, a spectrogram, heart rate, rhythm regularity and a signal-quality grade. Includes synthetic examples, playback and WAV export. Like a digital stethoscope viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --band:#0b1f4b;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1a3a);--ink:light-dark(#0b1630,#e8ecf6);
+ --mute:light-dark(#5a6480,#9aa6c4);--line:light-dark(#d8deea,#22305a);--acc:#e0115f;--s2:light-dark(#2456d6,#7ea2ff);
+ --good:light-dark(#0a7d4f,#3fd69a);--fair:light-dark(#a86100,#ffb547);--poor:#e0115f;--trace:light-dark(#0b1f4b,#dfe6ff);--pt:light-dark(#0b1f4b,#9fb4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+header{background:var(--band);color:#fff;padding:28px 16px 30px}
+header .in,main{max-width:1240px;margin:0 auto}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:700}
+header p{margin:10px 0 0;max-width:68ch;color:#c9d3ee}
+header small{display:block;margin-top:12px;color:#ff8fb5;font-size:14px}
+main{padding:20px 16px 48px;display:grid;gap:20px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+h2{font-size:24px;margin-bottom:12px}
+h3{font-size:17px;margin:18px 0 8px}
+.cap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.cap{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn,select{font:500 16px "Red Hat Text",system-ui,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+#rec{background:var(--acc);border-color:var(--acc);color:#fff;font:700 19px "Red Hat Display",sans-serif;min-height:64px;padding:12px 28px;border-radius:40px;display:inline-flex;align-items:center;gap:10px}
+#rec.on{background:var(--band);border-color:var(--band)}
+#rec i{width:16px;height:16px;border-radius:50%;background:#fff;display:inline-block}
+#rec.on i{border-radius:3px}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.btn{position:relative;display:inline-flex;align-items:center}
+canvas{display:block;width:100%;border-radius:8px;background:light-dark(#f6f8fc,#0a1430)}
+#live{height:170px;margin:14px 0 8px}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:var(--good);transition:width .1s}
+.status{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);font-size:15px;margin-top:8px}
+.status strong{color:var(--ink)}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-weight:700;font-size:14px;color:#fff;background:var(--mute)}
+.pill.Good{background:var(--good)}.pill.Fair{background:var(--fair)}.pill.Poor{background:var(--poor)}
+.msg{border-left:4px solid var(--acc);padding:8px 12px;background:light-dark(#fff0f5,#2a0f22);border-radius:6px;margin:12px 0 0;font-size:15px}
+.msg:empty{display:none}
+ol{padding-left:22px;margin:6px 0}li{margin:4px 0}
+.chest{max-width:280px;margin:0 auto 6px}
+.chest svg{width:100%;height:auto}
+.chest .pt{cursor:pointer}
+.chest .pt circle{fill:var(--panel);stroke:var(--pt);stroke-width:3}
+.chest .pt.sel circle{fill:var(--acc);stroke:var(--acc)}
+.chest text{font:700 13px "Red Hat Display",sans-serif;fill:var(--ink)}
+.chest .pt.sel text{fill:#fff}
+.locs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.locs label{font-size:14px;display:flex;align-items:center;gap:4px;min-height:36px;padding:0 6px}
+.head{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile span{display:block;color:var(--mute);font-size:14px}
+.tile b{display:block;font:700 30px/1.15 "Red Hat Display",sans-serif}
+.tile em{font-style:normal;font-size:14px;color:var(--mute)}
+#ov{height:90px;cursor:pointer}
+#det{height:220px;margin-top:10px}
+#spec{height:150px;margin-top:6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.qrows{display:grid;gap:8px}
+.q{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.q .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.q .bar b{display:block;height:100%}
+.q span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.note{color:var(--mute);font-size:14px}
+#results[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+ <h1>Heart sound capture</h1>
+ <p>Press the phone's microphone against bare skin over the heart and record. You'll see whether the phone picks up S1, S2 and the space between them, plus heart rate, rhythm and a signal-quality grade.</p>
+ <small>Research prototype for checking feasibility. It does not diagnose anything.</small>
+</div></header>
+
+<main>
+<section>
+ <div class="cap">
+  <div>
+   <h2>Record</h2>
+   <div class="row">
+    <button id="rec" type="button"><i></i><span>Record</span></button>
+    <label class="row" style="gap:6px">Length
+     <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option></select>
+    </label>
+   </div>
+   <canvas id="live" aria-label="Live filtered microphone signal"></canvas>
+   <div class="meter" aria-hidden="true"><b id="lvl"></b></div>
+   <div class="status">
+    <span>Time <strong id="tm">0.0 s</strong></span>
+    <span>Live quality <span id="lq" class="pill">–</span></span>
+    <span>Live rate <strong id="lhr">–</strong></span>
+    <span>Mic <strong id="mic">not started</strong></span>
+   </div>
+   <p id="msg" class="msg" role="status"></p>
+   <h3>No microphone here? Analyze a recording instead</h3>
+   <div class="row">
+    <label class="btn">Open audio file<input id="file" type="file" accept="audio/*,.wav,.m4a,.mp3,.aac,.caf"></label>
+    <select id="ex" aria-label="Synthetic example">
+     <option value="normal">Example: normal, 72 bpm</option>
+     <option value="diamond">Example: crescendo–decrescendo systolic murmur</option>
+     <option value="holo">Example: holosystolic murmur</option>
+     <option value="irregular">Example: irregular rhythm</option>
+     <option value="noisy">Example: noisy recording</option>
+    </select>
+    <button id="exgo" type="button">Load example</button>
+   </div>
+   <p class="note">On iPhone, record in Voice Memos with "Enhance Recording" switched off, then open the file here. The examples are synthetic signals made by this page, not patient recordings.</p>
+  </div>
+  <div>
+   <h2>Where to place it</h2>
+   <div class="chest">
+    <svg viewBox="0 0 240 230" role="group" aria-label="Auscultation sites">
+     <path d="M30 20 Q120 0 210 20 L222 220 L18 220 Z" fill="none" stroke="var(--line)" stroke-width="3"/>
+     <path d="M120 22 V150" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>
+     <path d="M60 70 Q90 80 112 72 M180 70 Q150 80 128 72 M56 110 Q88 122 112 112 M184 110 Q152 122 128 112 M58 150 Q90 162 112 152 M182 150 Q150 162 128 152" fill="none" stroke="var(--line)" stroke-width="3"/>
+     <g class="pt" data-loc="aortic"><circle cx="96" cy="60" r="15"/><text x="96" y="65" text-anchor="middle">A</text></g>
+     <g class="pt" data-loc="pulmonic"><circle cx="144" cy="60" r="15"/><text x="144" y="65" text-anchor="middle">P</text></g>
+     <g class="pt" data-loc="tricuspid"><circle cx="138" cy="140" r="15"/><text x="138" y="145" text-anchor="middle">T</text></g>
+     <g class="pt" data-loc="mitral"><circle cx="176" cy="166" r="15"/><text x="176" y="171" text-anchor="middle">M</text></g>
+    </svg>
+   </div>
+   <div class="locs" id="locs">
+    <label><input type="radio" name="loc" id="loc-aortic" value="aortic">Aortic</label>
+    <label><input type="radio" name="loc" id="loc-pulmonic" value="pulmonic">Pulmonic</label>
+    <label><input type="radio" name="loc" id="loc-tricuspid" value="tricuspid">Tricuspid</label>
+    <label><input type="radio" name="loc" id="loc-mitral" value="mitral" checked>Mitral (apex)</label>
+   </div>
+   <ol>
+    <li>Quiet room. Turn off fans and the TV.</li>
+    <li>Put the <b>bottom edge</b> of the phone, where the mic holes are, flat on bare skin. Press firmly and keep your fingers off the holes.</li>
+    <li>Sit still. Breathe gently, or hold your breath after breathing out for part of the recording.</li>
+    <li>Watch the live trace. Shift the phone a little until you see regular pairs of spikes, then record again.</li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<section id="results" hidden>
+ <h2 id="rtitle">Results</h2>
+ <div class="head" id="tiles"></div>
+
+ <h3>Phonocardiogram (25–400 Hz)</h3>
+ <canvas id="ov" aria-label="Whole recording overview. Tap to move the detail window."></canvas>
+ <canvas id="det" aria-label="Detail view of the filtered heart sound signal"></canvas>
+ <canvas id="spec" aria-label="Spectrogram, 0 to 500 hertz"></canvas>
+ <input id="pos" type="range" min="0" max="1000" value="0" aria-label="Detail window position">
+ <div class="legend">
+  <span><i style="background:var(--acc)"></i>S1</span>
+  <span><i style="background:var(--s2)"></i>S2</span>
+  <span><i style="background:#8892aa"></i>Other peak (? unlabelled, + extra sound in systole)</span>
+  <span>Spectrogram 0–500 Hz. A murmur shows as energy between S1 and S2 that reaches above about 150 Hz.</span>
+ </div>
+ <div class="row" style="margin-top:14px">
+  <button id="play" type="button">Listen (filtered, amplified)</button>
+  <button id="playraw" type="button">Listen (original)</button>
+  <button id="save" type="button">Save WAV</button>
+  <button id="copy" type="button">Copy summary</button>
+ </div>
+ <p class="note">Use headphones. Phone speakers can't reproduce heart-sound frequencies.</p>
+ <p id="msg2" class="msg" role="status"></p>
+
+ <div class="two">
+  <div>
+   <h3>Signal quality</h3>
+   <div class="qrows" id="qrows"></div>
+   <ul id="reasons" class="note"></ul>
+  </div>
+  <div>
+   <h3>Rhythm</h3>
+   <canvas id="rrc" style="height:120px" aria-label="Beat-to-beat intervals"></canvas>
+   <p class="note" id="rrnote"></p>
+   <h3>Between-sound energy (exploratory)</h3>
+   <div class="qrows" id="mrows"></div>
+   <p class="note">Energy in mid-systole and mid-diastole, compared with the neighbouring heart sound. Higher values can mean a murmur, but also noise. Not validated, so don't read it as a murmur detector.</p>
+  </div>
+ </div>
+</section>
+</main>
+
+<script src="dsp.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
+const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
+let ac = null, stream = null, node = null, sink = null, recording = false, chunks = [], recFs = 48000, recStart = 0;
+let disp = [], dispRate = 375, flt = null, liveTimer = 0, raf = 0, maxSamples = 0;
+let cur = null; // {x, fs, name, loc, when, a (analysis), spec}
+let player = null, dl = null;
+
+// ---------- location picker ----------
+function setLoc(v) {
+  document.querySelectorAll('.pt').forEach(g => g.classList.toggle('sel', g.dataset.loc === v));
+  const r = $('loc-' + v); if (r && !r.checked) r.checked = true;
+}
+document.querySelectorAll('.pt').forEach(g => g.addEventListener('click', () => setLoc(g.dataset.loc)));
+$('locs').addEventListener('change', e => setLoc(e.target.value));
+const loc = () => (document.querySelector('input[name=loc]:checked') || {}).value || 'unspecified';
+setLoc(loc());
+
+// ---------- canvas helper ----------
+function prep(c) {
+  const d = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+  return { g, w, h };
+}
+
+// ---------- live recording ----------
+function say(t, el) { (el || $('msg')).textContent = t; }
+
+async function start() {
+  say('');
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) {
+    say('This browser gives the page no microphone. Open the page from its own https link in Safari or Chrome, or analyze a recorded file below.');
+    return;
+  }
+  try {
+    ac = new AC(); await ac.resume();
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  } catch (e) {
+    stop(true);
+    say(e && e.name === 'NotAllowedError'
+      ? 'Microphone access was blocked. Inside the Claude app this is expected, because the viewer has no microphone. Open the standalone link, or analyze a recorded file below.'
+      : 'Could not start the microphone (' + (e && e.message || e) + ').');
+    return;
+  }
+  recFs = ac.sampleRate; chunks = []; disp = []; maxSamples = Math.round(+$('dur').value * recFs);
+  flt = DSP.makeStream(DSP.bandpass(25, 400, recFs));
+  const tr = stream.getAudioTracks()[0], st = tr.getSettings ? tr.getSettings() : {};
+  $('mic').textContent = Math.round(recFs / 1000) + ' kHz' + (st.echoCancellation ? ', voice processing ON' : ', raw');
+  const src = ac.createMediaStreamSource(stream);
+  sink = ac.createGain(); sink.gain.value = 0; sink.connect(ac.destination);
+  try {
+    const code = "class R extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('rec',R)";
+    const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+    await ac.audioWorklet.addModule(url);
+    node = new AudioWorkletNode(ac, 'rec');
+    node.port.onmessage = e => push(e.data);
+  } catch (e) {
+    node = ac.createScriptProcessor(4096, 1, 1);
+    node.onaudioprocess = e => push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  }
+  src.connect(node); node.connect(sink);
+  recording = true; recStart = performance.now();
+  $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
+  $('lq').className = 'pill'; $('lq').textContent = 'listening'; $('lhr').textContent = '–';
+  liveTimer = setInterval(liveAnalyze, 2000);
+  raf = requestAnimationFrame(drawLive);
+}
+
+let total = 0;
+function push(c) {
+  if (!recording) return;
+  if (!chunks.length) total = 0;
+  chunks.push(c); total += c.length;
+  for (let i = 0; i < c.length; i += 128) {
+    let lo = Infinity, hi = -Infinity;
+    for (let j = i; j < Math.min(c.length, i + 128); j++) { const v = flt(c[j]); if (v < lo) lo = v; if (v > hi) hi = v; }
+    disp.push(lo, hi);
+  }
+  dispRate = recFs / 128;
+  if (disp.length > 2 * dispRate * 6) disp.splice(0, disp.length - 2 * dispRate * 6);
+  if (total >= maxSamples) stop();
+}
+
+function joined(lastSec) {
+  const n = chunks.reduce((s, c) => s + c.length, 0), out = new Float32Array(n);
+  let o = 0; for (const c of chunks) { out.set(c, o); o += c.length; }
+  return lastSec ? out.subarray(Math.max(0, n - Math.round(lastSec * recFs))) : out;
+}
+
+function liveAnalyze() {
+  if (!recording || total < 6 * recFs) return;
+  const a = DSP.analyze(joined(8), recFs);
+  if (a.error) return;
+  $('lq').className = 'pill ' + a.quality.grade; $('lq').textContent = a.quality.grade;
+  $('lhr').textContent = a.hr ? Math.round(a.hr) + ' bpm' : '–';
+}
+
+function drawLive() {
+  if (!recording) return;
+  const { g, w, h } = prep($('live'));
+  const cols = Math.min(disp.length / 2, Math.round(dispRate * 4)), s0 = disp.length / 2 - cols;
+  let m = 1e-6; for (let i = s0 * 2; i < disp.length; i++) m = Math.max(m, Math.abs(disp[i]));
+  g.strokeStyle = css('--trace'); g.lineWidth = 1; g.beginPath();
+  const per = cols / w;
+  for (let x = 0; x < w; x++) {
+    const a = Math.floor(s0 + x * per), b = Math.max(a + 1, Math.floor(s0 + (x + 1) * per));
+    let lo = 0, hi = 0; for (let k = a; k < b && k < disp.length / 2; k++) { lo = Math.min(lo, disp[2 * k]); hi = Math.max(hi, disp[2 * k + 1]); }
+    g.moveTo(x + .5, h / 2 - hi / m * h * .45); g.lineTo(x + .5, h / 2 - lo / m * h * .45 + 1);
+  }
+  g.stroke();
+  const t = total / recFs;
+  $('tm').textContent = t.toFixed(1) + ' s / ' + $('dur').value + ' s';
+  const last = chunks[chunks.length - 1];
+  if (last) { let p = 0; for (const v of last) p = Math.max(p, Math.abs(v)); const db = 20 * Math.log10(p + 1e-9); const b = $('lvl'); b.style.width = Math.max(0, Math.min(100, (db + 70) / 70 * 100)) + '%'; b.style.background = p > .98 ? css('--poor') : css('--good'); }
+  raf = requestAnimationFrame(drawLive);
+}
+
+function stop(silent) {
+  const was = recording; recording = false;
+  clearInterval(liveTimer); cancelAnimationFrame(raf);
+  try { node && node.disconnect(); } catch (e) {}
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  if (ac) ac.close().catch(() => {});
+  ac = stream = node = null;
+  $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record';
+  if (silent || !was) return;
+  const x = joined();
+  if (x.length < 4 * recFs) { say('That was under 4 seconds, too short to analyze. Try again.'); return; }
+  load(Float32Array.from(x), recFs, 'Live recording', loc());
+}
+
+$('rec').addEventListener('click', () => recording ? stop() : start());
+
+// ---------- files and examples ----------
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  say('Decoding ' + f.name + '…');
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext, c = new AC();
+    const ab = await f.arrayBuffer();
+    const buf = await new Promise((res, rej) => { const p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
+    c.close && c.close();
+    const n = buf.length, x = new Float32Array(n);
+    for (let ch = 0; ch < buf.numberOfChannels; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < n; i++) x[i] += d[i] / buf.numberOfChannels; }
+    say('');
+    load(x, buf.sampleRate, f.name, loc());
+  } catch (err) {
+    say('This browser could not decode that file. Try WAV or M4A.');
+  }
+  e.target.value = '';
+});
+
+const EX = {
+  normal: { hr: 72, name: 'Synthetic: normal' },
+  diamond: { hr: 72, murmur: 'diamond', name: 'Synthetic: crescendo–decrescendo systolic murmur' },
+  holo: { hr: 80, murmur: 'holo', name: 'Synthetic: holosystolic murmur' },
+  irregular: { hr: 88, jitter: 0.3, name: 'Synthetic: irregular rhythm' },
+  noisy: { hr: 66, noise: 0.35, name: 'Synthetic: noisy recording' }
+};
+$('exgo').addEventListener('click', () => {
+  const o = EX[$('ex').value], s = DSP.synth(Object.assign({ dur: 20 }, o));
+  load(s.x, s.fs, o.name, 'synthetic');
+});
+
+// ---------- analysis and results ----------
+function load(x, fs, name, where) {
+  const a = DSP.analyze(x, fs);
+  if (a.error) { say(a.error); return; }
+  cur = { x, fs, name, loc: where, when: new Date(), a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500) };
+  cur.img = specImage(cur.spec);
+  $('results').hidden = false;
+  render();
+  $('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+
+const fmt = (v, d) => v === null || v === undefined || !isFinite(v) ? '–' : v.toFixed(d);
+function render() {
+  const a = cur.a, q = a.quality;
+  $('rtitle').textContent = cur.name + (cur.loc && cur.loc !== 'synthetic' ? ' · ' + cur.loc : '') + ' · ' + a.dur.toFixed(1) + ' s';
+  const rh = { regular: 'Regular', variable: 'Some variability', irregular: 'Irregular', unknown: 'Not enough beats' }[a.rhythm];
+  const tiles = [
+    ['Signal quality', '<span class="pill ' + q.grade + '" style="font-size:20px;padding:4px 14px">' + q.grade + '</span>', q.reasons.length ? q.reasons.length + ' issue' + (q.reasons.length > 1 ? 's' : '') + ' below' : 'no issues flagged'],
+    ['Heart rate', a.hr ? Math.round(a.hr) + ' <small style="font-size:16px">bpm</small>' : '–', 'autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ' bpm'],
+    ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(a.rmssd) + ' ms' : ''],
+    ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1 to S2 about ' + Math.round(a.sys * 1000) + ' ms']
+  ];
+  $('tiles').innerHTML = tiles.map(t => '<div class="tile"><span>' + t[0] + '</span><b>' + t[1] + '</b><em>' + t[2] + '</em></div>').join('');
+
+  const bar = (label, v, max, good, txt, invert) => {
+    const ok = invert ? v <= good[0] ? 'good' : v <= good[1] ? 'fair' : 'poor' : v >= good[0] ? 'good' : v >= good[1] ? 'fair' : 'poor';
+    return '<div class="q"><span>' + label + '</span><div class="bar"><b style="width:' + Math.max(2, Math.min(100, v / max * 100)) + '%;background:var(--' + ok + ')"></b></div><span>' + txt + '</span></div>';
+  };
+  $('qrows').innerHTML = [
+    bar('Periodicity', q.periodicity, 1, [0.45, 0.25], fmt(q.periodicity, 2)),
+    bar('Sound prominence', q.prominence, 8, [3, 2], fmt(q.prominence, 1) + '×'),
+    bar('High-freq noise', q.noiseRatio, 3, [1, 1.5], fmt(q.noiseRatio, 2), true),
+    bar('Low-band share', q.lowFrac, 1, [0.5, 0.3], fmt(q.lowFrac * 100, 0) + '%'),
+    bar('Input level', q.rmsDb + 80, 80, [20, 12], fmt(q.rmsDb, 0) + ' dBFS'),
+    bar('Clipping', q.clipFrac * 1000, 5, [0.1, 1], fmt(q.clipFrac * 100, 2) + '%', true)
+  ].join('');
+  $('reasons').innerHTML = q.reasons.map(r => '<li>' + r + '</li>').join('');
+
+  const m = a.murmur;
+  $('mrows').innerHTML = [
+    bar('Mid-systole', m.sys === null ? 0 : m.sys, 1, [0.15, 0.3].map(v => v), m.sys === null ? '–' : Math.round(m.sys * 100) + '%', true),
+    bar('Mid-diastole', m.dia === null ? 0 : m.dia, 1, [0.15, 0.3], m.dia === null ? '–' : Math.round(m.dia * 100) + '%', true)
+  ].join('');
+
+  $('pos').max = Math.max(0, Math.round((a.dur - win()) * 100));
+  const first = a.peaks.find(p => p.label === 'S1');
+  $('pos').value = first ? Math.max(0, Math.round((first.t - 0.2) * 100)) : 0;
+  draw();
+}
+
+const win = () => Math.min(3, cur.a.dur);
+function draw() {
+  if (!cur) return;
+  drawOverview(); drawDetail(); drawSpec(); drawRR();
+}
+const colOf = l => l === 'S1' ? css('--acc') : l === 'S2' ? css('--s2') : '#8892aa';
+
+function drawOverview() {
+  const a = cur.a, { g, w, h } = prep($('ov')), x = a.pcg, per = x.length / w;
+  let m = DSP.percentile(Array.from({ length: Math.min(x.length, 20000) }, (_, i) => Math.abs(x[Math.floor(i * x.length / Math.min(x.length, 20000))])), 0.999) || 1;
+  g.strokeStyle = css('--trace'); g.beginPath();
+  for (let px = 0; px < w; px++) {
+    let lo = 0, hi = 0; for (let i = Math.floor(px * per); i < Math.floor((px + 1) * per); i++) { if (x[i] < lo) lo = x[i]; if (x[i] > hi) hi = x[i]; }
+    g.moveTo(px + .5, h / 2 - Math.min(1, hi / m) * h * .42); g.lineTo(px + .5, h / 2 - Math.max(-1, lo / m) * h * .42 + 1);
+  }
+  g.stroke();
+  for (const p of a.peaks) { g.fillStyle = colOf(p.label); g.fillRect(p.t / a.dur * w - 1, 0, 2, 7); }
+  const s = +$('pos').value / 100;
+  g.fillStyle = 'rgba(224,17,95,.12)'; g.fillRect(s / a.dur * w, 0, win() / a.dur * w, h);
+  g.strokeStyle = css('--acc'); g.strokeRect(s / a.dur * w + .5, .5, win() / a.dur * w - 1, h - 1);
+}
+
+function drawDetail() {
+  const a = cur.a, { g, w, h } = prep($('det')), x = a.pcg, fd = a.fd;
+  const s = +$('pos').value / 100, W = win(), i0 = Math.floor(s * fd), i1 = Math.min(x.length, Math.floor((s + W) * fd));
+  let m = 1e-9; for (let i = i0; i < i1; i++) m = Math.max(m, Math.abs(x[i]));
+  const X = t => (t - s) / W * w, top = 22, H = h - top - 20, mid = top + H / 2;
+  g.font = '12px "Red Hat Text", sans-serif'; g.fillStyle = css('--mute'); g.strokeStyle = css('--line');
+  for (let t = Math.ceil(s * 2) / 2; t <= s + W; t += 0.5) { g.beginPath(); g.moveTo(X(t), top); g.lineTo(X(t), top + H); g.stroke(); g.fillText(t.toFixed(1) + ' s', X(t) + 3, h - 5); }
+  g.strokeStyle = css('--trace'); g.lineWidth = 1; g.beginPath();
+  const per = (i1 - i0) / w;
+  for (let px = 0; px < w; px++) {
+    let lo = 0, hi = 0; for (let i = i0 + Math.floor(px * per); i < i0 + Math.floor((px + 1) * per); i++) { if (x[i] < lo) lo = x[i]; if (x[i] > hi) hi = x[i]; }
+    g.moveTo(px + .5, mid - hi / m * H / 2); g.lineTo(px + .5, mid - lo / m * H / 2 + 1);
+  }
+  g.stroke();
+  g.font = '700 13px "Red Hat Display", sans-serif';
+  for (const p of a.peaks) {
+    if (p.t < s || p.t > s + W) continue;
+    g.fillStyle = colOf(p.label); g.fillRect(X(p.t) - 1, top - 4, 2, 8);
+    g.fillText(p.label === 'x' ? '+' : p.label, X(p.t) - 8, 14);
+  }
+}
+
+function specImage(sp) {
+  const c = document.createElement('canvas'); c.width = Math.max(1, sp.cols); c.height = sp.bins;
+  const g = c.getContext('2d'), im = g.createImageData(c.width, c.height);
+  let mx = -Infinity; for (const v of sp.db) if (v > mx) mx = v;
+  const stops = [[10, 20, 50], [40, 40, 140], [224, 17, 95], [255, 200, 90], [255, 255, 255]];
+  for (let col = 0; col < sp.cols; col++) for (let k = 0; k < sp.bins; k++) {
+    const v = Math.max(0, Math.min(1, (sp.db[col * sp.bins + k] - (mx - 55)) / 55)) * (stops.length - 1);
+    const j = Math.min(stops.length - 2, Math.floor(v)), f = v - j, A = stops[j], B = stops[j + 1], o = ((sp.bins - 1 - k) * c.width + col) * 4;
+    im.data[o] = A[0] + (B[0] - A[0]) * f; im.data[o + 1] = A[1] + (B[1] - A[1]) * f; im.data[o + 2] = A[2] + (B[2] - A[2]) * f; im.data[o + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); return c;
+}
+function drawSpec() {
+  const a = cur.a, sp = cur.spec, { g, w, h } = prep($('spec'));
+  const s = +$('pos').value / 100, W = win(), colRate = sp.fs / sp.hop, off = sp.size / 2 / sp.fs;
+  g.imageSmoothingEnabled = true;
+  g.drawImage(cur.img, (s - off) * colRate, 0, W * colRate, sp.bins, 0, 0, w, h);
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '11px "Red Hat Text", sans-serif';
+  for (const f of [100, 200, 300, 400]) { const y = h - f / (sp.bins * sp.binHz) * h; g.fillRect(0, y, 6, 1); g.fillText(f + ' Hz', 8, y + 4); }
+}
+
+function drawRR() {
+  const a = cur.a, { g, w, h } = prep($('rrc')), rr = a.rr;
+  if (rr.length < 2) { $('rrnote').textContent = 'Not enough consecutive S1 sounds to chart beat-to-beat intervals.'; return; }
+  const lo = 0.3, hi = Math.max(1.4, Math.max(...rr) + 0.1), y = v => h - 16 - (v - lo) / (hi - lo) * (h - 26);
+  g.strokeStyle = css('--line'); g.fillStyle = css('--mute'); g.font = '11px "Red Hat Text", sans-serif';
+  for (const v of [0.5, 1.0]) { g.beginPath(); g.moveTo(40, y(v)); g.lineTo(w, y(v)); g.stroke(); g.fillText(v.toFixed(1) + ' s', 2, y(v) + 4); }
+  g.strokeStyle = css('--acc'); g.lineWidth = 2; g.beginPath();
+  rr.forEach((v, i) => { const X = 44 + i / (rr.length - 1) * (w - 52); i ? g.lineTo(X, y(v)) : g.moveTo(X, y(v)); });
+  g.stroke(); g.lineWidth = 1;
+  $('rrnote').textContent = rr.length + ' beat-to-beat (S1 to S1) intervals' + (a.gaps ? ', ' + a.gaps + ' long gap' + (a.gaps > 1 ? 's' : '') + ' left out as likely missed beats' : '') + '. Normal sinus arrhythmia with breathing can show up as mild variation.';
+}
+
+$('pos').addEventListener('input', () => { drawOverview(); drawDetail(); drawSpec(); });
+$('ov').addEventListener('click', e => {
+  if (!cur) return;
+  const r = $('ov').getBoundingClientRect(), t = (e.clientX - r.left) / r.width * cur.a.dur;
+  $('pos').value = Math.max(0, Math.min(+$('pos').max, Math.round((t - win() / 2) * 100)));
+  drawOverview(); drawDetail(); drawSpec();
+});
+const ro = new ResizeObserver(() => draw()); ro.observe(document.body);
+
+// ---------- playback, save, copy ----------
+function play(filtered, btn) {
+  if (player) { try { player.src.stop(); } catch (e) {} player.ctx.close(); const was = player.btn; player = null; resetBtns(); if (was === btn) return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let data, rate;
+  if (filtered) {
+    const x = cur.a.pcg, up = 4; rate = cur.a.fd * up; data = new Float32Array(x.length * up);
+    for (let i = 0; i < x.length - 1; i++) for (let k = 0; k < up; k++) data[i * up + k] = x[i] + (x[i + 1] - x[i]) * k / up;
+  } else { data = cur.x; rate = cur.fs; }
+  let m = 1e-9; for (const v of data) m = Math.max(m, Math.abs(v));
+  try {
+    const ctx = new AC(), buf = ctx.createBuffer(1, data.length, rate), ch = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) ch[i] = data[i] / m * 0.9;
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
+    player = { ctx, src, btn }; btn.textContent = 'Stop';
+    src.onended = () => { if (player && player.src === src) { ctx.close(); player = null; resetBtns(); } };
+  } catch (e) { say('Playback is not available here.', $('msg2')); }
+}
+function resetBtns() { $('play').textContent = 'Listen (filtered, amplified)'; $('playraw').textContent = 'Listen (original)'; }
+$('play').addEventListener('click', e => cur && play(true, e.currentTarget));
+$('playraw').addEventListener('click', e => cur && play(false, e.currentTarget));
+
+function summary() {
+  const a = cur.a, q = a.quality, m = a.murmur;
+  return [
+    'Heart sound capture: feasibility prototype (not diagnostic)',
+    'Source: ' + cur.name + ' | Site: ' + cur.loc + ' | ' + cur.when.toLocaleString(),
+    'Duration ' + a.dur.toFixed(1) + ' s, sample rate ' + Math.round(cur.fs) + ' Hz',
+    'Signal quality: ' + q.grade + ' (periodicity ' + fmt(q.periodicity, 2) + ', prominence ' + fmt(q.prominence, 1) + 'x, HF noise ratio ' + fmt(q.noiseRatio, 2) + ', low-band share ' + fmt(q.lowFrac * 100, 0) + '%, level ' + fmt(q.rmsDb, 0) + ' dBFS, clipping ' + fmt(q.clipFrac * 100, 2) + '%)',
+    q.reasons.length ? 'Issues: ' + q.reasons.join(' ') : 'Issues: none flagged',
+    'Heart rate: ' + (a.hr ? Math.round(a.hr) : '–') + ' bpm (autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ')',
+    'Rhythm: ' + a.rhythm + (a.cv !== null ? ' (CV ' + (a.cv * 100).toFixed(1) + '%, RMSSD ' + Math.round(a.rmssd) + ' ms, ' + a.rr.length + ' intervals)' : ''),
+    'S1 ' + a.peaks.filter(p => p.label === 'S1').length + ', S2 ' + a.peaks.filter(p => p.label === 'S2').length + ', S1-S2 interval ~' + Math.round(a.sys * 1000) + ' ms',
+    'Exploratory between-sound energy: mid-systole ' + (m.sys === null ? '–' : Math.round(m.sys * 100) + '%') + ', mid-diastole ' + (m.dia === null ? '–' : Math.round(m.dia * 100) + '%')
+  ].join('\n');
+}
+$('copy').addEventListener('click', async () => {
+  if (!cur) return;
+  try { await navigator.clipboard.writeText(summary()); say('Summary copied.', $('msg2')); }
+  catch (e) { say('Copy was blocked. The summary is below for you to select.\n\n' + summary(), $('msg2')); $('msg2').style.whiteSpace = 'pre-wrap'; }
+});
+if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dl = d; }).catch(() => {});
+$('save').addEventListener('click', async () => {
+  if (!cur) return;
+  const stamp = cur.when.getFullYear() + String(cur.when.getMonth() + 1).padStart(2, '0') + String(cur.when.getDate()).padStart(2, '0') + '-' + String(cur.when.getHours()).padStart(2, '0') + String(cur.when.getMinutes()).padStart(2, '0');
+  const filename = 'heart-' + cur.loc + '-' + stamp + '.wav', blob = new Blob([DSP.encodeWav(cur.x, cur.fs)], { type: 'audio/wav' });
+  if (dl) {
+    try { await dl.save({ filename, data: blob }); say('Saved ' + filename + '.', $('msg2')); }
+    catch (e) { say('The save was declined or failed.', $('msg2')); }
+  } else if (!window.claude) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    say('Saved ' + filename + '.', $('msg2'));
+  } else say('Saving files is not available in this view.', $('msg2'));
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
