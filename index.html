@@ -99,7 +99,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
      <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option></select>
     </label>
    </div>
-   <p id="coach" class="coach" aria-live="polite">Take the case off, then tap Record. You'll get breathing prompts.</p>
+   <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app listens to the room for 3 seconds, then asks you to put the phone on your chest.</p>
    <canvas id="live" aria-label="Live filtered microphone signal"></canvas>
    <div class="meter" aria-hidden="true"><b id="lvl"></b></div>
    <div class="status">
@@ -107,11 +107,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
     <span>Live quality <span id="lq" class="pill">–</span></span>
     <span>Live rate <strong id="lhr">–</strong></span>
     <span>Mic <strong id="mic">not started</strong></span>
+    <span>Room <strong id="roomlvl">–</strong></span>
    </div>
    <p id="msg" class="msg" role="status"></p>
    <h3>No microphone here? Analyze a recording instead</h3>
    <div class="row">
     <label class="btn">Open audio file<input id="file" type="file" accept="audio/*,.wav,.m4a,.mp3,.aac,.caf"></label>
+    <label class="row" style="gap:6px;font-size:15px"><input type="checkbox" id="roomfirst" style="width:20px;height:20px">File starts with 3 s in the air</label>
     <select id="ex" aria-label="Synthetic example">
      <option value="normal">Example: normal, 72 bpm</option>
      <option value="diamond">Example: crescendo–decrescendo systolic murmur</option>
@@ -183,6 +185,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
  <canvas id="avgspec" aria-label="Average spectrogram of one heartbeat, 0 to 500 hertz"></canvas>
  <p class="note">Beats are lined up on S1 and averaged, and noisy beats are left out. Averaging the waveform sharpens S1 and S2. Averaging the spectrogram's power keeps murmurs visible, since their random phase would cancel in a plain average. Look for energy above about 150 Hz between S1 and S2 (systolic) or after S2 (diastolic).</p>
 
+ <div id="roomsec" hidden>
+  <h3>Room check</h3>
+  <p id="roomnote"></p>
+  <canvas id="roomc" style="height:190px" aria-label="Noise spectrum of the room compared with the chest recording"></canvas>
+  <div class="legend"><span><i style="background:var(--acc)"></i>Chest recording</span><span><i style="background:#8892aa"></i>Room, phone in the air</span><span>Where the pink line sits well above the grey one, the chest signal beats the room noise. Heart sounds live below about 200 Hz.</span></div>
+ </div>
+
  <div class="two">
   <div>
    <h3>Signal quality</h3>
@@ -208,6 +217,8 @@ const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
 let chunks2 = [], stereoDiff = false, micBase = '';
+let phase = 'idle', blkE = [], roomEnd = 0, roomRef = 0, placeStart = 0, placedAt = 0, heartStart = 0, placeMissed = false;
+const ROOM_SEC = 3;
 let ac = null, stream = null, node = null, sink = null, recording = false, chunks = [], recFs = 48000, recStart = 0;
 let disp = [], dispRate = 375, flt = null, liveTimer = 0, raf = 0, maxSamples = 0;
 let cur = null; // {x, fs, name, loc, when, a (analysis), spec}
@@ -251,7 +262,8 @@ async function start() {
       : 'Could not start the microphone (' + (e && e.message || e) + ').');
     return;
   }
-  recFs = ac.sampleRate; chunks = []; chunks2 = []; stereoDiff = false; disp = []; maxSamples = Math.round(+$('dur').value * recFs);
+  recFs = ac.sampleRate; chunks = []; chunks2 = []; stereoDiff = false; disp = []; maxSamples = Infinity;
+  phase = 'room'; blkE = []; roomEnd = roomRef = placeStart = placedAt = heartStart = 0; placeMissed = false; $('roomlvl').textContent = 'measuring…';
   flt = DSP.makeStream(DSP.bandpass(25, 400, recFs));
   const tr = stream.getAudioTracks()[0], st = tr.getSettings ? tr.getSettings() : {};
   micBase = Math.round(recFs / 1000) + ' kHz' + (st.echoCancellation ? ', voice processing ON' : ', raw');
@@ -288,13 +300,34 @@ function push(cs) {
   chunks.push(c); total += c.length;
   for (let i = 0; i < c.length; i += 128) {
     let lo = Infinity, hi = -Infinity;
-    for (let j = i; j < Math.min(c.length, i + 128); j++) { const v = flt(c[j]); if (v < lo) lo = v; if (v > hi) hi = v; }
-    disp.push(lo, hi);
+    let e = 0;
+    for (let j = i; j < Math.min(c.length, i + 128); j++) { const v = flt(c[j]); e += v * v; if (v < lo) lo = v; if (v > hi) hi = v; }
+    disp.push(lo, hi); blkE.push(e / 128 + 1e-14);
   }
+  stepPhase();
   dispRate = recFs / 128;
   if (disp.length > 2 * dispRate * 6) disp.splice(0, disp.length - 2 * dispRate * 6);
   if (total >= maxSamples) stop();
 }
+
+// room (phone in the air) -> place (waiting for chest contact) -> settle (1 s of handling noise) -> heart
+function stepPhase() {
+  const bps = recFs / 128;
+  if (phase === 'room' && total >= ROOM_SEC * recFs) {
+    roomEnd = total; roomRef = DSP.median(blkE.slice(Math.round(0.3 * bps)));
+    const lv = roomLevel(joined(0).subarray(Math.round(0.3 * recFs), roomEnd));
+    $('roomlvl').textContent = Math.round(lv) + ' dBFS (' + roomWord(lv) + ')';
+    phase = 'place'; placeStart = total;
+  } else if (phase === 'place') {
+    const W = Math.round(0.5 * bps), tail = blkE.slice(-W), m = tail.reduce((a, b) => a + b, 0) / tail.length;
+    if (total - placeStart > W * 128 && Math.abs(Math.log(m / roomRef)) > Math.log(3)) { phase = 'settle'; placedAt = total; }
+    else if (total - placeStart > 8 * recFs) { phase = 'settle'; placedAt = total; placeMissed = true; }
+  } else if (phase === 'settle' && total - placedAt >= recFs) {
+    phase = 'heart'; heartStart = total; maxSamples = heartStart + Math.round(+$('dur').value * recFs);
+  }
+}
+const roomLevel = x => { let s = 0; for (const v of x) s += v * v; return 10 * Math.log10(s / Math.max(1, x.length) + 1e-14); };
+const roomWord = db => db < -60 ? 'quiet' : db < -45 ? 'some noise' : 'loud';
 
 function joined(lastSec, list) {
   list = list || chunks;
@@ -304,7 +337,7 @@ function joined(lastSec, list) {
 }
 
 function liveAnalyze() {
-  if (!recording || total < 6 * recFs) return;
+  if (!recording || phase !== 'heart' || total - heartStart < 6 * recFs) return;
   const a = DSP.analyze(joined(6), recFs);
   if (a.error) return;
   $('lq').className = 'pill ' + a.quality.grade; $('lq').textContent = a.quality.grade;
@@ -324,9 +357,13 @@ function drawLive() {
     g.moveTo(x + .5, h / 2 - hi / m * h * .45); g.lineTo(x + .5, h / 2 - lo / m * h * .45 + 1);
   }
   g.stroke();
-  const t = total / recFs, D = +$('dur').value, h0 = Math.min(3, D * 0.2), h1 = Math.min(h0 + 10, D - 1);
-  $('coach').textContent = t < h0 ? 'Hold still and breathe normally…' : t < h1 ? 'Breathe out fully and hold (' + Math.ceil(h1 - t) + ')' : 'Breathe normally. Keep the phone still.';
-  $('tm').textContent = t.toFixed(1) + ' s / ' + $('dur').value + ' s';
+  const D = +$('dur').value, t = phase === 'heart' ? (total - heartStart) / recFs : 0, h0 = Math.min(3, D * 0.2), h1 = Math.min(h0 + 10, D - 1);
+  $('coach').textContent =
+    phase === 'room' ? 'Step 1: hold the phone in the air, away from your body, and stay quiet (' + Math.ceil(ROOM_SEC - total / recFs) + ')' :
+    phase === 'place' ? 'Step 2: now press the bottom edge of the phone onto your chest' :
+    phase === 'settle' ? (placeMissed ? 'Did not detect the chest. Recording anyway, so hold it on your chest…' : 'Got it. Hold still…') :
+    t < h0 ? 'Step 3: hold still and breathe normally…' : t < h1 ? 'Breathe out fully and hold (' + Math.ceil(h1 - t) + ')' : 'Breathe normally. Keep the phone still.';
+  $('tm').textContent = phase === 'heart' ? t.toFixed(1) + ' s / ' + D + ' s' : 'calibrating';
   const last = chunks[chunks.length - 1];
   if (last) { let p = 0; for (const v of last) p = Math.max(p, Math.abs(v)); const db = 20 * Math.log10(p + 1e-9); const b = $('lvl'); b.style.width = Math.max(0, Math.min(100, (db + 70) / 70 * 100)) + '%'; b.style.background = p > .98 ? css('--poor') : css('--good'); }
   raf = requestAnimationFrame(drawLive);
@@ -341,10 +378,12 @@ function stop(silent) {
   ac = stream = node = null;
   $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record';
   if (silent || !was) return;
+  if (phase !== 'heart' || total - heartStart < 4 * recFs) { phase = 'idle'; $('coach').textContent = 'Stopped before 4 s of chest recording. Tap Record to try again.'; return; }
+  phase = 'idle';
   $('coach').textContent = 'Done. Results are below.';
-  const x = joined();
-  if (x.length < 4 * recFs) { say('That was under 4 seconds, too short to analyze. Try again.'); return; }
-  load(stereoDiff ? [Float32Array.from(x), Float32Array.from(joined(0, chunks2))] : Float32Array.from(x), recFs, 'Live recording', loc());
+  const all = [joined()].concat(stereoDiff ? [joined(0, chunks2)] : []);
+  const heart = all.map(c => Float32Array.from(c.subarray(heartStart))), room = all.map(c => Float32Array.from(c.subarray(Math.round(0.3 * recFs), roomEnd)));
+  load(heart.length > 1 ? heart : heart[0], recFs, 'Live recording', loc(), room.length > 1 ? room : room[0]);
 }
 
 $('rec').addEventListener('click', () => recording ? stop() : start());
@@ -363,7 +402,14 @@ $('file').addEventListener('change', async e => {
     let differ = false;
     if (chs.length > 1) for (let i = 0; i < n; i += 8) if (Math.abs(chs[0][i] - chs[1][i]) > 1e-4) { differ = true; break; }
     say('');
-    load(differ ? chs : chs[0], buf.sampleRate, f.name, loc());
+    const use = differ ? chs : [chs[0]], fs = buf.sampleRate;
+    if ($('roomfirst').checked) {
+      const re = Math.round(ROOM_SEC * fs), pl = DSP.findPlacement(use[0], fs, re), hs = (pl > 0 ? pl : re + 2 * fs) + fs;
+      if (use[0].length - hs < 4 * fs) { say('After the first 3 s and the move to the chest, less than 4 s is left. Record longer.'); e.target.value = ''; return; }
+      const heart = use.map(c => c.slice(hs)), room = use.map(c => c.slice(Math.round(0.3 * fs), re));
+      if (pl < 0) say('Could not find the moment the phone touched the chest. Assumed 2 s after the room part.');
+      load(heart.length > 1 ? heart : heart[0], fs, f.name, loc(), room.length > 1 ? room : room[0]);
+    } else load(differ ? chs : chs[0], fs, f.name, loc());
   } catch (err) {
     say('This browser could not decode that file. Try WAV or M4A.');
   }
@@ -384,8 +430,8 @@ $('exgo').addEventListener('click', () => {
 
 // ---------- analysis and results ----------
 const rank = a => ({ Good: 2, Fair: 1, Poor: 0 })[a.quality.grade] * 10 + a.quality.coverage;
-function load(x, fs, name, where) {
-  let micNote = '';
+function load(x, fs, name, where, room) {
+  let micNote = '', roomInfo = null, ancUsed = false;
   if (Array.isArray(x)) {
     // two different microphones: the one on the chest carries more 25-150 Hz energy; the other is the noise reference
     const low = x.map(c => DSP.bandRms(c, fs, 25, 150)), ci = low[0] >= low[1] ? 0 : 1, chest = x[ci], ref = x[1 - ci];
@@ -394,11 +440,19 @@ function load(x, fs, name, where) {
     micNote = 'Two microphones recorded. Channel ' + (ci + 1) + ' was on the chest. Noise cancellation using the other mic ' +
       (use ? 'improved the result (' + aChest.quality.grade + ' → ' + aClean.quality.grade + '), so it is used below.'
            : 'did not improve the result (' + aChest.quality.grade + ' without, ' + (aClean.error ? '–' : aClean.quality.grade) + ' with), so the chest mic is used alone.');
-    x = use ? clean : chest;
+    x = use ? clean : chest; ancUsed = use;
+    if (room) room = room[ci];
+  }
+  if (room && room.length > 0.5 * fs) {
+    const before = DSP.analyze(x, fs), sub = DSP.roomSubtract(x, fs, room), after = DSP.analyze(sub.y, fs);
+    const useSub = !ancUsed && !before.error && !after.error && rank(after) > rank(before);
+    roomInfo = { level: roomLevel(room), room: DSP.welch(room, fs), chest: DSP.welch(x, fs), scale: sub.scale, used: useSub,
+      before: before.error ? '–' : before.quality.grade, after: after.error ? '–' : after.quality.grade, ancUsed };
+    if (useSub) x = sub.y;
   }
   const a = DSP.analyze(x, fs);
   if (a.error) { say(a.error); return; }
-  cur = { x, fs, name, micNote, loc: where, when: new Date(), a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
+  cur = { x, fs, name, micNote, roomInfo, loc: where, when: new Date(), a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
   cur.best = cur.segs.reduce((b, w) => !b || w.score > b.score ? w : b, null);
   if (cur.ens) cur.ensImg = specImage(cur.ens.spec);
   cur.img = specImage(cur.spec);
@@ -436,6 +490,7 @@ function render() {
   ].join('');
   $('reasons').innerHTML = q.reasons.map(r => '<li>' + r + '</li>').join('');
 
+  renderRoom();
   const m = a.murmur;
   $('mrows').innerHTML = [
     bar('Mid-systole', m.sys === null ? 0 : m.sys, 1, [0.15, 0.3].map(v => v), m.sys === null ? '–' : Math.round(m.sys * 100) + '%', true),
@@ -455,7 +510,7 @@ function gradeShare() {
 }
 function draw() {
   if (!cur) return;
-  drawOverview(); drawDetail(); drawSpec(); drawRR(); drawAvg();
+  drawOverview(); drawDetail(); drawSpec(); drawRR(); drawAvg(); drawRoom();
 }
 const colOf = l => l === 'S1' ? css('--acc') : l === 'S2' ? css('--s2') : '#8892aa';
 
@@ -546,6 +601,36 @@ function drawAvg() {
   for (const f of [100, 200, 300, 400]) { const y = S.h - f / (sp.bins * sp.binHz) * S.h; S.g.fillRect(0, y, 6, 1); S.g.fillText(f + ' Hz', 8, y + 4); }
 }
 
+function bandDb(w, lo, hi) { let s = 0, n = 0; for (let k = Math.ceil(lo / w.binHz); k <= Math.floor(hi / w.binHz); k++) { s += w.p[k]; n++; } return 10 * Math.log10(s / Math.max(1, n) + 1e-20); }
+function renderRoom() {
+  const r = cur.roomInfo; $('roomsec').hidden = !r; if (!r) return;
+  const heartGap = bandDb(r.chest, 25, 150) - bandDb(r.room, 25, 150);
+  $('roomnote').textContent = 'Room level with the phone in the air: ' + Math.round(r.level) + ' dBFS (' + roomWord(r.level) + '). ' +
+    'In the heart-sound band (25–150 Hz) the chest recording is ' + Math.abs(heartGap).toFixed(0) + ' dB ' + (heartGap >= 0 ? 'above' : 'below') + ' the room. ' +
+    (r.ancUsed ? 'Room-profile subtraction was skipped because two-mic cancellation was already applied.' :
+     r.used ? 'Subtracting the room profile improved the grade (' + r.before + ' → ' + r.after + '), so the cleaned signal is used.' :
+     'Subtracting the room profile did not improve the grade (' + r.before + ' without, ' + r.after + ' with), so the original signal is used.');
+  drawRoom();
+}
+function drawRoom() {
+  const r = cur.roomInfo; if (!r) return;
+  const { g, w, h } = prep($('roomc')), f0 = 20, f1 = 1000, X = f => 44 + Math.log(f / f0) / Math.log(f1 / f0) * (w - 52);
+  const db = (wl, k) => 10 * Math.log10(wl.p[k] + 1e-20);
+  let lo = Infinity, hi = -Infinity;
+  for (const wl of [r.room, r.chest]) for (let k = Math.ceil(f0 / wl.binHz); k <= f1 / wl.binHz; k++) { const v = db(wl, k); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  lo = Math.max(lo, hi - 70);
+  const Y = v => 8 + (hi - v) / (hi - lo) * (h - 30);
+  g.strokeStyle = css('--line'); g.fillStyle = css('--mute'); g.font = '11px "Red Hat Text", sans-serif';
+  for (const f of [25, 50, 100, 200, 400, 800]) { g.beginPath(); g.moveTo(X(f), 8); g.lineTo(X(f), h - 22); g.stroke(); g.fillText(f + ' Hz', X(f) - 12, h - 6); }
+  g.fillStyle = 'rgba(224,17,95,.08)'; g.fillRect(X(25), 8, X(150) - X(25), h - 30);
+  [[r.room, '#8892aa'], [r.chest, css('--acc')]].forEach(([wl, c]) => {
+    g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); let first = true;
+    for (let k = Math.ceil(f0 / wl.binHz); k <= f1 / wl.binHz; k++) { const x = X(k * wl.binHz), y = Y(Math.max(lo, db(wl, k))); first ? g.moveTo(x, y) : g.lineTo(x, y); first = false; }
+    g.stroke();
+  });
+  g.lineWidth = 1;
+}
+
 function drawRR() {
   const a = cur.a, { g, w, h } = prep($('rrc')), rr = a.rr;
   if (rr.length < 2) { $('rrnote').textContent = 'Not enough consecutive S1 sounds to chart beat-to-beat intervals.'; return; }
@@ -595,6 +680,7 @@ function summary() {
     'Heart sound capture: feasibility prototype (not diagnostic)',
     'Source: ' + cur.name + ' | Site: ' + cur.loc + ' | ' + cur.when.toLocaleString(),
     cur.micNote || 'Single microphone channel',
+    cur.roomInfo ? 'Room check: ' + Math.round(cur.roomInfo.level) + ' dBFS in air (' + roomWord(cur.roomInfo.level) + '); room-profile subtraction ' + (cur.roomInfo.used ? 'used' : 'not used') : 'Room check: not recorded',
     'Duration ' + a.dur.toFixed(1) + ' s, sample rate ' + Math.round(cur.fs) + ' Hz',
     'Signal quality: ' + q.grade + ' (periodicity ' + fmt(q.periodicity, 2) + ', prominence ' + fmt(q.prominence, 1) + 'x, HF noise ratio ' + fmt(q.noiseRatio, 2) + ', low-band share ' + fmt(q.lowFrac * 100, 0) + '%, level ' + fmt(q.rmsDb, 0) + ' dBFS, clipping ' + fmt(q.clipFrac * 100, 2) + '%)',
     q.reasons.length ? 'Issues: ' + q.reasons.join(' ') : 'Issues: none flagged',
