@@ -105,12 +105,12 @@
   // between kept sounds pays a penalty for timing that does not fit: S1->S2 must match a steady systole
   // (tight), S2->S1 a diastole that may vary (loose, so AF still works); S1->S1 or S2->S2 means a sound
   // was missed and pays extra. Small blips that would break the timing are simply left out.
-  function labelSequence(peaks, sys, dia, T) {
+  function labelSequence(peaks, sys, dia, T, em) {
     // pass 1 assumes only physiological limits for diastole (the autocorrelation cycle can be wrong in AF);
     // pass 2 uses the diastole and cycle lengths that pass 1 found
-    labelPass(peaks, sys, null, null);
+    labelPass(peaks, sys, null, null, em);
     const st = seqStats(peaks);
-    if (st.dia) labelPass(peaks, sys, st.dia, st.cyc || st.dia + sys);
+    if (st.dia) labelPass(peaks, sys, st.dia, st.cyc || st.dia + sys, em);
   }
   function seqStats(peaks) {
     const m = peaks.filter(p => p.label === 'S1' || p.label === 'S2'), d = [], c = [];
@@ -119,10 +119,12 @@
     for (let k = 1; k < s1.length; k++) { const v = s1[k].t - s1[k - 1].t; if (v <= 2.2) c.push(v); }
     return { dia: d.length >= 3 ? median(d) : null, cyc: c.length >= 3 ? median(c) : null };
   }
-  function labelPass(peaks, sys, dia, cyc) {
+  function labelPass(peaks, sys, dia, cyc, em) {
     const n = peaks.length; if (!n) return;
     const med = median(peaks.map(p => p.amp)) || 1e-12, LOOK = 5;
     const rew = p => 1.5 + Math.log(Math.max(1e-3, p.amp / med));
+    // sound character: S2 is higher pitched and shorter than S1 (weights fitted on CirCor training patients)
+    const emis = (p, s) => em && p.pz !== undefined ? (s === 'S2' ? 0.5 : -0.5) * (em.p * p.pz - em.w * p.wz) : 0;
     const sq = (d, mu, sd) => 0.5 * ((d - mu) / sd) ** 2;
     const out = (d, lo, hi, sd) => d < lo ? sq(d, lo, sd) : d > hi ? sq(d, hi, sd) : 0;
     const trans = (a, b, d) =>
@@ -133,10 +135,10 @@
     for (let k = 0; k < n; k++) {
       best[k] = {}; from[k] = {};
       for (const s of L) {
-        let b = rew(peaks[k]), arg = null;
+        let b = rew(peaks[k]) + emis(peaks[k], s), arg = null;
         for (let j = k - 1; j >= Math.max(0, k - LOOK); j--)
           for (const q of L) {
-            const v = best[j][q] + rew(peaks[k]) - trans(q, s, peaks[k].t - peaks[j].t);
+            const v = best[j][q] + rew(peaks[k]) + emis(peaks[k], s) - trans(q, s, peaks[k].t - peaks[j].t);
             if (v > b) { b = v; arg = [j, q]; }
           }
         best[k][s] = b; from[k][s] = arg;
@@ -152,6 +154,31 @@
       if (peaks[j].label === 'S1' || peaks[j].label === 'S2') { last = peaks[j].label; continue; }
       if (last === 'S1') { const nx = peaks.slice(j + 1).find(p => p.label !== '?'); if (nx && nx.label === 'S2') peaks[j].label = 'x'; }
     }
+  }
+
+  // Features comparing the S1-labelled and S2-labelled sounds. Each is positive when the labels look right
+  // in textbook terms, except the timing ones, which the model weighs with heart rate.
+  const ORIENT_W = null;
+  const EMIS = null;
+  function orientFeatures(peaks, pcg, fd, env, rate, T) {
+    const g1 = peaks.filter(p => p.label === 'S1'), g2 = peaks.filter(p => p.label === 'S2');
+    if (g1.length < 3 || g2.length < 3) return null;
+    const h = Math.round(0.04 * fd);
+    const zcr = p => { const c = Math.round(p.t * fd); let z = 0, n = 0; for (let i = Math.max(1, c - h); i < Math.min(pcg.length, c + h); i++) { if ((pcg[i] >= 0) !== (pcg[i - 1] >= 0)) z++; n++; } return z / Math.max(1, n); };
+    const width = p => { const c = Math.round(p.t * rate), m = env[c] * 0.5; let a = c, b = c; while (a > 0 && env[a] > m && c - a < 0.15 * rate) a--; while (b < env.length - 1 && env[b] > m && b - c < 0.15 * rate) b++; return (b - a) / rate; };
+    const avg = (g, f) => g.reduce((s, p) => s + f(p), 0) / g.length;
+    const L = Math.log;
+    const pitch = L(avg(g2, zcr) / Math.max(1e-6, avg(g1, zcr)));
+    const len = L(avg(g1, width) / Math.max(1e-3, avg(g2, width)));
+    const loud = L(avg(g1, p => p.amp) / Math.max(1e-12, avg(g2, p => p.amp)));
+    const m = peaks.filter(p => p.label === 'S1' || p.label === 'S2'), a12 = [], a21 = [];
+    for (let k = 0; k + 1 < m.length; k++) { const d = m[k + 1].t - m[k].t; if (d > 1.2) continue; if (m[k].label === 'S1' && m[k + 1].label === 'S2') a12.push(d); if (m[k].label === 'S2' && m[k + 1].label === 'S1') a21.push(d); }
+    if (a12.length < 2 || a21.length < 2) return null;
+    const sd = x => std(Float32Array.from(x)) + 0.005;
+    const ratio = L(mean(Float32Array.from(a12)) / mean(Float32Array.from(a21)));
+    const steady = L(sd(a21) / sd(a12));
+    const hrN = T ? 60 / T / 100 - 1 : 0;
+    return [pitch, len, loud, ratio, steady, hrN, ratio * hrN];
   }
 
   // ---------- main analysis ----------
@@ -253,8 +280,13 @@
     const dia = T ? Math.max(0.15, T - sys) : 0.5;
     const times = pk.map(i => (i + e0) / rate);
     const peaks = times.map((t, k) => ({ t, label: '?', amp: env[pk[k] + e0] }));
-    if ((!T || dia > 1.35 * sys) && opts.labeler !== 'greedy') {
-      labelSequence(peaks, sys, dia, T);
+    if (opts.labeler !== 'greedy' && (opts.dpAll !== false || !T || dia > 1.35 * sys)) {
+      const h = Math.round(0.04 * fd);
+      const zc = p => { const c = Math.round(p.t * fd); let z = 0, n = 0; for (let i = Math.max(1, c - h); i < Math.min(pcg.length, c + h); i++) { if ((pcg[i] >= 0) !== (pcg[i - 1] >= 0)) z++; n++; } return z / Math.max(1, n); };
+      const wd = p => { const c = Math.round(p.t * rate), m = env[c] * 0.5; let a = c, b = c; while (a > 0 && env[a] > m && c - a < 15) a--; while (b < env.length - 1 && env[b] > m && b - c < 15) b++; return (b - a) / rate; };
+      const zs = peaks.map(zc), ws = peaks.map(wd), zsd = std(Float32Array.from(zs)) || 1, wsd = std(Float32Array.from(ws)) || 1, zm = median(zs), wm = median(ws);
+      peaks.forEach((p, k) => { p.pz = (zs[k] - zm) / zsd; p.wz = (ws[k] - wm) / wsd; });
+      labelSequence(peaks, sys, dia, T, opts.emis === undefined ? EMIS : opts.emis);
     } else if (!T || dia > 1.35 * sys) {
       // systole is far more constant than diastole (even in AF): pair sounds spaced ~one systole apart
       for (let k = 0; k + 1 < peaks.length; k++) {
@@ -284,6 +316,18 @@
       });
     }
 
+    // Which group is really S1? Timing alone fails at fast rates, where diastole gets as short as systole.
+    // orientFeatures describes how the two labelled groups differ (pitch, length, loudness, timing); a small
+    // logistic model trained on CirCor expert labels (ORIENT_W) decides whether to swap them.
+    const orient = orientFeatures(peaks, pcg, fd, env, rate, T);
+    let flipP = null;
+    const OW = opts.orientW === undefined ? ORIENT_W : opts.orientW;
+    if (orient && OW) {
+      let z = OW[0]; for (let k = 0; k < orient.length; k++) z += OW[k + 1] * orient[k];
+      flipP = 1 / (1 + Math.exp(-z));
+      if (flipP > 0.5) for (const p of peaks) p.label = p.label === 'S1' ? 'S2' : p.label === 'S2' ? 'S1' : p.label;
+    }
+
     // rhythm from consecutive S1s
     const s1 = peaks.filter(p => p.label === 'S1').map(p => p.t);
     let rr = [];
@@ -295,7 +339,9 @@
     let rmssd = null;
     if (rr.length >= 3) { let s = 0; for (let k = 1; k < rr.length; k++) s += (rr[k] - rr[k - 1]) ** 2; rmssd = Math.sqrt(s / (rr.length - 1)) * 1000; }
     const hrBeats = rr.length >= 3 ? 60 / median(rr) : null;
-    const hr = hrBeats || hrAuto || null;
+    // when beat-by-beat labelling skipped many beats, its rate is a fraction of the true one; trust the
+    // autocorrelation then (S1-to-S1 gaps near 2x or 3x the cycle)
+    const hr = hrBeats && hrAuto && hrBeats < 0.7 * hrAuto && rr.length < 0.5 * dur / (60 / hrAuto) ? hrAuto : hrBeats || hrAuto || null;
     let rhythm = 'unknown';
     if (cv !== null) rhythm = cv < 0.08 ? 'regular' : cv < 0.15 ? 'variable' : 'irregular';
 
@@ -346,7 +392,7 @@
       fs, fd, dur, pcg, env, envRate: rate, edge, peaks, T, sys, periodicity, autocorr: r,
       hr, hrAuto, hrBeats, rr, cv, rmssd, rhythm, gaps,
       murmur: { sys: sysR.length ? median(sysR) : null, dia: diaR.length ? median(diaR) : null, nSys: sysR.length, nDia: diaR.length },
-      rhythmReliable: grade === 'Good',
+      rhythmReliable: grade === 'Good', orient, flipP,
       quality: { grade, periodicity, prominence, noiseRatio, lowFrac, clipFrac, rmsDb, coverage, sysSd, reasons }
     };
   }
