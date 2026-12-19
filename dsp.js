@@ -77,6 +77,16 @@
   function mean(a) { let s = 0; for (const v of a) s += v; return a.length ? s / a.length : 0; }
   function std(a) { const m = mean(a); let s = 0; for (const v of a) s += (v - m) ** 2; return a.length > 1 ? Math.sqrt(s / (a.length - 1)) : 0; }
 
+  function movingMedian(x, w) {
+    const n = x.length, h = Math.floor(w / 2), out = new Float32Array(n), buf = [];
+    for (let i = 0; i < n; i++) {
+      const a = Math.max(0, i - h), b = Math.min(n, i + h + 1);
+      buf.length = 0; for (let j = a; j < b; j += 2) buf.push(x[j]);
+      buf.sort((p, q) => p - q); out[i] = buf[buf.length >> 1];
+    }
+    return out;
+  }
+
   // centred moving RMS, then sampled at `rate` Hz
   function envelope(x, fs, win, rate) {
     const n = x.length, h = Math.max(1, Math.round(win * fs / 2));
@@ -91,7 +101,8 @@
   }
 
   // ---------- main analysis ----------
-  function analyze(input, fs) {
+  function analyze(input, fs, opts) {
+    opts = Object.assign({ denoise: false, contrast: true }, opts);
     const N = input.length, dur = N / fs;
     if (dur < 4) return { error: 'Recording is shorter than 4 seconds.' };
 
@@ -113,8 +124,17 @@
     const env = envelope(pcg, fd, 0.03, rate);
     const e0 = Math.round(edge * rate), e1 = env.length - e0;
     const seg = env.subarray(e0, e1), n = seg.length;
-    const em = mean(seg), es = std(seg) || 1;
-    const z = Float32Array.from(seg, v => (v - em) / es);
+    // optional spectral subtraction for segmentation only (off by default: no gain on bursty breath noise in tests)
+    const pcgD = opts.denoise ? denoise(pcg, fd) : pcg;
+    let segD = envelope(pcgD, fd, 0.03, rate).subarray(e0, e1);
+    // local contrast: divide by a 0.8 s moving median so short heart sounds still stand out during
+    // long noise bursts (breathing, rubbing) instead of the bursts setting one global threshold
+    if (opts.contrast) {
+      const base = movingMedian(segD, Math.round(0.8 * rate)), floor = 0.05 * median(segD) + 1e-12;
+      segD = Float32Array.from(segD, (v, i) => Math.log((v + floor) / (base[i] + floor)));
+    }
+    const em = mean(segD), es = std(segD) || 1;
+    const z = Float32Array.from(segD, v => (v - em) / es);
 
     // autocorrelation of the envelope (unbiased, normalised)
     const maxLag = Math.min(Math.round(2.2 * rate), n - 1);
@@ -235,6 +255,12 @@
       }
     }
 
+    // S1->S2 interval consistency: systole barely varies beat to beat (even in AF), random noise peaks do
+    const sysInts = [];
+    for (let k = 0; k + 1 < main.length; k++) if (main[k].label === 'S1' && main[k + 1].label === 'S2') sysInts.push(main[k + 1].t - main[k].t);
+    const sysSd = sysInts.length >= 3 ? std(sysInts) : null;
+    const cycle = hr ? 60 / hr : T, coverage = cycle ? sysInts.length / Math.max(1, (dur - 2 * edge) / cycle) : 0;
+
     // signal quality heuristics
     const peakAmps = peaks.map(p => p.amp);
     const prominence = peakAmps.length ? median(peakAmps) / (median(seg) + 1e-12) : 0;
@@ -247,17 +273,20 @@
       ? 'Weak repeating pattern despite clear sounds: the rhythm itself may be irregular.'
       : 'No clear repeating heartbeat pattern found.');
     if (prominence < 2) reasons.push('Heart sounds barely stand out from the background.');
+    if (coverage < 0.4) reasons.push('Clear S1–S2 pairs were found in only ' + Math.round(coverage * 100) + '% of beats.');
+    if (sysSd !== null && sysSd > 0.04) reasons.push('S1-to-S2 timing jumps around (±' + Math.round(sysSd * 1000) + ' ms), which suggests noise peaks are being mistaken for heart sounds.');
     if (lowFrac < 0.3) reasons.push('Little low-frequency energy: the microphone may be filtering out heart sounds.');
     // an irregular rhythm lowers periodicity, so very distinct sounds can stand in for it
+    const consistent = sysSd !== null && sysSd <= 0.03;
     let grade = 'Fair';
-    if (prominence < 2 || rmsDb < -70 || (periodicity < 0.2 && prominence < 4)) grade = 'Poor';
-    else if (prominence >= 3.5 && noiseRatio <= 1.5 && clipFrac <= 0.001 && (periodicity >= 0.45 || (prominence >= 6 && periodicity >= 0.1))) grade = 'Good';
+    if (prominence < 2 || rmsDb < -70 || coverage < 0.3 || sysSd === null || sysSd > 0.06 || (periodicity < 0.2 && prominence < 4)) grade = 'Poor';
+    else if (consistent && coverage >= 0.6 && prominence >= 3 && noiseRatio <= 1.5 && clipFrac <= 0.001 && (periodicity >= 0.4 || prominence >= 6)) grade = 'Good';
 
     return {
       fs, fd, dur, pcg, env, envRate: rate, edge, peaks, T, sys, periodicity, autocorr: r,
       hr, hrAuto, hrBeats, rr, cv, rmssd, rhythm, gaps,
       murmur: { sys: sysR.length ? median(sysR) : null, dia: diaR.length ? median(diaR) : null, nSys: sysR.length, nDia: diaR.length },
-      quality: { grade, periodicity, prominence, noiseRatio, lowFrac, clipFrac, rmsDb, reasons }
+      quality: { grade, periodicity, prominence, noiseRatio, lowFrac, clipFrac, rmsDb, coverage, sysSd, reasons }
     };
   }
 
@@ -281,7 +310,120 @@
       }
     }
   }
-  function spectrogram(x, fs, size, hop, fmax) {
+  function ifft(re, im) {
+    for (let i = 0; i < im.length; i++) im[i] = -im[i];
+    fft(re, im);
+    const n = re.length;
+    for (let i = 0; i < n; i++) { re[i] /= n; im[i] = -im[i] / n; }
+  }
+
+  // spectral subtraction: noise floor per frequency = 20th percentile of frame power (minimum statistics)
+  function denoise(x, fs) {
+    const N = 128, H = 32, n = x.length, half = N / 2;
+    const win = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos(TAU * i / N));
+    const frames = Math.max(1, Math.ceil(Math.max(0, n - N) / H) + 1);
+    const R = new Float32Array(frames * N), I = new Float32Array(frames * N), P = new Float32Array(frames * (half + 1));
+    const re = new Float32Array(N), im = new Float32Array(N);
+    for (let f = 0; f < frames; f++) {
+      for (let i = 0; i < N; i++) { const j = f * H + i; re[i] = j < n ? x[j] * win[i] : 0; im[i] = 0; }
+      fft(re, im);
+      R.set(re, f * N); I.set(im, f * N);
+      for (let k = 0; k <= half; k++) P[f * (half + 1) + k] = re[k] * re[k] + im[k] * im[k];
+    }
+    const noise = new Float32Array(half + 1), col = new Float32Array(frames);
+    for (let k = 0; k <= half; k++) { for (let f = 0; f < frames; f++) col[f] = P[f * (half + 1) + k]; noise[k] = percentile(col, 0.2); }
+    const y = new Float32Array(n + N), norm = new Float32Array(n + N);
+    for (let f = 0; f < frames; f++) {
+      for (let i = 0; i < N; i++) { re[i] = R[f * N + i]; im[i] = I[f * N + i]; }
+      for (let k = 0; k <= half; k++) {
+        const g = Math.max(0.12, Math.sqrt(Math.max(0, 1 - 1.5 * noise[k] / (P[f * (half + 1) + k] + 1e-20))));
+        re[k] *= g; im[k] *= g;
+        if (k && k < half) { re[N - k] *= g; im[N - k] *= g; }
+      }
+      ifft(re, im);
+      for (let i = 0; i < N; i++) { y[f * H + i] += re[i] * win[i]; norm[f * H + i] += win[i] * win[i]; }
+    }
+    const out = new Float32Array(n);
+    for (let i = 0; i < n; i++) out[i] = norm[i] > 1e-6 ? y[i] / norm[i] : 0;
+    return out;
+  }
+
+  // two-microphone adaptive noise cancellation (NLMS): the reference mic (away from the chest) hears the room;
+  // whatever part of the chest signal is predictable from it is subtracted
+  function anc(d, ref, fs, taps, mu) {
+    taps = taps || 32; mu = mu || 0.05;
+    const n = Math.min(d.length, ref.length), w = new Float64Array(taps), out = new Float32Array(n);
+    let pw = 1e-9;
+    for (let i = 0; i < n; i++) {
+      pw += ref[i] * ref[i] - (i >= taps ? ref[i - taps] * ref[i - taps] : 0);
+      let y = 0; for (let k = 0; k < taps && k <= i; k++) y += w[k] * ref[i - k];
+      const e = d[i] - y, g = mu * e / (pw + 1e-9);
+      for (let k = 0; k < taps && k <= i; k++) w[k] += g * ref[i - k];
+      out[i] = e;
+    }
+    return out;
+  }
+
+  // RMS in a frequency band (used to tell which microphone is on the chest: contact couples the low band)
+  function bandRms(x, fs, lo, hi) {
+    const d = decimate(x, fs, 2000), y = filtfilt(bandpass(lo, hi, d.fs), d.x, d.fs);
+    return rms(y, 0.3 * d.fs, y.length - 0.3 * d.fs);
+  }
+
+  // grade the recording in overlapping windows so the cleanest stretch can be used
+  function scan(x, fs, win, step) {
+    win = win || 6; step = step || 1;
+    const W = Math.round(win * fs), S = Math.round(step * fs), out = [];
+    if (x.length < W + S) return out;
+    for (let a = 0; a + W <= x.length; a += S) {
+      const r = analyze(x.subarray(a, a + W), fs);
+      if (r.error) continue;
+      const q = r.quality;
+      const score = 0.5 * Math.max(0, Math.min(1, q.periodicity)) + 0.5 * Math.min(q.prominence, 8) / 8
+        - (q.noiseRatio > 1.5 ? 0.2 : 0) - (q.clipFrac > 0.001 ? 0.2 : 0);
+      out.push({ t0: a / fs, t1: (a + W) / fs, grade: q.grade, score, hr: r.hr });
+    }
+    return out;
+  }
+
+  // beat averaging aligned on S1. The coherent average sharpens S1/S2; the power-averaged spectrogram keeps
+  // murmurs, which are turbulent (random phase) and would cancel out in a coherent average.
+  function ensemble(a) {
+    const s1 = a.peaks.filter(p => p.label === 'S1').map(p => p.t);
+    const rrMed = a.rr.length ? median(a.rr) : a.T;
+    if (s1.length < 3 || !rrMed) return null;
+    const fd = a.fd, pre = 0.1, L = Math.round((pre + 0.85 * rrMed) * fd), P0 = Math.round(pre * fd), sh = Math.round(0.03 * fd);
+    const starts = s1.map(t => Math.round(t * fd) - P0).filter(i => i - sh >= 0 && i + L + sh <= a.pcg.length);
+    if (starts.length < 3) return null;
+    const segAt = i => a.pcg.subarray(i, i + L);
+    const avgOf = list => { const m = new Float32Array(L); for (const i of list) { const s = segAt(i); for (let j = 0; j < L; j++) m[j] += s[j] / list.length; } return m; };
+    let tmpl = avgOf(starts), aligned = starts.slice(), corr = [];
+    for (let pass = 0; pass < 2; pass++) {
+      let tn = 0; for (const v of tmpl) tn += v * v; tn = Math.sqrt(tn) || 1;
+      corr = [];
+      aligned = starts.map(i0 => {
+        let best = i0, bv = -Infinity;
+        for (let d = -sh; d <= sh; d++) { const s = segAt(i0 + d); let dot = 0; for (let j = 0; j < L; j++) dot += s[j] * tmpl[j]; if (dot > bv) { bv = dot; best = i0 + d; } }
+        const s = segAt(best); let sn = 0; for (const v of s) sn += v * v;
+        corr.push(bv / (tn * Math.sqrt(sn) || 1));
+        return best;
+      });
+      tmpl = avgOf(aligned);
+    }
+    let keep = aligned.filter((_, k) => corr[k] >= 0.3);
+    if (keep.length < 3) keep = aligned.map((i, k) => [i, corr[k]]).sort((p, q) => q[1] - p[1]).slice(0, Math.max(3, Math.ceil(aligned.length / 2))).map(p => p[0]);
+    const avg = avgOf(keep);
+    let sp = null, pow = null;
+    for (const i of keep) {
+      const s = spectrogram(segAt(i), fd, 128, 16, 500, true);
+      if (!pow) { pow = new Float32Array(s.db.length); sp = s; }
+      for (let j = 0; j < pow.length; j++) pow[j] += s.db[j] / keep.length;
+    }
+    const db = Float32Array.from(pow, v => 10 * Math.log10(v + 1e-14));
+    return { avg, fd, pre, sys: a.sys, used: keep.length, total: starts.length, corr: median(corr), spec: Object.assign({}, sp, { db }) };
+  }
+
+  function spectrogram(x, fs, size, hop, fmax, linear) {
     const win = Float32Array.from({ length: size }, (_, i) => 0.5 - 0.5 * Math.cos(TAU * i / (size - 1)));
     const bins = Math.min(size / 2, Math.ceil(fmax * size / fs));
     const cols = Math.max(0, Math.floor((x.length - size) / hop) + 1);
@@ -289,7 +431,7 @@
     for (let c = 0; c < cols; c++) {
       for (let i = 0; i < size; i++) { re[i] = x[c * hop + i] * win[i]; im[i] = 0; }
       fft(re, im);
-      for (let k = 0; k < bins; k++) db[c * bins + k] = 10 * Math.log10(re[k] * re[k] + im[k] * im[k] + 1e-14);
+      for (let k = 0; k < bins; k++) { const pw = re[k] * re[k] + im[k] * im[k]; db[c * bins + k] = linear ? pw : 10 * Math.log10(pw + 1e-14); }
     }
     return { db, cols, bins, hop, size, fs, binHz: fs / size };
   }
@@ -344,6 +486,6 @@
     return buf;
   }
 
-  const DSP = { biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
