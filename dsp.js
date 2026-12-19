@@ -81,7 +81,7 @@
     const n = x.length, h = Math.floor(w / 2), out = new Float32Array(n), buf = [];
     for (let i = 0; i < n; i++) {
       const a = Math.max(0, i - h), b = Math.min(n, i + h + 1);
-      buf.length = 0; for (let j = a; j < b; j += 2) buf.push(x[j]);
+      buf.length = 0; for (let j = a; j < b; j++) buf.push(x[j]);
       buf.sort((p, q) => p - q); out[i] = buf[buf.length >> 1];
     }
     return out;
@@ -169,8 +169,12 @@
     let sys = Math.min(0.45, Math.max(0.2, 0.47 - 0.0021 * (hrAuto || 70)));
     {
       // lags S1->S2 and S2->S1 both give peaks; systole is the shorter, so stay below T/2
-      const Ls = localMax(Math.round(0.18 * rate), Math.floor((T ? Math.min(0.49 * T, 0.5) : 0.5) * rate));
-      if (Ls > 0 && r[Ls] > 0.05) sys = Ls / rate;
+      // search only after the first dip: a murmur filling systole keeps the autocorrelation high at short
+      // lags and makes ripples there that are not the S1->S2 interval
+      let dip = Math.round(0.08 * rate);
+      while (dip < maxLag - 1 && !(r[dip] <= r[dip - 1] && r[dip] <= r[dip + 1])) dip++;
+      const Ls = localMax(Math.max(Math.round(0.18 * rate), dip + 1), Math.floor((T ? Math.min(0.49 * T, 0.5) : 0.5) * rate));
+      if (Ls > 0 && r[Ls] > 0.05 && r[Ls] - r[dip] > 0.1) sys = Ls / rate;
     }
 
     // peak picking on the envelope
