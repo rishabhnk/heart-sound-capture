@@ -100,9 +100,63 @@
     return env;
   }
 
+  // Label the whole sequence of envelope peaks at once (dynamic programming), instead of pair by pair.
+  // Each peak is S1, S2 or left out. Keeping a peak earns a reward that grows with its loudness; each step
+  // between kept sounds pays a penalty for timing that does not fit: S1->S2 must match a steady systole
+  // (tight), S2->S1 a diastole that may vary (loose, so AF still works); S1->S1 or S2->S2 means a sound
+  // was missed and pays extra. Small blips that would break the timing are simply left out.
+  function labelSequence(peaks, sys, dia, T) {
+    // pass 1 assumes only physiological limits for diastole (the autocorrelation cycle can be wrong in AF);
+    // pass 2 uses the diastole and cycle lengths that pass 1 found
+    labelPass(peaks, sys, null, null);
+    const st = seqStats(peaks);
+    if (st.dia) labelPass(peaks, sys, st.dia, st.cyc || st.dia + sys);
+  }
+  function seqStats(peaks) {
+    const m = peaks.filter(p => p.label === 'S1' || p.label === 'S2'), d = [], c = [];
+    for (let k = 0; k + 1 < m.length; k++) if (m[k].label === 'S2' && m[k + 1].label === 'S1') d.push(m[k + 1].t - m[k].t);
+    const s1 = m.filter(p => p.label === 'S1');
+    for (let k = 1; k < s1.length; k++) { const v = s1[k].t - s1[k - 1].t; if (v <= 2.2) c.push(v); }
+    return { dia: d.length >= 3 ? median(d) : null, cyc: c.length >= 3 ? median(c) : null };
+  }
+  function labelPass(peaks, sys, dia, cyc) {
+    const n = peaks.length; if (!n) return;
+    const med = median(peaks.map(p => p.amp)) || 1e-12, LOOK = 5;
+    const rew = p => 1.5 + Math.log(Math.max(1e-3, p.amp / med));
+    const sq = (d, mu, sd) => 0.5 * ((d - mu) / sd) ** 2;
+    const out = (d, lo, hi, sd) => d < lo ? sq(d, lo, sd) : d > hi ? sq(d, hi, sd) : 0;
+    const trans = (a, b, d) =>
+      a === 'S1' && b === 'S2' ? sq(d, sys, 0.045) :
+      a === 'S2' && b === 'S1' ? (dia ? sq(d, dia, 0.3 * dia + 0.05) : out(d, 0.15, 2.0, 0.05)) :
+      3 + (cyc ? sq(d, cyc, 0.35 * cyc) : out(d, 0.4, 2.4, 0.1));
+    const L = ['S1', 'S2'], best = [], from = [];
+    for (let k = 0; k < n; k++) {
+      best[k] = {}; from[k] = {};
+      for (const s of L) {
+        let b = rew(peaks[k]), arg = null;
+        for (let j = k - 1; j >= Math.max(0, k - LOOK); j--)
+          for (const q of L) {
+            const v = best[j][q] + rew(peaks[k]) - trans(q, s, peaks[k].t - peaks[j].t);
+            if (v > b) { b = v; arg = [j, q]; }
+          }
+        best[k][s] = b; from[k][s] = arg;
+      }
+    }
+    let k = -1, s = null, bv = -Infinity;
+    for (let j = 0; j < n; j++) for (const q of L) if (best[j][q] > bv) { bv = best[j][q]; k = j; s = q; }
+    for (const p of peaks) p.label = '?';
+    while (k >= 0 && s) { peaks[k].label = s; const f = from[k][s]; if (!f) break; [k, s] = f; }
+    // a left-out peak between an S1 and its S2 is an extra sound in systole (often a loud murmur)
+    let last = null;
+    for (let j = 0; j < n; j++) {
+      if (peaks[j].label === 'S1' || peaks[j].label === 'S2') { last = peaks[j].label; continue; }
+      if (last === 'S1') { const nx = peaks.slice(j + 1).find(p => p.label !== '?'); if (nx && nx.label === 'S2') peaks[j].label = 'x'; }
+    }
+  }
+
   // ---------- main analysis ----------
   function analyze(input, fs, opts) {
-    opts = Object.assign({ denoise: false, contrast: true }, opts);
+    opts = Object.assign({ denoise: false, contrast: true, labeler: 'dp' }, opts);
     const N = input.length, dur = N / fs;
     if (dur < 4) return { error: 'Recording is shorter than 4 seconds.' };
 
@@ -199,7 +253,9 @@
     const dia = T ? Math.max(0.15, T - sys) : 0.5;
     const times = pk.map(i => (i + e0) / rate);
     const peaks = times.map((t, k) => ({ t, label: '?', amp: env[pk[k] + e0] }));
-    if (!T || dia > 1.35 * sys) {
+    if ((!T || dia > 1.35 * sys) && opts.labeler !== 'greedy') {
+      labelSequence(peaks, sys, dia, T);
+    } else if (!T || dia > 1.35 * sys) {
       // systole is far more constant than diastole (even in AF): pair sounds spaced ~one systole apart
       for (let k = 0; k + 1 < peaks.length; k++) {
         if (peaks[k].label !== '?') continue;
@@ -290,6 +346,7 @@
       fs, fd, dur, pcg, env, envRate: rate, edge, peaks, T, sys, periodicity, autocorr: r,
       hr, hrAuto, hrBeats, rr, cv, rmssd, rhythm, gaps,
       murmur: { sys: sysR.length ? median(sysR) : null, dia: diaR.length ? median(diaR) : null, nSys: sysR.length, nDia: diaR.length },
+      rhythmReliable: grade === 'Good',
       quality: { grade, periodicity, prominence, noiseRatio, lowFrac, clipFrac, rmsDb, coverage, sysSd, reasons }
     };
   }
@@ -402,11 +459,25 @@
     const r0 = Math.round(0.3 * d.fs / B), r1 = Math.floor(roomEnd / fs * d.fs / B);
     if (r1 - r0 < 10) return -1;
     const ref = median(e.subarray(r0, r1)), W = 10;
-    for (let b = r1; b + W <= nb; b++) {
-      let m = 0; for (let j = b; j < b + W; j++) m += e[j] / W;
-      if (Math.abs(Math.log(m / ref)) > Math.log(3)) return Math.round(b * B / d.fs * fs);
+    const mean = (b0, b1) => { let m = 0; for (let j = b0; j < b1; j++) m += e[j]; return m / (b1 - b0); };
+    // contact changes the level for good; a bump or a word only for a moment, so the change must hold for 1.5 s
+    for (let b = r1; b + 3 * W <= nb; b++) {
+      const lr = k => Math.log(mean(b + k * W, b + (k + 1) * W) / ref);
+      const l0 = lr(0);
+      if (Math.abs(l0) > Math.log(3) && [1, 2].every(k => Math.sign(lr(k)) === Math.sign(l0) && Math.abs(lr(k)) > Math.log(2)))
+        return Math.round(b * B / d.fs * fs);
     }
     return -1;
+  }
+
+  // The steady part of a room recording: drops 0.1 s blocks much louder than the median
+  // (the tap on Record, handling the phone, a word)
+  function quietPart(x, fs) {
+    const B = Math.max(1, Math.round(0.1 * fs)), nb = Math.floor(x.length / B); if (nb < 3) return x;
+    const e = []; for (let b = 0; b < nb; b++) { let s = 0; for (let i = b * B; i < (b + 1) * B; i++) s += x[i] * x[i]; e.push(s / B); }
+    const lim = 2 * median(e), keep = []; e.forEach((v, b) => { if (v <= lim) keep.push(b); });
+    const out = new Float32Array(keep.length * B); keep.forEach((b, k) => out.set(x.subarray(b * B, (b + 1) * B), k * B));
+    return out;
   }
 
   // Spectral subtraction with a measured room profile. A mic sealed against skin hears room noise much weaker,
@@ -571,6 +642,6 @@
     return buf;
   }
 
-  const DSP = { welch, findPlacement, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
