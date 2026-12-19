@@ -181,6 +181,75 @@
     return [pitch, len, loud, ratio, steady, hrN, ratio * hrN];
   }
 
+  // ---------- neural segmentation (trained on CirCor; see ml/train.py) ----------
+  // A small temporal convolutional network labels each 20 ms frame as S1, systole, S2 or diastole from
+  // five log-envelopes (25-400 Hz and four sub-bands). A Viterbi pass enforces the S1-sys-S2-dia cycle.
+  let SEG = null;
+  function setSegModel(w) { SEG = w; }
+  const SEG_RATE = 50, SEG_BANDS = [[25, 45], [45, 80], [80, 150], [150, 400]], SEG_DIL = [1, 2, 4, 8, 16, 32];
+  function segFeatures(pcg, fd) {
+    const chans = [pcg].concat(SEG_BANDS.map(([lo, hi]) => filtfilt(bandpass(lo, hi, fd), pcg, fd)));
+    return chans.map(y => {
+      const e = Float32Array.from(envelope(y, fd, 0.04, SEG_RATE), v => Math.log(v + 1e-8));
+      const lo = percentile(e, 0.05), md = percentile(e, 0.5), hi = percentile(e, 0.95);
+      return e.map(v => (v - md) / (hi - lo + 1e-6));
+    });
+  }
+  function conv(x, W, B, dil, relu) {           // x: [cin][T], W: [cout][cin][k]
+    const T = x[0].length, k = W[0][0].length, pad = dil * (k - 1) / 2, out = [];
+    for (let o = 0; o < W.length; o++) {
+      const y = new Float32Array(T).fill(B[o]);
+      for (let c = 0; c < x.length; c++) {
+        const xc = x[c], w = W[o][c];
+        for (let j = 0; j < k; j++) {
+          const wj = w[j], off = j * dil - pad;
+          const t0 = Math.max(0, -off), t1 = Math.min(T, T - off);
+          for (let t = t0; t < t1; t++) y[t] += wj * xc[t + off];
+        }
+      }
+      if (relu) for (let t = 0; t < T; t++) if (y[t] < 0) y[t] = 0;
+      out.push(y);
+    }
+    return out;
+  }
+  function segNet(F) {
+    const W = SEG, relu = a => a.map(y => y.map(v => v > 0 ? v : 0));
+    let h = conv(F, W['inp.weight'], W['inp.bias'], 1, true);
+    SEG_DIL.forEach((d, i) => {
+      const c = conv(h, W['blocks.' + i + '.weight'], W['blocks.' + i + '.bias'], d, true);
+      const m = conv(c, W['mix.' + i + '.weight'], W['mix.' + i + '.bias'], 1, false);
+      h = h.map((y, o) => y.map((v, t) => v + m[o][t]));
+    });
+    return conv(relu(h), W['out.weight'], W['out.bias'], 1, false);   // [4][T] logits
+  }
+  function segViterbi(L, stay = 0.85) {
+    const T = L[0].length, ls = Math.log(stay), la = Math.log(1 - stay);
+    const lp = t => { const m = Math.max(L[0][t], L[1][t], L[2][t], L[3][t]); const z = m + Math.log(L.reduce((s, r) => s + Math.exp(r[t] - m), 0)); return [0, 1, 2, 3].map(k => L[k][t] - z); };
+    let dp = lp(0); const bp = new Int8Array(T * 4);
+    for (let t = 1; t < T; t++) {
+      const l = lp(t), nd = [];
+      for (let k = 0; k < 4; k++) { const p = (k + 3) % 4, sk = dp[k] + ls, ad = dp[p] + la; bp[t * 4 + k] = sk >= ad ? k : p; nd.push(Math.max(sk, ad) + l[k]); }
+      dp = nd;
+    }
+    const path = new Int8Array(T); path[T - 1] = dp.indexOf(Math.max(...dp));
+    for (let t = T - 1; t > 0; t--) path[t - 1] = bp[t * 4 + path[t]];
+    return path;
+  }
+  function segPeaks(pcg, fd, env, rate) {
+    const path = segViterbi(segNet(segFeatures(pcg, fd))), out = [];
+    for (let t = 0; t < path.length;) {
+      const s = path[t]; let u = t; while (u < path.length && path[u] === s) u++;
+      if (s === 0 || s === 2) {
+        // the loudest point in or just before the segment the network marked (its labels run slightly late)
+        const a = Math.max(0, Math.round((t / SEG_RATE - 0.08) * rate)), b = Math.min(env.length - 1, Math.round((u / SEG_RATE + 0.03) * rate));
+        let m = Math.min(a, env.length - 1); for (let i = a; i <= b; i++) if (env[i] > env[m]) m = i;
+        out.push({ t: m / rate, label: s === 0 ? 'S1' : 'S2', amp: env[m] });
+      }
+      t = u;
+    }
+    return out;
+  }
+
   // ---------- main analysis ----------
   function analyze(input, fs, opts) {
     opts = Object.assign({ denoise: false, contrast: true, labeler: 'dp' }, opts);
@@ -328,6 +397,23 @@
       if (flipP > 0.5) for (const p of peaks) p.label = p.label === 'S1' ? 'S2' : p.label === 'S2' ? 'S1' : p.label;
     }
 
+    // the trained network replaces the rule-based labels when its weights are loaded
+    // It learned from children's stethoscope recordings, so on other recordings it can be wrong where the
+    // rules are right. Systole barely varies, so if the network's S1-to-S2 timing is erratic (over 40 ms spread)
+    // and the rules' is at least twice as steady, keep the rules.
+    let segUsed = false;
+    if (SEG && opts.seg !== false) {
+      const lo = e0 / rate, hi = e1 / rate;
+      const net = segPeaks(pcg, fd, env, rate).filter(p => p.t >= lo && p.t <= hi);
+      const steadiness = ps => {
+        const m = ps.filter(p => p.label === 'S1' || p.label === 'S2'), d = [];
+        for (let k = 0; k + 1 < m.length; k++) if (m[k].label === 'S1' && m[k + 1].label === 'S2') d.push(m[k + 1].t - m[k].t);
+        return d.length >= 3 ? std(Float32Array.from(d)) : Infinity;
+      };
+      const sn = steadiness(net), sr = steadiness(peaks);
+      if (opts.seg === true || !(sn > 0.04 && sr < 0.5 * sn)) { peaks.length = 0; peaks.push(...net); segUsed = true; }
+    }
+
     // rhythm from consecutive S1s
     const s1 = peaks.filter(p => p.label === 'S1').map(p => p.t);
     let rr = [];
@@ -392,7 +478,7 @@
       fs, fd, dur, pcg, env, envRate: rate, edge, peaks, T, sys, periodicity, autocorr: r,
       hr, hrAuto, hrBeats, rr, cv, rmssd, rhythm, gaps,
       murmur: { sys: sysR.length ? median(sysR) : null, dia: diaR.length ? median(diaR) : null, nSys: sysR.length, nDia: diaR.length },
-      rhythmReliable: grade === 'Good', orient, flipP,
+      rhythmReliable: grade === 'Good', orient, flipP, segUsed,
       quality: { grade, periodicity, prominence, noiseRatio, lowFrac, clipFrac, rmsDb, coverage, sysSd, reasons }
     };
   }
@@ -688,6 +774,6 @@
     return buf;
   }
 
-  const DSP = { welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
