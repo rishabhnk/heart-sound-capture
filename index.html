@@ -95,6 +95,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
    <h2>Record</h2>
    <div class="row">
     <button id="rec" type="button"><i></i><span>Record</span></button>
+    <button id="placed" type="button" hidden>It's on my chest</button>
     <label class="row" style="gap:6px">Length
      <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option></select>
     </label>
@@ -173,10 +174,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
  <div class="row" style="margin-top:14px">
   <button id="play" type="button">Listen (filtered, amplified)</button>
   <button id="playraw" type="button">Listen (original)</button>
-  <button id="save" type="button">Save WAV</button>
+  <button id="save" type="button">Save original recording (WAV)</button>
   <button id="copy" type="button">Copy summary</button>
  </div>
- <p class="note">Use headphones. Phone speakers can't reproduce heart-sound frequencies.</p>
+ <p class="note">Use headphones. Phone speakers can't reproduce heart-sound frequencies. The saved file is the unprocessed recording, including the 3-second room check.</p>
  <p id="msg2" class="msg" role="status"></p>
 
  <h3>Average heartbeat</h3>
@@ -321,7 +322,7 @@ function stepPhase() {
   } else if (phase === 'place') {
     const W = Math.round(0.5 * bps), tail = blkE.slice(-W), m = tail.reduce((a, b) => a + b, 0) / tail.length;
     if (total - placeStart > W * 128 && Math.abs(Math.log(m / roomRef)) > Math.log(3)) { phase = 'settle'; placedAt = total; }
-    else if (total - placeStart > 8 * recFs) { phase = 'settle'; placedAt = total; placeMissed = true; }
+    else if (total - placeStart > 5 * recFs) { phase = 'settle'; placedAt = total; placeMissed = true; }
   } else if (phase === 'settle' && total - placedAt >= recFs) {
     phase = 'heart'; heartStart = total; maxSamples = heartStart + Math.round(+$('dur').value * recFs);
   }
@@ -360,9 +361,10 @@ function drawLive() {
   const D = +$('dur').value, t = phase === 'heart' ? (total - heartStart) / recFs : 0, h0 = Math.min(3, D * 0.2), h1 = Math.min(h0 + 10, D - 1);
   $('coach').textContent =
     phase === 'room' ? 'Step 1: hold the phone in the air, away from your body, and stay quiet (' + Math.ceil(ROOM_SEC - total / recFs) + ')' :
-    phase === 'place' ? 'Step 2: now press the bottom edge of the phone onto your chest' :
-    phase === 'settle' ? (placeMissed ? 'Did not detect the chest. Recording anyway, so hold it on your chest…' : 'Got it. Hold still…') :
+    phase === 'place' ? 'Step 2: press the bottom edge onto your chest. Continuing in ' + Math.max(0, Math.ceil(5 - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".' :
+    phase === 'settle' ? (placeMissed ? 'Recording now. Keep the phone on your chest…' : 'Got it. Hold still…') :
     t < h0 ? 'Step 3: hold still and breathe normally…' : t < h1 ? 'Breathe out fully and hold (' + Math.ceil(h1 - t) + ')' : 'Breathe normally. Keep the phone still.';
+  $('placed').hidden = phase !== 'place';
   $('tm').textContent = phase === 'heart' ? t.toFixed(1) + ' s / ' + D + ' s' : 'calibrating';
   const last = chunks[chunks.length - 1];
   if (last) { let p = 0; for (const v of last) p = Math.max(p, Math.abs(v)); const db = 20 * Math.log10(p + 1e-9); const b = $('lvl'); b.style.width = Math.max(0, Math.min(100, (db + 70) / 70 * 100)) + '%'; b.style.background = p > .98 ? css('--poor') : css('--good'); }
@@ -376,17 +378,24 @@ function stop(silent) {
   if (stream) stream.getTracks().forEach(t => t.stop());
   if (ac) ac.close().catch(() => {});
   ac = stream = node = null;
-  $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record';
+  $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('placed').hidden = true;
   if (silent || !was) return;
-  if (phase !== 'heart' || total - heartStart < 4 * recFs) { phase = 'idle'; $('coach').textContent = 'Stopped before 4 s of chest recording. Tap Record to try again.'; return; }
-  phase = 'idle';
-  $('coach').textContent = 'Done. Results are below.';
+  const ph = phase; phase = 'idle';
+  if (ph === 'room' || !roomEnd) { say('Stopped during the room check, before anything was recorded on the chest. Tap Record and keep going through all three steps.'); $('coach').textContent = ''; return; }
   const all = [joined()].concat(stereoDiff ? [joined(0, chunks2)] : []);
-  const heart = all.map(c => Float32Array.from(c.subarray(heartStart))), room = all.map(c => Float32Array.from(c.subarray(Math.round(0.3 * recFs), roomEnd)));
-  load(heart.length > 1 ? heart : heart[0], recFs, 'Live recording', loc(), room.length > 1 ? room : room[0]);
+  // stopped early: still use whatever was recorded on the chest
+  let from = heartStart;
+  if (ph !== 'heart') { const pl = placedAt || DSP.findPlacement(all[0], recFs, roomEnd); from = (pl > 0 ? pl : roomEnd + recFs) + Math.round(0.5 * recFs); }
+  const secs = (all[0].length - from) / recFs;
+  if (secs < 4) { say('Stopped after only ' + Math.max(0, secs).toFixed(1) + ' s on the chest, and at least 4 s is needed. Tap Record and let it run to the end. It stops by itself.'); $('coach').textContent = ''; return; }
+  if (ph !== 'heart' || secs < +$('dur').value - 0.5) say('Stopped early. Analyzing the ' + secs.toFixed(0) + ' s recorded on the chest.');
+  const heart = all.map(c => Float32Array.from(c.subarray(from))), room = all.map(c => Float32Array.from(c.subarray(Math.round(0.3 * recFs), roomEnd)));
+  load(heart.length > 1 ? heart : heart[0], recFs, 'Live recording', loc(), room.length > 1 ? room : room[0], { x: all[0], fs: recFs, note: 'full recording incl. 3 s room check' });
 }
 
 $('rec').addEventListener('click', () => recording ? stop() : start());
+$('placed').addEventListener('click', () => { if (recording && phase === 'place') { phase = 'settle'; placedAt = total; } });
+addEventListener('error', e => say('Something went wrong: ' + e.message + '. Please tell Claude this message.'));
 
 // ---------- files and examples ----------
 $('file').addEventListener('change', async e => {
@@ -408,8 +417,8 @@ $('file').addEventListener('change', async e => {
       if (use[0].length - hs < 4 * fs) { say('After the first 3 s and the move to the chest, less than 4 s is left. Record longer.'); e.target.value = ''; return; }
       const heart = use.map(c => c.slice(hs)), room = use.map(c => c.slice(Math.round(0.3 * fs), re));
       if (pl < 0) say('Could not find the moment the phone touched the chest. Assumed 2 s after the room part.');
-      load(heart.length > 1 ? heart : heart[0], fs, f.name, loc(), room.length > 1 ? room : room[0]);
-    } else load(differ ? chs : chs[0], fs, f.name, loc());
+      load(heart.length > 1 ? heart : heart[0], fs, f.name, loc(), room.length > 1 ? room : room[0], { x: chs[0], fs });
+    } else load(differ ? chs : chs[0], fs, f.name, loc(), null, { x: chs[0], fs });
   } catch (err) {
     say('This browser could not decode that file. Try WAV or M4A.');
   }
@@ -425,12 +434,34 @@ const EX = {
 };
 $('exgo').addEventListener('click', () => {
   const o = EX[$('ex').value], s = DSP.synth(Object.assign({ dur: 20 }, o));
-  load(s.x, s.fs, o.name, 'synthetic');
+  load(s.x, s.fs, o.name, 'synthetic', null, { x: s.x, fs: s.fs });
 });
 
 // ---------- analysis and results ----------
 const rank = a => ({ Good: 2, Fair: 1, Poor: 0 })[a.quality.grade] * 10 + a.quality.coverage;
-function load(x, fs, name, where, room) {
+// yields to the browser first so "Analyzing…" shows, and reports any failure on screen
+async function load(x, fs, name, where, room, raw) {
+  const prev = $('msg').textContent;
+  say((prev ? prev + ' ' : '') + 'Analyzing… this can take a few seconds on a phone.');
+  $('coach').textContent = 'Analyzing…';
+  await new Promise(r => setTimeout(r, 60));
+  try {
+    if (loadNow(x, fs, name, where, room, raw)) { say(prev); $('coach').textContent = 'Done. Results are below.'; }
+    else $('coach').textContent = '';
+  } catch (err) {
+    $('coach').textContent = '';
+    say('Analysis failed: ' + (err && err.message || err) + '. Please tell Claude this message.');
+  }
+}
+function loadNow(x, fs, name, where, room, raw) {
+  raw = raw || { x: Array.isArray(x) ? x[0] : x, fs };
+  // everything is analysed at ~8 kHz: heart sounds and the noise checks fit well below 4 kHz, and phones are ~5x faster
+  if (fs > 12000) {
+    const k = Math.round(fs / 8000), d = c => DSP.decimate(c, fs, 8000).x;
+    x = Array.isArray(x) ? x.map(d) : d(x);
+    if (room) room = Array.isArray(room) ? room.map(d) : d(room);
+    fs = fs / k;
+  }
   let micNote = '', roomInfo = null, ancUsed = false;
   if (Array.isArray(x)) {
     // two different microphones: the one on the chest carries more 25-150 Hz energy; the other is the noise reference
@@ -451,14 +482,15 @@ function load(x, fs, name, where, room) {
     if (useSub) x = sub.y;
   }
   const a = DSP.analyze(x, fs);
-  if (a.error) { say(a.error); return; }
-  cur = { x, fs, name, micNote, roomInfo, loc: where, when: new Date(), a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
+  if (a.error) { say(a.error); return false; }
+  cur = { x, fs, raw, name, micNote, roomInfo, loc: where, when: new Date(), a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
   cur.best = cur.segs.reduce((b, w) => !b || w.score > b.score ? w : b, null);
   if (cur.ens) cur.ensImg = specImage(cur.ens.spec);
   cur.img = specImage(cur.spec);
   $('results').hidden = false;
   render();
   $('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  return true;
 }
 
 const fmt = (v, d) => v === null || v === undefined || !isFinite(v) ? '–' : v.toFixed(d);
@@ -701,7 +733,7 @@ if (window.claude && window.claude.use) window.claude.use('downloads').then(d =>
 $('save').addEventListener('click', async () => {
   if (!cur) return;
   const stamp = cur.when.getFullYear() + String(cur.when.getMonth() + 1).padStart(2, '0') + String(cur.when.getDate()).padStart(2, '0') + '-' + String(cur.when.getHours()).padStart(2, '0') + String(cur.when.getMinutes()).padStart(2, '0');
-  const filename = 'heart-' + cur.loc + '-' + stamp + '.wav', blob = new Blob([DSP.encodeWav(cur.x, cur.fs)], { type: 'audio/wav' });
+  const filename = 'heart-' + cur.loc + '-' + stamp + '.wav', blob = new Blob([DSP.encodeWav(cur.raw.x, cur.raw.fs)], { type: 'audio/wav' });
   if (dl) {
     try { await dl.save({ filename, data: blob }); say('Saved ' + filename + '.', $('msg2')); }
     catch (e) { say('The save was declined or failed.', $('msg2')); }
