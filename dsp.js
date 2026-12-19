@@ -370,6 +370,87 @@
     return rms(y, 0.3 * d.fs, y.length - 0.3 * d.fs);
   }
 
+  // ---------- room calibration ----------
+  const nextPow2 = v => { let p = 1; while (p < v) p <<= 1; return p; };
+  function hann(N) { return Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos(TAU * i / N)); }
+
+  // Welch power spectrum (mean power per FFT bin)
+  function welch(x, fs, N) {
+    N = N || nextPow2(0.064 * fs);
+    const H = N / 2, win = hann(N), half = N / 2, p = new Float64Array(half + 1), re = new Float32Array(N), im = new Float32Array(N);
+    let frames = 0;
+    for (let a = 0; a + N <= x.length; a += H) {
+      for (let i = 0; i < N; i++) { re[i] = x[a + i] * win[i]; im[i] = 0; }
+      fft(re, im);
+      for (let k = 0; k <= half; k++) p[k] += re[k] * re[k] + im[k] * im[k];
+      frames++;
+    }
+    for (let k = 0; k <= half; k++) p[k] /= Math.max(1, frames);
+    return { p, binHz: fs / N, N, frames };
+  }
+
+  // Where the phone went from the air onto the chest: the 25-400 Hz level changes sharply (up from contact
+  // and heart sounds, or down when the skin seals out a loud room). Returns a sample index, or -1.
+  function findPlacement(x, fs, roomEnd) {
+    const d = decimate(x, fs, 2000), y = filtfilt(bandpass(25, 400, d.fs), d.x, d.fs);
+    const B = Math.round(0.05 * d.fs), nb = Math.floor(y.length / B), e = new Float32Array(nb);
+    for (let b = 0; b < nb; b++) { let s = 0; for (let i = b * B; i < (b + 1) * B; i++) s += y[i] * y[i]; e[b] = s / B + 1e-14; }
+    const r0 = Math.round(0.3 * d.fs / B), r1 = Math.floor(roomEnd / fs * d.fs / B);
+    if (r1 - r0 < 10) return -1;
+    const ref = median(e.subarray(r0, r1)), W = 10;
+    for (let b = r1; b + W <= nb; b++) {
+      let m = 0; for (let j = b; j < b + W; j++) m += e[j] / W;
+      if (Math.abs(Math.log(m / ref)) > Math.log(3)) return Math.round(b * B / d.fs * fs);
+    }
+    return -1;
+  }
+
+  // Spectral subtraction with a measured room profile. A mic sealed against skin hears room noise much weaker,
+  // and more so at high frequencies, so the attenuation is estimated per frequency: quiet moments on the chest
+  // (20th-percentile frame power) divided by quiet moments in the room. Heart sounds occupy a minority of
+  // frames, so the chest's 20th percentile is mostly noise. Noise estimate = attenuation x mean room power,
+  // which also covers room noise that comes and goes (speech, TV).
+  function roomSubtract(x, fs, room) {
+    const N = nextPow2(0.064 * fs), H = N / 4, half = N / 2, n = x.length, win = hann(N);
+    const re = new Float32Array(N), im = new Float32Array(N);
+    const framePowers = sig => {
+      const m = sig.length, F = Math.max(1, Math.ceil(Math.max(0, m - N) / H) + 1), P = new Float32Array(F * (half + 1));
+      for (let f = 0; f < F; f++) {
+        for (let i = 0; i < N; i++) { const j = f * H + i; re[i] = j < m ? sig[j] * win[i] : 0; im[i] = 0; }
+        fft(re, im);
+        for (let k = 0; k <= half; k++) P[f * (half + 1) + k] = re[k] * re[k] + im[k] * im[k];
+      }
+      return { P, F };
+    };
+    const rp = framePowers(room), cp = framePowers(x), frames = cp.F, P = cp.P;
+    const fr = f => { for (let i = 0; i < N; i++) { const j = f * H + i; re[i] = j < n ? x[j] * win[i] : 0; im[i] = 0; } fft(re, im); };
+    const att = new Float32Array(half + 1), roomMean = new Float32Array(half + 1);
+    const colR = new Float32Array(rp.F), colC = new Float32Array(frames);
+    for (let k = 0; k <= half; k++) {
+      let s = 0; for (let f = 0; f < rp.F; f++) { colR[f] = rp.P[f * (half + 1) + k]; s += colR[f]; }
+      roomMean[k] = s / rp.F;
+      for (let f = 0; f < frames; f++) colC[f] = P[f * (half + 1) + k];
+      att[k] = Math.min(1, percentile(colC, 0.2) / (percentile(colR, 0.2) + 1e-20));
+    }
+    const attS = Float32Array.from(att, (_, k) => median(att.subarray(Math.max(0, k - 4), Math.min(half + 1, k + 5))));
+    const noise = Float32Array.from(attS, (v, k) => v * roomMean[k]);
+    const scale = median(attS.subarray(1));
+    const y = new Float32Array(n + N), norm = new Float32Array(n + N);
+    for (let f = 0; f < frames; f++) {
+      fr(f);
+      for (let k = 0; k <= half; k++) {
+        const g = Math.max(0.15, Math.sqrt(Math.max(0, 1 - noise[k] / (P[f * (half + 1) + k] + 1e-20))));
+        re[k] *= g; im[k] *= g;
+        if (k && k < half) { re[N - k] *= g; im[N - k] *= g; }
+      }
+      ifft(re, im);
+      for (let i = 0; i < N; i++) { y[f * H + i] += re[i] * win[i]; norm[f * H + i] += win[i] * win[i]; }
+    }
+    const out = new Float32Array(n);
+    for (let i = 0; i < n; i++) out[i] = norm[i] > 1e-6 ? y[i] / norm[i] : 0;
+    return { y: out, scale };
+  }
+
   // grade the recording in overlapping windows so the cleanest stretch can be used
   function scan(x, fs, win, step) {
     win = win || 6; step = step || 1;
@@ -486,6 +567,6 @@
     return buf;
   }
 
-  const DSP = { anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { welch, findPlacement, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
