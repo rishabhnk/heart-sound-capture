@@ -38,7 +38,9 @@ button:disabled{opacity:.45;cursor:default}
 .btn input{position:absolute;opacity:0;width:1px;height:1px}
 .btn{position:relative;display:inline-flex;align-items:center}
 canvas{display:block;width:100%;border-radius:8px;background:light-dark(#f6f8fc,#0a1430)}
-#live{height:170px;margin:14px 0 8px}
+#live{height:170px;margin:8px 0 8px}
+.coach{margin:14px 0 0;font:700 18px/1.3 "Red Hat Display",sans-serif;color:var(--acc);min-height:24px}
+#avg{height:150px;margin-top:6px}#avgspec{height:130px;margin-top:6px}
 .meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .meter b{display:block;height:100%;width:0;background:var(--good);transition:width .1s}
 .status{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);font-size:15px;margin-top:8px}
@@ -97,6 +99,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
      <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option></select>
     </label>
    </div>
+   <p id="coach" class="coach" aria-live="polite">Take the case off, then tap Record. You'll get breathing prompts.</p>
    <canvas id="live" aria-label="Live filtered microphone signal"></canvas>
    <div class="meter" aria-hidden="true"><b id="lvl"></b></div>
    <div class="status">
@@ -140,10 +143,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
     <label><input type="radio" name="loc" id="loc-mitral" value="mitral" checked>Mitral (apex)</label>
    </div>
    <ol>
-    <li>Quiet room. Turn off fans and the TV.</li>
+    <li>Quiet room. Turn off fans and the TV. Take the phone out of its case.</li>
     <li>Put the <b>bottom edge</b> of the phone, where the mic holes are, flat on bare skin. Press firmly and keep your fingers off the holes.</li>
-    <li>Sit still. Breathe gently, or hold your breath after breathing out for part of the recording.</li>
-    <li>Watch the live trace. Shift the phone a little until you see regular pairs of spikes, then record again.</li>
+    <li>Lie back or sit still. When prompted, breathe out fully and hold. Breath sounds are the biggest source of noise.</li>
+    <li>Watch the live trace. Shift the phone a little until you see regular pairs of spikes. If the grade is poor, try again: in a large iPhone study most people's first good recording came within three tries.</li>
    </ol>
   </div>
  </div>
@@ -151,6 +154,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 
 <section id="results" hidden>
  <h2 id="rtitle">Results</h2>
+ <p class="note" id="micnote"></p>
  <div class="head" id="tiles"></div>
 
  <h3>Phonocardiogram (25–400 Hz)</h3>
@@ -172,6 +176,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
  </div>
  <p class="note">Use headphones. Phone speakers can't reproduce heart-sound frequencies.</p>
  <p id="msg2" class="msg" role="status"></p>
+
+ <h3>Average heartbeat</h3>
+ <p class="note" id="avgnote"></p>
+ <canvas id="avg" aria-label="Average of the aligned heartbeats"></canvas>
+ <canvas id="avgspec" aria-label="Average spectrogram of one heartbeat, 0 to 500 hertz"></canvas>
+ <p class="note">Beats are lined up on S1 and averaged, and noisy beats are left out. Averaging the waveform sharpens S1 and S2. Averaging the spectrogram's power keeps murmurs visible, since their random phase would cancel in a plain average. Look for energy above about 150 Hz between S1 and S2 (systolic) or after S2 (diastolic).</p>
 
  <div class="two">
   <div>
@@ -197,6 +207,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
+let chunks2 = [], stereoDiff = false, micBase = '';
 let ac = null, stream = null, node = null, sink = null, recording = false, chunks = [], recFs = 48000, recStart = 0;
 let disp = [], dispRate = 375, flt = null, liveTimer = 0, raf = 0, maxSamples = 0;
 let cur = null; // {x, fs, name, loc, when, a (analysis), spec}
@@ -232,7 +243,7 @@ async function start() {
   }
   try {
     ac = new AC(); await ac.resume();
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 } } });
   } catch (e) {
     stop(true);
     say(e && e.name === 'NotAllowedError'
@@ -240,21 +251,22 @@ async function start() {
       : 'Could not start the microphone (' + (e && e.message || e) + ').');
     return;
   }
-  recFs = ac.sampleRate; chunks = []; disp = []; maxSamples = Math.round(+$('dur').value * recFs);
+  recFs = ac.sampleRate; chunks = []; chunks2 = []; stereoDiff = false; disp = []; maxSamples = Math.round(+$('dur').value * recFs);
   flt = DSP.makeStream(DSP.bandpass(25, 400, recFs));
   const tr = stream.getAudioTracks()[0], st = tr.getSettings ? tr.getSettings() : {};
-  $('mic').textContent = Math.round(recFs / 1000) + ' kHz' + (st.echoCancellation ? ', voice processing ON' : ', raw');
+  micBase = Math.round(recFs / 1000) + ' kHz' + (st.echoCancellation ? ', voice processing ON' : ', raw');
+  $('mic').textContent = micBase + ', 1 channel';
   const src = ac.createMediaStreamSource(stream);
   sink = ac.createGain(); sink.gain.value = 0; sink.connect(ac.destination);
   try {
-    const code = "class R extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('rec',R)";
+    const code = "class R extends AudioWorkletProcessor{process(i){const a=i[0];if(a&&a[0])this.port.postMessage(a.length>1?[a[0].slice(0),a[1].slice(0)]:[a[0].slice(0)]);return true}}registerProcessor('rec',R)";
     const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
     await ac.audioWorklet.addModule(url);
-    node = new AudioWorkletNode(ac, 'rec');
+    node = new AudioWorkletNode(ac, 'rec', { channelCount: 2, channelCountMode: 'explicit' });
     node.port.onmessage = e => push(e.data);
   } catch (e) {
-    node = ac.createScriptProcessor(4096, 1, 1);
-    node.onaudioprocess = e => push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    node = ac.createScriptProcessor(4096, 2, 1);
+    node.onaudioprocess = e => { const b = e.inputBuffer; push(b.numberOfChannels > 1 ? [new Float32Array(b.getChannelData(0)), new Float32Array(b.getChannelData(1))] : [new Float32Array(b.getChannelData(0))]); };
   }
   src.connect(node); node.connect(sink);
   recording = true; recStart = performance.now();
@@ -265,8 +277,13 @@ async function start() {
 }
 
 let total = 0;
-function push(c) {
+function push(cs) {
   if (!recording) return;
+  const c = cs[0];
+  if (cs[1]) {
+    chunks2.push(cs[1]);
+    if (!stereoDiff) for (let i = 0; i < c.length; i += 8) if (Math.abs(c[i] - cs[1][i]) > 1e-4) { stereoDiff = true; $('mic').textContent = micBase + ', 2 different mics'; break; }
+  }
   if (!chunks.length) total = 0;
   chunks.push(c); total += c.length;
   for (let i = 0; i < c.length; i += 128) {
@@ -279,15 +296,16 @@ function push(c) {
   if (total >= maxSamples) stop();
 }
 
-function joined(lastSec) {
-  const n = chunks.reduce((s, c) => s + c.length, 0), out = new Float32Array(n);
-  let o = 0; for (const c of chunks) { out.set(c, o); o += c.length; }
+function joined(lastSec, list) {
+  list = list || chunks;
+  const n = list.reduce((s, c) => s + c.length, 0), out = new Float32Array(n);
+  let o = 0; for (const c of list) { out.set(c, o); o += c.length; }
   return lastSec ? out.subarray(Math.max(0, n - Math.round(lastSec * recFs))) : out;
 }
 
 function liveAnalyze() {
   if (!recording || total < 6 * recFs) return;
-  const a = DSP.analyze(joined(8), recFs);
+  const a = DSP.analyze(joined(6), recFs);
   if (a.error) return;
   $('lq').className = 'pill ' + a.quality.grade; $('lq').textContent = a.quality.grade;
   $('lhr').textContent = a.hr ? Math.round(a.hr) + ' bpm' : '–';
@@ -306,7 +324,8 @@ function drawLive() {
     g.moveTo(x + .5, h / 2 - hi / m * h * .45); g.lineTo(x + .5, h / 2 - lo / m * h * .45 + 1);
   }
   g.stroke();
-  const t = total / recFs;
+  const t = total / recFs, D = +$('dur').value, h0 = Math.min(3, D * 0.2), h1 = Math.min(h0 + 10, D - 1);
+  $('coach').textContent = t < h0 ? 'Hold still and breathe normally…' : t < h1 ? 'Breathe out fully and hold (' + Math.ceil(h1 - t) + ')' : 'Breathe normally. Keep the phone still.';
   $('tm').textContent = t.toFixed(1) + ' s / ' + $('dur').value + ' s';
   const last = chunks[chunks.length - 1];
   if (last) { let p = 0; for (const v of last) p = Math.max(p, Math.abs(v)); const db = 20 * Math.log10(p + 1e-9); const b = $('lvl'); b.style.width = Math.max(0, Math.min(100, (db + 70) / 70 * 100)) + '%'; b.style.background = p > .98 ? css('--poor') : css('--good'); }
@@ -322,9 +341,10 @@ function stop(silent) {
   ac = stream = node = null;
   $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record';
   if (silent || !was) return;
+  $('coach').textContent = 'Done. Results are below.';
   const x = joined();
   if (x.length < 4 * recFs) { say('That was under 4 seconds, too short to analyze. Try again.'); return; }
-  load(Float32Array.from(x), recFs, 'Live recording', loc());
+  load(stereoDiff ? [Float32Array.from(x), Float32Array.from(joined(0, chunks2))] : Float32Array.from(x), recFs, 'Live recording', loc());
 }
 
 $('rec').addEventListener('click', () => recording ? stop() : start());
@@ -338,10 +358,12 @@ $('file').addEventListener('change', async e => {
     const ab = await f.arrayBuffer();
     const buf = await new Promise((res, rej) => { const p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
     c.close && c.close();
-    const n = buf.length, x = new Float32Array(n);
-    for (let ch = 0; ch < buf.numberOfChannels; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < n; i++) x[i] += d[i] / buf.numberOfChannels; }
+    const n = buf.length, chs = [];
+    for (let ch = 0; ch < Math.min(2, buf.numberOfChannels); ch++) chs.push(Float32Array.from(buf.getChannelData(ch)));
+    let differ = false;
+    if (chs.length > 1) for (let i = 0; i < n; i += 8) if (Math.abs(chs[0][i] - chs[1][i]) > 1e-4) { differ = true; break; }
     say('');
-    load(x, buf.sampleRate, f.name, loc());
+    load(differ ? chs : chs[0], buf.sampleRate, f.name, loc());
   } catch (err) {
     say('This browser could not decode that file. Try WAV or M4A.');
   }
@@ -361,10 +383,24 @@ $('exgo').addEventListener('click', () => {
 });
 
 // ---------- analysis and results ----------
+const rank = a => ({ Good: 2, Fair: 1, Poor: 0 })[a.quality.grade] * 10 + a.quality.coverage;
 function load(x, fs, name, where) {
+  let micNote = '';
+  if (Array.isArray(x)) {
+    // two different microphones: the one on the chest carries more 25-150 Hz energy; the other is the noise reference
+    const low = x.map(c => DSP.bandRms(c, fs, 25, 150)), ci = low[0] >= low[1] ? 0 : 1, chest = x[ci], ref = x[1 - ci];
+    const aChest = DSP.analyze(chest, fs), clean = DSP.anc(chest, ref, fs), aClean = DSP.analyze(clean, fs);
+    const use = !aChest.error && !aClean.error && rank(aClean) > rank(aChest);
+    micNote = 'Two microphones recorded. Channel ' + (ci + 1) + ' was on the chest. Noise cancellation using the other mic ' +
+      (use ? 'improved the result (' + aChest.quality.grade + ' → ' + aClean.quality.grade + '), so it is used below.'
+           : 'did not improve the result (' + aChest.quality.grade + ' without, ' + (aClean.error ? '–' : aClean.quality.grade) + ' with), so the chest mic is used alone.');
+    x = use ? clean : chest;
+  }
   const a = DSP.analyze(x, fs);
   if (a.error) { say(a.error); return; }
-  cur = { x, fs, name, loc: where, when: new Date(), a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500) };
+  cur = { x, fs, name, micNote, loc: where, when: new Date(), a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
+  cur.best = cur.segs.reduce((b, w) => !b || w.score > b.score ? w : b, null);
+  if (cur.ens) cur.ensImg = specImage(cur.ens.spec);
   cur.img = specImage(cur.spec);
   $('results').hidden = false;
   render();
@@ -374,12 +410,14 @@ function load(x, fs, name, where) {
 const fmt = (v, d) => v === null || v === undefined || !isFinite(v) ? '–' : v.toFixed(d);
 function render() {
   const a = cur.a, q = a.quality;
+  $('micnote').textContent = cur.loc === 'synthetic' ? 'Synthetic signal made by this page.' : cur.micNote || 'One microphone channel recorded. This browser or phone gave the page a single mic, so two-mic noise cancellation was not possible.';
   $('rtitle').textContent = cur.name + (cur.loc && cur.loc !== 'synthetic' ? ' · ' + cur.loc : '') + ' · ' + a.dur.toFixed(1) + ' s';
   const rh = { regular: 'Regular', variable: 'Some variability', irregular: 'Irregular', unknown: 'Not enough beats' }[a.rhythm];
   const tiles = [
     ['Signal quality', '<span class="pill ' + q.grade + '" style="font-size:20px;padding:4px 14px">' + q.grade + '</span>', q.reasons.length ? q.reasons.length + ' issue' + (q.reasons.length > 1 ? 's' : '') + ' below' : 'no issues flagged'],
     ['Heart rate', a.hr ? Math.round(a.hr) + ' <small style="font-size:16px">bpm</small>' : '–', 'autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ' bpm'],
     ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(a.rmssd) + ' ms' : ''],
+    ['Best 6-second stretch', cur.best ? '<span class="pill ' + cur.best.grade + '" style="font-size:20px;padding:4px 14px">' + cur.best.grade + '</span>' : '–', cur.best ? cur.best.t0.toFixed(0) + '–' + cur.best.t1.toFixed(0) + ' s · ' + gradeShare() : 'recording too short to scan'],
     ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1 to S2 about ' + Math.round(a.sys * 1000) + ' ms']
   ];
   $('tiles').innerHTML = tiles.map(t => '<div class="tile"><span>' + t[0] + '</span><b>' + t[1] + '</b><em>' + t[2] + '</em></div>').join('');
@@ -405,15 +443,19 @@ function render() {
   ].join('');
 
   $('pos').max = Math.max(0, Math.round((a.dur - win()) * 100));
-  const first = a.peaks.find(p => p.label === 'S1');
-  $('pos').value = first ? Math.max(0, Math.round((first.t - 0.2) * 100)) : 0;
+  const from = cur.best ? cur.best.t0 : 0, first = a.peaks.find(p => p.label === 'S1' && p.t >= from);
+  $('pos').value = Math.min(+$('pos').max, first ? Math.max(0, Math.round((first.t - 0.2) * 100)) : 0);
   draw();
 }
 
 const win = () => Math.min(3, cur.a.dur);
+function gradeShare() {
+  const n = cur.segs.length, c = g => Math.round(cur.segs.filter(w => w.grade === g).length / n * 100);
+  return n ? c('Good') + '% Good, ' + c('Fair') + '% Fair windows' : '';
+}
 function draw() {
   if (!cur) return;
-  drawOverview(); drawDetail(); drawSpec(); drawRR();
+  drawOverview(); drawDetail(); drawSpec(); drawRR(); drawAvg();
 }
 const colOf = l => l === 'S1' ? css('--acc') : l === 'S2' ? css('--s2') : '#8892aa';
 
@@ -427,6 +469,7 @@ function drawOverview() {
   }
   g.stroke();
   for (const p of a.peaks) { g.fillStyle = colOf(p.label); g.fillRect(p.t / a.dur * w - 1, 0, 2, 7); }
+  for (const s of cur.segs) { const c = (s.t0 + s.t1) / 2; g.fillStyle = css('--' + s.grade.toLowerCase()); g.fillRect((c - 0.5) / a.dur * w, h - 5, 1 / a.dur * w + 1, 5); }
   const s = +$('pos').value / 100;
   g.fillStyle = 'rgba(224,17,95,.12)'; g.fillRect(s / a.dur * w, 0, win() / a.dur * w, h);
   g.strokeStyle = css('--acc'); g.strokeRect(s / a.dur * w + .5, .5, win() / a.dur * w - 1, h - 1);
@@ -473,6 +516,34 @@ function drawSpec() {
   g.drawImage(cur.img, (s - off) * colRate, 0, W * colRate, sp.bins, 0, 0, w, h);
   g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '11px "Red Hat Text", sans-serif';
   for (const f of [100, 200, 300, 400]) { const y = h - f / (sp.bins * sp.binHz) * h; g.fillRect(0, y, 6, 1); g.fillText(f + ' Hz', 8, y + 4); }
+}
+
+function drawAvg() {
+  const e = cur.ens;
+  if (!e) {
+    $('avgnote').textContent = 'Not enough clearly labelled beats to average.';
+    prep($('avg')); prep($('avgspec')); return;
+  }
+  $('avgnote').textContent = e.used + ' of ' + e.total + ' beats averaged. Beats that matched the template poorly were left out. Median match ' + e.corr.toFixed(2) + '.';
+  const { g, w, h } = prep($('avg')), x = e.avg, dur = x.length / e.fd;
+  let m = 1e-9; for (const v of x) m = Math.max(m, Math.abs(v));
+  g.strokeStyle = css('--line'); g.fillStyle = css('--mute'); g.font = '12px "Red Hat Text", sans-serif';
+  for (let t = 0; t <= dur; t += 0.1) { const X = t / dur * w; g.beginPath(); g.moveTo(X, 18); g.lineTo(X, h - 16); g.stroke(); if (Math.round(t * 10) % 2 === 0) g.fillText(Math.round((t - e.pre) * 1000) + ' ms', X + 2, h - 3); }
+  g.strokeStyle = css('--trace'); g.beginPath();
+  const per = x.length / w, mid = 18 + (h - 34) / 2;
+  for (let px = 0; px < w; px++) {
+    let lo = 0, hi = 0; for (let i = Math.floor(px * per); i < Math.floor((px + 1) * per); i++) { if (x[i] < lo) lo = x[i]; if (x[i] > hi) hi = x[i]; }
+    g.moveTo(px + .5, mid - hi / m * (h - 34) / 2); g.lineTo(px + .5, mid - lo / m * (h - 34) / 2 + 1);
+  }
+  g.stroke();
+  g.font = '700 13px "Red Hat Display", sans-serif';
+  [['S1', e.pre, '--acc'], ['S2', e.pre + e.sys, '--s2']].forEach(([l, t, c]) => { g.fillStyle = css(c); g.fillText(l, t / dur * w - 8, 13); });
+  const sp = e.spec, S = prep($('avgspec'));
+  S.g.imageSmoothingEnabled = true;
+  const off = sp.size / 2 / sp.fs, colRate = sp.fs / sp.hop;
+  S.g.drawImage(cur.ensImg, 0, 0, sp.cols, sp.bins, (off / dur) * S.w, 0, (sp.cols / colRate) / dur * S.w, S.h);
+  S.g.fillStyle = 'rgba(255,255,255,.85)'; S.g.font = '11px "Red Hat Text", sans-serif';
+  for (const f of [100, 200, 300, 400]) { const y = S.h - f / (sp.bins * sp.binHz) * S.h; S.g.fillRect(0, y, 6, 1); S.g.fillText(f + ' Hz', 8, y + 4); }
 }
 
 function drawRR() {
@@ -523,12 +594,15 @@ function summary() {
   return [
     'Heart sound capture: feasibility prototype (not diagnostic)',
     'Source: ' + cur.name + ' | Site: ' + cur.loc + ' | ' + cur.when.toLocaleString(),
+    cur.micNote || 'Single microphone channel',
     'Duration ' + a.dur.toFixed(1) + ' s, sample rate ' + Math.round(cur.fs) + ' Hz',
     'Signal quality: ' + q.grade + ' (periodicity ' + fmt(q.periodicity, 2) + ', prominence ' + fmt(q.prominence, 1) + 'x, HF noise ratio ' + fmt(q.noiseRatio, 2) + ', low-band share ' + fmt(q.lowFrac * 100, 0) + '%, level ' + fmt(q.rmsDb, 0) + ' dBFS, clipping ' + fmt(q.clipFrac * 100, 2) + '%)',
     q.reasons.length ? 'Issues: ' + q.reasons.join(' ') : 'Issues: none flagged',
     'Heart rate: ' + (a.hr ? Math.round(a.hr) : '–') + ' bpm (autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ')',
     'Rhythm: ' + a.rhythm + (a.cv !== null ? ' (CV ' + (a.cv * 100).toFixed(1) + '%, RMSSD ' + Math.round(a.rmssd) + ' ms, ' + a.rr.length + ' intervals)' : ''),
     'S1 ' + a.peaks.filter(p => p.label === 'S1').length + ', S2 ' + a.peaks.filter(p => p.label === 'S2').length + ', S1-S2 interval ~' + Math.round(a.sys * 1000) + ' ms',
+    'Best 6 s stretch: ' + (cur.best ? cur.best.grade + ' at ' + cur.best.t0.toFixed(0) + '-' + cur.best.t1.toFixed(0) + ' s (' + gradeShare() + ')' : 'n/a'),
+    'Beats averaged: ' + (cur.ens ? cur.ens.used + ' of ' + cur.ens.total : 'n/a'),
     'Exploratory between-sound energy: mid-systole ' + (m.sys === null ? '–' : Math.round(m.sys * 100) + '%') + ', mid-diastole ' + (m.dia === null ? '–' : Math.round(m.dia * 100) + '%')
   ].join('\n');
 }
