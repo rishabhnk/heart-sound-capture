@@ -316,18 +316,20 @@ function stepPhase() {
   const bps = recFs / 128;
   if (phase === 'room' && total >= ROOM_SEC * recFs) {
     roomEnd = total; roomRef = DSP.median(blkE.slice(Math.round(0.3 * bps)));
-    const lv = roomLevel(joined(0).subarray(Math.round(0.3 * recFs), roomEnd));
+    const lv = (d => roomLevel(d.x, d.fs))(DSP.decimate(joined(0).subarray(Math.round(0.3 * recFs), roomEnd), recFs, 8000));
     $('roomlvl').textContent = Math.round(lv) + ' dBFS (' + roomWord(lv) + ')';
     phase = 'place'; placeStart = total;
   } else if (phase === 'place') {
-    const W = Math.round(0.5 * bps), tail = blkE.slice(-W), m = tail.reduce((a, b) => a + b, 0) / tail.length;
-    if (total - placeStart > W * 128 && Math.abs(Math.log(m / roomRef)) > Math.log(3)) { phase = 'settle'; placedAt = total; }
+    // contact must change the level for a full second (two half-second windows), so a bump does not count
+    const W = Math.round(0.5 * bps), avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+    const l1 = Math.log(avg(blkE.slice(-W)) / roomRef), l0 = Math.log(avg(blkE.slice(-2 * W, -W)) / roomRef);
+    if (total - placeStart > 2 * W * 128 && Math.abs(l0) > Math.log(3) && Math.sign(l1) === Math.sign(l0) && Math.abs(l1) > Math.log(2)) { phase = 'settle'; placedAt = total; }
     else if (total - placeStart > 5 * recFs) { phase = 'settle'; placedAt = total; placeMissed = true; }
   } else if (phase === 'settle' && total - placedAt >= recFs) {
     phase = 'heart'; heartStart = total; maxSamples = heartStart + Math.round(+$('dur').value * recFs);
   }
 }
-const roomLevel = x => { let s = 0; for (const v of x) s += v * v; return 10 * Math.log10(s / Math.max(1, x.length) + 1e-14); };
+const roomLevel = (x, fs) => { x = DSP.quietPart(x, fs); let s = 0; for (const v of x) s += v * v; return 10 * Math.log10(s / Math.max(1, x.length) + 1e-14); };
 const roomWord = db => db < -60 ? 'quiet' : db < -45 ? 'some noise' : 'loud';
 
 function joined(lastSec, list) {
@@ -477,7 +479,7 @@ function loadNow(x, fs, name, where, room, raw) {
   if (room && room.length > 0.5 * fs) {
     const before = DSP.analyze(x, fs), sub = DSP.roomSubtract(x, fs, room), after = DSP.analyze(sub.y, fs);
     const useSub = !ancUsed && !before.error && !after.error && rank(after) > rank(before);
-    roomInfo = { level: roomLevel(room), room: DSP.welch(room, fs), chest: DSP.welch(x, fs), scale: sub.scale, used: useSub,
+    roomInfo = { level: roomLevel(room, fs), room: DSP.welch(DSP.quietPart(room, fs), fs), chest: DSP.welch(x, fs), scale: sub.scale, used: useSub,
       before: before.error ? '–' : before.quality.grade, after: after.error ? '–' : after.quality.grade, ancUsed };
     if (useSub) x = sub.y;
   }
