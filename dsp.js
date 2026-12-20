@@ -252,10 +252,10 @@
     for (let j = 0; j < f.length; j++) la += W['abn.weight'][0][j] * f[j];
     return { logit: [ls, la] };
   }
-  function murmurModel(dx, fd, peaks, edge) {
+  function murmurModel(dx, fd, peaks, edge, hitMoved) {
     if (!MUR) return null;
     const B = murBands(dx, fd, edge); if (!B) return null;
-    const beats = murBeats(B, fd, peaks), meta = MUR._meta || {}, th = meta.thresholds || { murmur: 0.5, abnormal: 0.5 };
+    const all = murBeats(B, fd, peaks), beats = hitMoved ? all.filter(b => !hitMoved(b.t1, b.t3)) : all, meta = MUR._meta || {}, th = meta.thresholds || { murmur: 0.5, abnormal: 0.5 };
     if (beats.length < (meta.minBeats || 3)) return { n: beats.length, pMur: null, pAbn: null, beats: [] };
     let lm = 0, la = 0;
     const sig = z => 1 / (1 + Math.exp(-z)), out = [];
@@ -264,7 +264,7 @@
       out.push({ t1: b.t1, t2: b.t2, t3: b.t3, pm: sig(r.logit[0]), pa: sig(r.logit[1]) });
     }
     const pMur = sig(lm / beats.length), pAbn = sig(la / beats.length);
-    return { n: beats.length, pMur, pAbn, thMur: th.murmur, thAbn: th.abnormal, flagMur: pMur >= th.murmur, flagAbn: pAbn >= th.abnormal, beats: out };
+    return { n: beats.length, nMoved: all.length - beats.length, pMur, pAbn, thMur: th.murmur, thAbn: th.abnormal, flagMur: pMur >= th.murmur, flagAbn: pAbn >= th.abnormal, beats: out };
   }
   // ---------- AF rhythm screen (ml/af_train.py; afnet.json) ----------
   let AF = null;
@@ -343,14 +343,15 @@
     else { o = AF.b; for (let j = 0; j < z.length; j++) o += AF.w[j] * z[j]; }
     return 1 / (1 + Math.exp(-o));
   }
-  function afModel(peaks) {
+  function afModel(peaks, hitMoved) {
     if (!AF) return null;
     const meta = AF._meta || {}, minN = meta.minN || 8;
-    const times = afBeats(peaks), c = afClean(times), f = afFeatures(c.rr, c.adj, minN);
+    const all = afBeats(peaks), times = hitMoved ? all.filter(b => !hitMoved(b[0], b[2])) : all, nMoved = all.length - times.length;
+    const c = afClean(times), f = afFeatures(c.rr, c.adj, minN);
     const dropped = times.filter((b, k) => !c.ok[k]).map(b => ({ t1: b[0], t2: b[1], t3: b[2] }));
-    if (!f) return { n: c.rr.length, kept: c.kept, total: c.total, p: null, th: meta.threshold, flag: false, dropped };
+    if (!f) return { n: c.rr.length, kept: c.kept, total: c.total, nMoved, p: null, th: meta.threshold, flag: false, dropped };
     const p = afScore(f);
-    return { n: c.rr.length, kept: c.kept, total: c.total, p, th: meta.threshold, flag: p >= meta.threshold, dropped,
+    return { n: c.rr.length, kept: c.kept, total: c.total, nMoved, p, th: meta.threshold, flag: p >= meta.threshold, dropped,
       masd: Math.exp(f[1]) - 1e-3, ac1: f[7] };
   }
 
@@ -421,7 +422,8 @@
 
   // ---------- main analysis ----------
   function analyze(input, fs, opts) {
-    opts = Object.assign({ denoise: false, contrast: true, labeler: 'dp' }, opts);
+    opts = Object.assign({ denoise: false, contrast: true, labeler: 'dp', moved: [] }, opts);
+    const moved = opts.moved || [], hitMoved = (t0, t1) => moved.some(([a, b]) => t1 > a && t0 < b);
     const N = input.length, dur = N / fs;
     if (dur < 4) return { error: 'Recording is shorter than 4 seconds.' };
 
@@ -638,6 +640,8 @@
     if (sysSd !== null && sysSd > 0.04) reasons.push('S1-to-S2 timing jumps around (±' + Math.round(sysSd * 1000) + ' ms), which suggests noise peaks are being mistaken for heart sounds.');
     if (lowFrac < 0.3) reasons.push('Little low-frequency energy: the microphone may be filtering out heart sounds.');
     // an irregular rhythm lowers periodicity, so very distinct sounds can stand in for it
+    const movedSec = moved.reduce((s, [a, b]) => s + b - a, 0);
+    if (movedSec >= 1) reasons.push('The phone moved for about ' + Math.round(movedSec) + ' s (motion sensor). Heartbeats in those moments were left out of the murmur and rhythm checks.');
     const consistent = sysSd !== null && sysSd <= 0.03;
     let grade = 'Fair';
     if (prominence < 2 || rmsDb < -70 || coverage < 0.3 || sysSd === null || sysSd > 0.06 || (periodicity < 0.2 && prominence < 4)) grade = 'Poor';
@@ -648,8 +652,9 @@
       hr, hrAuto, hrBeats, rr, cv, rmssd, rhythm, gaps,
       murmur: { sys: sysR.length ? median(sysR) : null, dia: diaR.length ? median(diaR) : null, nSys: sysR.length, nDia: diaR.length },
       rhythmReliable: grade === 'Good', orient, flipP, segUsed,
-      ai: opts.mur === false ? null : murmurModel(d.x, fd, peaks, edge),
-      af: opts.af === false ? null : afModel(peaks),
+      ai: opts.mur === false ? null : murmurModel(d.x, fd, peaks, edge, hitMoved),
+      af: opts.af === false ? null : afModel(peaks, hitMoved),
+      moved, movedSec,
       quality: { grade, periodicity, prominence, noiseRatio, lowFrac, clipFrac, rmsDb, coverage, sysSd, reasons }
     };
   }
