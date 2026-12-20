@@ -106,7 +106,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .lbl{color:var(--mute);font-size:14px;margin-right:4px}
 canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #live{height:180px;margin:14px 0 10px}
-.coach{margin:26px 0 0;font-size:clamp(19px,2.4vw,22px);font-weight:600;line-height:1.3;color:var(--acc);min-height:28px;letter-spacing:-.015em}
+.card p.coach{margin:28px 0 0;font-size:clamp(19px,2.4vw,22px);font-weight:600;line-height:1.3;color:var(--acc);min-height:28px;letter-spacing:-.015em}
 .meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .meter b{display:block;height:100%;width:0;background:var(--good);transition:width .1s}
 .status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:12px;margin-top:16px}
@@ -162,8 +162,9 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 #play{background:var(--acc);color:#fff;width:52px;height:52px;min-width:52px;border-radius:50%;padding:0;display:grid;place-items:center;flex:0 0 auto}
 #play svg{width:24px;height:24px}
 .transport select{min-height:44px}
-.ptime{font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:8px;white-space:nowrap}
-.ptime b{display:inline-block;min-width:30px;text-align:center;border-radius:8px;padding:2px 6px;color:#fff;font-size:13px;visibility:hidden}
+.ptime{font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:8px;white-space:nowrap;flex:0 0 auto}
+.ptime>span{flex:none}
+.ptime b{flex:none;display:inline-block;min-width:30px;text-align:center;border-radius:8px;padding:2px 6px;color:#fff;font-size:13px;visibility:hidden}
 .ptime b.on{visibility:visible}
 #det,#spec,#ov{cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .minor{font-size:19px;font-weight:600;margin:34px 0 12px;color:var(--ink);text-align:center}
@@ -296,7 +297,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <h3 style="font-size:22px;margin-bottom:14px">Tips for a good recording</h3>
    <ol class="tips">
     <li><b>Use the bottom edge.</b> That's where the mic holes are. Press it flat and firmly on bare skin, and keep your fingers off the holes.</li>
-    <li><b>Listen for the spoken steps.</b> With the phone on your chest you can't see the screen, so the app tells you what to do, and says "done" when it has finished. Breathe gently: breath sounds are the biggest source of noise.</li>
+    <li><b>Listen for the spoken steps.</b> With the phone on your chest you can't see the screen, so the app tells you what to do, and says "done" when it has finished. Breathe gently: breath sounds are the biggest source of noise. With <b>Breath hold</b> on, it will ask you to breathe out and hold for 8 seconds partway through; if you can't, just keep breathing gently.</li>
     <li><b>Watch the live trace.</b> Shift the phone a little until you see regular pairs of spikes.</li>
     <li><b>Try again if it's Poor.</b> In a large iPhone study, most people's first good recording came within three tries.</li>
     <li><b>On iPhone without this page,</b> record in Voice Memos with "Enhance Recording" off, then open the file in the Record tab.</li>
@@ -335,6 +336,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <button id="placed" type="button" hidden>It's on my chest</button>
    </div>
    <label class="row" style="gap:8px"><input type="checkbox" id="voice" checked><span class="lbl">Spoken instructions</span></label>
+   <label class="row" style="gap:8px" title="Needs spoken instructions and a recording of 20 s or more"><input type="checkbox" id="breath" checked><span class="lbl">Breath hold</span></label>
    <label class="row" style="gap:8px"><span class="lbl">Length</span>
     <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select>
    </label>
@@ -414,6 +416,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <span><i style="background:rgba(255,159,10,.5);border-radius:2px"></i>Systole of a beat flagged for a murmur</span>
     <span><i style="background:rgba(142,142,147,.35);border-radius:2px"></i>Beat left out of the rhythm check (timing didn't fit)</span>
     <span><i style="background:rgba(10,132,255,.4);border-radius:2px"></i>Phone moved (motion sensor): beats left out</span>
+    <span><i style="background:rgba(175,82,222,.45);border-radius:2px"></i>App speaking (breath-hold cue): left out</span>
     <span><i style="background:#8892aa"></i>Other peak (? unlabelled, + extra sound in systole)</span>
     <span>Spectrogram 0–500 Hz. A murmur shows as energy between S1 and S2 that reaches above about 150 Hz.</span>
    </div>
@@ -499,8 +502,21 @@ let phase = 'idle', blkE = [], roomEnd = 0, roomRef = 0, placeStart = 0, placedA
 // spoken instructions. The speaker sits next to the microphone, so the app only speaks between measurements and
 // waits for each instruction to finish before it listens again; it is silent while recording the heart.
 let speaking = false, speakDoneAt = 0, introDoneT = 0, speechId = 0;
+// breath hold during the heart recording: "Breathe out and hold" ... 8 s ... "Breathe normally". The seconds the app is
+// speaking are left out of the analysis (spokenSpans, in samples).
+let hold = 0, holdFrom = 0, spokenSpans = [];
+const HOLD_SEC = 8, breathOn = () => voiceOn() && $('breath').checked && +$('dur').value >= 20;
+const holdAt = D => Math.max(8, D / 2 - 5);
+{ const v = localStorage.getItem('hp-breath'); if (v !== null) $('breath').checked = v === '1'; $('breath').addEventListener('change', () => localStorage.setItem('hp-breath', $('breath').checked ? '1' : '0')); }
+function coachIdle() {
+  $('coach').textContent = voiceOn()
+    ? 'Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".'
+    : 'Take the case off and tap Record. Hold the phone in the air for 3 seconds, then press it on your chest and hold still until the recording stops by itself.';
+  $('breath').disabled = !voiceOn();
+}
 const voiceOn = () => $('voice').checked && 'speechSynthesis' in window;
-{ const v = localStorage.getItem('hp-voice'); if (v !== null) $('voice').checked = v === '1'; $('voice').addEventListener('change', () => localStorage.setItem('hp-voice', $('voice').checked ? '1' : '0')); }
+{ const v = localStorage.getItem('hp-voice'); if (v !== null) $('voice').checked = v === '1'; $('voice').addEventListener('change', () => { localStorage.setItem('hp-voice', $('voice').checked ? '1' : '0'); if (!recording) coachIdle(); }); }
+coachIdle();
 function speak(text, done) {
   if (!voiceOn()) { if (done) done(); return; }
   speechSynthesis.cancel();
@@ -604,6 +620,7 @@ async function start() {
     return;
   }
   recFs = ac.sampleRate; chunks = []; chunks2 = []; stereoDiff = false; disp = []; maxSamples = Infinity;
+  hold = 0; holdFrom = 0; spokenSpans = [];
   phase = 'intro'; blkE = []; roomEnd = roomRef = placeStart = placedAt = heartStart = 0; placeMissed = false; $('roomlvl').textContent = 'waiting…';
   flt = DSP.makeStream(DSP.bandpass(25, 400, recFs));
   const tr = stream.getAudioTracks()[0], st = tr.getSettings ? tr.getSettings() : {};
@@ -675,12 +692,22 @@ function stepPhase() {
     else if (total - placeStart > 5 * recFs) placed(true);
   } else if (phase === 'settle' && total - placedAt >= recFs && !speaking && total - speakDoneAt >= 0.5 * recFs) {
     phase = 'heart'; heartStart = total; maxSamples = heartStart + Math.round(+$('dur').value * recFs);
+    if (breathOn()) maxSamples += Math.round(3 * recFs);          // make up for the seconds spent speaking
+  } else if (phase === 'heart' && breathOn()) {
+    const t = (total - heartStart) / recFs;
+    if (hold === 0 && t >= holdAt(+$('dur').value)) {
+      hold = 1; const s0 = total;
+      speak('Breathe out, and hold your breath.', () => { spokenSpans.push([s0, total]); hold = 2; holdFrom = total; });
+    } else if (hold === 2 && total - holdFrom >= HOLD_SEC * recFs) {
+      hold = 3; const s0 = total;
+      speak('Breathe normally.', () => { spokenSpans.push([s0, total]); hold = 4; });
+    }
   }
 }
 function placed(missed) {
   phase = 'settle'; placedAt = total; placeMissed = missed;
-  speak(missed ? 'Recording now. Keep the phone on your chest, hold still, and breathe gently until you hear: done.'
-               : 'Got it. Hold still, and breathe gently until you hear: done.');
+  const tail = breathOn() ? 'breathe gently, and I will tell you when to hold your breath.' : 'and breathe gently until you hear: done.';
+  speak(missed ? 'Recording now. Keep the phone on your chest, hold still, ' + tail : 'Got it. Hold still, ' + tail);
 }
 const roomLevel = (x, fs) => { x = DSP.quietPart(x, fs); let s = 0; for (const v of x) s += v * v; return 10 * Math.log10(s / Math.max(1, x.length) + 1e-14); };
 const roomWord = db => db < -60 ? 'quiet' : db < -45 ? 'some noise' : 'loud';
@@ -719,7 +746,10 @@ function drawLive() {
     phase === 'room' ? 'Step 1: hold the phone in the air and stay quiet (' + Math.ceil(ROOM_SEC - total / recFs) + ')' :
     phase === 'place' ? 'Step 2: press the bottom edge onto your bare chest' + (speaking ? '.' : '. Continuing in ' + Math.max(0, Math.ceil(5 - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".') :
     phase === 'settle' ? (placeMissed ? 'Recording now. Keep the phone on your chest…' : 'Got it. Hold still…') :
-    'Step 3: hold still and breathe gently until you hear "done" (' + Math.max(0, Math.ceil(D - t)) + ' s)';
+    hold === 1 ? 'Breathe out, and hold your breath…' :
+    hold === 2 ? 'Hold your breath (' + Math.max(0, Math.ceil(HOLD_SEC - (total - holdFrom) / recFs)) + ')' :
+    hold === 3 ? 'Breathe normally.' :
+    'Step 3: hold still and breathe gently' + (voiceOn() ? ' until you hear "done"' : '') + ' (' + Math.max(0, Math.ceil((maxSamples - total) / recFs)) + ' s)';
   if (phase === 'heart' && motion.length > 10) {
     const now = (performance.now() - recStart) / 1000, rec = motion.filter(m => m.t > now - 0.5);
     if (rec.some(m => m.r > 25 || (m.a && Math.hypot(m.a[0], m.a[1], m.a[2]) > 1.2))) $('coach').textContent = 'The phone moved. Hold it still on your chest…';
@@ -756,7 +786,8 @@ function stop(silent) {
   const heart = all.map(c => Float32Array.from(c.subarray(from))), room = all.map(c => Float32Array.from(c.subarray(Math.round(0.3 * recFs), roomEnd)));
   const mv = motionState === 'granted' ? movedSpans(from / recFs, all[0].length / recFs) : null;
   load(heart.length > 1 ? heart : heart[0], recFs, 'Live recording', loc(), room.length > 1 ? room : room[0], { x: all[0], fs: recFs, note: 'full recording incl. 3 s room check' },
-    { moved: mv, motionState: mv ? 'used' : motionState === 'granted' ? 'nodata' : motionState });
+    { moved: mv, motionState: mv ? 'used' : motionState === 'granted' ? 'nodata' : motionState,
+      spoken: spokenSpans.map(([a, b]) => [Math.max(0, (a - from) / recFs - 0.3), (b - from) / recFs + 0.4]).filter(([a, b]) => b > 0) });
 }
 
 $('rec').addEventListener('click', () => recording ? stop() : start());
@@ -850,7 +881,7 @@ function loadNow(x, fs, name, where, room, raw, extra) {
       before: before.error ? '–' : before.quality.grade, after: after.error ? '–' : after.quality.grade, ancUsed };
     if (useSub) x = sub.y;
   }
-  const a = DSP.analyze(x, fs, { moved: extra.moved || [] });
+  const a = DSP.analyze(x, fs, { moved: extra.moved || [], spoken: extra.spoken || [] });
   if (a.error) { say(a.error); return false; }
   stopPlay();
   cur = { x, fs, raw, name, micNote, roomInfo, motionState: extra.motionState || 'none', loc: where, when: new Date(), a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
@@ -1001,6 +1032,7 @@ const colOf = l => l === 'S1' ? css('--acc') : l === 'S2' ? css('--s2') : '#8892
 function drawOverview() {
   const a = cur.a, { g, w, h } = prep($('ov')), x = a.pcg, per = x.length / w;
   g.fillStyle = 'rgba(10,132,255,.16)'; for (const [t0, t1] of a.moved || []) g.fillRect(t0 / a.dur * w, 0, (t1 - t0) / a.dur * w, h);
+  g.fillStyle = 'rgba(175,82,222,.20)'; for (const [t0, t1] of a.spoken || []) g.fillRect(t0 / a.dur * w, 0, (t1 - t0) / a.dur * w, h);
   let m = DSP.percentile(Array.from({ length: Math.min(x.length, 20000) }, (_, i) => Math.abs(x[Math.floor(i * x.length / Math.min(x.length, 20000))])), 0.999) || 1;
   g.strokeStyle = css('--trace'); g.beginPath();
   for (let px = 0; px < w; px++) {
@@ -1032,6 +1064,8 @@ function drawDetail() {
   }
   g.fillStyle = 'rgba(10,132,255,.16)';
   for (const [t0, t1] of a.moved || []) if (t1 > s && t0 < s + W) g.fillRect(X(Math.max(s, t0)), top, X(Math.min(s + W, t1)) - X(Math.max(s, t0)), H);
+  g.fillStyle = 'rgba(175,82,222,.18)';
+  for (const [t0, t1] of a.spoken || []) if (t1 > s && t0 < s + W) g.fillRect(X(Math.max(s, t0)), top, X(Math.min(s + W, t1)) - X(Math.max(s, t0)), H);
   if (a.af && a.af.dropped) {
     g.fillStyle = 'rgba(142,142,147,.22)';
     for (const b of a.af.dropped) if (b.t3 > s && b.t1 < s + W) g.fillRect(X(b.t1), top, X(b.t3) - X(b.t1), H);
@@ -1240,7 +1274,7 @@ function nowLabel(t) {
 }
 function showTime() {
   const t = cur && cur.ph != null ? cur.ph : 0, el = $('pnow'), l = cur && player ? nowLabel(t) : null;
-  $('ptime').textContent = t.toFixed(1) + ' s' + (cur ? ' of ' + cur.a.dur.toFixed(1) + ' s' : '');
+  $('ptime').textContent = t.toFixed(1) + (cur ? ' / ' + cur.a.dur.toFixed(1) : '') + ' s';
   el.textContent = l || ''; el.className = l ? 'on' : ''; el.style.background = l ? colOf(l) : '';
 }
 function stopPlay() {

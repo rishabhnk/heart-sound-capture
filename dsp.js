@@ -545,7 +545,8 @@
   // ---------- main analysis ----------
   function analyze(input, fs, opts) {
     opts = Object.assign({ denoise: false, contrast: true, labeler: 'dp', moved: [] }, opts);
-    const moved = opts.moved || [], hitMoved = (t0, t1) => moved.some(([a, b]) => t1 > a && t0 < b);
+    // moved: the phone moved (motion sensor); spoken: the app was speaking an instruction. Beats in either are left out.
+    const moved = opts.moved || [], spoken = opts.spoken || [], skip = moved.concat(spoken), hitMoved = (t0, t1) => skip.some(([a, b]) => t1 > a && t0 < b);
     const N = input.length, dur = N / fs;
     if (dur < 4) return { error: 'Recording is shorter than 4 seconds.' };
 
@@ -708,6 +709,9 @@
       if (opts.seg === true || !(sn > 0.04 && sr < 0.5 * sn)) { peaks.length = 0; peaks.push(...net); segUsed = true; }
     }
 
+    // the app's own voice isn't a heart sound
+    if (spoken.length) { const keep = peaks.filter(p => !spoken.some(([a, b]) => p.t >= a && p.t <= b)); peaks.length = 0; peaks.push(...keep); }
+
     // rhythm from consecutive S1s
     const s1 = peaks.filter(p => p.label === 'S1').map(p => p.t);
     let rr = [];
@@ -777,7 +781,7 @@
       rhythmReliable: grade === 'Good', orient, flipP, segUsed,
       ai: opts.mur === false ? null : murmurModel(d.x, fd, peaks, edge, hitMoved, bandsOnce()),
       af: opts.af === false ? null : afModel(peaks, hitMoved, (() => { const B = bandsOnce(); return B ? murBeats(B, fd, peaks) : null; })()),
-      moved, movedSec,
+      moved, movedSec, spoken,
       quality: { grade, periodicity, prominence, noiseRatio, lowFrac, clipFrac, rmsDb, coverage, sysSd, reasons }
     };
   }
