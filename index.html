@@ -142,6 +142,13 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #spec{height:150px;margin-top:6px}
 #avg{height:150px;margin-top:6px}#avgspec{height:130px;margin-top:6px}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.transport{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 12px}
+.transport #play{background:var(--acc);color:#fff;min-width:112px;font-weight:600}
+.transport select{min-height:44px}
+.ptime{font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.ptime b{display:inline-block;min-width:30px;text-align:center;border-radius:8px;padding:2px 6px;color:#fff;font-size:13px;visibility:hidden}
+.ptime b.on{visibility:visible}
+#det{cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
 .qrows{display:grid;gap:10px}
@@ -346,6 +353,14 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 
   <section class="card">
    <h3>Phonocardiogram (25–400 Hz)</h3>
+   <div class="transport">
+    <button id="play" type="button" aria-label="Play">▶ Play</button>
+    <select id="psrc" aria-label="What to listen to">
+     <option value="f">Filtered, amplified</option>
+     <option value="r">Original sound</option>
+    </select>
+    <span class="ptime" aria-live="off"><span id="ptime">0.0 s</span><b id="pnow"></b></span>
+   </div>
    <canvas id="ov" aria-label="Whole recording overview. Tap to move the detail window."></canvas>
    <canvas id="det" aria-label="Detail view of the filtered heart sound signal"></canvas>
    <canvas id="spec" aria-label="Spectrogram, 0 to 500 hertz"></canvas>
@@ -357,12 +372,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
     <span>Spectrogram 0–500 Hz. A murmur shows as energy between S1 and S2 that reaches above about 150 Hz.</span>
    </div>
    <div class="row" style="margin-top:16px">
-    <button id="play" type="button">Listen (filtered, amplified)</button>
-    <button id="playraw" type="button">Listen (original)</button>
     <button id="save" type="button">Save original recording (WAV)</button>
     <button id="copy" type="button">Copy summary</button>
    </div>
-   <p class="note">Use headphones. Phone speakers can't reproduce heart-sound frequencies. The saved file is the unprocessed recording, including the 3-second room check.</p>
+   <p class="note">Press Play to hear the recording while a line moves across the trace and the spectrogram, so you can match each sound to what you see. Tap the trace or the overview to jump to a moment. Use headphones: phone speakers can't reproduce heart-sound frequencies. The saved file is the unprocessed recording, including the 3-second room check.</p>
    <p id="msg2" class="msg" role="status"></p>
   </section>
 
@@ -681,6 +694,7 @@ function loadNow(x, fs, name, where, room, raw) {
   }
   const a = DSP.analyze(x, fs);
   if (a.error) { say(a.error); return false; }
+  stopPlay();
   cur = { x, fs, raw, name, micNote, roomInfo, loc: where, when: new Date(), a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
   cur.best = cur.segs.reduce((b, w) => !b || w.score > b.score ? w : b, null);
   if (cur.ens) cur.ensImg = specImage(cur.ens.spec);
@@ -730,7 +744,8 @@ function render() {
   $('pos').max = Math.max(0, Math.round((a.dur - win()) * 100));
   const from = cur.best ? cur.best.t0 : 0, first = a.peaks.find(p => p.label === 'S1' && p.t >= from);
   $('pos').value = Math.min(+$('pos').max, first ? Math.max(0, Math.round((first.t - 0.2) * 100)) : 0);
-  draw();
+  cur.ph = +$('pos').value / 100;
+  draw(); showTime();
 }
 
 const win = () => Math.min(3, cur.a.dur);
@@ -741,6 +756,10 @@ function gradeShare() {
 function draw() {
   if (!cur) return;
   drawOverview(); drawDetail(); drawSpec(); drawRR(); drawAvg(); drawRoom();
+}
+function playhead(g, x, h) {
+  g.save(); g.strokeStyle = css('--ink'); g.globalAlpha = .9; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); g.restore();
 }
 const colOf = l => l === 'S1' ? css('--acc') : l === 'S2' ? css('--s2') : '#8892aa';
 
@@ -758,6 +777,7 @@ function drawOverview() {
   const s = +$('pos').value / 100;
   g.fillStyle = 'rgba(224,17,95,.12)'; g.fillRect(s / a.dur * w, 0, win() / a.dur * w, h);
   g.strokeStyle = css('--acc'); g.strokeRect(s / a.dur * w + .5, .5, win() / a.dur * w - 1, h - 1);
+  if (cur.ph != null) playhead(g, cur.ph / a.dur * w, h);
 }
 
 function drawDetail() {
@@ -780,6 +800,7 @@ function drawDetail() {
     g.fillStyle = colOf(p.label); g.fillRect(X(p.t) - 1, top - 4, 2, 8);
     g.fillText(p.label === 'x' ? '+' : p.label, X(p.t) - 8, 14);
   }
+  if (cur.ph != null && cur.ph >= s && cur.ph <= s + W) playhead(g, X(cur.ph), h);
 }
 
 function specImage(sp) {
@@ -801,6 +822,7 @@ function drawSpec() {
   g.drawImage(cur.img, (s - off) * colRate, 0, W * colRate, sp.bins, 0, 0, w, h);
   g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '11px -apple-system, system-ui, sans-serif';
   for (const f of [100, 200, 300, 400]) { const y = h - f / (sp.bins * sp.binHz) * h; g.fillRect(0, y, 6, 1); g.fillText(f + ' Hz', 8, y + 4); }
+  if (cur.ph != null && cur.ph >= s && cur.ph <= s + W) { g.save(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo((cur.ph - s) / W * w, 0); g.lineTo((cur.ph - s) / W * w, h); g.stroke(); g.restore(); }
 }
 
 function drawAvg() {
@@ -873,12 +895,17 @@ function drawRR() {
   $('rrnote').textContent = rr.length + ' beat-to-beat (S1 to S1) intervals' + (a.gaps ? ', ' + a.gaps + ' long gap' + (a.gaps > 1 ? 's' : '') + ' left out as likely missed beats' : '') + '. Normal sinus arrhythmia with breathing can show up as mild variation.';
 }
 
-$('pos').addEventListener('input', () => { drawOverview(); drawDetail(); drawSpec(); });
+$('pos').addEventListener('input', () => { if (player) stopPlay(); if (cur) cur.ph = +$('pos').value / 100; drawViews(); showTime(); });
 $('ov').addEventListener('click', e => {
   if (!cur) return;
   const r = $('ov').getBoundingClientRect(), t = (e.clientX - r.left) / r.width * cur.a.dur;
   $('pos').value = Math.max(0, Math.min(+$('pos').max, Math.round((t - win() / 2) * 100)));
-  drawOverview(); drawDetail(); drawSpec();
+  seek(t);
+});
+$('det').addEventListener('click', e => {
+  if (!cur) return;
+  const r = $('det').getBoundingClientRect();
+  seek(+$('pos').value / 100 + (e.clientX - r.left) / r.width * win());
 });
 const ro = new ResizeObserver(() => draw()); ro.observe(document.body);
 
@@ -906,26 +933,75 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 { const h = location.hash.slice(1); if (['about', 'how', 'rec'].includes(h) && h !== 'about') showTab('t-' + h); }
 
 // ---------- playback, save, copy ----------
-function play(filtered, btn) {
-  if (player) { try { player.src.stop(); } catch (e) {} player.ctx.close(); const was = player.btn; player = null; resetBtns(); if (was === btn) return; }
-  const AC = window.AudioContext || window.webkitAudioContext;
-  let data, rate;
-  if (filtered) {
-    const x = cur.a.pcg, up = 4; rate = cur.a.fd * up; data = new Float32Array(x.length * up);
-    for (let i = 0; i < x.length - 1; i++) for (let k = 0; k < up; k++) data[i * up + k] = x[i] + (x[i + 1] - x[i]) * k / up;
-  } else { data = cur.x; rate = cur.fs; }
-  let m = 1e-9; for (const v of data) m = Math.max(m, Math.abs(v));
-  try {
-    const ctx = new AC(), buf = ctx.createBuffer(1, data.length, rate), ch = buf.getChannelData(0);
-    for (let i = 0; i < data.length; i++) ch[i] = data[i] / m * 0.9;
-    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
-    player = { ctx, src, btn }; btn.textContent = 'Stop';
-    src.onended = () => { if (player && player.src === src) { ctx.close(); player = null; resetBtns(); } };
-  } catch (e) { say('Playback is not available here.', $('msg2')); }
+function drawViews() { drawOverview(); drawDetail(); drawSpec(); }
+function nowLabel(t) {
+  // the heart sound under the playhead, if any (within 60 ms)
+  let best = null;
+  for (const p of cur.a.peaks) if (Math.abs(p.t - t) < 0.06 && (!best || Math.abs(p.t - t) < Math.abs(best.t - t))) best = p;
+  return best && (best.label === 'S1' || best.label === 'S2') ? best.label : null;
 }
-function resetBtns() { $('play').textContent = 'Listen (filtered, amplified)'; $('playraw').textContent = 'Listen (original)'; }
-$('play').addEventListener('click', e => cur && play(true, e.currentTarget));
-$('playraw').addEventListener('click', e => cur && play(false, e.currentTarget));
+function showTime() {
+  const t = cur && cur.ph != null ? cur.ph : 0, el = $('pnow'), l = cur && player ? nowLabel(t) : null;
+  $('ptime').textContent = t.toFixed(1) + ' s' + (cur ? ' of ' + cur.a.dur.toFixed(1) + ' s' : '');
+  el.textContent = l || ''; el.className = l ? 'on' : ''; el.style.background = l ? colOf(l) : '';
+}
+function stopPlay() {
+  if (!player) return;
+  const p = player; player = null;
+  try { p.src.onended = null; p.src.stop(); } catch (e) {}
+  p.ctx.close(); cancelAnimationFrame(p.raf);
+  $('play').textContent = '▶ Play'; $('play').setAttribute('aria-label', 'Play');
+  showTime();
+}
+function startPlay(from) {
+  stopPlay();
+  const AC = window.AudioContext || window.webkitAudioContext, filtered = $('psrc').value === 'f';
+  if (!cur.audio) cur.audio = {};
+  let clip = cur.audio[filtered ? 'f' : 'r'];
+  if (!clip) {
+    let data, rate;
+    if (filtered) {
+      const x = cur.a.pcg, up = 4; rate = cur.a.fd * up; data = new Float32Array(x.length * up);
+      for (let i = 0; i < x.length - 1; i++) for (let k = 0; k < up; k++) data[i * up + k] = x[i] + (x[i + 1] - x[i]) * k / up;
+    } else { data = cur.x; rate = cur.fs; }
+    let m = 1e-9; for (const v of data) m = Math.max(m, Math.abs(v));
+    clip = cur.audio[filtered ? 'f' : 'r'] = { data, rate, gain: 0.9 / m };
+  }
+  const dur = clip.data.length / clip.rate;
+  if (!(from >= 0) || from >= dur - 0.05) from = 0;
+  try {
+    const ctx = new AC(), buf = ctx.createBuffer(1, clip.data.length, clip.rate), ch = buf.getChannelData(0);
+    for (let i = 0; i < clip.data.length; i++) ch[i] = clip.data[i] * clip.gain;
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
+    const t0 = ctx.currentTime + 0.05; src.start(t0, from);
+    player = { ctx, src, t0, from, raf: 0 };
+    $('play').textContent = '❚❚ Pause'; $('play').setAttribute('aria-label', 'Pause');
+    src.onended = () => { if (player && player.src === src) { stopPlay(); cur.ph = 0; drawViews(); showTime(); } };
+    const tick = () => {
+      if (!player || player.src !== src) return;
+      // what the listener hears now: elapsed audio time minus the output delay (Bluetooth adds more)
+      const lat = (ctx.outputLatency || 0) + (ctx.baseLatency || 0);
+      const t = Math.min(cur.a.dur, Math.max(from, from + ctx.currentTime - t0 - lat));
+      cur.ph = t;
+      const W = win(), maxS = +$('pos').max / 100;
+      // keep the playhead about a third of the way into the detail window, so the trace scrolls past it
+      $('pos').value = Math.round(Math.max(0, Math.min(maxS, t - W / 3)) * 100);
+      drawViews(); showTime();
+      player.raf = requestAnimationFrame(tick);
+    };
+    player.raf = requestAnimationFrame(tick);
+  } catch (e) { player = null; say('Playback is not available here.', $('msg2')); }
+}
+function seek(t) {
+  cur.ph = Math.max(0, Math.min(cur.a.dur, t));
+  if (player) startPlay(cur.ph); else { drawViews(); showTime(); }
+}
+$('play').addEventListener('click', () => {
+  if (!cur) return;
+  if (player) { stopPlay(); return; }
+  startPlay(cur.ph != null ? cur.ph : +$('pos').value / 100);
+});
+$('psrc').addEventListener('change', () => { if (player && cur) startPlay(cur.ph); });
 
 function summary() {
   const a = cur.a, q = a.quality, m = a.murmur;
