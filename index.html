@@ -231,18 +231,19 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 
  <div class="sect">
   <h2>Why it might work.</h2>
-  <p class="sub">Research by others suggests that phones can capture heart sounds and spot AF. Heart Phone is testing whether one phone, held on the chest, can do both.</p>
-  <h3 class="minor">Recording heart sounds with a phone</h3>
-  <div class="grid g2">
-   <div class="card"><span class="big">80%</span><h3>Made a usable recording</h3><p>In a study of an iPhone heart-sound app with 1,148 users, about 80% made a good-quality recording, most within three tries. (Luo et al., 2022)</p></div>
-   <div class="card"><span class="big">86%</span><h3>In hospital</h3><p>A smartphone heart-sound app (FonoCheck) got good-quality recordings in 86% of hospital patients and 67% in the emergency department.</p></div>
+  <div class="grid">
+   <div class="card"><span class="big">80%</span><h3>Phones can record the heart</h3><p>Of 1,148 people using an iPhone app, 80% made a good heart-sound recording themselves. (Luo, 2022)</p></div>
+   <div class="card"><span class="big">93%</span><h3>AI can hear valve disease</h3><p>AI listening to stethoscope recordings caught 93% of moderate or worse aortic stenosis in 962 patients. (Chorba, 2021)</p></div>
+   <div class="card"><span class="big">94%</span><h3>Heart sounds can show AF</h3><p>AI found atrial fibrillation from heart sounds alone in 94% of people who had it. (Guo, 2025)</p></div>
   </div>
-  <h3 class="minor">Spotting atrial fibrillation</h3>
-  <div class="grid g2">
-   <div class="card"><span class="big">95%</span><h3>A phone on the chest</h3><p>In 300 hospital patients, a phone lying on the breastbone for 3 minutes correctly picked out 143 of 150 people in AF and 144 of 150 in normal rhythm. That phone used its motion sensors to feel the heartbeat; Heart Phone listens to it instead. (Jaakkola et al., Circulation 2018)</p></div>
-   <div class="card"><span class="big">94%</span><h3>From heart sounds</h3><p>An AI electronic stethoscope found AF from heart sounds alone in 94% of people with AF and correctly cleared 91% without it, in 496 recordings. (Guo et al., BMC Cardiovascular Disorders 2025)</p></div>
-   <div class="card"><span class="big">94%</span><h3>Phone camera apps</h3><p>Across 10 studies and 3,852 people, apps reading the pulse from a fingertip on the camera found 94% of AF and cleared 96% without it. (O’Sullivan et al., JAMA Network Open 2020)</p></div>
-   <div class="card"><span class="big">19–38%</span><h3>Why a flag needs an ECG</h3><p>When people over 65 without symptoms are screened, only 19% to 38% of positive results turn out to be AF (same review). That is why an AF flag here means "get an ECG", not "you have AF".</p></div>
+ </div>
+
+ <div class="sect">
+  <h2>How it works.</h2>
+  <div class="grid">
+   <div class="card"><span class="big">1</span><h3>Recording</h3><p>The phone first listens to the room for 3 seconds, then records your heart through its microphone pressed on bare skin. The phone's voice processing is switched off, because it would remove heart sounds.</p></div>
+   <div class="card"><span class="big">2</span><h3>Cleaning the sound</h3><p>The app keeps only heart-sound pitches, subtracts the room noise it measured and, where the phone allows two microphones, cancels noise the second one hears. Beats recorded while the phone moved are set aside.</p></div>
+   <div class="card"><span class="big">3</span><h3>The AI</h3><p>One model finds each S1 and S2. Separate checks then look for a systolic murmur and for an irregular, AF-like rhythm, after throwing out beats whose timing doesn't fit.</p></div>
   </div>
  </div>
  <p class="fine">Research prototype for testing whether phones can capture heart sounds. It does not diagnose anything and is not a medical device. If you have chest pain, shortness of breath or fainting, seek care. Everything runs in your browser and recordings stay on your device unless you save them.</p>
@@ -384,6 +385,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <span><i style="background:var(--s2)"></i>S2</span>
     <span><i style="background:rgba(255,159,10,.5);border-radius:2px"></i>Systole of a beat flagged for a murmur</span>
     <span><i style="background:rgba(142,142,147,.35);border-radius:2px"></i>Beat left out of the rhythm check (timing didn't fit)</span>
+    <span><i style="background:rgba(10,132,255,.4);border-radius:2px"></i>Phone moved (motion sensor): beats left out</span>
     <span><i style="background:#8892aa"></i>Other peak (? unlabelled, + extra sound in systole)</span>
     <span>Spectrogram 0–500 Hz. A murmur shows as energy between S1 and S2 that reaches above about 150 Hz.</span>
    </div>
@@ -493,8 +495,53 @@ function prep(c) {
 // ---------- live recording ----------
 function say(t, el) { (el || $('msg')).textContent = t; }
 
+// ---------- motion-sensor guard ----------
+// While recording, the phone's accelerometer and gyroscope show when the phone was moved or handled.
+// Beats in those moments are left out of the murmur and rhythm checks. The heartbeat itself moves a phone
+// lying on the chest only slightly, so the thresholds sit well above that.
+let motion = [], motionState = 'off';
+function onMotion(e) {
+  if (!recording) return;
+  const a = e.acceleration, g = e.accelerationIncludingGravity, r = e.rotationRate || {};
+  let ax = a && a.x !== null ? [a.x, a.y, a.z] : null;
+  motion.push({ t: (performance.now() - recStart) / 1000, a: ax, g: g && g.x !== null ? [g.x, g.y, g.z] : null,
+    r: Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0) });
+}
+function askMotion() {
+  // iOS asks for permission, and only from a tap, so this runs before anything else awaits
+  try {
+    if (!window.DeviceMotionEvent) return Promise.resolve('none');
+    if (typeof DeviceMotionEvent.requestPermission === 'function') return DeviceMotionEvent.requestPermission().catch(() => 'denied');
+    return Promise.resolve('granted');
+  } catch (e) { return Promise.resolve('none'); }
+}
+// moved stretches [t0, t1] in seconds, relative to `from` seconds after recording start
+function movedSpans(from, to) {
+  const S = motion.filter(m => m.t >= from - 0.5 && m.t <= to + 0.5);
+  if (S.length < 20) return null;
+  // linear acceleration: the sensor's own, or acceleration-with-gravity minus a 1 s running mean
+  const lin = S.map((m, i) => {
+    if (m.a) return Math.hypot(m.a[0], m.a[1], m.a[2]);
+    if (!m.g) return 0;
+    let n = 0, sx = 0, sy = 0, sz = 0;
+    for (let j = i; j >= 0 && S[i].t - S[j].t < 1; j--) if (S[j].g) { sx += S[j].g[0]; sy += S[j].g[1]; sz += S[j].g[2]; n++; }
+    return Math.hypot(m.g[0] - sx / n, m.g[1] - sy / n, m.g[2] - sz / n);
+  });
+  const B = 0.25, nb = Math.ceil((to - from) / B), aB = new Float32Array(nb), rB = new Float32Array(nb), cnt = new Float32Array(nb);
+  S.forEach((m, i) => { const k = Math.floor((m.t - from) / B); if (k >= 0 && k < nb) { aB[k] += lin[i] ** 2; rB[k] += m.r ** 2; cnt[k]++; } });
+  for (let k = 0; k < nb; k++) { aB[k] = cnt[k] ? Math.sqrt(aB[k] / cnt[k]) : 0; rB[k] = cnt[k] ? Math.sqrt(rB[k] / cnt[k]) : 0; }
+  const thA = Math.max(0.6, 3 * DSP.median(Array.from(aB))), thR = Math.max(15, 3 * DSP.median(Array.from(rB)));
+  const spans = [];
+  for (let k = 0; k < nb; k++) if (cnt[k] && (aB[k] > thA || rB[k] > thR)) {
+    const t0 = Math.max(0, k * B - 0.3), t1 = Math.min(to - from, (k + 1) * B + 0.3);
+    if (spans.length && t0 <= spans[spans.length - 1][1]) spans[spans.length - 1][1] = t1; else spans.push([t0, t1]);
+  }
+  return spans;
+}
+
 async function start() {
   say('');
+  const motionAsk = askMotion();
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) {
     say('This browser gives the page no microphone. Open the page from its own https link in Safari or Chrome, or analyze a recorded file below.');
@@ -529,6 +576,8 @@ async function start() {
     node.onaudioprocess = e => { const b = e.inputBuffer; push(b.numberOfChannels > 1 ? [new Float32Array(b.getChannelData(0)), new Float32Array(b.getChannelData(1))] : [new Float32Array(b.getChannelData(0))]); };
   }
   src.connect(node); node.connect(sink);
+  motion = []; motionState = await motionAsk;
+  if (motionState === 'granted') addEventListener('devicemotion', onMotion);
   recording = true; recStart = performance.now();
   $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
   $('lq').className = 'pill'; $('lq').textContent = 'listening'; $('lhr').textContent = '–';
@@ -613,6 +662,10 @@ function drawLive() {
     phase === 'place' ? 'Step 2: press the bottom edge onto your chest. Continuing in ' + Math.max(0, Math.ceil(5 - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".' :
     phase === 'settle' ? (placeMissed ? 'Recording now. Keep the phone on your chest…' : 'Got it. Hold still…') :
     t < h0 ? 'Step 3: hold still and breathe normally…' : t < h1 ? 'Breathe out fully and hold (' + Math.ceil(h1 - t) + ')' : 'Breathe normally. Keep the phone still.';
+  if (phase === 'heart' && motion.length > 10) {
+    const now = (performance.now() - recStart) / 1000, rec = motion.filter(m => m.t > now - 0.5);
+    if (rec.some(m => m.r > 25 || (m.a && Math.hypot(m.a[0], m.a[1], m.a[2]) > 1.2))) $('coach').textContent = 'The phone moved. Hold it still on your chest…';
+  }
   $('placed').hidden = phase !== 'place';
   $('tm').textContent = phase === 'heart' ? t.toFixed(1) + ' s / ' + D + ' s' : 'calibrating';
   const last = chunks[chunks.length - 1];
@@ -622,6 +675,7 @@ function drawLive() {
 
 function stop(silent) {
   const was = recording; recording = false;
+  removeEventListener('devicemotion', onMotion);
   clearInterval(liveTimer); cancelAnimationFrame(raf);
   try { node && node.disconnect(); } catch (e) {}
   if (stream) stream.getTracks().forEach(t => t.stop());
@@ -639,7 +693,9 @@ function stop(silent) {
   if (secs < 4) { say('Stopped after only ' + Math.max(0, secs).toFixed(1) + ' s on the chest, and at least 4 s is needed. Tap Record and let it run to the end. It stops by itself.'); $('coach').textContent = ''; return; }
   if (ph !== 'heart' || secs < +$('dur').value - 0.5) say('Stopped early. Analyzing the ' + secs.toFixed(0) + ' s recorded on the chest.');
   const heart = all.map(c => Float32Array.from(c.subarray(from))), room = all.map(c => Float32Array.from(c.subarray(Math.round(0.3 * recFs), roomEnd)));
-  load(heart.length > 1 ? heart : heart[0], recFs, 'Live recording', loc(), room.length > 1 ? room : room[0], { x: all[0], fs: recFs, note: 'full recording incl. 3 s room check' });
+  const mv = motionState === 'granted' ? movedSpans(from / recFs, all[0].length / recFs) : null;
+  load(heart.length > 1 ? heart : heart[0], recFs, 'Live recording', loc(), room.length > 1 ? room : room[0], { x: all[0], fs: recFs, note: 'full recording incl. 3 s room check' },
+    { moved: mv, motionState: mv ? 'used' : motionState === 'granted' ? 'nodata' : motionState });
 }
 
 $('rec').addEventListener('click', () => recording ? stop() : start());
@@ -689,21 +745,23 @@ $('exgo').addEventListener('click', () => {
 // ---------- analysis and results ----------
 const rank = a => ({ Good: 2, Fair: 1, Poor: 0 })[a.quality.grade] * 10 + a.quality.coverage;
 // yields to the browser first so "Analyzing…" shows, and reports any failure on screen
-async function load(x, fs, name, where, room, raw) {
+async function load(x, fs, name, where, room, raw, extra) {
+  extra = extra || {};
   const prev = $('msg').textContent;
   say((prev ? prev + ' ' : '') + 'Analyzing… this can take a few seconds on a phone.');
   $('coach').textContent = 'Analyzing…';
   await new Promise(r => setTimeout(r, 60));
   await window.segReady; await window.murReady; await window.afReady;
   try {
-    if (loadNow(x, fs, name, where, room, raw)) { say(prev); $('coach').textContent = 'Done. Results are below.'; }
+    if (loadNow(x, fs, name, where, room, raw, extra)) { say(prev); $('coach').textContent = 'Done. Results are below.'; }
     else $('coach').textContent = '';
   } catch (err) {
     $('coach').textContent = '';
     say('Analysis failed: ' + (err && err.message || err) + '. Please tell Claude this message.');
   }
 }
-function loadNow(x, fs, name, where, room, raw) {
+function loadNow(x, fs, name, where, room, raw, extra) {
+  extra = extra || {};
   raw = raw || { x: Array.isArray(x) ? x[0] : x, fs };
   // everything is analysed at ~8 kHz: heart sounds and the noise checks fit well below 4 kHz, and phones are ~5x faster
   if (fs > 12000) {
@@ -731,10 +789,10 @@ function loadNow(x, fs, name, where, room, raw) {
       before: before.error ? '–' : before.quality.grade, after: after.error ? '–' : after.quality.grade, ancUsed };
     if (useSub) x = sub.y;
   }
-  const a = DSP.analyze(x, fs);
+  const a = DSP.analyze(x, fs, { moved: extra.moved || [] });
   if (a.error) { say(a.error); return false; }
   stopPlay();
-  cur = { x, fs, raw, name, micNote, roomInfo, loc: where, when: new Date(), a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
+  cur = { x, fs, raw, name, micNote, roomInfo, motionState: extra.motionState || 'none', loc: where, when: new Date(), a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
   cur.best = cur.segs.reduce((b, w) => !b || w.score > b.score ? w : b, null);
   if (cur.ens) cur.ensImg = specImage(cur.ens.spec);
   cur.img = specImage(cur.spec);
@@ -747,7 +805,9 @@ function loadNow(x, fs, name, where, room, raw) {
 const fmt = (v, d) => v === null || v === undefined || !isFinite(v) ? '–' : v.toFixed(d);
 function render() {
   const a = cur.a, q = a.quality;
-  $('micnote').textContent = cur.loc === 'synthetic' ? 'Synthetic signal made by this page.' : cur.micNote || 'One microphone channel recorded. This browser or phone gave the page a single mic, so two-mic noise cancellation was not possible.';
+  const mot = { used: a.movedSec >= 0.5 ? ' Motion sensor: the phone moved for about ' + Math.round(a.movedSec) + ' s (shaded blue); heartbeats then were left out.' : ' Motion sensor: the phone stayed still.',
+    nodata: ' Motion sensor: allowed, but this phone sent no motion readings.', denied: ' Motion sensor: not allowed, so movement could not be checked.', none: '' }[cur.motionState] || '';
+  $('micnote').textContent = (cur.loc === 'synthetic' ? 'Synthetic signal made by this page.' : cur.micNote || 'One microphone channel recorded. This browser or phone gave the page a single mic, so two-mic noise cancellation was not possible.') + mot;
   $('rtitle').textContent = cur.name + (cur.loc && cur.loc !== 'synthetic' ? ' · ' + cur.loc : '') + ' · ' + a.dur.toFixed(1) + ' s';
   const rh = { regular: 'Regular', variable: 'Some variability', irregular: 'Irregular', unknown: 'Not enough beats' }[a.rhythm];
   const tiles = [
@@ -818,6 +878,7 @@ function renderAF(a) {
   $('afrows').innerHTML = af.p === null ? '' : '<div class="q"><span>AF pattern</span><div class="bar" style="position:relative"><b style="width:' + Math.max(2, af.p * 100) + '%;background:' + (af.flag ? 'var(--fair)' : 'var(--good)') + '"></b><i title="flag level" style="position:absolute;left:' + af.th * 100 + '%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></i></div><span>' + Math.round(af.p * 100) + ' / 100</span></div>';
   const left = af.total - af.kept;
   $('afnote').textContent = (af.p === null ? "Not enough cleanly timed heartbeats to judge the rhythm. " : af.n + ' beat-to-beat gaps used. ') +
+    (af.nMoved ? af.nMoved + ' heartbeats were left out because the phone moved. ' : '') +
     af.total + ' heartbeats had S1, S2 and the next S1; the artifact guard left out ' + left + (left === 1 ? ' whose timing didn\u2019t fit. ' : ' whose timing didn\u2019t fit. ') +
     (s.why && af.p !== null ? 'Shown, but not called, because the ' + s.why + '. ' : '') +
     (s.k === 'flag' ? 'An irregular rhythm like this should be checked with an ECG, sooner if you feel palpitations, faint or short of breath. ' : '') +
@@ -840,7 +901,7 @@ function renderAI(a) {
   $('airows').innerHTML = row('Systolic murmur', ai.pMur, ai.thMur) + row('Abnormal (research only)', ai.pAbn, ai.thAbn, true);
   const nf = ai.beats.filter(b => b.pm >= ai.thMur).length;
   $('ainote').textContent = ai.pMur === null ? 'Only ' + ai.n + ' clearly labelled heartbeats, so no score.' :
-    ai.n + ' heartbeats scored; ' + nf + ' of them on their own were above the flag level' + (nf ? ' (their systole is shaded on the trace above)' : '') + '. ' +
+    (ai.nMoved ? ai.nMoved + ' heartbeats left out because the phone moved. ' : '') + ai.n + ' heartbeats scored; ' + nf + ' of them on their own were above the flag level' + (nf ? ' (their systole is shaded on the trace above)' : '') + '. ' +
     (s.why ? "Shown, but not called, because the " + s.why + '. ' : '') + 'The black tick on each bar is the flag level.';
 }
 const win = () => Math.min(3, cur.a.dur);
@@ -860,6 +921,7 @@ const colOf = l => l === 'S1' ? css('--acc') : l === 'S2' ? css('--s2') : '#8892
 
 function drawOverview() {
   const a = cur.a, { g, w, h } = prep($('ov')), x = a.pcg, per = x.length / w;
+  g.fillStyle = 'rgba(10,132,255,.16)'; for (const [t0, t1] of a.moved || []) g.fillRect(t0 / a.dur * w, 0, (t1 - t0) / a.dur * w, h);
   let m = DSP.percentile(Array.from({ length: Math.min(x.length, 20000) }, (_, i) => Math.abs(x[Math.floor(i * x.length / Math.min(x.length, 20000))])), 0.999) || 1;
   g.strokeStyle = css('--trace'); g.beginPath();
   for (let px = 0; px < w; px++) {
@@ -889,6 +951,8 @@ function drawDetail() {
       if (hi > s && lo < s + W) g.fillRect(X(lo), top, X(hi) - X(lo), H);
     }
   }
+  g.fillStyle = 'rgba(10,132,255,.16)';
+  for (const [t0, t1] of a.moved || []) if (t1 > s && t0 < s + W) g.fillRect(X(Math.max(s, t0)), top, X(Math.min(s + W, t1)) - X(Math.max(s, t0)), H);
   if (a.af && a.af.dropped) {
     g.fillStyle = 'rgba(142,142,147,.22)';
     for (const b of a.af.dropped) if (b.t3 > s && b.t1 < s + W) g.fillRect(X(b.t1), top, X(b.t3) - X(b.t1), H);
@@ -1039,7 +1103,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 { const h = location.hash.slice(1); if (['about', 'how', 'rec'].includes(h) && h !== 'about') showTab('t-' + h); }
 
 // ---------- playback, save, copy ----------
-function drawViews() { drawOverview(); drawDetail(); drawSpec(); }
+function drawViews() { if (!cur) return; drawOverview(); drawDetail(); drawSpec(); }
 function nowLabel(t) {
   // the heart sound under the playhead, if any (within 60 ms)
   let best = null;
