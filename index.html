@@ -142,6 +142,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #avg{height:150px;margin-top:6px}#avgspec{height:130px;margin-top:6px}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 button.primary{background:var(--acc);color:#fff;font-weight:600}
+.aihead{font-size:20px;font-weight:600;margin:4px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .transport{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 12px}
 .transport #play{background:var(--acc);color:#fff;min-width:112px;font-weight:600}
 .transport select{min-height:44px}
@@ -379,6 +380,16 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <p id="msg2" class="msg" role="status"></p>
   </section>
 
+  <section class="card" id="aicard">
+   <h3>Murmur screen <span class="pill" style="background:var(--mute);vertical-align:3px;font-size:12px">experimental</span></h3>
+   <p id="aihead" class="aihead"></p>
+   <div class="qrows" id="airows"></div>
+   <p class="note" id="ainote"></p>
+   <p class="note">How it works: a second network looks at each heartbeat between the sounds the first network found (systole and diastole, from 31 to 750 Hz) and scores it. The recording's score is the average over beats. It says whether a murmur is likely, not whether it is systolic or diastolic: it judges systole partly by how quiet diastole is next to it, so it can't yet point to where in the beat the murmur is. Listen with the player above to place it.</p>
+   <p class="note"><b>How well it works so far.</b> The murmur score was learned from children recorded with a stethoscope (CirCor). On 242 children it never saw, it flagged 40 of the 53 with a murmur (75%) and correctly left 179 of the 189 without one unflagged (95%). On muffled, noisy phone-like copies of the same recordings it caught 70%. It has not yet been tested on adults or on real phone recordings, apart from one healthy adult phone recording, which it correctly did not flag.</p>
+   <p class="note"><b>Abnormal (research only)</b> was learned from PhysioNet 2016 recordings labelled normal or abnormal. It scored well on stethoscope recordings it never saw (84% of abnormal found, 81% of normal cleared), but it marks almost every phone recording and synthetic example as abnormal, including a healthy adult. So it is shown for research and never used for the result. A screening flag, not a diagnosis.</p>
+  </section>
+
   <section class="card">
    <h3>Average heartbeat</h3>
    <p class="note" id="avgnote"></p>
@@ -418,6 +429,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 <script src="dsp.js"></script>
 <script>
 // trained heart-sound segmentation network; the rule-based detector is used until (or unless) it loads
+window.murReady = fetch('murnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setMurModel(w); return !!w; }).catch(() => false);
 window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setSegModel(w); return !!w; }).catch(() => false);
 </script>
 <script>
@@ -655,7 +667,7 @@ async function load(x, fs, name, where, room, raw) {
   say((prev ? prev + ' ' : '') + 'Analyzing… this can take a few seconds on a phone.');
   $('coach').textContent = 'Analyzing…';
   await new Promise(r => setTimeout(r, 60));
-  await window.segReady;
+  await window.segReady; await window.murReady;
   try {
     if (loadNow(x, fs, name, where, room, raw)) { say(prev); $('coach').textContent = 'Done. Results are below.'; }
     else $('coach').textContent = '';
@@ -716,7 +728,8 @@ function render() {
     ['Heart rate', a.hr ? Math.round(a.hr) + ' <small style="font-size:16px">bpm</small>' : '–', 'autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ' bpm'],
     ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(a.rmssd) + ' ms' : ''],
     ['Best 6-second stretch', cur.best ? '<span class="pill ' + cur.best.grade + '" style="font-size:20px;padding:4px 14px">' + cur.best.grade + '</span>' : '–', cur.best ? cur.best.t0.toFixed(0) + '–' + cur.best.t1.toFixed(0) + ' s · ' + gradeShare() : 'recording too short to scan'],
-    ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1 to S2 about ' + Math.round(a.sys * 1000) + ' ms']
+    ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1 to S2 about ' + Math.round(a.sys * 1000) + ' ms'],
+    aiTile(a)
   ];
   $('tiles').innerHTML = tiles.map(t => '<div class="tile"><span>' + t[0] + '</span><b>' + t[1] + '</b><em>' + t[2] + '</em></div>').join('');
 
@@ -734,6 +747,7 @@ function render() {
   ].join('');
   $('reasons').innerHTML = q.reasons.map(r => '<li>' + r + '</li>').join('');
 
+  renderAI(a);
   renderRoom();
   const m = a.murmur;
   $('mrows').innerHTML = [
@@ -748,6 +762,33 @@ function render() {
   draw(); showTime();
 }
 
+function aiState(a) {
+  const ai = a.ai;
+  if (!ai) return { k: 'none', word: 'Not loaded', col: 'var(--mute)' };
+  if (ai.pMur === null) return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'fewer than 3 clearly labelled heartbeats' };
+  if (a.quality.grade === 'Poor') return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'recording quality is Poor' };
+  return ai.flagMur ? { k: 'flag', word: 'Murmur likely', col: 'var(--fair)' } : { k: 'ok', word: 'No murmur flagged', col: 'var(--good)' };
+}
+function aiTile(a) {
+  const s = aiState(a), ai = a.ai;
+  return ['Murmur screen', '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + s.col + '">' + s.word + '</span>',
+    ai && ai.pMur !== null ? 'score ' + Math.round(ai.pMur * 100) + ' (flag at ' + Math.round(ai.thMur * 100) + ') · experimental' : s.why || 'experimental'];
+}
+function renderAI(a) {
+  const ai = a.ai, s = aiState(a);
+  $('aicard').hidden = !ai;
+  if (!ai) return;
+  $('aihead').innerHTML = '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + s.col + '">' + s.word + '</span>';
+  const row = (label, p, th, neutral) => {
+    if (p === null) return '<div class="q"><span>' + label + '</span><div class="bar"></div><span>–</span></div>';
+    return '<div class="q"><span>' + label + '</span><div class="bar" style="position:relative"><b style="width:' + Math.max(2, p * 100) + '%;background:' + (neutral ? 'var(--mute)' : p >= th ? 'var(--fair)' : 'var(--good)') + '"></b><i title="flag level" style="position:absolute;left:' + th * 100 + '%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></i></div><span>' + Math.round(p * 100) + ' / 100</span></div>';
+  };
+  $('airows').innerHTML = row('Murmur score', ai.pMur, ai.thMur) + row('Abnormal (research only)', ai.pAbn, ai.thAbn, true);
+  const nf = ai.beats.filter(b => b.pm >= ai.thMur).length;
+  $('ainote').textContent = ai.pMur === null ? 'Only ' + ai.n + ' clearly labelled heartbeats, so no score.' :
+    ai.n + ' heartbeats scored; ' + nf + ' of them on their own were above the flag level. ' +
+    (s.why ? "Shown, but not called, because the " + s.why + '. ' : '') + 'The black tick on each bar is the flag level.';
+}
 const win = () => Math.min(3, cur.a.dur);
 function gradeShare() {
   const n = cur.segs.length, c = g => Math.round(cur.segs.filter(w => w.grade === g).length / n * 100);
@@ -1056,7 +1097,7 @@ async function sheetCanvas() {
     ['Heart rate', a.hr ? Math.round(a.hr) + ' bpm' : '–', a.rr.length + ' beat intervals'],
     ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '%' : ''],
     ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1→S2 ' + Math.round(a.sys * 1000) + ' ms'],
-    ['Between sounds*', 'Sys ' + pct(m.sys) + ' · Dia ' + pct(m.dia), 'exploratory, not validated']
+    (() => { const st = aiState(a); return ['Murmur screen*', st.word, a.ai && a.ai.pMur !== null ? 'score ' + Math.round(a.ai.pMur * 100) + ' / flag ' + Math.round(a.ai.thMur * 100) : (st.why || ''), st.k === 'flag' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })()
   ];
   const tw = (CW - 4 * 16) / 5;
   tiles.forEach((t, i) => {
@@ -1138,7 +1179,7 @@ async function sheetCanvas() {
   const notes = [
     'Sounds were labelled by ' + (a.segUsed ? 'a neural network trained on 2,114 children\u2019s stethoscope recordings (CirCor DigiScope).' : 'the rule-based detector (the neural network\u2019s timing was less consistent on this recording).'),
     'Signal issues: ' + (q.reasons.length ? q.reasons.join(' ') : 'none flagged.'),
-    '* Between sounds: the loudness in mid-systole (Sys) and mid-diastole (Dia) relative to the heart sounds. It can rise with a murmur or with noise. It is not a validated murmur test.'
+    '* Murmur screen: an experimental network scores each heartbeat between S1 and S2 and after S2. On 242 children it had never seen it flagged 75% of murmurs and left 95% of children without one unflagged; it has not been tested on adults or real phone recordings. Scores are 0-100; the flag level was set to catch about 85% of murmurs in the training patients. A screening flag, not a diagnosis.'
   ];
   g.font = F(400, 15);
   for (const n of notes) {
