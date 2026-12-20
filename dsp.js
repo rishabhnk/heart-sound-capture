@@ -189,7 +189,7 @@
   let MUR = null;
   function setMurModel(w) { MUR = w; }
   const MUR_N = 64, MUR_HOP = 16, MUR_CH = 12, MUR_REG = [6, 12, 6, 16], MUR_NB = 40;
-  function exactMedian(a) { const b = Float64Array.from(a).sort(), n = b.length; return n ? (n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2) : 0; }
+  function pctLinear(a, q) { const b = Float64Array.from(a).sort(), n = b.length; if (!n) return 0; const pos = q * (n - 1), i = Math.floor(pos), f = pos - i; return i + 1 < n ? b[i] + (b[i + 1] - b[i]) * f : b[i]; }
   function murBands(dx, fd, edge) {
     const y = filtfilt(butter4('hp', 25, fd), dx, fd), N = MUR_N, H = MUR_HOP;
     const nF = Math.floor((y.length - N) / H) + 1; if (nF < 1) return null;
@@ -207,7 +207,8 @@
     const dur = y.length / fd, keep = [];
     for (let i = 0; i < nF; i++) { const tc = (i * H + N / 2) / fd; if (tc >= edge && tc <= dur - edge) keep.push(i); }
     const use = keep.length ? keep : B.map((_, i) => i);
-    for (let c = 0; c < MUR_CH; c++) { const m = exactMedian(use.map(i => B[i][c])); for (const r of B) r[c] -= m; }
+    // log power above the recording's quiet floor (10th percentile) in each band
+    for (let c = 0; c < MUR_CH; c++) { const m = pctLinear(use.map(i => B[i][c]), 0.1); for (const r of B) r[c] -= m; }
     return B;
   }
   function murBeats(B, fd, peaks) {
@@ -234,14 +235,22 @@
     }
     return out;
   }
-  function murScore(G) {
+  function murPooled(G) {
     const W = MUR, h = conv(conv(G, W['c1.weight'], W['c1.bias'], 1, true), W['c2.weight'], W['c2.bias'], 2, true);
     const CH = h.length, f = [];
     let a = 0;
     for (const n of MUR_REG) { for (let c = 0; c < CH; c++) { let s = 0; for (let t = a; t < a + n; t++) s += h[c][t]; f.push(s / n); } a += n; }
-    const Wo = W['out.weight'], bo = W['out.bias'], logit = [bo[0], bo[1]], part = [0, 0, 0, 0];
-    for (let o = 0; o < 2; o++) for (let j = 0; j < f.length; j++) { const v = Wo[o][j] * f[j]; logit[o] += v; if (o === 0) part[Math.floor(j / CH)] += v; }
-    return { logit, part };
+    return f;
+  }
+  function murScore(G) {
+    // systolic score: the beat measured against its own diastole (each band's diastole average subtracted)
+    const d0 = MUR_NB - MUR_REG[3], R = G.map(row => { let m = 0; for (let t = d0; t < MUR_NB; t++) m += row[t]; m /= MUR_NB - d0; return row.map(v => v - m); });
+    const fr = murPooled(R), f = murPooled(G), CH = f.length / 4;
+    // systolic murmur score: S1 and systole parts only (first 2*CH features); abnormal: all parts
+    const W = MUR; let ls = W['sys.bias'][0], la = W['abn.bias'][0];
+    for (let j = 0; j < 2 * CH; j++) ls += W['sys.weight'][0][j] * fr[j];
+    for (let j = 0; j < f.length; j++) la += W['abn.weight'][0][j] * f[j];
+    return { logit: [ls, la] };
   }
   function murmurModel(dx, fd, peaks, edge) {
     if (!MUR) return null;
