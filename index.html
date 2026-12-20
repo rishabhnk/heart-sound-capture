@@ -368,6 +368,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <div class="legend">
     <span><i style="background:var(--acc)"></i>S1</span>
     <span><i style="background:var(--s2)"></i>S2</span>
+    <span><i style="background:rgba(255,159,10,.5);border-radius:2px"></i>Systole of a beat flagged for a murmur</span>
     <span><i style="background:#8892aa"></i>Other peak (? unlabelled, + extra sound in systole)</span>
     <span>Spectrogram 0–500 Hz. A murmur shows as energy between S1 and S2 that reaches above about 150 Hz.</span>
    </div>
@@ -385,8 +386,8 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <p id="aihead" class="aihead"></p>
    <div class="qrows" id="airows"></div>
    <p class="note" id="ainote"></p>
-   <p class="note">How it works: a second network looks at each heartbeat between the sounds the first network found (systole and diastole, from 31 to 750 Hz) and scores it. The recording's score is the average over beats. It says whether a murmur is likely, not whether it is systolic or diastolic: it judges systole partly by how quiet diastole is next to it, so it can't yet point to where in the beat the murmur is. Listen with the player above to place it.</p>
-   <p class="note"><b>How well it works so far.</b> The murmur score was learned from children recorded with a stethoscope (CirCor). On 242 children it never saw, it flagged 40 of the 53 with a murmur (75%) and correctly left 179 of the 189 without one unflagged (95%). On muffled, noisy phone-like copies of the same recordings it caught 70%. It has not yet been tested on adults or on real phone recordings, apart from one healthy adult phone recording, which it correctly did not flag.</p>
+   <p class="note">How it works: a second network looks at each heartbeat using the S1 and S2 the first network found. It compares systole with the quiet diastole of the same beat, across 12 pitch bands from 31 to 750 Hz, and scores each beat. The recording's score is the average over beats. Because it judges only systole (blanking systole removed the flag in 100 of 101 flagged test recordings), a flag means a <b>systolic</b> murmur. Diastolic murmurs are <b>not checked</b>: the training data had only 5 children with one. Flagged beats have their systole shaded on the trace above.</p>
+   <p class="note"><b>How well it works so far.</b> It was learned from children recorded with a stethoscope (CirCor). On 242 children it never saw, it flagged 41 of the 53 with a murmur (77%) and correctly left 175 of the 189 without one unflagged (93%). It caught 85% of holosystolic murmurs but only about half of early-systolic ones. On muffled, noisy phone-like copies it caught 74%. It has not been tested on adults or real phone recordings, apart from one healthy adult phone recording, which it correctly did not flag.</p>
    <p class="note"><b>Abnormal (research only)</b> was learned from PhysioNet 2016 recordings labelled normal or abnormal. It scored well on stethoscope recordings it never saw (84% of abnormal found, 81% of normal cleared), but it marks almost every phone recording and synthetic example as abnormal, including a healthy adult. So it is shown for research and never used for the result. A screening flag, not a diagnosis.</p>
   </section>
 
@@ -767,7 +768,7 @@ function aiState(a) {
   if (!ai) return { k: 'none', word: 'Not loaded', col: 'var(--mute)' };
   if (ai.pMur === null) return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'fewer than 3 clearly labelled heartbeats' };
   if (a.quality.grade === 'Poor') return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'recording quality is Poor' };
-  return ai.flagMur ? { k: 'flag', word: 'Murmur likely', col: 'var(--fair)' } : { k: 'ok', word: 'No murmur flagged', col: 'var(--good)' };
+  return ai.flagMur ? { k: 'flag', word: 'Systolic murmur likely', col: 'var(--fair)' } : { k: 'ok', word: 'No systolic murmur flagged', col: 'var(--good)' };
 }
 function aiTile(a) {
   const s = aiState(a), ai = a.ai;
@@ -783,10 +784,10 @@ function renderAI(a) {
     if (p === null) return '<div class="q"><span>' + label + '</span><div class="bar"></div><span>–</span></div>';
     return '<div class="q"><span>' + label + '</span><div class="bar" style="position:relative"><b style="width:' + Math.max(2, p * 100) + '%;background:' + (neutral ? 'var(--mute)' : p >= th ? 'var(--fair)' : 'var(--good)') + '"></b><i title="flag level" style="position:absolute;left:' + th * 100 + '%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></i></div><span>' + Math.round(p * 100) + ' / 100</span></div>';
   };
-  $('airows').innerHTML = row('Murmur score', ai.pMur, ai.thMur) + row('Abnormal (research only)', ai.pAbn, ai.thAbn, true);
+  $('airows').innerHTML = row('Systolic murmur', ai.pMur, ai.thMur) + row('Abnormal (research only)', ai.pAbn, ai.thAbn, true);
   const nf = ai.beats.filter(b => b.pm >= ai.thMur).length;
   $('ainote').textContent = ai.pMur === null ? 'Only ' + ai.n + ' clearly labelled heartbeats, so no score.' :
-    ai.n + ' heartbeats scored; ' + nf + ' of them on their own were above the flag level. ' +
+    ai.n + ' heartbeats scored; ' + nf + ' of them on their own were above the flag level' + (nf ? ' (their systole is shaded on the trace above)' : '') + '. ' +
     (s.why ? "Shown, but not called, because the " + s.why + '. ' : '') + 'The black tick on each bar is the flag level.';
 }
 const win = () => Math.min(3, cur.a.dur);
@@ -828,6 +829,13 @@ function drawDetail() {
   const X = t => (t - s) / W * w, top = 22, H = h - top - 20, mid = top + H / 2;
   g.font = '12px -apple-system, system-ui, sans-serif'; g.fillStyle = css('--mute'); g.strokeStyle = css('--line');
   for (let t = Math.ceil(s * 2) / 2; t <= s + W; t += 0.5) { g.beginPath(); g.moveTo(X(t), top); g.lineTo(X(t), top + H); g.stroke(); g.fillText(t.toFixed(1) + ' s', X(t) + 3, h - 5); }
+  if (a.ai && a.ai.beats && a.ai.pMur !== null) {
+    g.fillStyle = 'rgba(255,159,10,.2)';
+    for (const b of a.ai.beats) if (b.pm >= a.ai.thMur) {
+      const lo = b.t1 + 0.08, hi = b.t2 - 0.04;
+      if (hi > s && lo < s + W) g.fillRect(X(lo), top, X(hi) - X(lo), H);
+    }
+  }
   g.strokeStyle = css('--trace'); g.lineWidth = 1; g.beginPath();
   const per = (i1 - i0) / w;
   for (let px = 0; px < w; px++) {
@@ -1179,7 +1187,7 @@ async function sheetCanvas() {
   const notes = [
     'Sounds were labelled by ' + (a.segUsed ? 'a neural network trained on 2,114 children\u2019s stethoscope recordings (CirCor DigiScope).' : 'the rule-based detector (the neural network\u2019s timing was less consistent on this recording).'),
     'Signal issues: ' + (q.reasons.length ? q.reasons.join(' ') : 'none flagged.'),
-    '* Murmur screen: an experimental network scores each heartbeat between S1 and S2 and after S2. On 242 children it had never seen it flagged 75% of murmurs and left 95% of children without one unflagged; it has not been tested on adults or real phone recordings. Scores are 0-100; the flag level was set to catch about 85% of murmurs in the training patients. A screening flag, not a diagnosis.'
+    '* Murmur screen: an experimental network compares each beat\u2019s systole with its diastole. It checks systole only (diastolic murmurs are not checked). On 242 children it had never seen it flagged 77% of murmurs and left 93% of children without one unflagged; it has not been tested on adults or real phone recordings. Scores are 0-100; the flag level was set to catch about 85% of murmurs in the training patients. A screening flag, not a diagnosis.'
   ];
   g.font = F(400, 15);
   for (const n of notes) {
