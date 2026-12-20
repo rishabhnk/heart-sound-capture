@@ -49,6 +49,7 @@ nav{position:sticky;top:12px;z-index:10;display:flex;justify-content:center;marg
  .sect{scroll-margin-top:16px}
  body{padding-bottom:96px}}
 .panel[hidden]{display:none}
+.tile b .pill{display:inline-block;max-width:100%;white-space:normal;line-height:1.2}
 .sect{scroll-margin-top:84px}
 .tabs .recb{color:var(--acc);position:relative;margin-left:9px}
 .tabs .recb::before{content:"";position:absolute;left:-7px;top:25%;bottom:25%;width:1px;background:var(--rim);filter:brightness(.8)}
@@ -231,7 +232,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <div class="grid g2">
    <div class="card"><h3>Heart murmur</h3><p>Listens for a whooshing sound between the two heartbeat sounds. A murmur there can be a sign of a valve problem such as a narrowed aortic valve (aortic stenosis) or a leaky mitral valve (mitral regurgitation).</p></div>
    <div class="card"><h3>Irregular heartbeat (AF)</h3><p>Checks whether your heartbeat is irregular in the way atrial fibrillation (AF) is. AF often causes no symptoms but raises the risk of stroke, and treatment lowers that risk.</p></div>
-   <div class="card"><h3>Heart rate</h3><p>Your beats per minute, counted from the heart sounds themselves.</p></div>
+   <div class="card"><h3>Heart rate</h3><p>Your beats per minute, counted from the heart sounds themselves. A resting rate of 120 or more is flagged "Fast: get checked", because a fast heart can be AF that is harder to spot from heart sounds.</p></div>
    <div class="card"><h3>A results sheet for your doctor</h3><p>A one-page PDF showing your heartbeat, with each sound marked, and the results. You choose whether to share it. Nothing is uploaded.</p></div>
   </div>
   <h3 class="minor">Behind the scenes</h3>
@@ -823,7 +824,7 @@ function render() {
   const rh = { regular: 'Regular', variable: 'Some variability', irregular: 'Irregular', unknown: 'Not enough beats' }[a.rhythm];
   const tiles = [
     ['Signal quality', '<span class="pill ' + q.grade + '" style="font-size:20px;padding:4px 14px">' + q.grade + '</span>', q.reasons.length ? q.reasons.length + ' issue' + (q.reasons.length > 1 ? 's' : '') + ' below' : 'no issues flagged'],
-    ['Heart rate', a.hr ? Math.round(a.hr) + ' <small style="font-size:16px">bpm</small>' : '–', 'autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ' bpm'],
+    ['Heart rate', hrTileHtml(a), hrFast(a) ? FAST_HR + '+ at rest: get checked soon' : 'autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ' bpm'],
     ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(a.rmssd) + ' ms' : ''],
     ['Best 6-second stretch', cur.best ? '<span class="pill ' + cur.best.grade + '" style="font-size:20px;padding:4px 14px">' + cur.best.grade + '</span>' : '–', cur.best ? cur.best.t0.toFixed(0) + '–' + cur.best.t1.toFixed(0) + ' s · ' + gradeShare() : 'recording too short to scan'],
     ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1 to S2 about ' + Math.round(a.sys * 1000) + ' ms'],
@@ -868,6 +869,14 @@ function aiState(a) {
   if (ai.pMur === null) return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'fewer than 3 clearly labelled heartbeats' };
   if (a.quality.grade === 'Poor') return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'recording quality is Poor' };
   return ai.flagMur ? { k: 'flag', word: 'Systolic murmur likely', col: 'var(--fair)' } : { k: 'ok', word: 'No systolic murmur flagged', col: 'var(--good)' };
+}
+// fast resting heart rate: 120 bpm or more (chosen by the user, 2026-12-20). Not called on Poor recordings.
+const FAST_HR = 120;
+function hrFast(a) { return !!(a.hr && a.hr >= FAST_HR && a.quality.grade !== 'Poor'); }
+function hrTileHtml(a) {
+  if (!a.hr) return '–';
+  const n = Math.round(a.hr) + ' <small style="font-size:16px">bpm</small>';
+  return hrFast(a) ? n + ' <span class="pill" style="font-size:14px;padding:3px 10px;background:var(--fair);vertical-align:middle">Fast</span>' : n;
 }
 function afState(a) {
   const af = a.af;
@@ -1251,7 +1260,7 @@ function summary() {
     'Duration ' + a.dur.toFixed(1) + ' s, sample rate ' + Math.round(cur.fs) + ' Hz',
     'Signal quality: ' + q.grade + ' (periodicity ' + fmt(q.periodicity, 2) + ', prominence ' + fmt(q.prominence, 1) + 'x, HF noise ratio ' + fmt(q.noiseRatio, 2) + ', low-band share ' + fmt(q.lowFrac * 100, 0) + '%, level ' + fmt(q.rmsDb, 0) + ' dBFS, clipping ' + fmt(q.clipFrac * 100, 2) + '%)',
     q.reasons.length ? 'Issues: ' + q.reasons.join(' ') : 'Issues: none flagged',
-    'Heart rate: ' + (a.hr ? Math.round(a.hr) : '–') + ' bpm (autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ')',
+    'Heart rate: ' + (a.hr ? Math.round(a.hr) : '–') + ' bpm (autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ')' + (hrFast(a) ? ' - FAST (' + FAST_HR + ' bpm or more at rest): get checked' : ''),
     'Rhythm: ' + a.rhythm + (a.cv !== null ? ' (CV ' + (a.cv * 100).toFixed(1) + '%, RMSSD ' + Math.round(a.rmssd) + ' ms, ' + a.rr.length + ' intervals)' : ''),
     'AF screen (experimental): ' + afState(a).word + (a.af && a.af.p !== null ? ' (AI score ' + Math.round(a.af.p * 100) + ', flag at ' + Math.round(a.af.th * 100) + '; beat-to-beat variation ' + Math.round(a.af.rule * 100) + '%, flag at ' + Math.round(a.af.ruleTh * 100) + '%; ' + a.af.n + ' intervals; ' + (a.af.total - a.af.kept) + ' of ' + a.af.total + ' beats left out by the artifact guard)' : ''),
     'S1 ' + a.peaks.filter(p => p.label === 'S1').length + ', S2 ' + a.peaks.filter(p => p.label === 'S2').length + ', S1-S2 interval ~' + Math.round(a.sys * 1000) + ' ms',
@@ -1292,7 +1301,7 @@ async function sheetCanvas() {
   const pct = v => v === null ? '–' : Math.round(v * 100) + '%';
   const tiles = [
     ['Signal quality', q.grade, cur.best ? 'best 6 s: ' + cur.best.grade : '', GC[q.grade]],
-    ['Heart rate', a.hr ? Math.round(a.hr) + ' bpm' : '–', a.rr.length + ' beat intervals'],
+    ['Heart rate', a.hr ? Math.round(a.hr) + ' bpm' : '–', hrFast(a) ? 'Fast: get checked' : a.rr.length + ' beat intervals', hrFast(a) ? GC.Fair : undefined],
     ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '%' : ''],
     ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1→S2 ' + Math.round(a.sys * 1000) + ' ms'],
     (() => { const st = aiState(a); return ['Murmur screen*', st.k === 'flag' ? 'Murmur likely' : st.k === 'ok' ? 'Not flagged' : st.word, a.ai && a.ai.pMur !== null ? 'score ' + Math.round(a.ai.pMur * 100) + ' / flag ' + Math.round(a.ai.thMur * 100) : (st.why || ''), st.k === 'flag' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })(),
