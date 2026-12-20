@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Heart Phone</title>
-<meta name="claude:search" content="Heart Phone, a phonocardiogram feasibility tool: a purpose page (with how to place the phone on the chest) and a recorder that captures heart sounds through the phone microphone or opens an audio file. Results show the filtered waveform with S1 and S2 marked, a spectrogram, heart rate, rhythm regularity and a signal-quality grade. Clean white product-page style with red accents and frosted-glass controls, like a digital stethoscope app.">
+<meta name="claude:search" content="Heart Phone, a phonocardiogram feasibility tool in three pages: home (purpose), information (what it checks, how to place the phone, how it works) and a recorder that captures heart sounds through the phone microphone or opens an audio file. Results show the filtered waveform with S1 and S2 marked, a spectrogram, heart rate, rhythm regularity and a signal-quality grade. Clean white product-page style with red accents and frosted-glass controls, like a digital stethoscope app.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -31,29 +31,30 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetic
  radial-gradient(50vmax 35vmax at -10% 110%,light-dark(rgba(255,120,90,.10),rgba(160,20,50,.25)),transparent 70%)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left)) 0 max(20px,env(safe-area-inset-right))}
 
-/* liquid-glass tab bar */
-nav{position:sticky;top:12px;z-index:10;display:flex;justify-content:center;margin:12px 0 0;pointer-events:none}
-.tabs{pointer-events:auto;display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--glass);
+/* liquid-glass tab bar: three pages, plus a row of section links for the page you're on */
+nav{position:sticky;top:12px;z-index:10;display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0 0;pointer-events:none}
+.tabs,.subtabs{pointer-events:auto;display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--glass);
  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
  border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 light-dark(rgba(0,0,0,.04),rgba(255,255,255,.04)),0 10px 30px var(--shade)}
-.tabs button{border:0;background:transparent;color:var(--ink);font-family:inherit;font-weight:600;font-size:15px;line-height:1;min-height:44px;padding:0 20px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.tabs button,.subtabs button{border:0;background:transparent;color:var(--ink);font-family:inherit;font-weight:600;font-size:15px;line-height:1;min-height:44px;padding:0 20px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap}
 .tabs button svg{width:18px;height:18px}
-.tabs button[aria-current=true]{background:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16));color:var(--acc);box-shadow:0 1px 1px rgba(0,0,0,.06),0 4px 14px var(--shade),inset 0 1px 0 var(--rim)}
-@media(max-width:640px){
- nav{position:fixed;top:auto;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;margin:0}
- .tabs{max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
- .tabs::-webkit-scrollbar{display:none}
- .tabs button{flex:0 0 auto;font-size:13px;padding:0 12px;min-height:44px;white-space:nowrap}
- nav .tabs .recb{gap:5px;position:sticky;right:0;margin-left:6px;background:light-dark(rgba(255,255,255,.96),rgba(44,44,46,.96));box-shadow:-10px 0 12px -4px var(--shade)}
- nav .tabs .recb::before{display:none}
- .sect{scroll-margin-top:16px}
- body{padding-bottom:96px}}
+.tabs button[aria-current=true],.subtabs button[aria-current=true]{background:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16));color:var(--acc);box-shadow:0 1px 1px rgba(0,0,0,.06),0 4px 14px var(--shade),inset 0 1px 0 var(--rim)}
+.subtabs{padding:3px;gap:2px;max-width:calc(100vw - 48px);overflow-x:auto;scrollbar-width:none}
+.subtabs::-webkit-scrollbar{display:none}
+.subtabs button{font-size:13px;min-height:34px;padding:0 14px;flex:0 0 auto}
+.subtabs:empty{display:none}
 .panel[hidden]{display:none}
 .tile b .pill{display:inline-block;max-width:100%;white-space:normal;line-height:1.2}
-.sect{scroll-margin-top:84px}
-.tabs .recb{color:var(--acc);position:relative;margin-left:9px}
-.tabs .recb::before{content:"";position:absolute;left:-7px;top:25%;bottom:25%;width:1px;background:var(--rim);filter:brightness(.8)}
-@media(max-width:900px){.tabs button{padding:0 13px;font-size:14px}}
+.sect{scroll-margin-top:130px}
+@media(max-width:640px){
+ nav{position:fixed;top:auto;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;margin:0;padding:0 28px;flex-direction:column-reverse;gap:6px}
+ .tabs{width:min(100%,330px)}
+ .tabs button{flex:1 1 0;flex-direction:column;justify-content:center;gap:3px;font-size:11px;line-height:1.1;padding:6px 4px;min-height:52px}
+ .tabs button svg{width:20px;height:20px}
+ .subtabs{max-width:100%}
+ .subtabs button{font-size:12.5px;min-height:32px;padding:0 12px}
+ .sect{scroll-margin-top:16px}
+ body{padding-bottom:140px}}
 
 /* type and blocks */
 .hero{text-align:center;padding:clamp(40px,8vw,96px) 0 12px}
@@ -174,19 +175,19 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 </head>
 <body>
 <div class="glow" aria-hidden="true"></div>
-<nav aria-label="Sections"><div class="tabs" id="navbar">
- <button type="button" class="sec" data-sec="s-screen" id="t-about" aria-current="true">Home</button>
- <button type="button" class="sec" data-sec="s-checks">What it checks</button>
- <button type="button" class="sec" data-sec="s-why">Why it works</button>
- <button type="button" class="sec" data-sec="s-works">How it works</button>
- <button type="button" class="sec" data-sec="s-how" id="t-how">How to use</button>
- <button type="button" class="recb" id="t-rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record</button>
-</div></nav>
+<nav aria-label="Pages">
+ <div class="tabs" id="navbar">
+  <button type="button" data-page="home" id="t-about" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
+  <button type="button" data-page="info" id="t-how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Information</button>
+  <button type="button" data-page="rec" id="t-rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record</button>
+ </div>
+ <div class="subtabs" id="subbar" aria-label="Sections on this page"></div>
+</nav>
 
 <main class="wrap">
 <!-- ============ PURPOSE ============ -->
-<div id="p-about" class="panel">
- <div class="hero">
+<div id="p-about" class="panel" data-page="home">
+ <div class="hero" id="s-top">
   <p class="kicker">Research prototype</p>
   <h1>Heart Phone</h1>
   <svg class="art" viewBox="0 0 560 300" role="img" aria-label="A phone screen showing a heart-sound trace with S1 and S2 marked">
@@ -213,7 +214,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <text x="100" y="242" fill="#f5f5f7" font-family="-apple-system,system-ui,sans-serif" font-size="26" font-weight="700">63<tspan font-size="14" fill="#a1a1a6" font-weight="600"> bpm</tspan></text>
    <rect x="60" y="40" width="440" height="120" rx="38" fill="url(#gl)" opacity=".08"/>
   </svg>
-  <div class="cta"><button class="pri" type="button" data-go="t-how">How to use it</button><button type="button" data-go="t-rec">Start recording</button></div>
+  <div class="cta"><button class="pri" type="button" data-go="s-how">How to use it</button><button type="button" data-go="rec">Start recording</button></div>
  </div>
 
  <div class="sect" id="s-screen">
@@ -226,7 +227,22 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   </div>
  </div>
 
- <div class="sect" id="s-checks">
+ <div class="sect" id="s-why">
+  <h2>Why it might work.</h2>
+  <div class="grid">
+   <div class="card"><span class="big">80%</span><h3>Phones can record the heart</h3><p>Of 1,148 people using an iPhone app, 80% made a good heart-sound recording themselves. (Luo, 2022)</p></div>
+   <div class="card"><span class="big">93%</span><h3>AI can hear valve disease</h3><p>AI listening to stethoscope recordings caught 93% of moderate or worse aortic stenosis in 962 patients. (Chorba, 2021)</p></div>
+   <div class="card"><span class="big">94%</span><h3>Heart sounds can show AF</h3><p>AI found atrial fibrillation from heart sounds alone in 94% of people who had it. (Guo, 2025)</p></div>
+  </div>
+ </div>
+
+ <p class="fine">Research prototype for testing whether phones can capture heart sounds. It does not diagnose anything and is not a medical device. If you have chest pain, shortness of breath or fainting, seek care. Everything runs in your browser and recordings stay on your device unless you save them.</p>
+</div>
+
+<!-- ============ INFORMATION ============ -->
+<div id="p-info" class="panel" data-page="info" hidden>
+ <div class="rechead"><h1>Information</h1></div>
+ <div class="sect" id="s-checks" style="padding-top:0">
   <h2>What it checks.</h2>
   <p class="sub">After each recording you see a few simple results, most important first. They are early, experimental checks, so treat them as a reason to see your doctor, not as a diagnosis.</p>
   <div class="grid g2">
@@ -241,24 +257,6 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <div class="card"><h3>Room noise check</h3><p>The phone first listens to the room for 3 seconds, before it touches your chest, so background noise can be measured and removed.</p></div>
   </div>
  </div>
-
- <div class="sect" id="s-why">
-  <h2>Why it might work.</h2>
-  <div class="grid">
-   <div class="card"><span class="big">80%</span><h3>Phones can record the heart</h3><p>Of 1,148 people using an iPhone app, 80% made a good heart-sound recording themselves. (Luo, 2022)</p></div>
-   <div class="card"><span class="big">93%</span><h3>AI can hear valve disease</h3><p>AI listening to stethoscope recordings caught 93% of moderate or worse aortic stenosis in 962 patients. (Chorba, 2021)</p></div>
-   <div class="card"><span class="big">94%</span><h3>Heart sounds can show AF</h3><p>AI found atrial fibrillation from heart sounds alone in 94% of people who had it. (Guo, 2025)</p></div>
-  </div>
- </div>
-
- <div class="sect" id="s-works">
-  <h2>How it works.</h2>
-  <div class="grid">
-   <div class="card"><span class="big">1</span><h3>Recording</h3><p>The phone first listens to the room for 3 seconds, then records your heart through its microphone pressed on bare skin. The phone's voice processing is switched off, because it would remove heart sounds.</p></div>
-   <div class="card"><span class="big">2</span><h3>Cleaning the sound</h3><p>The app keeps only heart-sound pitches, subtracts the room noise it measured and, where the phone allows two microphones, cancels noise the second one hears. Beats recorded while the phone moved are set aside.</p></div>
-   <div class="card"><span class="big">3</span><h3>The AI</h3><p>One model finds each S1 and S2. Separate checks then look for a systolic murmur and for an irregular, AF-like rhythm, giving less weight to beats that look like noise.</p></div>
-  </div>
- </div>
  <div class="sect" id="s-how">
   <h2>How to use it.</h2>
   <p class="sub">Three steps, about half a minute. The app talks you through them while it records.</p>
@@ -267,8 +265,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <div class="card"><span class="n">2</span><h3>Room check</h3><p>Tap Record and hold the phone in the air, away from your body, for 3 seconds while it measures the room.</p></div>
    <div class="card"><span class="n">3</span><h3>On the chest</h3><p>Press the bottom edge of the phone onto bare skin and tap "It's on my chest". Hold still until it stops by itself.</p></div>
   </div>
- </div>
- <div class="how">
+  <div class="how">
   <div class="card">
    <h3 style="font-size:22px;margin-bottom:14px">Where to place it</h3>
    <div class="chest">
@@ -299,7 +296,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <li><b>Try again if it's Poor.</b> In a large iPhone study, most people's first good recording came within three tries.</li>
     <li><b>On iPhone without this page,</b> record in Voice Memos with "Enhance Recording" off, then open the file in the Record tab.</li>
    </ol>
-   <div class="cta" style="justify-content:flex-start"><button class="pri" type="button" data-go="t-rec">Go to Record</button></div>
+   <div class="cta" style="justify-content:flex-start"><button class="pri" type="button" data-go="rec">Go to Record</button></div>
   </div>
  </div>
  <div class="card" style="margin-top:16px">
@@ -310,11 +307,20 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <div><b>Android (Chrome)</b><p>Tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</p></div>
   </div>
  </div>
+ </div>
+ <div class="sect" id="s-works">
+  <h2>How it works.</h2>
+  <div class="grid">
+   <div class="card"><span class="big">1</span><h3>Recording</h3><p>The phone first listens to the room for 3 seconds, then records your heart through its microphone pressed on bare skin. The phone's voice processing is switched off, because it would remove heart sounds.</p></div>
+   <div class="card"><span class="big">2</span><h3>Cleaning the sound</h3><p>The app keeps only heart-sound pitches, subtracts the room noise it measured and, where the phone allows two microphones, cancels noise the second one hears. Beats recorded while the phone moved are set aside.</p></div>
+   <div class="card"><span class="big">3</span><h3>The AI</h3><p>One model finds each S1 and S2. Separate checks then look for a systolic murmur and for an irregular, AF-like rhythm, giving less weight to beats that look like noise.</p></div>
+  </div>
+ </div>
  <p class="fine">Research prototype for testing whether phones can capture heart sounds. It does not diagnose anything and is not a medical device. If you have chest pain, shortness of breath or fainting, seek care. Everything runs in your browser and recordings stay on your device unless you save them.</p>
 </div>
 
 <!-- ============ RECORD ============ -->
-<div id="p-rec" class="panel" hidden>
+<div id="p-rec" class="panel" data-page="rec" hidden>
  <div class="rechead"><h1>Record</h1></div>
  <div class="rec">
  <section class="card">
@@ -1108,46 +1114,55 @@ $('det').addEventListener('click', e => {
 });
 const ro = new ResizeObserver(() => draw()); ro.observe(document.body);
 
-// ---------- navigation: section links (Purpose page) and Record ----------
-const navBtns = [...document.querySelectorAll('#navbar button')];
-function mark(btn) {
-  for (const b of navBtns) b.setAttribute('aria-current', b === btn ? 'true' : 'false');
-  if (btn && btn.scrollIntoView && matchMedia('(max-width:640px)').matches) btn.scrollIntoView({ block: 'nearest', inline: 'center' });
+// ---------- navigation: three pages, and section links for the page you're on ----------
+const PAGES = {
+  home: { panel: 'p-about', secs: [['s-top', 'Purpose'], ['s-why', 'Why it might work']] },
+  info: { panel: 'p-info', secs: [['s-checks', 'What it checks'], ['s-how', 'How to use'], ['s-works', 'How it works']] },
+  rec: { panel: 'p-rec', secs: [] }
+};
+const pageBtns = [...document.querySelectorAll('#navbar button')];
+let page = 'home', jumpUntil = 0;
+const secOf = {}; for (const [pg, P] of Object.entries(PAGES)) for (const [id] of P.secs) secOf[id] = pg;
+function markSub(id) {
+  for (const b of $('subbar').children) {
+    const on = b.dataset.sec === id; b.setAttribute('aria-current', on ? 'true' : 'false');
+    if (on && matchMedia('(max-width:640px)').matches) b.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
 }
-function showPanel(name) {
-  $('p-about').hidden = name !== 'about'; $('p-rec').hidden = name !== 'rec';
-  if (name === 'rec') { mark($('t-rec')); history.replaceState(null, '', '#rec'); window.scrollTo(0, 0); }
+function showPage(pg, keepScroll) {
+  page = pg;
+  for (const [k, P] of Object.entries(PAGES)) $(P.panel).hidden = k !== pg;
+  for (const b of pageBtns) b.setAttribute('aria-current', b.dataset.page === pg ? 'true' : 'false');
+  $('subbar').innerHTML = PAGES[pg].secs.map(([id, t]) => '<button type="button" data-sec="' + id + '">' + t + '</button>').join('');
+  for (const b of $('subbar').children) b.addEventListener('click', () => goSection(b.dataset.sec));
+  markSub(PAGES[pg].secs[0] && PAGES[pg].secs[0][0]);
+  if (!keepScroll) { window.scrollTo(0, 0); history.replaceState(null, '', '#' + pg); }
   requestAnimationFrame(() => draw());
 }
 function goSection(id, smooth = true) {
-  const wasRec = !$('p-rec').hidden;
-  if (wasRec) showPanel('about');
-  const el = $(id), btn = navBtns.find(b => b.dataset.sec === id);
-  mark(btn); history.replaceState(null, '', '#' + id.slice(2));
-  const behavior = smooth && !wasRec ? 'smooth' : 'auto';         // straight there when coming from Record
-  if (id === 's-screen') window.scrollTo({ top: 0, behavior }); else el.scrollIntoView({ behavior, block: 'start' });
+  const pg = secOf[id], switching = pg !== page;
+  if (switching) showPage(pg, true);
+  markSub(id); history.replaceState(null, '', '#' + id.slice(2)); jumpUntil = Date.now() + 1500;   // keep the tapped tab lit while scrolling
+  const behavior = smooth && !switching ? 'smooth' : 'auto';          // straight there when changing page
+  if (id === PAGES[pg].secs[0][0]) window.scrollTo({ top: 0, behavior }); else $(id).scrollIntoView({ behavior, block: 'start' });
 }
-// kept for older calls: showTab('t-rec') / ('t-how') / ('t-about')
-function showTab(id) { if (id === 't-rec') showPanel('rec'); else goSection(id === 't-how' ? 's-how' : 's-screen'); }
-navBtns.forEach(b => b.addEventListener('click', () => b.dataset.sec ? goSection(b.dataset.sec) : showPanel('rec')));
-document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.go)));
+// older calls: showTab('t-rec' / 't-how' / 't-about')
+function showTab(id) { showPage(id === 't-rec' ? 'rec' : id === 't-how' ? 'info' : 'home'); }
+pageBtns.forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => b.dataset.go === 'rec' ? showPage('rec') : goSection(b.dataset.go)));
 // highlight the section being read
-{
-  const secs = navBtns.filter(b => b.dataset.sec).map(b => $(b.dataset.sec));
-  const spy = () => {
-    if (!$('p-about').hidden) {
-      const y = innerHeight * 0.35; let cur = secs[0];
-      for (const el of secs) if (el.getBoundingClientRect().top <= y) cur = el;
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = secs[secs.length - 1];
-      const btn = navBtns.find(b => b.dataset.sec === cur.id);
-      if (btn && btn.getAttribute('aria-current') !== 'true') mark(btn);
-    }
-  };
-  addEventListener('scroll', spy, { passive: true });
-}
+addEventListener('scrollend', () => { jumpUntil = 0; });
+addEventListener('scroll', () => {
+  const secs = PAGES[page].secs; if (!secs.length || Date.now() < jumpUntil) return;
+  const y = innerHeight * 0.35; let cur = secs[0][0];
+  for (const [id] of secs) if ($(id).getBoundingClientRect().top <= y) cur = id;
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = secs[secs.length - 1][0];
+  const b = [...$('subbar').children].find(x => x.dataset.sec === cur);
+  if (b && b.getAttribute('aria-current') !== 'true') markSub(cur);
+}, { passive: true });
 { const h = location.hash.slice(1);
-  if (h === 'rec') showPanel('rec');
-  else if (h === 'how' || h === 'checks' || h === 'why' || h === 'works') goSection('s-' + h, false); }
+  if (PAGES[h]) showPage(h); else if (h === 'about' || h === 'screen') showPage('home');
+  else if (secOf['s-' + h]) goSection('s-' + h, false); else showPage('home', true); }
 
 // ---------- playback, save, copy ----------
 function drawViews() { if (!cur) return; drawOverview(); drawDetail(); drawSpec(); }
