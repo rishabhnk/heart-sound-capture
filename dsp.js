@@ -185,6 +185,78 @@
   // A small temporal convolutional network labels each 20 ms frame as S1, systole, S2 or diastole from
   // five log-envelopes (25-400 Hz and four sub-bands). A Viterbi pass enforces the S1-sys-S2-dia cycle.
   let SEG = null;
+  // ---------- murmur / abnormal-heart model (mirrors ml/beats.py) ----------
+  let MUR = null;
+  function setMurModel(w) { MUR = w; }
+  const MUR_N = 64, MUR_HOP = 16, MUR_CH = 12, MUR_REG = [6, 12, 6, 16], MUR_NB = 40;
+  function exactMedian(a) { const b = Float64Array.from(a).sort(), n = b.length; return n ? (n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2) : 0; }
+  function murBands(dx, fd, edge) {
+    const y = filtfilt(butter4('hp', 25, fd), dx, fd), N = MUR_N, H = MUR_HOP;
+    const nF = Math.floor((y.length - N) / H) + 1; if (nF < 1) return null;
+    const w = new Float64Array(N), cs = [], sn = [];
+    for (let j = 0; j < N; j++) w[j] = 0.5 - 0.5 * Math.cos(2 * Math.PI * j / N);
+    for (let k = 0; k <= 2 * MUR_CH; k++) { cs.push(new Float64Array(N)); sn.push(new Float64Array(N)); for (let j = 0; j < N; j++) { cs[k][j] = Math.cos(2 * Math.PI * k * j / N); sn[k][j] = Math.sin(2 * Math.PI * k * j / N); } }
+    const B = [], seg = new Float64Array(N), P = new Float64Array(2 * MUR_CH + 1);
+    for (let i = 0; i < nF; i++) {
+      for (let j = 0; j < N; j++) seg[j] = y[i * H + j] * w[j];
+      for (let k = 1; k <= 2 * MUR_CH; k++) { let re = 0, im = 0; const c = cs[k], s2 = sn[k]; for (let j = 0; j < N; j++) { re += seg[j] * c[j]; im -= seg[j] * s2[j]; } P[k] = re * re + im * im; }
+      const row = new Float64Array(MUR_CH);
+      for (let c = 0; c < MUR_CH; c++) row[c] = Math.log10((P[2 * c + 1] + P[2 * c + 2]) / 2 + 1e-10);
+      B.push(row);
+    }
+    const dur = y.length / fd, keep = [];
+    for (let i = 0; i < nF; i++) { const tc = (i * H + N / 2) / fd; if (tc >= edge && tc <= dur - edge) keep.push(i); }
+    const use = keep.length ? keep : B.map((_, i) => i);
+    for (let c = 0; c < MUR_CH; c++) { const m = exactMedian(use.map(i => B[i][c])); for (const r of B) r[c] -= m; }
+    return B;
+  }
+  function murBeats(B, fd, peaks) {
+    const ps = peaks.filter(p => p.label === 'S1' || p.label === 'S2').slice().sort((a, b) => a.t - b.t), out = [], nF = B.length, N = MUR_N, H = MUR_HOP;
+    const jr = x => Math.floor(x + 0.5), cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    for (let i = 0; i + 2 < ps.length; i++) {
+      const [p1, p2, p3] = [ps[i], ps[i + 1], ps[i + 2]];
+      if (p1.label !== 'S1' || p2.label !== 'S2' || p3.label !== 'S1') continue;
+      const t1 = p1.t, t2 = p2.t, t3 = p3.t, sy = t2 - t1, dy = t3 - t2;
+      if (!(sy >= 0.16 && sy <= 0.6 && dy >= 0.12 && dy <= 1.6)) continue;
+      const bounds = [[t1 - 0.04, t1 + 0.08], [t1 + 0.08, t2 - 0.04], [t2 - 0.04, t2 + 0.08], [t2 + 0.08, t3 - 0.04]];
+      const G = []; for (let c = 0; c < MUR_CH; c++) G.push(new Float32Array(MUR_NB));
+      let col = 0;
+      bounds.forEach(([s, e], r) => {
+        const n = MUR_REG[r];
+        for (let j = 0; j < n; j++, col++) {
+          const lo = s + (e - s) * j / n, hi = s + (e - s) * (j + 1) / n;
+          const i0 = cl(Math.ceil((lo * fd - N / 2) / H), 0, nF - 1), i1 = cl(Math.ceil((hi * fd - N / 2) / H), 0, nF);
+          if (i1 <= i0) { const k = cl(jr(((lo + hi) / 2 * fd - N / 2) / H), 0, nF - 1); for (let c = 0; c < MUR_CH; c++) G[c][col] = B[k][c]; }
+          else for (let c = 0; c < MUR_CH; c++) { let sm = 0; for (let k = i0; k < i1; k++) sm += B[k][c]; G[c][col] = sm / (i1 - i0); }
+        }
+      });
+      out.push({ G, t1, t2, t3 });
+    }
+    return out;
+  }
+  function murScore(G) {
+    const W = MUR, h = conv(conv(G, W['c1.weight'], W['c1.bias'], 1, true), W['c2.weight'], W['c2.bias'], 2, true);
+    const CH = h.length, f = [];
+    let a = 0;
+    for (const n of MUR_REG) { for (let c = 0; c < CH; c++) { let s = 0; for (let t = a; t < a + n; t++) s += h[c][t]; f.push(s / n); } a += n; }
+    const Wo = W['out.weight'], bo = W['out.bias'], logit = [bo[0], bo[1]], part = [0, 0, 0, 0];
+    for (let o = 0; o < 2; o++) for (let j = 0; j < f.length; j++) { const v = Wo[o][j] * f[j]; logit[o] += v; if (o === 0) part[Math.floor(j / CH)] += v; }
+    return { logit, part };
+  }
+  function murmurModel(dx, fd, peaks, edge) {
+    if (!MUR) return null;
+    const B = murBands(dx, fd, edge); if (!B) return null;
+    const beats = murBeats(B, fd, peaks), meta = MUR._meta || {}, th = meta.thresholds || { murmur: 0.5, abnormal: 0.5 };
+    if (beats.length < (meta.minBeats || 3)) return { n: beats.length, pMur: null, pAbn: null, beats: [] };
+    let lm = 0, la = 0;
+    const sig = z => 1 / (1 + Math.exp(-z)), out = [];
+    for (const b of beats) {
+      const r = murScore(b.G); lm += r.logit[0]; la += r.logit[1];
+      out.push({ t1: b.t1, t2: b.t2, t3: b.t3, pm: sig(r.logit[0]), pa: sig(r.logit[1]) });
+    }
+    const pMur = sig(lm / beats.length), pAbn = sig(la / beats.length);
+    return { n: beats.length, pMur, pAbn, thMur: th.murmur, thAbn: th.abnormal, flagMur: pMur >= th.murmur, flagAbn: pAbn >= th.abnormal, beats: out };
+  }
   function setSegModel(w) { SEG = w; }
   const SEG_RATE = 50, SEG_BANDS = [[25, 45], [45, 80], [80, 150], [150, 400]], SEG_DIL = [1, 2, 4, 8, 16, 32];
   function segFeatures(pcg, fd) {
@@ -479,6 +551,7 @@
       hr, hrAuto, hrBeats, rr, cv, rmssd, rhythm, gaps,
       murmur: { sys: sysR.length ? median(sysR) : null, dia: diaR.length ? median(diaR) : null, nSys: sysR.length, nDia: diaR.length },
       rhythmReliable: grade === 'Good', orient, flipP, segUsed,
+      ai: opts.mur === false ? null : murmurModel(d.x, fd, peaks, edge),
       quality: { grade, periodicity, prominence, noiseRatio, lowFrac, clipFrac, rmsDb, coverage, sysSd, reasons }
     };
   }
@@ -774,6 +847,6 @@
     return buf;
   }
 
-  const DSP = { setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
