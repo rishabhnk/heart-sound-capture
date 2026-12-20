@@ -150,6 +150,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .ptime b{display:inline-block;min-width:30px;text-align:center;border-radius:8px;padding:2px 6px;color:#fff;font-size:13px;visibility:hidden}
 .ptime b.on{visibility:visible}
 #det{cursor:pointer}
+.minor{font-size:19px;font-weight:600;margin:34px 0 12px;color:var(--ink);text-align:center}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
 .qrows{display:grid;gap:10px}
@@ -204,30 +205,44 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 
  <div class="sect">
   <h2>Screening that starts at home.</h2>
-  <p class="sub">Valve disease such as aortic stenosis and mitral regurgitation often goes unheard until symptoms appear. A stethoscope finds many cases, but only if someone listens.</p>
+  <p class="sub">Heart valve disease and atrial fibrillation are common, and both can go unnoticed for years. A doctor can often hear them with a stethoscope, but only if someone listens. Heart Phone lets you record your heart sounds with your own phone and share them with your doctor.</p>
   <div class="grid">
-   <div class="card"><span class="big">0</span><h3>Extra hardware</h3><p>Just the phone you already own, pressed against bare skin. Accessibility is the point.</p></div>
-   <div class="card"><span class="big">20 s</span><h3>Per recording</h3><p>A short, guided recording: a room check, then the phone on the chest while you hold still.</p></div>
-   <div class="card"><span class="big">4</span><h3>Listening sites</h3><p>Aortic, pulmonic, tricuspid and mitral, the same places a clinician puts a stethoscope.</p></div>
+   <div class="card"><span class="big">0</span><h3>Extra equipment</h3><p>Just the phone you already own, held against bare skin on your chest.</p></div>
+   <div class="card"><span class="big">30 s</span><h3>Per recording</h3><p>A short, guided recording. Sit still in a quiet room and breathe normally.</p></div>
+   <div class="card"><span class="big">4</span><h3>Listening spots</h3><p>The same four places on the chest where a doctor puts a stethoscope.</p></div>
   </div>
  </div>
 
  <div class="sect">
-  <h2>What it measures today.</h2>
-  <p class="sub">This first version answers one question: is the recording good enough to analyze? Valve screening comes later.</p>
+  <h2>What it checks.</h2>
+  <p class="sub">After each recording you see a few simple results, most important first. They are early, experimental checks, so treat them as a reason to see your doctor, not as a diagnosis.</p>
   <div class="grid g2">
-   <div class="card"><h3>Signal quality</h3><p>A Good, Fair or Poor grade, based on how clearly the first and second heart sounds (S1 and S2) stand out from noise.</p></div>
-   <div class="card"><h3>Heart rate and rhythm</h3><p>Beats per minute and how much the beat-to-beat timing varies.</p></div>
-   <div class="card"><h3>A waveform to review</h3><p>A filtered phonocardiogram, a spectrogram and an averaged heartbeat that a clinician can look at, plus the original audio file.</p></div>
-   <div class="card"><h3>Room noise check</h3><p>Three seconds of the room before the phone touches the chest, so background noise can be measured and removed.</p></div>
+   <div class="card"><h3>Heart murmur</h3><p>Listens for a whooshing sound between the two heartbeat sounds. A murmur there can be a sign of a valve problem such as a narrowed aortic valve (aortic stenosis) or a leaky mitral valve (mitral regurgitation).</p></div>
+   <div class="card"><h3>Irregular heartbeat (AF)</h3><p>Checks whether your heartbeat is irregular in the way atrial fibrillation (AF) is. AF often causes no symptoms but raises the risk of stroke, and treatment lowers that risk.</p></div>
+   <div class="card"><h3>Heart rate</h3><p>Your beats per minute, counted from the heart sounds themselves.</p></div>
+   <div class="card"><h3>A results sheet for your doctor</h3><p>A one-page PDF showing your heartbeat, with each sound marked, and the results. You choose whether to share it. Nothing is uploaded.</p></div>
+  </div>
+  <h3 class="minor">Behind the scenes</h3>
+  <div class="grid g2">
+   <div class="card"><h3>Recording quality</h3><p>Each recording gets a Good, Fair or Poor grade for how clearly the heart sounds stand out from noise. If it is Poor, the app says it can't tell rather than guess, and shows you how to do better.</p></div>
+   <div class="card"><h3>Room noise check</h3><p>The phone first listens to the room for 3 seconds, before it touches your chest, so background noise can be measured and removed.</p></div>
   </div>
  </div>
 
  <div class="sect">
   <h2>Why it might work.</h2>
+  <p class="sub">Research by others suggests that phones can capture heart sounds and spot AF. Heart Phone is testing whether one phone, held on the chest, can do both.</p>
+  <h3 class="minor">Recording heart sounds with a phone</h3>
   <div class="grid g2">
-   <div class="card"><span class="big">80%</span><h3>Usable recordings</h3><p>In a study of an iPhone heart-sound app with 1,148 users, about 80% made a good-quality recording. Most succeeded within three tries. (Luo et al., 2022)</p></div>
-   <div class="card"><span class="big">86%</span><h3>In hospital</h3><p>A smartphone app study in hospital patients (FonoCheck) reported 86% good-quality recordings, and 67% in the emergency department.</p></div>
+   <div class="card"><span class="big">80%</span><h3>Made a usable recording</h3><p>In a study of an iPhone heart-sound app with 1,148 users, about 80% made a good-quality recording, most within three tries. (Luo et al., 2022)</p></div>
+   <div class="card"><span class="big">86%</span><h3>In hospital</h3><p>A smartphone heart-sound app (FonoCheck) got good-quality recordings in 86% of hospital patients and 67% in the emergency department.</p></div>
+  </div>
+  <h3 class="minor">Spotting atrial fibrillation</h3>
+  <div class="grid g2">
+   <div class="card"><span class="big">95%</span><h3>A phone on the chest</h3><p>In 300 hospital patients, a phone lying on the breastbone for 3 minutes correctly picked out 143 of 150 people in AF and 144 of 150 in normal rhythm. That phone used its motion sensors to feel the heartbeat; Heart Phone listens to it instead. (Jaakkola et al., Circulation 2018)</p></div>
+   <div class="card"><span class="big">94%</span><h3>From heart sounds</h3><p>An AI electronic stethoscope found AF from heart sounds alone in 94% of people with AF and correctly cleared 91% without it, in 496 recordings. (Guo et al., BMC Cardiovascular Disorders 2025)</p></div>
+   <div class="card"><span class="big">94%</span><h3>Phone camera apps</h3><p>Across 10 studies and 3,852 people, apps reading the pulse from a fingertip on the camera found 94% of AF and cleared 96% without it. (O’Sullivan et al., JAMA Network Open 2020)</p></div>
+   <div class="card"><span class="big">19–38%</span><h3>Why a flag needs an ECG</h3><p>When people over 65 without symptoms are screened, only 19% to 38% of positive results turn out to be AF (same review). That is why an AF flag here means "get an ECG", not "you have AF".</p></div>
   </div>
  </div>
  <p class="fine">Research prototype for testing whether phones can capture heart sounds. It does not diagnose anything and is not a medical device. If you have chest pain, shortness of breath or fainting, seek care. Everything runs in your browser and recordings stay on your device unless you save them.</p>
@@ -300,7 +315,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <button id="placed" type="button" hidden>It's on my chest</button>
    </div>
    <label class="row" style="gap:8px"><span class="lbl">Length</span>
-    <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option></select>
+    <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select>
    </label>
   </div>
   <div class="row" style="margin-top:14px"><span class="lbl">Site</span>
@@ -335,7 +350,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <option value="normal">Example: normal, 72 bpm</option>
     <option value="diamond">Example: crescendo–decrescendo systolic murmur</option>
     <option value="holo">Example: holosystolic murmur</option>
-    <option value="irregular">Example: irregular rhythm</option>
+    <option value="irregular">Example: irregular rhythm (AF-like)</option>
     <option value="noisy">Example: noisy recording</option>
    </select>
    <button id="exgo" type="button">Load example</button>
@@ -368,6 +383,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <span><i style="background:var(--acc)"></i>S1</span>
     <span><i style="background:var(--s2)"></i>S2</span>
     <span><i style="background:rgba(255,159,10,.5);border-radius:2px"></i>Systole of a beat flagged for a murmur</span>
+    <span><i style="background:rgba(142,142,147,.35);border-radius:2px"></i>Beat left out of the rhythm check (timing didn't fit)</span>
     <span><i style="background:#8892aa"></i>Other peak (? unlabelled, + extra sound in systole)</span>
     <span>Spectrogram 0–500 Hz. A murmur shows as energy between S1 and S2 that reaches above about 150 Hz.</span>
    </div>
@@ -388,6 +404,15 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <p class="note">How it works: a second network looks at each heartbeat using the S1 and S2 the first network found. It compares systole with the quiet diastole of the same beat, across 12 pitch bands from 31 to 750 Hz, and scores each beat. The recording's score is the average over beats. Because it judges only systole (blanking systole removed the flag in 100 of 101 flagged test recordings), a flag means a <b>systolic</b> murmur. Diastolic murmurs are <b>not checked</b>: the training data had only 5 children with one. Flagged beats have their systole shaded on the trace above.</p>
    <p class="note"><b>How well it works so far.</b> It was learned from children recorded with a stethoscope (CirCor). On 242 children it never saw, it flagged 41 of the 53 with a murmur (77%) and correctly left 175 of the 189 without one unflagged (93%). It caught 85% of holosystolic murmurs but only about half of early-systolic ones. On muffled, noisy phone-like copies it caught 74%. It has not been tested on adults or real phone recordings, apart from one healthy adult phone recording, which it correctly did not flag.</p>
    <p class="note"><b>Abnormal (research only)</b> was learned from PhysioNet 2016 recordings labelled normal or abnormal. It scored well on stethoscope recordings it never saw (84% of abnormal found, 81% of normal cleared), but it marks almost every phone recording and synthetic example as abnormal, including a healthy adult. So it is shown for research and never used for the result. A screening flag, not a diagnosis.</p>
+  </section>
+
+  <section class="card" id="afcard">
+   <h3>Atrial fibrillation (AF) screen <span class="pill" style="background:var(--mute);vertical-align:3px;font-size:12px">experimental</span></h3>
+   <p id="afhead" class="aihead"></p>
+   <div class="qrows" id="afrows"></div>
+   <p class="note" id="afnote"></p>
+   <p class="note">How it works: AF makes the heartbeat <b>irregularly irregular</b>, with no two gaps between beats alike and no pattern to them. The app times each heartbeat from S1 to the next S1 and measures how irregular those gaps are. It also checks two things that can look like AF: the slow, smooth speeding up and slowing down with breathing (normal), and an occasional early beat followed by a pause (extra beats). Before scoring, an <b>artifact guard</b> drops any beat whose S1-to-S2 time doesn't fit the others, because a bump or noise mistaken for a heart sound breaks that timing. Dropped beats are marked with a grey band on the trace above.</p>
+   <p class="note"><b>How well it works so far.</b> It was learned from the heartbeat timing of ECG recordings (PhysioNet AF, normal-rhythm and arrhythmia databases), with the timing errors of this app's heart-sound detector added, plus real heart sounds from children without AF. On 12 patients with AF that it never saw, it caught 95% of 30-second stretches of AF (88% of 20-second ones). It flagged under 1% of healthy normal-rhythm stretches, about 4% of hospital patients' normal-rhythm stretches, and about 1 in 4 stretches with frequent extra beats. On real heart-sound recordings of people without AF it flagged about 3%. It has <b>not yet been tested on heart sounds recorded from anyone in AF</b>. It can't tell AF from other irregular rhythms, and it can miss atrial flutter, which is often regular. A flag means get an ECG; it is not a diagnosis.</p>
   </section>
 
   <section class="card">
@@ -429,6 +454,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 <script src="dsp.js"></script>
 <script>
 // trained heart-sound segmentation network; the rule-based detector is used until (or unless) it loads
+window.afReady = fetch('afnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setAfModel(w); return !!w; }).catch(() => false);
 window.murReady = fetch('murnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setMurModel(w); return !!w; }).catch(() => false);
 window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setSegModel(w); return !!w; }).catch(() => false);
 </script>
@@ -651,7 +677,7 @@ const EX = {
   normal: { hr: 72, name: 'Synthetic: normal' },
   diamond: { hr: 72, murmur: 'diamond', name: 'Synthetic: crescendo–decrescendo systolic murmur' },
   holo: { hr: 80, murmur: 'holo', name: 'Synthetic: holosystolic murmur' },
-  irregular: { hr: 88, jitter: 0.3, name: 'Synthetic: irregular rhythm' },
+  irregular: { hr: 88, jitter: 0.3, dur: 30, name: 'Synthetic: irregular rhythm (AF-like)' },
   noisy: { hr: 66, noise: 0.35, name: 'Synthetic: noisy recording' }
 };
 $('exgo').addEventListener('click', () => {
@@ -667,7 +693,7 @@ async function load(x, fs, name, where, room, raw) {
   say((prev ? prev + ' ' : '') + 'Analyzing… this can take a few seconds on a phone.');
   $('coach').textContent = 'Analyzing…';
   await new Promise(r => setTimeout(r, 60));
-  await window.segReady; await window.murReady;
+  await window.segReady; await window.murReady; await window.afReady;
   try {
     if (loadNow(x, fs, name, where, room, raw)) { say(prev); $('coach').textContent = 'Done. Results are below.'; }
     else $('coach').textContent = '';
@@ -729,7 +755,8 @@ function render() {
     ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(a.rmssd) + ' ms' : ''],
     ['Best 6-second stretch', cur.best ? '<span class="pill ' + cur.best.grade + '" style="font-size:20px;padding:4px 14px">' + cur.best.grade + '</span>' : '–', cur.best ? cur.best.t0.toFixed(0) + '–' + cur.best.t1.toFixed(0) + ' s · ' + gradeShare() : 'recording too short to scan'],
     ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1 to S2 about ' + Math.round(a.sys * 1000) + ' ms'],
-    aiTile(a)
+    aiTile(a),
+    afTile(a)
   ];
   $('tiles').innerHTML = tiles.map(t => '<div class="tile"><span>' + t[0] + '</span><b>' + t[1] + '</b><em>' + t[2] + '</em></div>').join('');
 
@@ -748,6 +775,7 @@ function render() {
   $('reasons').innerHTML = q.reasons.map(r => '<li>' + r + '</li>').join('');
 
   renderAI(a);
+  renderAF(a);
   renderRoom();
   const m = a.murmur;
   $('mrows').innerHTML = [
@@ -768,6 +796,31 @@ function aiState(a) {
   if (ai.pMur === null) return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'fewer than 3 clearly labelled heartbeats' };
   if (a.quality.grade === 'Poor') return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'recording quality is Poor' };
   return ai.flagMur ? { k: 'flag', word: 'Systolic murmur likely', col: 'var(--fair)' } : { k: 'ok', word: 'No systolic murmur flagged', col: 'var(--good)' };
+}
+function afState(a) {
+  const af = a.af;
+  if (!af) return { k: 'none', word: 'Not loaded', col: 'var(--mute)' };
+  if (af.p === null) return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'only ' + af.n + ' cleanly timed heartbeats (needs 8): record 30 s and hold still' };
+  if (a.quality.grade === 'Poor') return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'recording quality is Poor' };
+  return af.flag ? { k: 'flag', word: 'Irregular: possible AF', short: 'Possible AF', col: 'var(--fair)' } : { k: 'ok', word: 'No AF pattern found', short: 'No AF pattern', col: 'var(--good)' };
+}
+function afTile(a) {
+  const s = afState(a), af = a.af;
+  return ['AF screen', '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + s.col + '">' + s.word + '</span>',
+    af && af.p !== null ? 'score ' + Math.round(af.p * 100) + ' (flag at ' + Math.round(af.th * 100) + ') · experimental' : s.why || 'experimental'];
+}
+function renderAF(a) {
+  const af = a.af, s = afState(a);
+  $('afcard').hidden = !af;
+  if (!af) return;
+  $('afhead').innerHTML = '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + s.col + '">' + s.word + '</span>';
+  $('afrows').innerHTML = af.p === null ? '' : '<div class="q"><span>AF pattern</span><div class="bar" style="position:relative"><b style="width:' + Math.max(2, af.p * 100) + '%;background:' + (af.flag ? 'var(--fair)' : 'var(--good)') + '"></b><i title="flag level" style="position:absolute;left:' + af.th * 100 + '%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></i></div><span>' + Math.round(af.p * 100) + ' / 100</span></div>';
+  const left = af.total - af.kept;
+  $('afnote').textContent = (af.p === null ? "Not enough cleanly timed heartbeats to judge the rhythm. " : af.n + ' beat-to-beat gaps used. ') +
+    af.total + ' heartbeats had S1, S2 and the next S1; the artifact guard left out ' + left + (left === 1 ? ' whose timing didn\u2019t fit. ' : ' whose timing didn\u2019t fit. ') +
+    (s.why && af.p !== null ? 'Shown, but not called, because the ' + s.why + '. ' : '') +
+    (s.k === 'flag' ? 'An irregular rhythm like this should be checked with an ECG, sooner if you feel palpitations, faint or short of breath. ' : '') +
+    'Longer recordings are more reliable: 30 seconds or more.';
 }
 function aiTile(a) {
   const s = aiState(a), ai = a.ai;
@@ -834,6 +887,10 @@ function drawDetail() {
       const lo = b.t1 + 0.08, hi = b.t2 - 0.04;
       if (hi > s && lo < s + W) g.fillRect(X(lo), top, X(hi) - X(lo), H);
     }
+  }
+  if (a.af && a.af.dropped) {
+    g.fillStyle = 'rgba(142,142,147,.22)';
+    for (const b of a.af.dropped) if (b.t3 > s && b.t1 < s + W) g.fillRect(X(b.t1), top, X(b.t3) - X(b.t1), H);
   }
   g.strokeStyle = css('--trace'); g.lineWidth = 1; g.beginPath();
   const per = (i1 - i0) / w;
@@ -1063,6 +1120,7 @@ function summary() {
     q.reasons.length ? 'Issues: ' + q.reasons.join(' ') : 'Issues: none flagged',
     'Heart rate: ' + (a.hr ? Math.round(a.hr) : '–') + ' bpm (autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ')',
     'Rhythm: ' + a.rhythm + (a.cv !== null ? ' (CV ' + (a.cv * 100).toFixed(1) + '%, RMSSD ' + Math.round(a.rmssd) + ' ms, ' + a.rr.length + ' intervals)' : ''),
+    'AF screen (experimental): ' + afState(a).word + (a.af && a.af.p !== null ? ' (score ' + Math.round(a.af.p * 100) + ', flag at ' + Math.round(a.af.th * 100) + '; ' + a.af.n + ' intervals; ' + (a.af.total - a.af.kept) + ' of ' + a.af.total + ' beats left out by the artifact guard)' : ''),
     'S1 ' + a.peaks.filter(p => p.label === 'S1').length + ', S2 ' + a.peaks.filter(p => p.label === 'S2').length + ', S1-S2 interval ~' + Math.round(a.sys * 1000) + ' ms',
     'Best 6 s stretch: ' + (cur.best ? cur.best.grade + ' at ' + cur.best.t0.toFixed(0) + '-' + cur.best.t1.toFixed(0) + ' s (' + gradeShare() + ')' : 'n/a'),
     'Beats averaged: ' + (cur.ens ? cur.ens.used + ' of ' + cur.ens.total : 'n/a'),
@@ -1104,14 +1162,15 @@ async function sheetCanvas() {
     ['Heart rate', a.hr ? Math.round(a.hr) + ' bpm' : '–', a.rr.length + ' beat intervals'],
     ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '%' : ''],
     ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1→S2 ' + Math.round(a.sys * 1000) + ' ms'],
-    (() => { const st = aiState(a); return ['Murmur screen*', st.word, a.ai && a.ai.pMur !== null ? 'score ' + Math.round(a.ai.pMur * 100) + ' / flag ' + Math.round(a.ai.thMur * 100) : (st.why || ''), st.k === 'flag' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })()
+    (() => { const st = aiState(a); return ['Murmur screen*', st.k === 'flag' ? 'Murmur likely' : st.k === 'ok' ? 'Not flagged' : st.word, a.ai && a.ai.pMur !== null ? 'score ' + Math.round(a.ai.pMur * 100) + ' / flag ' + Math.round(a.ai.thMur * 100) : (st.why || ''), st.k === 'flag' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })(),
+    (() => { const st = afState(a); return ['AF screen*', st.short || st.word, a.af && a.af.p !== null ? 'score ' + Math.round(a.af.p * 100) + ' / flag ' + Math.round(a.af.th * 100) : '', st.k === 'flag' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })()
   ];
-  const tw = (CW - 4 * 16) / 5;
+  const tw = (CW - 5 * 16) / 6;
   tiles.forEach((t, i) => {
     const x = M + i * (tw + 16), y = 222;
     g.fillStyle = '#f5f5f7'; g.beginPath(); g.roundRect(x, y, tw, 118, 14); g.fill();
     text(t[0], x + 16, y + 32, F(500, 17), MUTE);
-    g.font = F(700, t[1].length > 12 ? 21 : 28); let s = t[1]; while (g.measureText(s).width > tw - 28 && s.length > 4) s = s.slice(0, -2);
+    let fz = 28; g.font = F(700, fz); while (g.measureText(t[1]).width > tw - 28 && fz > 17) g.font = F(700, --fz); let s = t[1]; while (g.measureText(s).width > tw - 28 && s.length > 4) s = s.slice(0, -2);
     text(s, x + 16, y + 74, g.font, t[3] || INK);
     text(t[2], x + 16, y + 102, F(400, 15), MUTE);
   });
@@ -1174,11 +1233,11 @@ async function sheetCanvas() {
   if (e) {
     text(e.used + ' of ' + e.total + ' beats aligned on S1 and averaged. Look for energy above ~150 Hz between S1 and S2 (systolic) or after S2 (diastolic).', M, y + 26, F(400, 15), MUTE);
     const dur = e.avg.length / e.fd, w2 = CW;
-    trace(e.avg, e.fd, 0, dur, M, y + 36, w2, 130, [['S1', e.pre], ['S2', e.pre + e.sys]]);
+    trace(e.avg, e.fd, 0, dur, M, y + 36, w2, 110, [['S1', e.pre], ['S2', e.pre + e.sys]]);
     const sp = e.spec, colRate = sp.fs / sp.hop, off = sp.size / 2 / sp.fs;
-    g.save(); g.beginPath(); g.rect(M, y + 170, w2, 70); g.clip();
-    g.drawImage(cur.ensImg, 0, 0, sp.cols, sp.bins, M + off / dur * w2, y + 170, (sp.cols / colRate) / dur * w2, 70); g.restore();
-    y += 250;
+    g.save(); g.beginPath(); g.rect(M, y + 150, w2, 56); g.clip();
+    g.drawImage(cur.ensImg, 0, 0, sp.cols, sp.bins, M + off / dur * w2, y + 150, (sp.cols / colRate) / dur * w2, 56); g.restore();
+    y += 216;
   } else { text('Not enough clearly labelled beats to average.', M, y + 28, F(400, 16), MUTE); y += 50; }
 
   // notes
@@ -1186,7 +1245,8 @@ async function sheetCanvas() {
   const notes = [
     'Sounds were labelled by ' + (a.segUsed ? 'a neural network trained on 2,114 children\u2019s stethoscope recordings (CirCor DigiScope).' : 'the rule-based detector (the neural network\u2019s timing was less consistent on this recording).'),
     'Signal issues: ' + (q.reasons.length ? q.reasons.join(' ') : 'none flagged.'),
-    '* Murmur screen: an experimental network compares each beat\u2019s systole with its diastole. It checks systole only (diastolic murmurs are not checked). On 242 children it had never seen it flagged 77% of murmurs and left 93% of children without one unflagged; it has not been tested on adults or real phone recordings. Scores are 0-100; the flag level was set to catch about 85% of murmurs in the training patients. A screening flag, not a diagnosis.'
+    '* Murmur screen (experimental): compares each beat\u2019s systole with its diastole; diastolic murmurs are not checked. On 242 unseen children it flagged 77% of murmurs and cleared 93% without one. Not yet tested on adults or real phone recordings.',
+    '* AF screen (experimental): measures how irregular the S1-to-S1 gaps are, after dropping beats whose S1-to-S2 timing does not fit. Learned from ECG beat timing; caught 95% of 30-second AF stretches in 12 unseen patients and flagged about 3% of heart-sound recordings without AF. Not yet tested on heart sounds recorded in AF. Both are screening flags, not diagnoses: a flag means get an ECG or echo.'
   ];
   g.font = F(400, 15);
   for (const n of notes) {
