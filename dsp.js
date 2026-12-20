@@ -351,8 +351,11 @@
     const dropped = times.filter((b, k) => !c.ok[k]).map(b => ({ t1: b[0], t2: b[1], t3: b[2] }));
     if (!f) return { n: c.rr.length, kept: c.kept, total: c.total, nMoved, p: null, th: meta.threshold, flag: false, dropped };
     const p = afScore(f);
-    return { n: c.rr.length, kept: c.kept, total: c.total, nMoved, p, th: meta.threshold, flag: p >= meta.threshold, dropped,
-      masd: Math.exp(f[1]) - 1e-3, ac1: f[7] };
+    // plain-math rule beside the model: typical beat-to-beat change in S1-to-S1 time (early-beat/pause pairs
+    // removed), as a share of the usual gap. Both agree -> flag; only one -> borderline.
+    const rule = Math.exp(f[8]) - 1e-3, ruleTh = meta.ruleThreshold || 0.128, ruleFlag = rule >= ruleTh, aiFlag = p >= meta.threshold;
+    return { n: c.rr.length, kept: c.kept, total: c.total, nMoved, p, th: meta.threshold, aiFlag, rule, ruleTh, ruleFlag,
+      flag: aiFlag && ruleFlag, borderline: aiFlag !== ruleFlag, dropped, masd: Math.exp(f[1]) - 1e-3, ac1: f[7] };
   }
 
   function setSegModel(w) { SEG = w; }
