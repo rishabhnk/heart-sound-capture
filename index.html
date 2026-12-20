@@ -97,6 +97,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .rechead{text-align:center;padding:clamp(28px,5vw,56px) 0 20px}
 .rechead h1{font-size:clamp(34px,5.5vw,56px)}
 .rec{display:grid;gap:16px}
+.toggles{display:flex;flex-wrap:nowrap;align-items:center;gap:20px}
+.toggles label{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:999px;background:light-dark(#e8e8ed,#2c2c2e)}
 .seg label{position:relative;display:flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;font-size:15px;font-weight:500;cursor:pointer}
@@ -304,7 +306,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <h3 style="font-size:22px;margin-bottom:14px">Tips for a good recording</h3>
    <ol class="tips">
     <li><b>Use the bottom edge.</b> That's where the mic holes are. Press it flat and firmly on bare skin, and keep your fingers off the holes.</li>
-    <li><b>Listen for the spoken steps.</b> With the phone on your chest you can't see the screen, so the app tells you what to do, and says "done" when it has finished. Breathe gently: breath sounds are the biggest source of noise. With <b>Breath hold</b> on, it will ask you to breathe out and hold for 8 seconds partway through; if you can't, just keep breathing gently.</li>
+    <li><b>Listen for the spoken steps.</b> With the phone on your chest you can't see the screen, so the app tells you what to do, and says "done" when it has finished. Breathe gently: breath sounds are the biggest source of noise. With <b>Breath hold</b> on (recordings of 20 s or more), it will ask you to breathe out and hold for 8 seconds partway through; if you can't, just keep breathing gently.</li>
     <li><b>Watch the live trace.</b> Shift the phone a little until you see regular pairs of spikes.</li>
     <li><b>Try again if it's Poor.</b> In a large iPhone study, most people's first good recording came within three tries.</li>
     <li><b>On iPhone without this page,</b> record in Voice Memos with "Enhance Recording" off, then open the file in the Record tab.</li>
@@ -342,8 +344,10 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <button id="rec" type="button"><i></i><span>Record</span></button>
     <button id="placed" type="button" hidden>It's on my chest</button>
    </div>
-   <label class="row" style="gap:8px"><input type="checkbox" id="voice" checked><span class="lbl">Spoken instructions</span></label>
-   <label class="row" style="gap:8px" title="Needs spoken instructions and a recording of 20 s or more"><input type="checkbox" id="breath" checked><span class="lbl">Breath hold</span></label>
+   <div class="toggles">
+    <label><input type="checkbox" id="voice" checked><span class="lbl">Spoken instructions</span></label>
+    <label title="Needs a recording of 20 s or more"><input type="checkbox" id="breath" checked><span class="lbl">Breath hold</span></label>
+   </div>
    <label class="row" style="gap:8px"><span class="lbl">Length</span>
     <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select>
    </label>
@@ -517,25 +521,28 @@ let speaking = false, speakDoneAt = 0, introDoneT = 0, speechId = 0;
 // breath hold during the heart recording: "Breathe out and hold" ... 8 s ... "Breathe normally". The seconds the app is
 // speaking are left out of the analysis (spokenSpans, in samples).
 let hold = 0, holdFrom = 0, spokenSpans = [];
-const HOLD_SEC = 8, breathOn = () => voiceOn() && $('breath').checked && +$('dur').value >= 20;
+const HOLD_SEC = 8, breathOn = () => $('breath').checked && +$('dur').value >= 20;
 const holdAt = D => Math.max(8, D / 2 - 5);
 { const v = localStorage.getItem('hp-breath'); if (v !== null) $('breath').checked = v === '1'; $('breath').addEventListener('change', () => localStorage.setItem('hp-breath', $('breath').checked ? '1' : '0')); }
 function coachIdle() {
   $('coach').textContent = voiceOn()
     ? 'Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".'
     : 'Take the case off and tap Record. Hold the phone in the air for 3 seconds, then press it on your chest and hold still until the recording stops by itself.';
-  $('breath').disabled = !voiceOn();
 }
 const voiceOn = () => $('voice').checked && 'speechSynthesis' in window;
-{ const v = localStorage.getItem('hp-voice'); if (v !== null) $('voice').checked = v === '1'; $('voice').addEventListener('change', () => { localStorage.setItem('hp-voice', $('voice').checked ? '1' : '0'); if (!recording) coachIdle(); }); }
+{ const v = localStorage.getItem('hp-voice'); if (v !== null) $('voice').checked = v === '1'; $('voice').addEventListener('change', () => { localStorage.setItem('hp-voice', $('voice').checked ? '1' : '0'); if (!$('voice').checked) hush(); if (!recording) coachIdle(); }); }
 coachIdle();
+let speakEnd = null;
+// spoken instructions switched off part-way: stop talking now and carry on as if the instruction had finished
+function hush() { try { speechSynthesis.cancel(); } catch (_) {} if (speakEnd) speakEnd(); }
 function speak(text, done) {
   if (!voiceOn()) { if (done) done(); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text); u.rate = 1; u.lang = 'en-US';
   let fin = false; const id = ++speechId;
   // an instruction cut short by the next one must not mark the new one as finished
-  const end = () => { if (fin) return; fin = true; if (id === speechId) { speaking = false; speakDoneAt = total; } if (done) done(); };
+  const end = () => { if (fin) return; fin = true; if (speakEnd === end) speakEnd = null; if (id === speechId) { speaking = false; speakDoneAt = total; } if (done) done(); };
+  speakEnd = end;
   u.onend = end; u.onerror = end;
   speaking = true; speechSynthesis.speak(u);
   setTimeout(end, 2500 + 85 * text.length);     // some browsers never fire onend
@@ -704,15 +711,15 @@ function stepPhase() {
     else if (total - placeStart > 5 * recFs) placed(true);
   } else if (phase === 'settle' && total - placedAt >= recFs && !speaking && total - speakDoneAt >= 0.5 * recFs) {
     phase = 'heart'; heartStart = total; maxSamples = heartStart + Math.round(+$('dur').value * recFs);
-    if (breathOn()) maxSamples += Math.round(3 * recFs);          // make up for the seconds spent speaking
+    if (breathOn() && voiceOn()) maxSamples += Math.round(3 * recFs);          // make up for the seconds spent speaking
   } else if (phase === 'heart' && breathOn()) {
     const t = (total - heartStart) / recFs;
     if (hold === 0 && t >= holdAt(+$('dur').value)) {
       hold = 1; const s0 = total;
-      speak('Breathe out, and hold your breath.', () => { spokenSpans.push([s0, total]); hold = 2; holdFrom = total; });
+      speak('Breathe out, and hold your breath.', () => { if (total > s0) spokenSpans.push([s0, total]); hold = 2; holdFrom = total; });
     } else if (hold === 2 && total - holdFrom >= HOLD_SEC * recFs) {
       hold = 3; const s0 = total;
-      speak('Breathe normally.', () => { spokenSpans.push([s0, total]); hold = 4; });
+      speak('Breathe normally.', () => { if (total > s0) spokenSpans.push([s0, total]); hold = 4; });
     }
   }
 }
