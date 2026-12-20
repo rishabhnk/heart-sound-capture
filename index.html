@@ -414,8 +414,8 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <p id="afhead" class="aihead"></p>
    <div class="qrows" id="afrows"></div>
    <p class="note" id="afnote"></p>
-   <p class="note">How it works: AF makes the heartbeat <b>irregularly irregular</b>, with no two gaps between beats alike and no pattern to them. The app times each heartbeat from S1 to the next S1 and judges the gaps two ways: a <b>math rule</b> (how much each gap differs from the one before, as a share of the usual gap; AF is usually above about 13%) and a small <b>AI model</b> that weighs ten such measures. Both flagging means "possible AF"; only one flagging means "borderline: record again". It also checks two things that can look like AF: the slow, smooth speeding up and slowing down with breathing (normal), and an occasional early beat followed by a pause (extra beats). Before scoring, an <b>artifact guard</b> drops any beat whose S1-to-S2 time doesn't fit the others, because a bump or noise mistaken for a heart sound breaks that timing. Dropped beats are marked with a grey band on the trace above.</p>
-   <p class="note"><b>How well it works so far.</b> It was learned from the heartbeat timing of ECG recordings (PhysioNet AF, normal-rhythm and arrhythmia databases), with the timing errors of this app's heart-sound detector added, plus real heart sounds from children without AF. On 12 patients with AF that it never saw, both checks flagged 83% of 30-second stretches of AF, and nearly all of the rest (14%) came out borderline. The AI alone caught 97%. Both checks together flagged none of the healthy normal-rhythm stretches, about 3% of hospital patients' normal-rhythm stretches and 1 in 5 stretches with frequent extra beats. On real heart-sound recordings of people without AF, about 2–3% were flagged and another 2–3% borderline. It has <b>not yet been tested on heart sounds recorded from anyone in AF</b>. It can't tell AF from other irregular rhythms, and it can miss atrial flutter, which is often regular. A flag means get an ECG; it is not a diagnosis.</p>
+   <p class="note">How it works: AF makes the heartbeat <b>irregularly irregular</b>, with no two gaps between beats alike and no pattern to them. The app times each heartbeat from S1 to the next S1 and judges the gaps two ways: a <b>math rule</b> (how much each gap differs from the one before, as a share of the usual gap; AF is usually above about 13%) and a small <b>AI model</b> that weighs ten such measures. Both flagging means "likely AF"; only one flagging means "possible AF: record again"; neither means no AF pattern. It also checks two things that can look like AF: the slow, smooth speeding up and slowing down with breathing (normal), and an occasional early beat followed by a pause (extra beats). Before scoring, an <b>artifact guard</b> drops any beat whose S1-to-S2 time doesn't fit the others, because a bump or noise mistaken for a heart sound breaks that timing. Dropped beats are marked with a grey band on the trace above.</p>
+   <p class="note"><b>How well it works so far.</b> It was learned from the heartbeat timing of ECG recordings (PhysioNet AF, normal-rhythm and arrhythmia databases), with the timing errors of this app's heart-sound detector added, plus real heart sounds from children without AF. On 12 patients with AF that it never saw, 83% of 30-second stretches of AF came out "likely AF" and 14% "possible AF", so 97% were caught at one level or the other. Both checks together flagged none of the healthy normal-rhythm stretches, about 3% of hospital patients' normal-rhythm stretches and 1 in 5 stretches with frequent extra beats. On real heart-sound recordings of people without AF, about 2–3% came out "likely AF" and another 2–3% "possible AF". It has <b>not yet been tested on heart sounds recorded from anyone in AF</b>. It can't tell AF from other irregular rhythms, and it can miss atrial flutter, which is often regular. A flag means get an ECG; it is not a diagnosis.</p>
   </section>
 
   <section class="card">
@@ -863,8 +863,8 @@ function afState(a) {
   if (!af) return { k: 'none', word: 'Not loaded', col: 'var(--mute)' };
   if (af.p === null) return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'only ' + af.n + ' cleanly timed heartbeats (needs 8): record 30 s and hold still' };
   if (a.quality.grade === 'Poor') return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'recording quality is Poor' };
-  if (af.flag) return { k: 'flag', word: 'Irregular: possible AF', short: 'Possible AF', col: 'var(--fair)' };
-  if (af.borderline) return { k: 'border', word: 'Borderline: record again', short: 'Borderline', col: 'var(--mute)' };
+  if (af.flag) return { k: 'flag', word: 'Likely AF', short: 'Likely AF', col: 'var(--poor)' };
+  if (af.borderline) return { k: 'border', word: 'Possible AF: record again', short: 'Possible AF', col: 'var(--fair)' };
   return { k: 'ok', word: 'No AF pattern found', short: 'No AF pattern', col: 'var(--good)' };
 }
 function afTile(a) {
@@ -888,7 +888,7 @@ function renderAF(a) {
     af.total + ' heartbeats had S1, S2 and the next S1; the artifact guard left out ' + left + (left === 1 ? ' whose timing didn\u2019t fit. ' : ' whose timing didn\u2019t fit. ') +
     (s.why && af.p !== null ? 'Shown, but not called, because the ' + s.why + '. ' : '') +
     (s.k === 'flag' ? 'The math rule and the AI both found an irregular rhythm. It should be checked with an ECG, sooner if you feel palpitations, faint or short of breath. ' : '') +
-    (s.k === 'border' ? (af.aiFlag ? 'The AI flagged this rhythm but the math rule did not. ' : 'The math rule flagged this rhythm but the AI did not. ') + 'Record again, sitting still; if it stays irregular or borderline, ask for an ECG. ' : '') +
+    (s.k === 'border' ? (af.aiFlag ? 'The AI flagged this rhythm but the math rule did not. ' : 'The math rule flagged this rhythm but the AI did not. ') + 'Record again, sitting still. If it still comes out possible or likely AF, ask for an ECG. ' : '') +
     'Longer recordings are more reliable: 30 seconds or more.';
 }
 function aiTile(a) {
@@ -1235,7 +1235,7 @@ async function sheetCanvas() {
     ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '%' : ''],
     ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1→S2 ' + Math.round(a.sys * 1000) + ' ms'],
     (() => { const st = aiState(a); return ['Murmur screen*', st.k === 'flag' ? 'Murmur likely' : st.k === 'ok' ? 'Not flagged' : st.word, a.ai && a.ai.pMur !== null ? 'score ' + Math.round(a.ai.pMur * 100) + ' / flag ' + Math.round(a.ai.thMur * 100) : (st.why || ''), st.k === 'flag' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })(),
-    (() => { const st = afState(a); return ['AF screen*', st.short || st.word, a.af && a.af.p !== null ? 'AI ' + Math.round(a.af.p * 100) + ' · var. ' + Math.round(a.af.rule * 100) + '%' : '', st.k === 'flag' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })()
+    (() => { const st = afState(a); return ['AF screen*', st.short || st.word, a.af && a.af.p !== null ? 'AI ' + Math.round(a.af.p * 100) + ' · var. ' + Math.round(a.af.rule * 100) + '%' : '', st.k === 'flag' ? GC.Poor : st.k === 'border' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })()
   ];
   const tw = (CW - 5 * 16) / 6;
   tiles.forEach((t, i) => {
@@ -1318,7 +1318,7 @@ async function sheetCanvas() {
     'Sounds were labelled by ' + (a.segUsed ? 'a neural network trained on 2,114 children\u2019s stethoscope recordings (CirCor DigiScope).' : 'the rule-based detector (the neural network\u2019s timing was less consistent on this recording).'),
     'Signal issues: ' + (q.reasons.length ? q.reasons.join(' ') : 'none flagged.'),
     '* Murmur screen (experimental): compares each beat\u2019s systole with its diastole; diastolic murmurs are not checked. On 242 unseen children it flagged 77% of murmurs and cleared 93% without one. Not yet tested on adults or real phone recordings.',
-    '* AF screen (experimental): measures how irregular the S1-to-S1 gaps are, after dropping beats whose S1-to-S2 timing does not fit. A math rule (beat-to-beat variation) and an AI model must both agree to flag; in 12 unseen AF patients this flagged 83% of 30-second AF stretches (14% more borderline) and 2–3% of heart-sound recordings without AF. Not yet tested on heart sounds recorded in AF. Both are screening flags, not diagnoses: a flag means get an ECG or echo.'
+    '* AF screen (experimental): measures how irregular the S1-to-S1 gaps are, after dropping beats whose S1-to-S2 timing does not fit. A math rule (beat-to-beat variation) and an AI model must both agree to flag; in 12 unseen AF patients this flagged 83% of 30-second AF stretches ("likely"; 14% more "possible") and 2–3% of heart-sound recordings without AF. Not yet tested on heart sounds recorded in AF. Both are screening flags, not diagnoses: a flag means get an ECG or echo.'
   ];
   g.font = F(400, 15);
   for (const n of notes) {
