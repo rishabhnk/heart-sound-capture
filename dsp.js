@@ -252,9 +252,9 @@
     for (let j = 0; j < f.length; j++) la += W['abn.weight'][0][j] * f[j];
     return { logit: [ls, la] };
   }
-  function murmurModel(dx, fd, peaks, edge, hitMoved) {
+  function murmurModel(dx, fd, peaks, edge, hitMoved, Bpre) {
     if (!MUR) return null;
-    const B = murBands(dx, fd, edge); if (!B) return null;
+    const B = Bpre || murBands(dx, fd, edge); if (!B) return null;
     const all = murBeats(B, fd, peaks), beats = hitMoved ? all.filter(b => !hitMoved(b.t1, b.t3)) : all, meta = MUR._meta || {}, th = meta.thresholds || { murmur: 0.5, abnormal: 0.5 };
     if (beats.length < (meta.minBeats || 3)) return { n: beats.length, pMur: null, pAbn: null, beats: [] };
     let lm = 0, la = 0;
@@ -337,7 +337,86 @@
     // steady-beat share: fraction of gaps within 5% / 10% of the usual gap (extra beats: high; AF: low)
     const st5 = mean(rr.map(v => Math.abs(v - med) < 0.05 * med ? 1 : 0)), st10 = mean(rr.map(v => Math.abs(v - med) < 0.10 * med ? 1 : 0));
     const f = [Math.log(rmssd + e), Math.log(masd + e), Math.log(cv + e), Math.log(spread + e), tpr, ddc, pbig, ac1, Math.log(masd2 + e), pprem, st5, st10];
-    return AF && AF.mu ? f.slice(0, AF.mu.length) : f;
+    return f;
+  }
+  // ---- confidence-weighted beats (ml/af_policies.py, policy 4): nothing thrown out except the impossible; each
+  // beat counts by how sure the network was, how much it looks like the other beats and how well its timing fits.
+  function afLoose(peaks) {
+    const ps = peaks.filter(p => p.label === 'S1' || p.label === 'S2').slice().sort((a, b) => a.t - b.t), out = [];
+    const cf = p => p.conf === undefined ? 1 : p.conf;
+    for (let i = 0; i + 2 < ps.length; i++) {
+      const [p1, p2, p3] = [ps[i], ps[i + 1], ps[i + 2]];
+      if (p1.label !== 'S1' || p2.label !== 'S2' || p3.label !== 'S1') continue;
+      const sy = p2.t - p1.t, dy = p3.t - p2.t;
+      if (sy >= 0.10 && sy <= 0.6 && dy >= Math.max(0.04, 0.08 * (p3.t - p1.t)) && dy <= 1.6) out.push([p1.t, p2.t, p3.t, Math.min(cf(p1), cf(p2), cf(p3))]);
+    }
+    return out;
+  }
+  // timing-fit residual of each beat's S1-to-S2 time (the artifact guard's fit). Mirrors guard_keep in ml/af_policies.py.
+  function afResid(times, tol = 0.06) {
+    const n = times.length; if (n < 4) return new Array(n).fill(0);
+    const med = v => pctLinear(v, 0.5), close = (a, b) => Math.abs(a - b) < 1e-6;
+    const t1 = times.map(b => b[0]), t3 = times.map(b => b[2]), sysT = times.map(b => b[1] - b[0]), prev = new Array(n).fill(NaN);
+    for (let k = 1; k < n; k++) if (close(t1[k], t3[k - 1])) prev[k] = t3[k - 1] - t1[k - 1];
+    const h = prev.map(v => !isNaN(v)), nh = h.filter(Boolean).length, hx = prev.filter((v, k) => h[k]), hy = sysT.filter((v, k) => h[k]);
+    let b = 0;
+    if (nh >= 4 && Math.max(...hx) - Math.min(...hx) > 0.05) {
+      let x = hx, y = hy;
+      for (let it = 0; it < 2; it++) {
+        const xm = mean(x), ym = mean(y); let vx = 0, cxy = 0;
+        for (let j = 0; j < x.length; j++) { vx += (x[j] - xm) ** 2; cxy += (x[j] - xm) * (y[j] - ym); }
+        b = Math.max(0, Math.min(0.25, vx > 0 ? cxy / vx : 0));
+        const r = y.map((v, j) => v - b * x[j]), mr = med(r), keep = r.map(v => Math.abs(v - mr) <= tol);
+        if (keep.filter(Boolean).length < 4) break;
+        x = x.filter((v, j) => keep[j]); y = y.filter((v, j) => keep[j]);
+      }
+    }
+    const off = nh >= 4 ? med(hy.map((v, j) => v - b * hx[j])) : med(sysT), ms = med(sysT);
+    return sysT.map((s, k) => h[k] ? s - b * prev[k] - off : s - ms);
+  }
+  // weighted quantile, equal values merged first (beat times sit on a 10 ms grid). Mirrors wq in ml/af_policies.py.
+  function wq(v, w, q) {
+    let ws = 0; for (const x of w) ws += x;
+    if (!(ws > 0)) return pctLinear(v, 0.5);
+    const o = v.map((x, i) => i).sort((a, b) => v[a] - v[b]), u = [], uw = [];
+    for (const i of o) { if (u.length && u[u.length - 1] === v[i]) uw[uw.length - 1] += w[i]; else { u.push(v[i]); uw.push(w[i]); } }
+    let tot = 0; for (const x of uw) tot += x;
+    const c = []; let cs = 0; for (const x of uw) { cs += x; c.push(cs - 0.5 * x); }
+    const x = q * tot;
+    if (x <= c[0]) return u[0];
+    if (x >= c[c.length - 1]) return u[u.length - 1];
+    let j = 1; while (c[j] < x) j++;
+    return u[j - 1] + (u[j] - u[j - 1]) * (x - c[j - 1]) / (c[j] - c[j - 1]);
+  }
+  // afFeatures with every beat weighted by its confidence. Mirrors features_w in ml/af_policies.py.
+  function afFeaturesW(rr, adj, w, minN) {
+    const n = rr.length; let wsum = 0; for (const x of w) wsum += x;
+    if (n < minN || wsum < minN * 0.5) return null;
+    const avg = (v, ww) => { let a = 0, s = 0; for (let i = 0; i < v.length; i++) { a += v[i] * ww[i]; s += ww[i]; } return a / s; };
+    const m = avg(rr, w), med = wq(rr, w, 0.5), ks = [];
+    for (let k = 1; k < n; k++) if (adj[k]) ks.push(k);
+    if (ks.length < minN - 2) return null;
+    const d = ks.map(k => rr[k] - rr[k - 1]), wd = ks.map(k => Math.min(w[k], w[k - 1]) + 1e-9);
+    const rmssd = Math.sqrt(avg(d.map(x => x * x), wd)) / m, masd = wq(d.map(Math.abs), wd, 0.5) / med;
+    const cv = Math.sqrt(avg(rr.map(x => (x - m) ** 2), w)) / m, spread = (wq(rr, w, 0.9) - wq(rr, w, 0.1)) / med;
+    let tp = 0, tn = 0, a = 0, bb = 0;
+    for (let k = 1; k < n - 1; k++) if (adj[k] && adj[k + 1]) {
+      const ww = Math.min(w[k - 1], w[k], w[k + 1]), d0 = rr[k] - rr[k - 1], d1 = rr[k + 1] - rr[k];
+      tn += ww; if (d0 * d1 < 0) tp += ww; a += ww * d0 * d1; bb += ww * 0.5 * (d0 * d0 + d1 * d1);
+    }
+    const tpr = tn > 0 ? tp / tn : 0.5, ddc = bb > 0 ? a / bb : 0, pbig = avg(d.map(x => Math.abs(x) > 0.1 * med ? 1 : 0), wd);
+    let num = 0; for (const k of ks) num += Math.min(w[k], w[k - 1]) * (rr[k] - m) * (rr[k - 1] - m);
+    let sw = 0; for (let i = 0; i < n; i++) sw += w[i] * (rr[i] - m) ** 2;
+    let wds = 0; for (const x of wd) wds += x;
+    const den = sw * (wds / wsum), ac1 = den > 0 ? num / den : 0;
+    const prem = new Array(n).fill(false);
+    for (const k of ks) if (rr[k - 1] < 0.85 * med && rr[k] > 1.08 * med) prem[k - 1] = prem[k] = true;
+    const kv = [], kw = [];
+    for (const k of ks) if (!prem[k] && !prem[k - 1]) { kv.push(Math.abs(rr[k] - rr[k - 1])); kw.push(Math.min(w[k], w[k - 1]) + 1e-9); }
+    const masd2 = kv.length >= 4 ? wq(kv, kw, 0.5) / med : masd, e = 1e-3;
+    const pprem = avg(prem.map(Number), w);
+    const st5 = avg(rr.map(x => Math.abs(x - med) < 0.05 * med ? 1 : 0), w), st10 = avg(rr.map(x => Math.abs(x - med) < 0.10 * med ? 1 : 0), w);
+    return [Math.log(rmssd + e), Math.log(masd + e), Math.log(cv + e), Math.log(spread + e), tpr, ddc, pbig, ac1, Math.log(masd2 + e), pprem, st5, st10];
   }
   function afScore(f) {
     const z = f.map((v, j) => (v - AF.mu[j]) / AF.sd[j]);
@@ -346,19 +425,53 @@
     else { o = AF.b; for (let j = 0; j < z.length; j++) o += AF.w[j] * z[j]; }
     return 1 / (1 + Math.exp(-o));
   }
-  function afModel(peaks, hitMoved) {
+  // beat-shape check: each beat's 12 x 40 band-energy grid (murBeats) against the recording's median beat;
+  // a beat that doesn't look like the others (correlation under 0.3) is left out of the rhythm check.
+  // Mirrors shape_corr in ml/audio_stress.py.
+  function shapeCorr(beats) {
+    const n = beats.length; if (n < 3) return beats.map(() => 1);
+    const F = beats.map(b => { const v = new Float64Array(MUR_CH * MUR_NB); let k = 0; for (let c = 0; c < MUR_CH; c++) for (let j = 0; j < MUR_NB; j++) v[k++] = b.G[c][j]; return v; });
+    const L = F[0].length, T = new Float64Array(L), col = new Array(n);
+    for (let k = 0; k < L; k++) { for (let i = 0; i < n; i++) col[i] = F[i][k]; T[k] = pctLinear(col, 0.5); }
+    const ctr = v => { let m = 0; for (const x of v) m += x; m /= v.length; return v.map(x => x - m); };
+    const Tc = ctr(T); let tn = 0; for (const x of Tc) tn += x * x; tn = Math.sqrt(tn);
+    return F.map(v => { const c = ctr(v); let d = 0, nn = 0; for (let k = 0; k < L; k++) { d += c[k] * Tc[k]; nn += c[k] * c[k]; } return d / (Math.sqrt(nn) * tn + 1e-9); });
+  }
+  function afModel(peaks, hitMoved, shapeBeats) {
     if (!AF) return null;
     const meta = AF._meta || {}, minN = meta.minN || 8;
-    const all = afBeats(peaks), times = hitMoved ? all.filter(b => !hitMoved(b[0], b[2])) : all, nMoved = all.length - times.length;
-    const c = afClean(times), f = afFeatures(c.rr, c.adj, minN);
-    const dropped = times.filter((b, k) => !c.ok[k]).map(b => ({ t1: b[0], t2: b[1], t3: b[2] }));
-    if (!f) return { n: c.rr.length, kept: c.kept, total: c.total, nMoved, p: null, th: meta.threshold, flag: false, dropped };
+    const all = afBeats(peaks);
+    let odd = new Set();
+    if (shapeBeats && shapeBeats.length >= 3) { const cs = shapeCorr(shapeBeats); shapeBeats.forEach((b, k) => { if (cs[k] < (meta.shapeMin || 0.3)) odd.add(b.t1); }); }
+    const times = all.filter(b => !(hitMoved && hitMoved(b[0], b[2])) && !odd.has(b[0])), nMoved = all.filter(b => hitMoved && hitMoved(b[0], b[2])).length;
+    const nOdd = all.filter(b => odd.has(b[0]) && !(hitMoved && hitMoved(b[0], b[2]))).length;
+    const c = afClean(times), fs = afFeatures(c.rr, c.adj, minN);
+    const dropped = times.filter((b, k) => !c.ok[k]).concat(all.filter(b => odd.has(b[0]))).map(b => ({ t1: b[0], t2: b[1], t3: b[2] }));
+    let f = fs, nDoubt = null, nLoose = null;
+    if (meta.policy === 'w+learned') {
+      // AI sees: confidence-weighted measures, strict measures, share of doubtful beats (25 inputs)
+      const sh = new Map(); if (shapeBeats && shapeBeats.length >= 3) { const cs = shapeCorr(shapeBeats); shapeBeats.forEach((b, k) => sh.set(b.t1, cs[k])); }
+      const tl = afLoose(peaks).filter(b => !(hitMoved && hitMoved(b[0], b[2])));
+      let fw = null, doubt = 1;
+      if (tl.length >= minN) {
+        const res = afResid(tl), w = tl.map((b, k) => b[3] * Math.max(0, Math.min(1, (sh.has(b[0]) ? sh.get(b[0]) : 1) / 0.6)) * Math.exp(-((res[k] / 0.06) ** 2)));
+        const rr = [], adj = []; let last = null;
+        for (const b of tl) { adj.push(last !== null && Math.abs(b[0] - last) < 1e-6); rr.push(b[2] - b[0]); last = b[2]; }
+        fw = afFeaturesW(rr, adj, w, minN);
+        nDoubt = w.filter(x => x < (meta.weightMin || 0.3)).length; nLoose = tl.length; doubt = nDoubt / nLoose;
+      }
+      if (!fs) doubt = 1;
+      if (!fs && !fw) f = null;
+      else { const base = fs || fw; f = (fw || base).concat(fs || base, [doubt]); }
+    }
+    if (!f) return { n: c.rr.length, kept: c.kept, total: c.total, nMoved, nOdd, nDoubt, nLoose, p: null, th: meta.threshold, flag: false, dropped };
     const p = afScore(f);
     // plain-math rule beside the model: typical beat-to-beat change in S1-to-S1 time (early-beat/pause pairs
     // removed), as a share of the usual gap. Both agree -> flag; only one -> borderline.
-    const rule = Math.exp(f[8]) - 1e-3, ruleTh = meta.ruleThreshold || 0.128, ruleFlag = rule >= ruleTh, aiFlag = p >= meta.threshold;
-    return { n: c.rr.length, kept: c.kept, total: c.total, nMoved, p, th: meta.threshold, aiFlag, rule, ruleTh, ruleFlag,
-      flag: aiFlag && ruleFlag, borderline: aiFlag !== ruleFlag, dropped, masd: Math.exp(f[1]) - 1e-3, ac1: f[7] };
+    const ri = meta.ruleIndex || 8, rule = Math.exp(f[ri]) - 1e-3, ruleTh = meta.ruleThreshold || 0.128, ruleFlag = rule >= ruleTh, aiFlag = p >= meta.threshold;
+    const fb = fs || f;
+    return { n: c.rr.length, kept: c.kept, total: c.total, nMoved, nOdd, nDoubt, nLoose, p, th: meta.threshold, aiFlag, rule, ruleTh, ruleFlag,
+      flag: aiFlag && ruleFlag, borderline: aiFlag !== ruleFlag, dropped, masd: Math.exp(fb[1]) - 1e-3, ac1: fb[7], f };
   }
 
   function setSegModel(w) { SEG = w; }
@@ -412,14 +525,17 @@
     return path;
   }
   function segPeaks(pcg, fd, env, rate) {
-    const path = segViterbi(segNet(segFeatures(pcg, fd))), out = [];
+    const L = segNet(segFeatures(pcg, fd)), path = segViterbi(L), out = [];
+    // the network's certainty that a frame is in state s (softmax of its four outputs)
+    const prob = (s, t) => { const m = Math.max(L[0][t], L[1][t], L[2][t], L[3][t]); let z = 0; for (let k = 0; k < 4; k++) z += Math.exp(L[k][t] - m); return Math.exp(L[s][t] - m) / z; };
     for (let t = 0; t < path.length;) {
       const s = path[t]; let u = t; while (u < path.length && path[u] === s) u++;
       if (s === 0 || s === 2) {
         // the loudest point in or just before the segment the network marked (its labels run slightly late)
         const a = Math.max(0, Math.round((t / SEG_RATE - 0.08) * rate)), b = Math.min(env.length - 1, Math.round((u / SEG_RATE + 0.03) * rate));
         let m = Math.min(a, env.length - 1); for (let i = a; i <= b; i++) if (env[i] > env[m]) m = i;
-        out.push({ t: m / rate, label: s === 0 ? 'S1' : 'S2', amp: env[m] });
+        let cf = 0; for (let i = t; i < u; i++) cf += prob(s, i);
+        out.push({ t: m / rate, label: s === 0 ? 'S1' : 'S2', amp: env[m], conf: cf / (u - t) });
       }
       t = u;
     }
@@ -443,6 +559,7 @@
     const hi = fs >= 2400 ? filtfilt(butter4('hp', 600, fs), input, fs) : null;
 
     const edge = 0.35; // seconds ignored at each end (filter settling, handling thumps)
+    let bandsMemo; const bandsOnce = () => bandsMemo === undefined ? (bandsMemo = murBands(d.x, fd, edge)) : bandsMemo;
     const a = Math.round(edge * fd), b = pcg.length - a;
     const rPcg = rms(pcg, a, b) + 1e-12, rLow = rms(low, a, b);
     const rHi = hi ? rms(hi, edge * fs, N - edge * fs) : 0;
@@ -658,8 +775,8 @@
       hr, hrAuto, hrBeats, rr, cv, rmssd, rhythm, gaps,
       murmur: { sys: sysR.length ? median(sysR) : null, dia: diaR.length ? median(diaR) : null, nSys: sysR.length, nDia: diaR.length },
       rhythmReliable: grade === 'Good', orient, flipP, segUsed,
-      ai: opts.mur === false ? null : murmurModel(d.x, fd, peaks, edge, hitMoved),
-      af: opts.af === false ? null : afModel(peaks, hitMoved),
+      ai: opts.mur === false ? null : murmurModel(d.x, fd, peaks, edge, hitMoved, bandsOnce()),
+      af: opts.af === false ? null : afModel(peaks, hitMoved, (() => { const B = bandsOnce(); return B ? murBeats(B, fd, peaks) : null; })()),
       moved, movedSec,
       quality: { grade, periodicity, prominence, noiseRatio, lowFrac, clipFrac, rmsDb, coverage, sysSd, reasons }
     };
@@ -956,6 +1073,6 @@
     return buf;
   }
 
-  const DSP = { setAfModel, afBeats, afClean, afFeatures, afModel, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
