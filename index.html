@@ -389,10 +389,11 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    </div>
    <div class="row" style="margin-top:16px">
     <button id="sheet" type="button" class="primary">Share results sheet (PDF)</button>
+    <button id="sheetdl" type="button">Download PDF</button>
     <button id="save" type="button">Save original recording (WAV)</button>
     <button id="copy" type="button">Copy summary</button>
    </div>
-   <p class="note">Press Play to hear the recording while a line moves across the trace and the spectrogram, so you can match each sound to what you see. Tap the trace or the overview to jump to a moment. Use headphones: phone speakers can't reproduce heart-sound frequencies. The results sheet is a one-page PDF for a clinician: the best 6 seconds with S1 and S2 marked, the spectrogram, the averaged heartbeat and the numbers. It is made on this phone and only leaves it if you share it. The saved file is the unprocessed recording, including the 3-second room check.</p>
+   <p class="note">Press Play to hear the recording while a line moves across the trace and the spectrogram, so you can match each sound to what you see. Tap the trace or the overview to jump to a moment. Use headphones: phone speakers can't reproduce heart-sound frequencies. The results sheet is a one-page PDF for a clinician: the best 6 seconds with S1 and S2 marked, the spectrogram, the averaged heartbeat and the numbers. It is made on this phone and only leaves it if you share it; Download PDF saves it to this device instead. The saved file is the unprocessed recording, including the 3-second room check.</p>
    <p id="msg2" class="msg" role="status"></p>
   </section>
 
@@ -1301,14 +1302,24 @@ $('sheet').addEventListener('click', async () => {
     try { await navigator.share({ files: [file], title: 'Heart Phone results' }); say('Results sheet shared.', $('msg2')); return; }
     catch (e) { if (e.name === 'AbortError') { say('', $('msg2')); return; } }
   }
+  await savePdf(r);
+});
+async function savePdf(r) {
   if (dl) {
     try { await dl.save({ filename: r.filename, data: r.blob }); say('Saved ' + r.filename + '.', $('msg2')); }
     catch (e) { say('The save was declined or failed.', $('msg2')); }
   } else if (!window.claude) {
     const el = document.createElement('a'); el.href = URL.createObjectURL(r.blob); el.download = r.filename;
     document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(el.href), 4000);
-    say('Saved ' + r.filename + '.', $('msg2'));
+    say('Downloaded ' + r.filename + ' to this device.', $('msg2'));
   } else say('Saving files is not available in this view.', $('msg2'));
+}
+// download only: save the PDF straight to the device, no share sheet
+$('sheetdl').addEventListener('click', async () => {
+  if (!cur) return;
+  say('Making the results sheet…', $('msg2'));
+  let r; try { r = await makeSheet(); } catch (e) { say('The results sheet could not be made here.', $('msg2')); return; }
+  await savePdf(r);
 });
 if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dl = d; }).catch(() => {});
 $('save').addEventListener('click', async () => {
