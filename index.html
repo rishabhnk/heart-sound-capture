@@ -49,7 +49,6 @@ nav{position:sticky;top:12px;z-index:10;display:flex;justify-content:center;marg
 .hero{text-align:center;padding:clamp(40px,8vw,96px) 0 12px}
 .hero h1{font-size:clamp(40px,7vw,72px)}
 .hero p.lede{font-size:clamp(19px,2.4vw,24px);line-height:1.35;color:var(--mute);max-width:30ch;margin:16px auto 0;font-weight:500}
-.appicon{display:block;width:96px;height:96px;border-radius:22px;margin:0 auto 18px;box-shadow:0 0 0 1px light-dark(transparent,rgba(255,255,255,.14)),0 10px 30px var(--shade)}
 .kicker{color:var(--acc);font-weight:600;font-size:17px;margin:0 0 10px}
 .art{display:block;width:min(560px,100%);height:auto;margin:28px auto 0}
 .sect{padding:clamp(36px,6vw,72px) 0 0}
@@ -142,6 +141,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #spec{height:150px;margin-top:6px}
 #avg{height:150px;margin-top:6px}#avgspec{height:130px;margin-top:6px}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+button.primary{background:var(--acc);color:#fff;font-weight:600}
 .transport{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 12px}
 .transport #play{background:var(--acc);color:#fff;min-width:112px;font-weight:600}
 .transport select{min-height:44px}
@@ -172,7 +172,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <!-- ============ PURPOSE ============ -->
 <div role="tabpanel" id="p-about" aria-labelledby="t-about">
  <div class="hero">
-  <img class="appicon" src="icon-192.png" alt="" width="96" height="96">
   <p class="kicker">Research prototype</p>
   <h1>Heart Phone</h1>
   <p class="lede">Can a phone's own microphone hear heart valves? Let's find out.</p>
@@ -372,10 +371,11 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
     <span>Spectrogram 0–500 Hz. A murmur shows as energy between S1 and S2 that reaches above about 150 Hz.</span>
    </div>
    <div class="row" style="margin-top:16px">
+    <button id="sheet" type="button" class="primary">Share results sheet (PDF)</button>
     <button id="save" type="button">Save original recording (WAV)</button>
     <button id="copy" type="button">Copy summary</button>
    </div>
-   <p class="note">Press Play to hear the recording while a line moves across the trace and the spectrogram, so you can match each sound to what you see. Tap the trace or the overview to jump to a moment. Use headphones: phone speakers can't reproduce heart-sound frequencies. The saved file is the unprocessed recording, including the 3-second room check.</p>
+   <p class="note">Press Play to hear the recording while a line moves across the trace and the spectrogram, so you can match each sound to what you see. Tap the trace or the overview to jump to a moment. Use headphones: phone speakers can't reproduce heart-sound frequencies. The results sheet is a one-page PDF for a clinician: the best 6 seconds with S1 and S2 marked, the spectrogram, the averaged heartbeat and the numbers. It is made on this phone and only leaves it if you share it. The saved file is the unprocessed recording, including the 3-second room check.</p>
    <p id="msg2" class="msg" role="status"></p>
   </section>
 
@@ -1025,6 +1025,182 @@ $('copy').addEventListener('click', async () => {
   if (!cur) return;
   try { await navigator.clipboard.writeText(summary()); say('Summary copied.', $('msg2')); }
   catch (e) { say('Copy was blocked. The summary is below for you to select.\n\n' + summary(), $('msg2')); $('msg2').style.whiteSpace = 'pre-wrap'; }
+});
+
+// ---------- results sheet (one-page PDF) ----------
+function loadImg(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
+async function sheetCanvas() {
+  const a = cur.a, q = a.quality, m = a.murmur, W = 1240, H = 1754, M = 80, CW = W - 2 * M;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), F = (wt, px) => wt + ' ' + px + 'px -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif';
+  const INK = '#1d1d1f', MUTE = '#6e6e73', LINE = '#e5e5ea', RED = '#e0103a', BLUE = '#0a6cff', GC = { Good: '#248a3d', Fair: '#c25e00', Poor: '#d70015' };
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
+  const text = (t, x, y, f, col, align) => { g.font = f; g.fillStyle = col || INK; g.textAlign = align || 'left'; g.fillText(t, x, y); g.textAlign = 'left'; };
+
+  // header
+  const icon = await loadImg('icon-192.png');
+  if (icon) { g.save(); g.beginPath(); g.roundRect(M, 64, 72, 72, 16); g.clip(); g.drawImage(icon, M, 64, 72, 72); g.restore(); }
+  text('Heart Phone', M + 92, 100, F(700, 34));
+  text('Heart sound recording · results sheet', M + 92, 130, F(400, 20), MUTE);
+  text(cur.when.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }), W - M, 100, F(600, 22), INK, 'right');
+  text(cur.when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }), W - M, 130, F(400, 20), MUTE, 'right');
+  g.fillStyle = RED; g.fillRect(M, 160, CW, 4);
+  const siteName = { aortic: 'Aortic area', pulmonic: 'Pulmonic area', tricuspid: 'Tricuspid area', mitral: 'Mitral area (apex)', synthetic: 'Synthetic example' }[cur.loc] || cur.loc;
+  text('Site: ' + siteName + '     Length: ' + a.dur.toFixed(1) + ' s     Source: ' + cur.name, M, 196, F(400, 19), MUTE);
+
+  // tiles
+  const rh = { regular: 'Regular', variable: 'Some variability', irregular: 'Irregular', unknown: 'Not enough beats' }[a.rhythm];
+  const pct = v => v === null ? '–' : Math.round(v * 100) + '%';
+  const tiles = [
+    ['Signal quality', q.grade, cur.best ? 'best 6 s: ' + cur.best.grade : '', GC[q.grade]],
+    ['Heart rate', a.hr ? Math.round(a.hr) + ' bpm' : '–', a.rr.length + ' beat intervals'],
+    ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '%' : ''],
+    ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1→S2 ' + Math.round(a.sys * 1000) + ' ms'],
+    ['Between sounds*', 'Sys ' + pct(m.sys) + ' · Dia ' + pct(m.dia), 'exploratory, not validated']
+  ];
+  const tw = (CW - 4 * 16) / 5;
+  tiles.forEach((t, i) => {
+    const x = M + i * (tw + 16), y = 222;
+    g.fillStyle = '#f5f5f7'; g.beginPath(); g.roundRect(x, y, tw, 118, 14); g.fill();
+    text(t[0], x + 16, y + 32, F(500, 17), MUTE);
+    g.font = F(700, t[1].length > 12 ? 21 : 28); let s = t[1]; while (g.measureText(s).width > tw - 28 && s.length > 4) s = s.slice(0, -2);
+    text(s, x + 16, y + 74, g.font, t[3] || INK);
+    text(t[2], x + 16, y + 102, F(400, 15), MUTE);
+  });
+
+  // trace helper
+  const trace = (sig, fd, t0, t1, x, y, w, h, marks, scale) => {
+    const i0 = Math.max(0, Math.floor(t0 * fd)), i1 = Math.min(sig.length, Math.floor(t1 * fd));
+    let mx = scale || 1e-9; if (!scale) for (let i = i0; i < i1; i++) mx = Math.max(mx, Math.abs(sig[i]));
+    g.strokeStyle = LINE; g.lineWidth = 1;
+    for (let t = Math.ceil(t0 * 5) / 5; t <= t1; t += 0.2) { const X = x + (t - t0) / (t1 - t0) * w; g.globalAlpha = Math.abs(t - Math.round(t)) < 1e-6 ? 1 : .45; g.beginPath(); g.moveTo(X, y); g.lineTo(X, y + h); g.stroke(); }
+    g.globalAlpha = 1;
+    g.strokeStyle = INK; g.beginPath(); const per = (i1 - i0) / w, mid = y + h / 2 + 8;
+    for (let px = 0; px < w; px++) {
+      let lo = 0, hi = 0; for (let i = i0 + Math.floor(px * per); i < i0 + Math.floor((px + 1) * per); i++) { if (sig[i] < lo) lo = sig[i]; if (sig[i] > hi) hi = sig[i]; }
+      g.moveTo(x + px + .5, mid - hi / mx * (h - 30) / 2); g.lineTo(x + px + .5, mid - lo / mx * (h - 30) / 2 + 1);
+    }
+    g.stroke();
+    for (const [lab, t, nt] of marks) {
+      if (t < t0 || t > t1) continue;
+      const X = x + (t - t0) / (t1 - t0) * w, col = lab === 'S1' ? RED : lab === 'S2' ? BLUE : '#8e8e93';
+      g.fillStyle = col; g.fillRect(X - 1.5, y + 18, 3, 10); if (!nt) text(lab === 'x' ? '+' : lab, X, y + 14, F(700, 15), col, 'center');
+    }
+  };
+  const spec = (img, sp, t0, t1, x, y, w, h) => {
+    const colRate = sp.fs / sp.hop, off = sp.size / 2 / sp.fs;
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.imageSmoothingEnabled = true;
+    g.drawImage(img, (t0 - off) * colRate, 0, (t1 - t0) * colRate, sp.bins, x, y, w, h);
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.font = F(400, 12);
+    for (const f of [100, 200, 300, 400]) { const yy = y + h - f / (sp.bins * sp.binHz) * h; g.fillRect(x, yy, 6, 1); g.fillText(f + ' Hz', x + 9, yy + 4); }
+    g.restore();
+  };
+
+  // best 6 seconds, as two 3-second rows
+  const span = Math.min(6, a.dur), rows = span > 3 ? 2 : 1, rowDur = span / rows;
+  let s0 = cur.best ? cur.best.t0 : 0; const fS1 = a.peaks.find(p => p.label === 'S1' && p.t >= s0);
+  if (fS1) s0 = Math.max(0, fS1.t - 0.15); s0 = Math.min(s0, Math.max(0, a.dur - span));
+  text('Phonocardiogram, 25–400 Hz · ' + s0.toFixed(1) + '–' + (s0 + span).toFixed(1) + ' s', M, 386, F(700, 22));
+  text('Grid: 0.2 s.  S1 red, S2 blue.', W - M, 386, F(400, 16), MUTE, 'right');
+  let mx = 1e-9; for (let i = Math.floor(s0 * a.fd); i < Math.min(a.pcg.length, (s0 + span) * a.fd); i++) mx = Math.max(mx, Math.abs(a.pcg[i]));
+  const marks = a.peaks.map(p => [p.label, p.t]);
+  for (let r = 0; r < rows; r++) {
+    const t0 = s0 + r * rowDur, y = 402 + r * 268;
+    trace(a.pcg, a.fd, t0, t0 + rowDur, M, y, CW, 168, marks, mx);
+    spec(cur.img, cur.spec, t0, t0 + rowDur, M, y + 172, CW, 66);
+    text(t0.toFixed(1) + ' s', M, y + 258, F(400, 14), MUTE); text((t0 + rowDur).toFixed(1) + ' s', W - M, y + 258, F(400, 14), MUTE, 'right');
+  }
+
+  // whole recording
+  let y = 402 + rows * 268 + 18;
+  text('Whole recording', M, y, F(700, 20));
+  text('bars below: quality of each second (green good, orange fair, red poor)', W - M, y, F(400, 15), MUTE, 'right');
+  y += 12; trace(a.pcg, a.fd, 0, a.dur, M, y, CW, 84, marks.filter(k => k[0] === 'S1' || k[0] === 'S2').map(k => [k[0], k[1], 1]));
+  for (const sg of cur.segs) { const cc = (sg.t0 + sg.t1) / 2; g.fillStyle = GC[sg.grade]; g.fillRect(M + (cc - 0.5) / a.dur * CW, y + 88, CW / a.dur + 1, 6); }
+  g.strokeStyle = RED; g.lineWidth = 2; g.strokeRect(M + s0 / a.dur * CW, y, span / a.dur * CW, 84);
+
+  // average heartbeat
+  y += 128;
+  const e = cur.ens;
+  text('Average heartbeat', M, y, F(700, 20));
+  if (e) {
+    text(e.used + ' of ' + e.total + ' beats aligned on S1 and averaged. Look for energy above ~150 Hz between S1 and S2 (systolic) or after S2 (diastolic).', M, y + 26, F(400, 15), MUTE);
+    const dur = e.avg.length / e.fd, w2 = CW;
+    trace(e.avg, e.fd, 0, dur, M, y + 36, w2, 130, [['S1', e.pre], ['S2', e.pre + e.sys]]);
+    const sp = e.spec, colRate = sp.fs / sp.hop, off = sp.size / 2 / sp.fs;
+    g.save(); g.beginPath(); g.rect(M, y + 170, w2, 70); g.clip();
+    g.drawImage(cur.ensImg, 0, 0, sp.cols, sp.bins, M + off / dur * w2, y + 170, (sp.cols / colRate) / dur * w2, 70); g.restore();
+    y += 250;
+  } else { text('Not enough clearly labelled beats to average.', M, y + 28, F(400, 16), MUTE); y += 50; }
+
+  // notes
+  y += 26; text('Notes', M, y, F(700, 20)); y += 28;
+  const notes = [
+    'Sounds were labelled by ' + (a.segUsed ? 'a neural network trained on 2,114 children\u2019s stethoscope recordings (CirCor DigiScope).' : 'the rule-based detector (the neural network\u2019s timing was less consistent on this recording).'),
+    'Signal issues: ' + (q.reasons.length ? q.reasons.join(' ') : 'none flagged.'),
+    '* Between sounds: the loudness in mid-systole (Sys) and mid-diastole (Dia) relative to the heart sounds. It can rise with a murmur or with noise. It is not a validated murmur test.'
+  ];
+  g.font = F(400, 15);
+  for (const n of notes) {
+    const words = n.split(' '); let line = '';
+    for (const wd of words) { if (g.measureText(line + wd).width > CW) { text(line, M, y, F(400, 15), INK); y += 21; line = ''; } line += wd + ' '; }
+    text(line, M, y, F(400, 15), INK); y += 26;
+  }
+
+  // clinician box
+  const by = Math.max(y + 4, H - 230), bh = H - 110 - by;
+  g.strokeStyle = '#c7c7cc'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(M, by, CW, bh, 12); g.stroke();
+  text('Clinician review', M + 18, by + 30, F(600, 17), MUTE);
+  g.strokeStyle = LINE; for (let ly = by + 66; ly < by + bh - 10; ly += 34) { g.beginPath(); g.moveTo(M + 18, ly); g.lineTo(W - M - 18, ly); g.stroke(); }
+
+  // footer
+  g.fillStyle = LINE; g.fillRect(M, H - 92, CW, 1);
+  text('Research prototype. Not a medical device and not a diagnosis. Recorded through a phone microphone held on the chest.', M, H - 64, F(400, 14), MUTE);
+  text('Made by Heart Phone · rishabhnk.github.io/heart-sound-capture', M, H - 42, F(400, 14), MUTE);
+  return c;
+}
+function pdfFromJpeg(jpg, title) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const add = b => { const u = typeof b === 'string' ? enc.encode(b) : b; parts.push(u); len += u.length; };
+  const obj = (n, body, stream) => { offs[n] = len; add(n + ' 0 obj\n' + body); if (stream) { add('\nstream\n'); add(stream); add('\nendstream'); } add('\nendobj\n'); };
+  const PW = 595.28, PH = 841.89, content = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im0 Do Q';
+  const safe = title.replace(/[()\\]/g, '').replace(/[^\x20-\x7e]/g, '-');
+  add('%PDF-1.4\n%\xff\xff\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  obj(4, '<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>', jpg);
+  obj(5, '<< /Length ' + content.length + ' >>', enc.encode(content));
+  obj(6, '<< /Title (' + safe + ') /Producer (Heart Phone) >>');
+  const x = len; let t = 'xref\n0 7\n0000000000 65535 f \n';
+  for (let i = 1; i <= 6; i++) t += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+  add(t + 'trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n' + x + '\n%%EOF\n');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function makeSheet() {
+  const c = await sheetCanvas();
+  const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9))).arrayBuffer());
+  const stamp = cur.when.getFullYear() + String(cur.when.getMonth() + 1).padStart(2, '0') + String(cur.when.getDate()).padStart(2, '0') + '-' + String(cur.when.getHours()).padStart(2, '0') + String(cur.when.getMinutes()).padStart(2, '0');
+  const filename = 'heart-phone-results-' + cur.loc + '-' + stamp + '.pdf';
+  return { filename, blob: pdfFromJpeg(jpg, 'Heart Phone results ' + stamp) };
+}
+$('sheet').addEventListener('click', async () => {
+  if (!cur) return;
+  say('Making the results sheet…', $('msg2'));
+  let r; try { r = await makeSheet(); } catch (e) { say('The results sheet could not be made here.', $('msg2')); return; }
+  const file = new File([r.blob], r.filename, { type: 'application/pdf' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Heart Phone results' }); say('Results sheet shared.', $('msg2')); return; }
+    catch (e) { if (e.name === 'AbortError') { say('', $('msg2')); return; } }
+  }
+  if (dl) {
+    try { await dl.save({ filename: r.filename, data: r.blob }); say('Saved ' + r.filename + '.', $('msg2')); }
+    catch (e) { say('The save was declined or failed.', $('msg2')); }
+  } else if (!window.claude) {
+    const el = document.createElement('a'); el.href = URL.createObjectURL(r.blob); el.download = r.filename;
+    document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(el.href), 4000);
+    say('Saved ' + r.filename + '.', $('msg2'));
+  } else say('Saving files is not available in this view.', $('msg2'));
 });
 if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dl = d; }).catch(() => {});
 $('save').addEventListener('click', async () => {
