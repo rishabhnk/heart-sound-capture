@@ -32,7 +32,8 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetic
 .wrap{max-width:1080px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left)) 0 max(20px,env(safe-area-inset-right))}
 
 /* liquid-glass tab bar: three pages, plus a row of section links for the page you're on */
-nav{position:sticky;top:12px;z-index:10;display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0 0;pointer-events:none}
+nav{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));z-index:10;display:flex;flex-direction:column-reverse;align-items:center;gap:8px;padding:0 28px;pointer-events:none}
+body{padding-bottom:150px}
 .tabs,.subtabs{pointer-events:auto;display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--glass);
  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
  border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 light-dark(rgba(0,0,0,.04),rgba(255,255,255,.04)),0 10px 30px var(--shade)}
@@ -45,9 +46,9 @@ nav{position:sticky;top:12px;z-index:10;display:flex;flex-direction:column;align
 .subtabs:empty{display:none}
 .panel[hidden]{display:none}
 .tile b .pill{display:inline-block;max-width:100%;white-space:normal;line-height:1.2}
-.sect{scroll-margin-top:130px}
+.sect{scroll-margin-top:24px}
 @media(max-width:640px){
- nav{position:fixed;top:auto;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;margin:0;padding:0 28px;flex-direction:column-reverse;gap:6px}
+ nav{bottom:max(14px,env(safe-area-inset-bottom));gap:6px}
  .tabs{width:min(100%,330px)}
  .tabs button{flex:1 1 0;flex-direction:column;justify-content:center;gap:3px;font-size:11px;line-height:1.1;padding:6px 4px;min-height:52px}
  .tabs button svg{width:20px;height:20px}
@@ -105,7 +106,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .lbl{color:var(--mute);font-size:14px;margin-right:4px}
 canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #live{height:180px;margin:14px 0 10px}
-.coach{margin:16px 0 0;font-size:clamp(19px,2.4vw,22px);font-weight:600;line-height:1.3;color:var(--acc);min-height:28px;letter-spacing:-.015em}
+.coach{margin:26px 0 0;font-size:clamp(19px,2.4vw,22px);font-weight:600;line-height:1.3;color:var(--acc);min-height:28px;letter-spacing:-.015em}
 .meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .meter b{display:block;height:100%;width:0;background:var(--good);transition:width .1s}
 .status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:12px;margin-top:16px}
@@ -154,13 +155,17 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 button.primary{background:var(--acc);color:#fff;font-weight:600}
 .aihead{font-size:20px;font-weight:600;margin:4px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.transport{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 12px}
-.transport #play{background:var(--acc);color:#fff;min-width:112px;font-weight:600}
+.transport{display:flex;gap:12px;align-items:center;margin:12px 0 0}
+.transport.opts{flex-wrap:wrap;gap:10px;margin-top:8px}
+.transport #seek{flex:1 1 auto;min-width:0}
+.transport .hint{font-size:13px;color:var(--mute)}
+#play{background:var(--acc);color:#fff;width:52px;height:52px;min-width:52px;border-radius:50%;padding:0;display:grid;place-items:center;flex:0 0 auto}
+#play svg{width:24px;height:24px}
 .transport select{min-height:44px}
-.ptime{font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.ptime{font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:8px;white-space:nowrap}
 .ptime b{display:inline-block;min-width:30px;text-align:center;border-radius:8px;padding:2px 6px;color:#fff;font-size:13px;visibility:hidden}
 .ptime b.on{visibility:visible}
-#det{cursor:pointer}
+#det,#spec,#ov{cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .minor{font-size:19px;font-weight:600;margin:34px 0 12px;color:var(--ink);text-align:center}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
@@ -263,7 +268,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <div class="grid">
    <div class="card"><span class="n">1</span><h3>Get ready</h3><p>Find a quiet room and turn off fans and the TV. Take the phone out of its case and lie back or sit still.</p></div>
    <div class="card"><span class="n">2</span><h3>Room check</h3><p>Tap Record and hold the phone in the air, away from your body, for 3 seconds while it measures the room.</p></div>
-   <div class="card"><span class="n">3</span><h3>On the chest</h3><p>Press the bottom edge of the phone onto bare skin and tap "It's on my chest". Hold still until it stops by itself.</p></div>
+   <div class="card"><span class="n">3</span><h3>On the chest</h3><p>When the app says so, press the bottom edge of the phone onto bare skin. Hold still until it says "done".</p></div>
   </div>
   <div class="how">
   <div class="card">
@@ -291,7 +296,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <h3 style="font-size:22px;margin-bottom:14px">Tips for a good recording</h3>
    <ol class="tips">
     <li><b>Use the bottom edge.</b> That's where the mic holes are. Press it flat and firmly on bare skin, and keep your fingers off the holes.</li>
-    <li><b>Breathe out and hold</b> when prompted. Breath sounds are the biggest source of noise.</li>
+    <li><b>Listen for the spoken steps.</b> With the phone on your chest you can't see the screen, so the app tells you what to do, and says "done" when it has finished. Breathe gently: breath sounds are the biggest source of noise.</li>
     <li><b>Watch the live trace.</b> Shift the phone a little until you see regular pairs of spikes.</li>
     <li><b>Try again if it's Poor.</b> In a large iPhone study, most people's first good recording came within three tries.</li>
     <li><b>On iPhone without this page,</b> record in Voice Memos with "Enhance Recording" off, then open the file in the Record tab.</li>
@@ -329,6 +334,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <button id="rec" type="button"><i></i><span>Record</span></button>
     <button id="placed" type="button" hidden>It's on my chest</button>
    </div>
+   <label class="row" style="gap:8px"><input type="checkbox" id="voice" checked><span class="lbl">Spoken instructions</span></label>
    <label class="row" style="gap:8px"><span class="lbl">Length</span>
     <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select>
    </label>
@@ -341,7 +347,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <label><input type="radio" name="loc" id="loc-mitral" value="mitral" checked>Mitral</label>
    </div>
   </div>
-  <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app listens to the room for 3 seconds, then asks you to put the phone on your chest.</p>
+  <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".</p>
   <canvas id="live" aria-label="Live filtered microphone signal"></canvas>
   <div class="meter" aria-hidden="true"><b id="lvl"></b></div>
   <div class="status">
@@ -382,8 +388,16 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 
   <section class="card">
    <h3>Phonocardiogram (25–400 Hz)</h3>
+   <canvas id="ov" aria-label="Whole recording overview. Tap to move the detail window."></canvas>
+   <canvas id="det" aria-label="Detail view of the filtered heart sound signal"></canvas>
+   <canvas id="spec" aria-label="Spectrogram, 0 to 500 hertz"></canvas>
+   <input id="pos" type="range" min="0" max="1000" value="0" aria-label="Detail window position" hidden>
    <div class="transport">
-    <button id="play" type="button" aria-label="Play">▶ Play</button>
+    <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
+    <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Playback position: drag to choose where to listen">
+    <span class="ptime" aria-live="off"><span id="ptime">0.0 s</span><b id="pnow"></b></span>
+   </div>
+   <div class="transport opts">
     <select id="psrc" aria-label="What to listen to">
      <option value="f">Filtered, amplified</option>
      <option value="r">Original sound</option>
@@ -392,12 +406,8 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
      <option value="1">Normal speed</option>
      <option value="0.5">Half speed</option>
     </select>
-    <span class="ptime" aria-live="off"><span id="ptime">0.0 s</span><b id="pnow"></b></span>
+    <span class="hint">Tap or drag on the trace, spectrogram or slider to choose where to listen.</span>
    </div>
-   <canvas id="ov" aria-label="Whole recording overview. Tap to move the detail window."></canvas>
-   <canvas id="det" aria-label="Detail view of the filtered heart sound signal"></canvas>
-   <canvas id="spec" aria-label="Spectrogram, 0 to 500 hertz"></canvas>
-   <input id="pos" type="range" min="0" max="1000" value="0" aria-label="Detail window position">
    <div class="legend">
     <span><i style="background:var(--acc)"></i>S1</span>
     <span><i style="background:var(--s2)"></i>S2</span>
@@ -413,7 +423,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <button id="save" type="button">Save original recording (WAV)</button>
     <button id="copy" type="button">Copy summary</button>
    </div>
-   <p class="note">Press Play to hear the recording while a line moves across the trace and the spectrogram, so you can match each sound to what you see. Tap the trace or the overview to jump to a moment. Use headphones: phone speakers can't reproduce heart-sound frequencies. The results sheet is a one-page PDF for a clinician: the best 6 seconds with S1 and S2 marked, the spectrogram, the averaged heartbeat and the numbers. It is made on this phone and only leaves it if you share it; Download PDF saves it to this device instead. The saved file is the unprocessed recording, including the 3-second room check.</p>
+   <p class="note">Press Play to hear the recording while a line moves across the trace and the spectrogram, so you can match each sound to what you see. To listen to a particular part, tap or drag on the trace, the spectrogram or the slider; if it's playing, it carries on from where you let go. Half speed keeps the pitch, so murmurs sound the same, just slower. Use headphones: phone speakers can't reproduce heart-sound frequencies. The results sheet is a one-page PDF for a clinician: the best 6 seconds with S1 and S2 marked, the spectrogram, the averaged heartbeat and the numbers. It is made on this phone and only leaves it if you share it; Download PDF saves it to this device instead. The saved file is the unprocessed recording, including the 3-second room check.</p>
    <p id="msg2" class="msg" role="status"></p>
   </section>
 
@@ -486,6 +496,22 @@ const probe = document.createElement('i'); probe.style.display = 'none'; documen
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
 let chunks2 = [], stereoDiff = false, micBase = '';
 let phase = 'idle', blkE = [], roomEnd = 0, roomRef = 0, placeStart = 0, placedAt = 0, heartStart = 0, placeMissed = false;
+// spoken instructions. The speaker sits next to the microphone, so the app only speaks between measurements and
+// waits for each instruction to finish before it listens again; it is silent while recording the heart.
+let speaking = false, speakDoneAt = 0, introDoneT = 0, speechId = 0;
+const voiceOn = () => $('voice').checked && 'speechSynthesis' in window;
+{ const v = localStorage.getItem('hp-voice'); if (v !== null) $('voice').checked = v === '1'; $('voice').addEventListener('change', () => localStorage.setItem('hp-voice', $('voice').checked ? '1' : '0')); }
+function speak(text, done) {
+  if (!voiceOn()) { if (done) done(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.rate = 1; u.lang = 'en-US';
+  let fin = false; const id = ++speechId;
+  // an instruction cut short by the next one must not mark the new one as finished
+  const end = () => { if (fin) return; fin = true; if (id === speechId) { speaking = false; speakDoneAt = total; } if (done) done(); };
+  u.onend = end; u.onerror = end;
+  speaking = true; speechSynthesis.speak(u);
+  setTimeout(end, 2500 + 85 * text.length);     // some browsers never fire onend
+}
 const ROOM_SEC = 3;
 let ac = null, stream = null, node = null, sink = null, recording = false, chunks = [], recFs = 48000, recStart = 0;
 let disp = [], dispRate = 375, flt = null, liveTimer = 0, raf = 0, maxSamples = 0;
@@ -559,6 +585,8 @@ function movedSpans(from, to) {
 
 async function start() {
   say('');
+  introDoneT = Infinity;
+  speak('Hold the phone in the air, away from your body, and stay quiet.', () => { introDoneT = performance.now(); });
   const motionAsk = askMotion();
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) {
@@ -576,7 +604,7 @@ async function start() {
     return;
   }
   recFs = ac.sampleRate; chunks = []; chunks2 = []; stereoDiff = false; disp = []; maxSamples = Infinity;
-  phase = 'room'; blkE = []; roomEnd = roomRef = placeStart = placedAt = heartStart = 0; placeMissed = false; $('roomlvl').textContent = 'measuring…';
+  phase = 'intro'; blkE = []; roomEnd = roomRef = placeStart = placedAt = heartStart = 0; placeMissed = false; $('roomlvl').textContent = 'waiting…';
   flt = DSP.makeStream(DSP.bandpass(25, 400, recFs));
   const tr = stream.getAudioTracks()[0], st = tr.getSettings ? tr.getSettings() : {};
   micBase = Math.round(recFs / 1000) + ' kHz' + (st.echoCancellation ? ', voice processing ON' : ', raw');
@@ -606,6 +634,10 @@ async function start() {
 let total = 0;
 function push(cs) {
   if (!recording) return;
+  if (phase === 'intro') {                      // the first instruction is still being spoken: don't record it
+    if (speaking || performance.now() < introDoneT + 400) return;
+    phase = 'room'; recStart = performance.now(); motion = []; $('roomlvl').textContent = 'measuring…';
+  }
   const c = cs[0];
   if (cs[1]) {
     chunks2.push(cs[1]);
@@ -633,15 +665,22 @@ function stepPhase() {
     const lv = (d => roomLevel(d.x, d.fs))(DSP.decimate(joined(0).subarray(Math.round(0.3 * recFs), roomEnd), recFs, 8000));
     $('roomlvl').textContent = Math.round(lv) + ' dBFS (' + roomWord(lv) + ')';
     phase = 'place'; placeStart = total;
+    speak('Now press the bottom edge of the phone firmly onto your bare chest.');
   } else if (phase === 'place') {
+    if (speaking || total - speakDoneAt < 0.4 * recFs) { placeStart = total; return; }   // own voice isn't chest contact
     // contact must change the level for a full second (two half-second windows), so a bump does not count
     const W = Math.round(0.5 * bps), avg = a => a.reduce((s, v) => s + v, 0) / a.length;
     const l1 = Math.log(avg(blkE.slice(-W)) / roomRef), l0 = Math.log(avg(blkE.slice(-2 * W, -W)) / roomRef);
-    if (total - placeStart > 2 * W * 128 && Math.abs(l0) > Math.log(3) && Math.sign(l1) === Math.sign(l0) && Math.abs(l1) > Math.log(2)) { phase = 'settle'; placedAt = total; }
-    else if (total - placeStart > 5 * recFs) { phase = 'settle'; placedAt = total; placeMissed = true; }
-  } else if (phase === 'settle' && total - placedAt >= recFs) {
+    if (total - placeStart > 2 * W * 128 && Math.abs(l0) > Math.log(3) && Math.sign(l1) === Math.sign(l0) && Math.abs(l1) > Math.log(2)) placed(false);
+    else if (total - placeStart > 5 * recFs) placed(true);
+  } else if (phase === 'settle' && total - placedAt >= recFs && !speaking && total - speakDoneAt >= 0.5 * recFs) {
     phase = 'heart'; heartStart = total; maxSamples = heartStart + Math.round(+$('dur').value * recFs);
   }
+}
+function placed(missed) {
+  phase = 'settle'; placedAt = total; placeMissed = missed;
+  speak(missed ? 'Recording now. Keep the phone on your chest, hold still, and breathe gently until you hear: done.'
+               : 'Got it. Hold still, and breathe gently until you hear: done.');
 }
 const roomLevel = (x, fs) => { x = DSP.quietPart(x, fs); let s = 0; for (const v of x) s += v * v; return 10 * Math.log10(s / Math.max(1, x.length) + 1e-14); };
 const roomWord = db => db < -60 ? 'quiet' : db < -45 ? 'some noise' : 'loud';
@@ -676,16 +715,17 @@ function drawLive() {
   g.stroke();
   const D = +$('dur').value, t = phase === 'heart' ? (total - heartStart) / recFs : 0, h0 = Math.min(3, D * 0.2), h1 = Math.min(h0 + 10, D - 1);
   $('coach').textContent =
-    phase === 'room' ? 'Step 1: hold the phone in the air, away from your body, and stay quiet (' + Math.ceil(ROOM_SEC - total / recFs) + ')' :
-    phase === 'place' ? 'Step 2: press the bottom edge onto your chest. Continuing in ' + Math.max(0, Math.ceil(5 - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".' :
+    phase === 'intro' ? 'Step 1: hold the phone in the air, away from your body, and stay quiet.' :
+    phase === 'room' ? 'Step 1: hold the phone in the air and stay quiet (' + Math.ceil(ROOM_SEC - total / recFs) + ')' :
+    phase === 'place' ? 'Step 2: press the bottom edge onto your bare chest' + (speaking ? '.' : '. Continuing in ' + Math.max(0, Math.ceil(5 - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".') :
     phase === 'settle' ? (placeMissed ? 'Recording now. Keep the phone on your chest…' : 'Got it. Hold still…') :
-    t < h0 ? 'Step 3: hold still and breathe normally…' : t < h1 ? 'Breathe out fully and hold (' + Math.ceil(h1 - t) + ')' : 'Breathe normally. Keep the phone still.';
+    'Step 3: hold still and breathe gently until you hear "done" (' + Math.max(0, Math.ceil(D - t)) + ' s)';
   if (phase === 'heart' && motion.length > 10) {
     const now = (performance.now() - recStart) / 1000, rec = motion.filter(m => m.t > now - 0.5);
     if (rec.some(m => m.r > 25 || (m.a && Math.hypot(m.a[0], m.a[1], m.a[2]) > 1.2))) $('coach').textContent = 'The phone moved. Hold it still on your chest…';
   }
   $('placed').hidden = phase !== 'place';
-  $('tm').textContent = phase === 'heart' ? t.toFixed(1) + ' s / ' + D + ' s' : 'calibrating';
+  $('tm').textContent = phase === 'heart' ? t.toFixed(1) + ' s / ' + D + ' s' : phase === 'intro' ? 'starting' : 'calibrating';
   const last = chunks[chunks.length - 1];
   if (last) { let p = 0; for (const v of last) p = Math.max(p, Math.abs(v)); const db = 20 * Math.log10(p + 1e-9); const b = $('lvl'); b.style.width = Math.max(0, Math.min(100, (db + 70) / 70 * 100)) + '%'; b.style.background = p > .98 ? css('--poor') : css('--good'); }
   raf = requestAnimationFrame(drawLive);
@@ -700,9 +740,12 @@ function stop(silent) {
   if (ac) ac.close().catch(() => {});
   ac = stream = node = null;
   $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('placed').hidden = true;
-  if (silent || !was) return;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  speaking = false;
+  if (silent || !was) { phase = 'idle'; return; }
   const ph = phase; phase = 'idle';
-  if (ph === 'room' || !roomEnd) { say('Stopped during the room check, before anything was recorded on the chest. Tap Record and keep going through all three steps.'); $('coach').textContent = ''; return; }
+  if (ph === 'heart') speak('Done. You can move the phone now.');
+  if (ph === 'intro' || ph === 'room' || !roomEnd) { say('Stopped during the room check, before anything was recorded on the chest. Tap Record and keep going through all three steps.'); $('coach').textContent = ''; return; }
   const all = [joined()].concat(stereoDiff ? [joined(0, chunks2)] : []);
   // stopped early: still use whatever was recorded on the chest
   let from = heartStart;
@@ -717,7 +760,7 @@ function stop(silent) {
 }
 
 $('rec').addEventListener('click', () => recording ? stop() : start());
-$('placed').addEventListener('click', () => { if (recording && phase === 'place') { phase = 'settle'; placedAt = total; } });
+$('placed').addEventListener('click', () => { if (recording && phase === 'place') placed(false); });
 addEventListener('error', e => say('Something went wrong: ' + e.message + '. Please tell Claude this message.'));
 
 // ---------- files and examples ----------
@@ -866,6 +909,7 @@ function render() {
   const from = cur.best ? cur.best.t0 : 0, first = a.peaks.find(p => p.label === 'S1' && p.t >= from);
   $('pos').value = Math.min(+$('pos').max, first ? Math.max(0, Math.round((first.t - 0.2) * 100)) : 0);
   cur.ph = +$('pos').value / 100;
+  $('seek').max = Math.round(a.dur * 100); $('seek').value = Math.round(cur.ph * 100);
   draw(); showTime();
 }
 
@@ -1101,17 +1145,39 @@ function drawRR() {
 }
 
 $('pos').addEventListener('input', () => { if (player) stopPlay(); if (cur) cur.ph = +$('pos').value / 100; drawViews(); showTime(); });
-$('ov').addEventListener('click', e => {
+// choosing where to listen: tap or drag on the overview, detail trace or spectrogram, or drag the slider.
+// Playing pauses while you drag and carries on from where you let go.
+let scrub = null;
+function setPh(t, follow) {
   if (!cur) return;
-  const r = $('ov').getBoundingClientRect(), t = (e.clientX - r.left) / r.width * cur.a.dur;
-  $('pos').value = Math.max(0, Math.min(+$('pos').max, Math.round((t - win() / 2) * 100)));
-  seek(t);
-});
-$('det').addEventListener('click', e => {
-  if (!cur) return;
-  const r = $('det').getBoundingClientRect();
-  seek(+$('pos').value / 100 + (e.clientX - r.left) / r.width * win());
-});
+  cur.ph = Math.max(0, Math.min(cur.a.dur, t));
+  const W = win(), s = +$('pos').value / 100, maxS = +$('pos').max / 100;
+  // move the detail window only when asked, or when the playhead would leave it
+  if (follow || cur.ph < s || cur.ph > s + W) $('pos').value = Math.round(Math.max(0, Math.min(maxS, cur.ph - W / 3)) * 100);
+  $('seek').value = Math.round(cur.ph * 100);
+  drawViews(); showTime();
+}
+function scrubStart(e) { if (!cur) return false; scrub = { was: !!player }; if (player) stopPlay(); return true; }
+function scrubEnd() { if (!scrub) return; const was = scrub.was; scrub = null; if (was && cur) startPlay(cur.ph); }
+const timeOn = {
+  ov: e => { const r = $('ov').getBoundingClientRect(); return [(e.clientX - r.left) / r.width * cur.a.dur, true]; },
+  det: e => { const r = $('det').getBoundingClientRect(); return [+$('pos').value / 100 + (e.clientX - r.left) / r.width * win(), false]; },
+  spec: e => { const r = $('spec').getBoundingClientRect(); return [+$('pos').value / 100 + (e.clientX - r.left) / r.width * win(), false]; }
+};
+for (const id of ['ov', 'det', 'spec']) {
+  const el = $(id);
+  el.addEventListener('pointerdown', e => {
+    if (!scrubStart(e)) return;
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    const [t, f] = timeOn[id](e); setPh(t, f);
+  });
+  el.addEventListener('pointermove', e => { if (scrub && el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) { const [t] = timeOn[id](e); setPh(t, id === 'ov'); } });
+  el.addEventListener('pointerup', scrubEnd);
+  el.addEventListener('pointercancel', scrubEnd);
+}
+$('seek').addEventListener('pointerdown', () => { if (cur && !scrub) scrubStart(); });
+$('seek').addEventListener('input', () => { if (!cur) return; if (!scrub) scrubStart(); setPh(+$('seek').value / 100, true); });
+$('seek').addEventListener('change', scrubEnd);
 const ro = new ResizeObserver(() => draw()); ro.observe(document.body);
 
 // ---------- navigation: three pages, and section links for the page you're on ----------
@@ -1182,7 +1248,7 @@ function stopPlay() {
   const p = player; player = null;
   try { p.src.onended = null; p.src.stop(); } catch (e) {}
   p.ctx.close(); cancelAnimationFrame(p.raf);
-  $('play').textContent = '▶ Play'; $('play').setAttribute('aria-label', 'Play');
+  $('play').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>'; $('play').setAttribute('aria-label', 'Play');
   showTime();
 }
 function startPlay(from) {
@@ -1211,8 +1277,8 @@ function startPlay(from) {
     const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
     const t0 = ctx.currentTime + 0.05; src.start(t0, from / speed);
     player = { ctx, src, t0, from, raf: 0 };
-    $('play').textContent = '❚❚ Pause'; $('play').setAttribute('aria-label', 'Pause');
-    src.onended = () => { if (player && player.src === src) { stopPlay(); cur.ph = 0; drawViews(); showTime(); } };
+    $('play').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>'; $('play').setAttribute('aria-label', 'Pause');
+    src.onended = () => { if (player && player.src === src) { stopPlay(); setPh(0, true); } };
     const tick = () => {
       if (!player || player.src !== src) return;
       // what the listener hears now: elapsed audio time minus the output delay (Bluetooth adds more)
@@ -1222,6 +1288,7 @@ function startPlay(from) {
       const W = win(), maxS = +$('pos').max / 100;
       // keep the playhead about a third of the way into the detail window, so the trace scrolls past it
       $('pos').value = Math.round(Math.max(0, Math.min(maxS, t - W / 3)) * 100);
+      if (!scrub) $('seek').value = Math.round(t * 100);
       drawViews(); showTime();
       player.raf = requestAnimationFrame(tick);
     };
@@ -1254,8 +1321,8 @@ function wsola(x, fs, factor, win = 0.04, tol = 0.01) {
   return y.subarray(0, n);
 }
 function seek(t) {
-  cur.ph = Math.max(0, Math.min(cur.a.dur, t));
-  if (player) startPlay(cur.ph); else { drawViews(); showTime(); }
+  setPh(t);
+  if (player) startPlay(cur.ph);
 }
 $('play').addEventListener('click', () => {
   if (!cur) return;
