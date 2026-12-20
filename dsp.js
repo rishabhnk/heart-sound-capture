@@ -334,7 +334,10 @@
     for (let k = 1; k < n; k++) if (adj[k] && rr[k - 1] < 0.85 * med && rr[k] > 1.08 * med) prem[k - 1] = prem[k] = true;
     const keep = []; for (let k = 1; k < n; k++) if (adj[k] && !prem[k] && !prem[k - 1]) keep.push(Math.abs(rr[k] - rr[k - 1]));
     const masd2 = keep.length >= 4 ? pctLinear(keep, 0.5) / med : masd, pprem = mean(prem.map(Number)), e = 1e-3;
-    return [Math.log(rmssd + e), Math.log(masd + e), Math.log(cv + e), Math.log(spread + e), tpr, ddc, pbig, ac1, Math.log(masd2 + e), pprem];
+    // steady-beat share: fraction of gaps within 5% / 10% of the usual gap (extra beats: high; AF: low)
+    const st5 = mean(rr.map(v => Math.abs(v - med) < 0.05 * med ? 1 : 0)), st10 = mean(rr.map(v => Math.abs(v - med) < 0.10 * med ? 1 : 0));
+    const f = [Math.log(rmssd + e), Math.log(masd + e), Math.log(cv + e), Math.log(spread + e), tpr, ddc, pbig, ac1, Math.log(masd2 + e), pprem, st5, st10];
+    return AF && AF.mu ? f.slice(0, AF.mu.length) : f;
   }
   function afScore(f) {
     const z = f.map((v, j) => (v - AF.mu[j]) / AF.sd[j]);
