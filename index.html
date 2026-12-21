@@ -713,6 +713,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
       <path d="M30 20 Q120 0 210 20 L222 220 L18 220 Z" fill="var(--bg)" stroke="var(--pt)" stroke-width="3"/>
       <path d="M120 22 V150" stroke="var(--pt)" stroke-width="10" stroke-linecap="round" opacity=".55"/>
       <path d="M60 70 Q90 80 112 72 M180 70 Q150 80 128 72 M56 110 Q88 122 112 112 M184 110 Q152 122 128 112 M58 150 Q90 162 112 152 M182 150 Q150 162 128 152" fill="none" stroke="var(--pt)" stroke-width="3" opacity=".55"/>
+      <rect id="mghost" x="96" y="52" width="48" height="98" rx="9" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 6" opacity=".3"/>
       <g id="mphone"><rect x="96" y="52" width="48" height="98" rx="9" fill="var(--ink)"/>
       <rect x="100" y="57" width="40" height="88" rx="6" fill="#3a3a3c"/>
       <path d="M100 150 H140" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/></g>
@@ -807,8 +808,10 @@ function showPlacement(site) {
   document.querySelectorAll('#placepop [data-for]').forEach(el => { el.hidden = el.dataset.for !== m; });
   $('placetitle').textContent = m === 'motion' ? 'Motion: how to place the phone' : 'Sound: how to place the phone';
   { const P = MPOS[mpos()], left = mpos() === 'left';
+    // like the sound sites: the chosen position solid, the other one faint and dashed
     $('mphone').setAttribute('transform', left ? 'translate(31,6)' : '');
-    $('mpostitle').textContent = left ? 'Left of the breastbone' : 'Phone on the breastbone';
+    $('mghost').setAttribute('transform', left ? '' : 'translate(31,6)');
+    $('mpostitle').textContent = left ? 'Where: Slightly left' : 'Where: Breastbone';
     $('mposcap1').textContent = left ? 'just left of the breastbone,' : 'bottom edge at the lower';
     $('mposcap2').textContent = left ? 'over the heart' : 'end of the breastbone';
     $('mposhow').innerHTML = 'Lay the phone flat, <b>screen up</b>, ' + P.how + '. Bare skin or a thin shirt.'; }
