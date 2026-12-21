@@ -1077,6 +1077,114 @@
     return buf;
   }
 
-  const DSP = { setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  // ---------- chest motion: seismocardiography (accelerometer) and gyrocardiography (gyroscope) ----------
+  // S: [{t (s), a: [x,y,z] without gravity | null, g: [x,y,z] with gravity | null, w: [alpha,beta,gamma] deg/s | null}].
+  // Uses readings in [t0, t1]; all returned times are seconds from t0.
+  // Steps: even resampling at the phone's own rate -> 4-40 Hz band-pass per axis (below Nyquist) -> artifact
+  // check (gaps, phone moved, app speaking, bursts far above the heartbeat) -> per-axis heartbeat clarity
+  // (autocorrelation of the energy envelope at 0.33-1.6 s) -> combined envelope weighted by clarity -> beats.
+  // opts: { s1: [times of S1 from the sound], moved: [[a,b]], spoken: [[a,b]] }
+  const MCG_SEEN = 1.1, MCG_FAINT = 0.95;          // spikiness: noise alone about 0.6-0.8 in simulation
+  const MCG_NAMES = ['Acc X', 'Acc Y', 'Acc Z', 'Rot α', 'Rot β', 'Rot γ'];
+  function mcg(S, t0, t1, opts) {
+    opts = opts || {};
+    const P = S.filter(m => m.t >= t0 - 0.5 && m.t <= t1 + 0.5 && (m.a || m.g || m.w));     // some browsers also send empty readings
+    if (P.length < 50) return null;
+    const dts = []; for (let i = 1; i < P.length; i++) { const d = P[i].t - P[i - 1].t; if (d > 0) dts.push(d); }
+    const rate = 1 / median(dts), fs = Math.max(20, Math.min(200, Math.round(rate))), n = Math.floor((t1 - t0) * fs);
+    if (n < 4 * fs) return null;
+    const get = [0, 1, 2].map(k => m => { const v = m.a || m.g; return v ? v[k] : null; }).concat([0, 1, 2].map(k => m => m.w ? m.w[k] : null));
+    const raw = get.map(() => new Float32Array(n)), gap = new Uint8Array(n);
+    let j = 0;
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i / fs;
+      while (j < P.length - 2 && P[j + 1].t < t) j++;
+      const A = P[j], B = P[j + 1] || A, span = B.t - A.t, f = span > 0 ? Math.max(0, Math.min(1, (t - A.t) / span)) : 0;
+      if (span > 0.25 || t < A.t - 0.1 || t > B.t + 0.1) gap[i] = 1;
+      for (let c = 0; c < 6; c++) { const va = get[c](A), vb = get[c](B); raw[c][i] = va == null ? NaN : vb == null ? va : va + (vb - va) * f; }
+    }
+    const have = raw.map(x => { let k = 0; for (const v of x) if (!isNaN(v)) k++; return k > 0.8 * n; });
+    for (const x of raw) { let m = 0, k = 0; for (const v of x) if (!isNaN(v)) { m += v; k++; } m = k ? m / k : 0; for (let i = 0; i < n; i++) x[i] = isNaN(x[i]) ? 0 : x[i] - m; }
+    // two bands: the usual seismocardiography band (4-40 Hz: the sharp vibration of each beat), and a slow band
+    // (1-10 Hz) in case the heartbeat mostly rocks the whole phone, as it may with only its edge on the chest.
+    // The band where the heartbeat is clearer is used; the raw readings are always kept.
+    const runs = [[4, Math.min(40, 0.45 * fs)], [1, Math.min(10, 0.45 * fs)]].map(([lo, hi]) => perBand(lo, hi));
+    const out = runs[0].vis >= runs[1].vis ? runs[0] : runs[1];
+    out.other = runs[0] === out ? { band: runs[1].band, vis: runs[1].vis, q: runs[1].q } : { band: runs[0].band, vis: runs[0].vis, q: runs[0].q };
+    return out;
+
+    function perBand(lo, hi) {
+    const sec = bandpass(lo, hi, fs), filt = raw.map((x, c) => have[c] ? filtfilt(sec, x, fs) : new Float32Array(n));
+
+    // artifacts
+    const art = Uint8Array.from(gap), mark = (a, b) => { for (let i = Math.max(0, Math.floor(a * fs)); i < Math.min(n, Math.ceil(b * fs)); i++) art[i] = 1; };
+    for (const [a, b] of (opts.moved || []).concat(opts.spoken || [])) mark(a, b);
+    const scale = filt.map((x, c) => { if (!have[c]) return 1; const v = []; for (let i = 0; i < n; i += 2) if (!art[i]) v.push(Math.abs(x[i])); return (v.length ? median(v) : 0) || 1e-9; });
+    const smooth = (x, w) => { const k = Math.max(1, Math.round(w * fs)), y = new Float32Array(n); let s = 0; for (let i = 0; i < n + k; i++) { if (i < n) s += x[i]; if (i - k >= 0) s -= x[i - k]; const o = i - (k >> 1); if (o >= 0 && o < n) y[o] = s / k; } return y; };
+    const eC = filt.map((x, c) => { const y = new Float32Array(n); if (have[c]) for (let i = 0; i < n; i++) y[i] = (x[i] / scale[c]) ** 2; return smooth(y, 0.08); });
+    const tot = new Float32Array(n); eC.forEach((e, c) => { if (have[c]) for (let i = 0; i < n; i++) tot[i] += e[i]; });
+    const B = Math.max(1, Math.round(0.25 * fs)), blk = [];
+    for (let i = 0; i < n; i += B) { let m = 0; for (let k = i; k < Math.min(n, i + B); k++) if (!art[k]) m = Math.max(m, tot[k]); blk.push(m); }
+    // a bump: far above the typical heartbeat peak (median of the largest value in each 2 s stretch)
+    const W2 = 8, wmax = []; for (let b = 0; b < blk.length; b += W2) wmax.push(Math.max(...blk.slice(b, b + W2)));
+    const ref = median(wmax.filter(v => v > 0)) || 1;
+    blk.forEach((v, b) => { if (v > 6 * ref) mark(b * B / fs - 0.3, (b + 1) * B / fs + 0.3); });
+    let artN = 0; for (const v of art) artN += v;
+
+    // heartbeat clarity per axis and combined
+    const L0 = Math.round(0.33 * fs), L1 = Math.min(Math.round(1.6 * fs), n - 1);
+    function clarity(e) {
+      const ok = []; for (let i = 0; i < n; i++) if (!art[i]) ok.push(e[i]);
+      if (ok.length < 4 * fs) return { q: 0, L: null };
+      const m = ok.reduce((s, v) => s + v, 0) / ok.length, z = new Float32Array(n);
+      for (let i = 0; i < n; i++) z[i] = art[i] ? 0 : e[i] - m;
+      let e0 = 0; for (let i = 0; i < n; i++) e0 += z[i] * z[i];
+      let best = 0, L = null;
+      for (let l = L0; l <= L1; l++) { let s = 0; for (let i = 0; i + l < n; i++) s += z[i] * z[i + l]; s /= e0 * (n - l) / n || 1; if (s > best) { best = s; L = l; } }
+      return { q: best, L: L ? L / fs : null };
+    }
+    // spikiness: heartbeats make short bumps well above the quiet between them; steady noise doesn't.
+    // log(p95 / p50) of the energy envelope. Works whatever the rhythm.
+    const spiky = e => { const v = []; for (let i = 0; i < n; i += 2) if (!art[i]) v.push(e[i]); return v.length > 2 * fs ? Math.log(percentile(v, 0.95) / (percentile(v, 0.5) || 1e-12)) : 0; };
+    const pk = eC.map((e, c) => have[c] ? spiky(e) : 0), pmax = Math.max(...pk);
+    const qc = eC.map((e, c) => have[c] ? clarity(e).q : 0);
+    const w = pk.map((v, c) => have[c] ? Math.max(0, v - Math.max(1.2, 0.6 * pmax)) + 1e-6 : 0), ws = w.reduce((s, v) => s + v, 0) || 1;
+    const env = new Float32Array(n); eC.forEach((e, c) => { if (w[c]) for (let i = 0; i < n; i++) env[i] += w[c] * e[i] / ws; });
+    for (let i = 0; i < n; i++) env[i] = Math.sqrt(env[i]);
+    const cl = clarity(env), best = pk.indexOf(pmax), vis = spiky(env.map(v => v * v));
+
+    // beats: strongest bump in each cycle, away from artifacts
+    const beats = [];
+    {
+      // shortest gap between beats: 0.33 s, or 45% of a clear regular cycle (keeps the second bump of a beat out)
+      const R = Math.round((cl.q >= 0.3 && cl.L ? Math.max(0.3, Math.min(0.6, 0.45 * cl.L)) : 0.3) * fs), W = Math.round(2 * fs);
+      const gv = []; for (let i = 0; i < n; i += 2) if (!art[i]) gv.push(env[i]); const floor = 1.5 * percentile(gv, 0.2);
+      for (let i = 1; i < n - 1; i++) {
+        if (art[i] || env[i] < env[i - 1] || env[i] < env[i + 1]) continue;
+        let isMax = true; for (let k = Math.max(0, i - R); k <= Math.min(n - 1, i + R); k++) if (env[k] > env[i]) { isMax = false; break; }
+        if (!isMax) continue;
+        const loc = []; for (let k = Math.max(0, i - W); k < Math.min(n, i + W); k++) if (!art[k]) loc.push(env[k]);
+        if (env[i] >= 0.4 * percentile(loc, 0.9) && env[i] >= floor) beats.push(i / fs);
+      }
+    }
+    const ints = []; for (let k = 1; k < beats.length; k++) { const d = beats[k] - beats[k - 1]; if (d < 2) ints.push(d); }
+    const seen = vis >= MCG_SEEN ? 'clear' : vis >= MCG_FAINT ? 'faint' : 'not seen';
+    const hr = seen !== 'not seen' && ints.length >= 3 ? 60 / median(ints) : null;
+
+    // agreement with S1 from the sound (motion and sound clocks can differ by tens of ms: use the median offset)
+    let match = null;
+    const s1 = (opts.s1 || []).filter(t => t > 0 && t < n / fs && !art[Math.min(n - 1, Math.round(t * fs))]);
+    if (s1.length >= 3 && beats.length >= 3) {
+      const near = (t, arr) => arr.reduce((b, v) => Math.abs(v - t) < Math.abs(b - t) ? v : b, Infinity);
+      const d = s1.map(t => near(t, beats) - t).filter(v => Math.abs(v) < 0.3), off = d.length >= 3 ? median(d) : 0;
+      const hit = s1.filter(t => Math.abs(near(t + off, beats) - t - off) <= 0.08).length;
+      match = { n: s1.length, hit, share: hit / s1.length, offset: off };
+    }
+    const spans = []; for (let i = 0; i < n; i++) if (art[i]) { if (spans.length && i - spans[spans.length - 1][2] <= 1) { spans[spans.length - 1][1] = (i + 1) / fs; spans[spans.length - 1][2] = i; } else spans.push([i / fs, (i + 1) / fs, i]); }
+    return { fs, rate, dur: n / fs, names: MCG_NAMES, have, raw, filt, env, art: spans.map(s => [s[0], s[1]]), artSec: artN / fs, qc, pk, q: cl.q, L: cl.L, vis, seen, best, beats, hr, match, band: [lo, Math.round(hi)] };
+    }
+  }
+
+  const DSP = { mcg, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
