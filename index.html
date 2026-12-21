@@ -184,6 +184,8 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .placecard h3{margin:0 0 10px;font-size:21px}
 .placecard svg{display:block;width:100%;height:auto;margin:0 0 6px}
 .placecard .pl{font:600 12px -apple-system,system-ui,sans-serif;fill:var(--ink)}
+.placecard .psite circle{fill:var(--panel);stroke:var(--acc);stroke-width:3}
+.placecard .psite text{font:700 17px -apple-system,system-ui,sans-serif;fill:var(--acc)}
 .placecard .ps{font:500 11px -apple-system,system-ui,sans-serif;fill:var(--mute)}
 .placecard ul{margin:4px 0 8px;padding-left:20px;font-size:15px;line-height:1.45;color:var(--mute)}
 .placecard li{margin:5px 0}.placecard li b{color:var(--ink)}
@@ -556,15 +558,17 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
  <div class="placecard">
   <h3 id="placetitle">How to place the phone</h3>
   <div data-for="sound">
-   <svg viewBox="0 0 330 210" role="img" aria-label="Left: the front of the chest with the chosen listening site marked. Right: side view of a person with the phone pointing straight out from the chest, its bottom edge pressed on the skin.">
+   <svg viewBox="0 0 330 210" role="img" aria-label="Left: the front of the chest with the four listening sites marked A, P, T and M. Right: side view of a person with the phone pointing straight out from the chest, its bottom edge pressed on the skin.">
     <g transform="translate(6,22) scale(.62)">
       <path d="M30 20 Q120 0 210 20 L222 220 L18 220 Z" fill="var(--bg)" stroke="var(--pt)" stroke-width="3"/>
       <path d="M120 22 V150" stroke="var(--pt)" stroke-width="10" stroke-linecap="round" opacity=".55"/>
       <path d="M60 70 Q90 80 112 72 M180 70 Q150 80 128 72 M56 110 Q88 122 112 112 M184 110 Q152 122 128 112 M58 150 Q90 162 112 152 M182 150 Q150 162 128 152" fill="none" stroke="var(--pt)" stroke-width="3" opacity=".55"/>
-      <circle id="placesite" cx="176" cy="166" r="22" fill="var(--acc)" opacity=".25"/>
-      <circle id="placesite2" cx="176" cy="166" r="10" fill="var(--acc)"/>
+      <g class="psite"><circle cx="96" cy="60" r="17"/><text x="96" y="66" text-anchor="middle">A</text></g>
+      <g class="psite"><circle cx="144" cy="60" r="17"/><text x="144" y="66" text-anchor="middle">P</text></g>
+      <g class="psite"><circle cx="138" cy="140" r="17"/><text x="138" y="146" text-anchor="middle">T</text></g>
+      <g class="psite"><circle cx="176" cy="166" r="17"/><text x="176" y="172" text-anchor="middle">M</text></g>
     </g>
-    <text x="80" y="14" text-anchor="middle" class="pl">Where: <tspan id="placesitename">Mitral</tspan></text>
+    <text x="80" y="14" text-anchor="middle" class="pl">Where: one of 4 sites</text>
     <text x="250" y="14" text-anchor="middle" class="pl">How (side view)</text>
     <circle cx="200" cy="48" r="17" fill="var(--bg)" stroke="var(--pt)" stroke-width="2"/>
     <path d="M207 64 Q214 72 226 82 Q238 110 234 150 Q230 176 226 202 L184 202 Q178 120 186 92 Q190 74 194 64 Z" fill="var(--bg)" stroke="var(--pt)" stroke-width="2"/>
@@ -577,8 +581,9 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <text x="20" y="178" class="ps">your right</text><text x="141" y="178" text-anchor="end" class="ps">your left</text>
    </svg>
    <ul>
+    <li>Choose one of the four sites under <b>Site</b>: <b>A</b> aortic, <b>P</b> pulmonic, <b>T</b> tricuspid or <b>M</b> mitral.</li>
     <li>Take the case off. Hold the phone by its top half.</li>
-    <li>Press the <b>bottom edge</b>, where the mic holes are, firmly onto bare skin at the chosen site, with the phone pointing straight out from your chest.</li>
+    <li>Press the <b>bottom edge</b>, where the mic holes are, firmly onto bare skin at that site, with the phone pointing straight out from your chest.</li>
     <li>Keep your fingers off the mic holes and stay still.</li>
    </ul>
   </div>
@@ -653,13 +658,10 @@ const mode = () => $('mode').value;
   const sync = () => { const mo = mode() === 'motion'; $('livewrap').classList.toggle('motmode', mo); for (const id of ['siterow', 'lenrow', 'breathrow']) $(id).hidden = mo; };
   sync(); $('mode').addEventListener('change', () => { localStorage.setItem('hp-mode', mode()); sync(); if (!recording) coachIdle(); showPlacement(); }); }
 // placement picture pop-up: opens when a mode is picked, or from "How to place it"
-const PLACE_SITES = { aortic: [96, 60, 'Aortic'], pulmonic: [144, 60, 'Pulmonic'], tricuspid: [138, 140, 'Tricuspid'], mitral: [176, 166, 'Mitral'] };
 let placeBack = null;
 function showPlacement() {
-  const m = mode(), st = PLACE_SITES[loc()] || PLACE_SITES.mitral;
+  const m = mode();
   document.querySelectorAll('#placepop [data-for]').forEach(el => { el.hidden = el.dataset.for !== m; });
-  for (const id of ['placesite', 'placesite2']) { $(id).setAttribute('cx', st[0]); $(id).setAttribute('cy', st[1]); }
-  $('placesitename').textContent = st[2];
   $('placetitle').textContent = m === 'motion' ? 'Motion: how to place the phone' : 'Sound: how to place the phone';
   placeBack = document.activeElement; $('placepop').hidden = false; $('placeok').focus();
 }
