@@ -225,7 +225,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .placecard li{margin:5px 0}.placecard li b{color:var(--ink)}
 .placecard [data-for][hidden]{display:none}
 .placebtns{display:flex;justify-content:flex-end}
-#siterow[hidden],#lenrow[hidden],#breathrow[hidden]{display:none}
+#siterow[hidden],#posrow[hidden],#lenrow[hidden],#breathrow[hidden]{display:none}
 #placehow{min-height:36px;padding:6px 14px;font-size:14px}
 .pdfbar{display:flex;justify-content:flex-end;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
 .pdfpage{flex:1;overflow:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 16px);-webkit-overflow-scrolling:touch}
@@ -368,7 +368,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <h3 class="minor">Motion: lying down <span class="pill">experimental</span></h3>
   <div class="grid" style="margin-top:0">
    <div class="card"><span class="n">1</span><h3>Lie down</h3><p>Set Record to Motion and tap Record. Lie flat on your back. No site to choose, and the microphone isn't used.</p></div>
-   <div class="card"><span class="n">2</span><h3>Phone on the breastbone</h3><p>Lay the phone flat, screen up, lengthwise along your breastbone, with its bottom edge at the lower end of the breastbone.</p></div>
+   <div class="card"><span class="n">2</span><h3>Phone on the breastbone</h3><p>Lay the phone flat, screen up, lengthwise along your breastbone, with its bottom edge at the lower end of the breastbone. This is the position the studies used. If the phone can't lie flat on the bone (for example, with cleavage), choose Position: Slightly left of it, over your heart. That position is still being tested.</p></div>
    <div class="card"><span class="n">3</span><h3>Stay still</h3><p>Take your hands off. The timer starts by itself once the phone is flat and still. Breathe gently until it says "done". Pick how long under Length; longer gives the motion check more to work with.</p></div>
   </div>
   <div class="how">
@@ -411,7 +411,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <h4 class="tiph">Motion</h4>
    <ol class="tips">
     <li><b>Lie on something firm</b>, like a bed or the floor, flat on your back.</li>
-    <li><b>Hands off the phone.</b> Lay it flat on the lower breastbone and let it rest there. Holding it adds your hand's movement.</li>
+    <li><b>Hands off the phone.</b> Lay it flat in the position you chose and let it rest there. Holding it adds your hand's movement.</li>
     <li><b>Let it settle.</b> The timer starts only once the phone is flat and still; the app says "Got it" when they begin.</li>
    </ol>
    <div class="cta" style="justify-content:flex-start"><button class="pri" type="button" data-go="rec">Go to Record</button></div>
@@ -460,6 +460,13 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <label><input type="radio" name="loc" id="loc-tricuspid" value="tricuspid">Tricuspid</label>
     <label><input type="radio" name="loc" id="loc-mitral" value="mitral" checked>Mitral</label>
    </div>
+  </div>
+  <div class="row" id="posrow" style="margin-top:14px" hidden><span class="lbl">Position</span>
+   <div class="seg" id="mposs" role="radiogroup" aria-label="Where the phone lies">
+    <label><input type="radio" name="mpos" value="sternum" checked>Breastbone</label>
+    <label><input type="radio" name="mpos" value="left">Slightly left</label>
+   </div>
+   <p class="note" style="margin:6px 0 0;flex-basis:100%">Breastbone is where the studies placed it. Try slightly left (over the heart) if the phone can't lie flat on the bone.</p>
   </div>
   <div id="livewrap">
   <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".</p>
@@ -691,7 +698,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <div data-for="motion">
    <svg viewBox="0 0 330 210" role="img" aria-label="Left: side view of a person lying on their back with the phone flat on the chest, screen up. Right: front of the chest with the phone lying along the breastbone, its bottom edge at the lower end of the breastbone.">
     <text x="82" y="14" text-anchor="middle" class="pl">Lie on your back</text>
-    <text x="250" y="14" text-anchor="middle" class="pl">Phone on the breastbone</text>
+    <text x="250" y="14" text-anchor="middle" class="pl" id="mpostitle">Phone on the breastbone</text>
     <path d="M4 150 H162" stroke="var(--pt)" stroke-width="3" stroke-linecap="round"/>
     <ellipse cx="24" cy="142" rx="18" ry="7" fill="var(--pt)" opacity=".35"/>
     <circle cx="26" cy="124" r="14" fill="var(--bg)" stroke="var(--pt)" stroke-width="2"/>
@@ -706,17 +713,17 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
       <path d="M30 20 Q120 0 210 20 L222 220 L18 220 Z" fill="var(--bg)" stroke="var(--pt)" stroke-width="3"/>
       <path d="M120 22 V150" stroke="var(--pt)" stroke-width="10" stroke-linecap="round" opacity=".55"/>
       <path d="M60 70 Q90 80 112 72 M180 70 Q150 80 128 72 M56 110 Q88 122 112 112 M184 110 Q152 122 128 112 M58 150 Q90 162 112 152 M182 150 Q150 162 128 152" fill="none" stroke="var(--pt)" stroke-width="3" opacity=".55"/>
-      <rect x="96" y="52" width="48" height="98" rx="9" fill="var(--ink)"/>
+      <g id="mphone"><rect x="96" y="52" width="48" height="98" rx="9" fill="var(--ink)"/>
       <rect x="100" y="57" width="40" height="88" rx="6" fill="#3a3a3c"/>
-      <path d="M100 150 H140" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M100 150 H140" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/></g>
     </g>
     <text x="190" y="174" class="ps">right</text><text x="311" y="174" text-anchor="end" class="ps">left</text>
-    <text x="250" y="190" text-anchor="middle" class="ps">bottom edge at the lower</text>
-    <text x="250" y="204" text-anchor="middle" class="ps">end of the breastbone</text>
+    <text x="250" y="190" text-anchor="middle" class="ps" id="mposcap1">bottom edge at the lower</text>
+    <text x="250" y="204" text-anchor="middle" class="ps" id="mposcap2">end of the breastbone</text>
    </svg>
    <ul>
     <li>Lie flat on your back.</li>
-    <li>Lay the phone flat, <b>screen up</b>, lengthwise along your breastbone, with its <b>bottom edge at the lower end</b> of the breastbone. Bare skin or a thin shirt.</li>
+    <li id="mposhow">Lay the phone flat, <b>screen up</b>, lengthwise along your breastbone, with its <b>bottom edge at the lower end</b> of the breastbone. Bare skin or a thin shirt.</li>
     <li>Take your hands off. Stay still and breathe gently for the length you chose.</li>
    </ul>
   </div>
@@ -756,10 +763,21 @@ let FLAT_SEC = 30, spokenSec = [], holdFromT = 0; const FLAT_WAIT = 60;   // FLA
 // what to record, one or the other: sound (phone edge on the chest; the motion sensor is logged alongside), or
 // motion (lying flat, phone on the breastbone, motion sensor only, no sound)
 const mode = () => $('mode').value;
+// where the phone lies for a Motion recording: on the breastbone (the hospital studies) or just left of it, over the heart
+// (to try when the breastbone is hard to reach flat, e.g. with cleavage; not tested in studies)
+const MPOS = {
+  sternum: { name: 'Breastbone', short: 'on the breastbone', say: 'on the lower part of your breastbone',
+    how: 'lengthwise along your breastbone, with its <b>bottom edge at the lower end</b> of the breastbone' },
+  left: { name: 'Left of the breastbone', short: 'just left of the breastbone', say: 'just to the left of your breastbone, over your heart',
+    how: 'lengthwise <b>just to the left of your breastbone</b> (your left), over your heart, with its bottom edge level with the lower end of the breastbone' }
+};
+const posLock = on => document.querySelectorAll('input[name=mpos]').forEach(r => { r.disabled = on; });
+const mpos = () => { const r = document.querySelector('input[name=mpos]:checked'); return r && MPOS[r.value] ? r.value : 'sternum'; };
+{ const v = localStorage.getItem('hp-mpos'); if (MPOS[v]) document.querySelector('input[name=mpos][value=' + v + ']').checked = true; }
 { const v = localStorage.getItem('hp-mode');
   if (v === 'sound' || v === 'motion') $('mode').value = v;
   // motion check: no site; Length also offers 2 and 3 min (the hospital studies used 3 min)
-  const sync = () => { const mo = mode() === 'motion'; $('livewrap').classList.toggle('motmode', mo); $('siterow').hidden = mo;
+  const sync = () => { const mo = mode() === 'motion'; $('livewrap').classList.toggle('motmode', mo); $('siterow').hidden = mo; $('posrow').hidden = !mo;
     document.querySelectorAll('#dur .motlen').forEach(o => { o.hidden = !mo; o.disabled = !mo; });
     $('dur').value = localStorage.getItem(mo ? 'hp-len-motion' : 'hp-len-sound') || (mo ? '180' : '30'); };
   $('dur').addEventListener('change', () => { localStorage.setItem(mode() === 'motion' ? 'hp-len-motion' : 'hp-len-sound', $('dur').value); if (!recording) coachIdle(); });
@@ -788,6 +806,12 @@ function showPlacement(site) {
   $('placepick').innerHTML = one ? '<b>' + one[0] + '</b>: ' + one[1] + ', shown in red.' : PLACE_PICK;
   document.querySelectorAll('#placepop [data-for]').forEach(el => { el.hidden = el.dataset.for !== m; });
   $('placetitle').textContent = m === 'motion' ? 'Motion: how to place the phone' : 'Sound: how to place the phone';
+  { const P = MPOS[mpos()], left = mpos() === 'left';
+    $('mphone').setAttribute('transform', left ? 'translate(31,6)' : '');
+    $('mpostitle').textContent = left ? 'Left of the breastbone' : 'Phone on the breastbone';
+    $('mposcap1').textContent = left ? 'just left of the breastbone,' : 'bottom edge at the lower';
+    $('mposcap2').textContent = left ? 'over the heart' : 'end of the breastbone';
+    $('mposhow').innerHTML = 'Lay the phone flat, <b>screen up</b>, ' + P.how + '. Bare skin or a thin shirt.'; }
   placeBack = document.activeElement; $('placepop').hidden = false; $('placeok').focus();
 }
 function hidePlacement() { if ($('placepop').hidden) return; $('placepop').hidden = true; if (placeBack && placeBack.focus) placeBack.focus(); }
@@ -823,7 +847,7 @@ const HOLD_SEC = 8, breathOn = () => $('breath').checked && +$('dur').value >= 2
 const holdAt = D => Math.max(8, D / 2 - 5);
 { const v = localStorage.getItem('hp-breath'); if (v !== null) $('breath').checked = v === '1'; $('breath').addEventListener('change', () => localStorage.setItem('hp-breath', $('breath').checked ? '1' : '0')); }
 function coachIdle() {
-  if ($('mode').value === 'motion') { $('coach').textContent = 'Tap Record, then lie on your back and lay the phone flat, screen up, on the lower part of your breastbone. Stay still for ' + lenWords(+$('dur').value || 30) + (breathOn() ? ', and hold your breath for 8 seconds when asked,' : '') + (voiceOn() ? ' until it says "done".' : ' until it stops by itself.'); return; }
+  if ($('mode').value === 'motion') { $('coach').textContent = 'Tap Record, then lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Stay still for ' + lenWords(+$('dur').value || 30) + (breathOn() ? ', and hold your breath for 8 seconds when asked,' : '') + (voiceOn() ? ' until it says "done".' : ' until it stops by itself.'); return; }
   $('coach').textContent = voiceOn()
     ? 'Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".'
     : 'Take the case off and tap Record. Hold the phone in the air for 3 seconds, then press it on your chest and hold still until the recording stops by itself.';
@@ -859,6 +883,7 @@ function setLoc(v) {
 }
 document.querySelectorAll('.pt, .sites li').forEach(g => g.addEventListener('click', () => setLoc(g.dataset.loc)));
 document.querySelectorAll('.sites li').forEach(g => g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setLoc(g.dataset.loc); } }));
+$('mposs').addEventListener('change', () => { localStorage.setItem('hp-mpos', mpos()); if (!recording) { coachIdle(); showPlacement(); } });
 $('locs').addEventListener('change', e => { setLoc(e.target.value); if (!recording && mode() === 'sound') showPlacement(e.target.value); });
 const loc = () => (document.querySelector('input[name=loc]:checked') || {}).value || 'unspecified';
 setLoc(loc());
@@ -975,18 +1000,18 @@ async function startMotionOnly() {
   say('');
   motion = []; liveMotionReset(); chunks = []; disp = []; total = 0;
   motionState = await ask;
-  if (motionState !== 'granted') { $('mode').disabled = false; $('placehow').disabled = false; say(motionState === 'denied' ? 'The motion check needs the motion sensor. Allow motion access when asked, then tap Record again.' : 'This phone or browser gives no motion readings, so the motion check cannot run here.'); return; }
+  if (motionState !== 'granted') { $('mode').disabled = false; $('placehow').disabled = false; posLock(false); say(motionState === 'denied' ? 'The motion check needs the motion sensor. Allow motion access when asked, then tap Record again.' : 'This phone or browser gives no motion readings, so the motion check cannot run here.'); return; }
   motionOnly = true; addEventListener('devicemotion', onMotion);
   edgeEnd = 0; flatFrom = flatTo = null; flatNote = ''; hold = 0; phase = 'flatwait'; flatAsked = performance.now() + 1e9;
   recording = true; recStart = performance.now();
-  speak('Lie down on your back, and lay the phone flat, screen up, on the lower part of your breastbone. Then stay still.', () => { flatAsked = performance.now(); });
+  speak('Lie down on your back, and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Then stay still.', () => { flatAsked = performance.now(); });
   $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
   $('mic').textContent = 'not used (motion only)'; $('lq').className = 'pill'; $('lq').textContent = '–'; $('lhr').textContent = '–'; $('roomlvl').textContent = '–';
   flatTimer = setInterval(() => { if (recording) flatStep(); }, 50);
   raf = requestAnimationFrame(drawLive);
 }
 async function start() {
-  $('mode').disabled = true; $('placehow').disabled = true; hidePlacement();
+  $('mode').disabled = true; $('placehow').disabled = true; posLock(true); hidePlacement();
   if (mode() === 'motion') return startMotionOnly();
   say('');
   // put the instructions and both live traces in the middle of the screen
@@ -998,7 +1023,7 @@ async function start() {
   const motionAsk = askMotion();
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) {
-    $('mode').disabled = false; $('placehow').disabled = false;
+    $('mode').disabled = false; $('placehow').disabled = false; posLock(false);
     say('This browser gives the page no microphone. Open the page from its own https link in Safari or Chrome, or analyze a recorded file below.');
     return;
   }
@@ -1141,7 +1166,7 @@ function drawLive() {
     phase === 'room' ? 'Step 1: hold the phone in the air and stay quiet (' + Math.ceil(ROOM_SEC - total / recFs) + ')' :
     phase === 'place' ? 'Step 2: press the bottom edge onto your bare chest' + (speaking ? '.' : '. Continuing in ' + Math.max(0, Math.ceil(5 - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".') :
     phase === 'settle' ? (placeMissed ? 'Recording now. Keep the phone on your chest…' : 'Got it. Hold still…') :
-    phase === 'flatwait' ? 'Motion check: lie on your back and lay the phone flat, screen up, on the lower part of your breastbone.' :
+    phase === 'flatwait' ? 'Motion check: lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '.' :
     phase === 'flatsettle' ? 'Got it. Stay still…' :
     phase === 'flat' ? (hold === 1 ? 'Breathe out, and hold your breath…' : hold === 2 ? 'Hold your breath (' + Math.max(0, Math.ceil(HOLD_SEC - ((performance.now() - recStart) / 1000 - holdFromT))) + ')' : hold === 3 ? 'Breathe normally.' :
       'Motion check: stay still and breathe gently (' + Math.max(0, Math.ceil(FLAT_SEC - ((performance.now() - recStart) / 1000 - flatFrom))) + ' s left)') :
@@ -1163,7 +1188,7 @@ function drawLive() {
 function stopMotionOnly(silent) {
   motionOnly = false; recording = false; clearInterval(flatTimer); cancelAnimationFrame(raf);
   removeEventListener('devicemotion', onMotion);
-  $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('mode').disabled = false; $('placehow').disabled = false;
+  $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('mode').disabled = false; $('placehow').disabled = false; posLock(false);
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   speaking = false;
   const ph = phase; phase = 'idle';
@@ -1173,7 +1198,7 @@ function stopMotionOnly(silent) {
   const spoken = spokenSec.map(([a, b]) => [a - flatFrom - 0.3, b - flatFrom + 0.4]).filter(([a, b]) => b > 0);
   let flat = null; try { flat = DSP.mcg(motion, flatFrom, flatTo, { spoken }); } catch (e) { console.warn(e); }
   stopPlay();
-  cur = { motionOnly: true, when: new Date(), loc: loc(), mot: { S: motion.slice(), edgeWin: null, flatWin: [flatFrom, flatTo], edge: null, flat, note: '', asked: true } };
+  cur = { motionOnly: true, when: new Date(), loc: loc(), pos: mpos(), mot: { S: motion.slice(), edgeWin: null, flatWin: [flatFrom, flatTo], edge: null, flat, note: '', asked: true } };
   $('results').classList.add('motonly'); $('results').hidden = false;
   renderMotion(); renderMotionResults(); renderMotReview();
   $('coach').textContent = 'Done. Results are below.';
@@ -1188,7 +1213,7 @@ function stop(silent) {
   if (stream) stream.getTracks().forEach(t => t.stop());
   if (ac) ac.close().catch(() => {});
   ac = stream = node = null;
-  $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('mode').disabled = false; $('placehow').disabled = false; $('placed').hidden = true;
+  $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('mode').disabled = false; $('placehow').disabled = false; posLock(false); $('placed').hidden = true;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   speaking = false;
   if (silent || !was) { phase = 'idle'; return; }
@@ -1900,8 +1925,10 @@ function motStats(m) {
 }
 function renderMotionResults() {
   const m = cur.mot.flat, secs = cur.mot.flatWin[1] - cur.mot.flatWin[0];
-  $('rtitle').textContent = 'Motion · lying flat · ' + secs.toFixed(1) + ' s';
-  $('micnote').textContent = 'Motion check (experimental): the phone lay flat on the breastbone and only its motion sensor was used. The AF screen here runs the same check as for heart sounds on the beats the motion sensor felt; it has not been tested on real AF from motion yet. Murmurs cannot be checked from motion.';
+  const P = MPOS[cur.pos] || MPOS.sternum;
+  $('rtitle').textContent = 'Motion · ' + (cur.pos === 'left' ? 'left of the breastbone' : 'breastbone') + ' · ' + secs.toFixed(1) + ' s';
+  $('motflatwrap').querySelector('h4').textContent = 'Lying flat, phone ' + P.short;
+  $('micnote').textContent = 'Motion check (experimental): the phone lay flat ' + P.short + (cur.pos === 'left' ? ' (a position not tested in the studies, which used the breastbone)' : '') + ' and only its motion sensor was used. The AF screen here runs the same check as for heart sounds on the beats the motion sensor felt; it has not been tested on real AF from motion yet. Murmurs cannot be checked from motion.';
   if (!m) { $('tiles').innerHTML = '<div class="tile"><span>Heartbeat felt</span><b>–</b><em>too few motion readings</em></div>'; return; }
   const ms = motStats(m), { cv, rmssd, rh } = ms;
   const felt = { clear: ['Clear', 'Good'], faint: ['Faint', 'Fair'], 'not seen': ['Not felt', 'Poor'] }[m.seen];
@@ -1934,7 +1961,7 @@ function renderMotion() {
   };
   const m0 = M.edge || M.flat;
   $('motsum').textContent = [m0 ? 'Motion sensor: ' + Math.round(m0.rate) + ' readings per second (' + axes(m0) + ').' : '', cur.motionOnly ? '' : part('Phone edge', M.edge, true),
-    M.flat ? part('Lying flat', M.flat, false) : M.note ? M.note : M.asked ? '' : 'For the lie-flat motion check, set Record to "Motion (lie flat)".'].filter(Boolean).join('\n');
+    M.flat ? part('Lying flat, ' + (MPOS[cur.pos] || MPOS.sternum).short, M.flat, false) : M.note ? M.note : M.asked ? '' : 'For the lie-flat motion check, set Record to "Motion (lie flat)".'].filter(Boolean).join('\n');
   $('motedge').style.display = M.edge ? '' : 'none'; $('motedge').previousElementSibling.hidden = !M.edge; $('mots1').hidden = !M.edge;
   $('motflatwrap').hidden = !M.flat;
   drawMotEdge(); drawMotFlat();
@@ -1945,9 +1972,10 @@ $('motsave').addEventListener('click', async () => {
   const f = v => v == null ? '' : (+v).toFixed(5), seg = t => M.edgeWin && t >= M.edgeWin[0] && t <= M.edgeWin[1] ? 'edge' : M.flatWin && t >= M.flatWin[0] && t <= M.flatWin[1] ? 'flat' : '';
   const rows = ['t_s,segment,acc_x,acc_y,acc_z,accg_x,accg_y,accg_z,rot_alpha,rot_beta,rot_gamma,interval_ms'];
   for (const m of M.S) rows.push([m.t.toFixed(4), seg(m.t)].concat([0, 1, 2].map(k => f(m.a && m.a[k])), [0, 1, 2].map(k => f(m.g && m.g[k])), [0, 1, 2].map(k => f(m.w && m.w[k])), [m.dt == null ? '' : m.dt]).join(','));
+  if (cur.motionOnly) rows.unshift('# position: ' + (cur.pos || 'sternum') + ' (' + (MPOS[cur.pos] || MPOS.sternum).short + ')');
   rows.unshift('# Heart Phone motion log. t_s: seconds from the start of recording (sound sample 0 is about the same moment). edge: during the chest sound recording' + (M.edgeWin ? ' (sound starts at ' + M.edgeWin[0].toFixed(3) + ' s)' : ' (none: motion only)') + '; flat: lie-flat check. acc: m/s2 without gravity; accg: with gravity; rot: deg/s.');
   const stamp = cur.when.getFullYear() + String(cur.when.getMonth() + 1).padStart(2, '0') + String(cur.when.getDate()).padStart(2, '0') + '-' + String(cur.when.getHours()).padStart(2, '0') + String(cur.when.getMinutes()).padStart(2, '0');
-  const filename = 'heart-motion-' + cur.loc + '-' + stamp + '.csv', blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+  const filename = 'heart-motion-' + (cur.motionOnly ? (cur.pos || 'sternum') : cur.loc) + '-' + stamp + '.csv', blob = new Blob([rows.join('\n')], { type: 'text/csv' });
   if (dl) { try { await dl.save({ filename, data: blob }); say('Saved ' + filename + '.', $('motmsg')); } catch (e) { say('The save was declined or failed.', $('motmsg')); } }
   else if (!window.claude) { const el = document.createElement('a'); el.href = URL.createObjectURL(blob); el.download = filename; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(el.href), 4000); say('Saved ' + filename + '.', $('motmsg')); }
   else say('Saving files is not available in this view.', $('motmsg'));
@@ -2232,7 +2260,7 @@ async function motSheetCanvas() {
   text(cur.when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }), W - M, 130, F(400, 20), MUTE, 'right');
   g.fillStyle = RED; g.fillRect(M, 160, CW, 4);
   const sensors = (m.have.slice(0, 3).some(Boolean) ? 'accelerometer' : '') + (m.have.slice(3).some(Boolean) ? (m.have.slice(0, 3).some(Boolean) ? ' + gyroscope' : 'gyroscope') : '');
-  text('Lying flat, phone on the breastbone     Length: ' + secs.toFixed(1) + ' s     Sensors: ' + sensors + ', ' + Math.round(m.fs) + ' readings/s', M, 196, F(400, 19), MUTE);
+  text('Lying flat, phone ' + (MPOS[cur.pos] || MPOS.sternum).short + '     Length: ' + secs.toFixed(1) + ' s     Sensors: ' + sensors + ', ' + Math.round(m.fs) + ' readings/s', M, 196, F(400, 19), MUTE);
 
   // tiles
   const felt = { clear: ['Clear', 'Good'], faint: ['Faint', 'Fair'], 'not seen': ['Not felt', 'Poor'] }[m.seen];
@@ -2322,7 +2350,7 @@ async function motSheetCanvas() {
   // notes
   text('Notes', M, y, F(700, 20)); y += 28;
   const notes = [
-    'Seismocardiography: the phone lay flat, screen up, along the breastbone, and its motion sensor felt each heartbeat move the chest. No sound was recorded, so murmurs cannot be checked from this recording.',
+    'Seismocardiography: the phone lay flat, screen up, ' + (cur.pos === 'left' ? 'just left of the breastbone, over the heart (not the position used in the studies, which was on the breastbone)' : 'along the breastbone, as in the studies') + ', and its motion sensor felt each heartbeat move the chest. No sound was recorded, so murmurs cannot be checked from this recording.',
     'Heart rate variability (experimental; steady rhythm only; rough in short recordings): ' + hrvLine(ms.hrv) + '.',
     '* AF screen (experimental): the same check as for heart sounds (AI model and beat-to-beat variation rule must agree), run on the beats the motion sensor felt. Only answered when the heartbeat was felt clearly (clarity 1.5 or more). Tested on simulated recordings only, not yet on people with AF. A flag means get an ECG.'
   ];
@@ -2364,7 +2392,7 @@ async function makeSheet() {
   const c = await sheetCanvas();
   const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9))).arrayBuffer());
   const stamp = cur.when.getFullYear() + String(cur.when.getMonth() + 1).padStart(2, '0') + String(cur.when.getDate()).padStart(2, '0') + '-' + String(cur.when.getHours()).padStart(2, '0') + String(cur.when.getMinutes()).padStart(2, '0');
-  const filename = 'heart-phone-results-' + (cur.motionOnly ? 'motion' : cur.loc) + '-' + stamp + '.pdf';
+  const filename = 'heart-phone-results-' + (cur.motionOnly ? 'motion-' + (cur.pos || 'sternum') : cur.loc) + '-' + stamp + '.pdf';
   return { filename, blob: pdfFromJpeg(jpg, 'Heart Phone results ' + stamp) };
 }
 const smsg = () => cur && cur.motionOnly ? $('mmsg') : $('msg2');
