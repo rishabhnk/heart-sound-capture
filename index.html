@@ -141,8 +141,19 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .sites{display:grid;gap:10px;margin:16px 0 0;padding:0;list-style:none}
 .sites li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;font-size:15px;color:var(--mute)}
 .sites b{color:var(--ink);display:block}
+.sites li{padding:8px 10px;margin:0 -10px;border-radius:14px;cursor:pointer;transition:background .2s,color .2s}
+.sites li{transition:background .2s,color .2s,opacity .2s,box-shadow .2s}
+.sites:has(li.sel) li:not(.sel){opacity:.5}
+.sites li.sel{background:var(--tint);color:var(--ink);box-shadow:inset 0 0 0 2px var(--acc)}
+.sites li.sel i{background:var(--acc);color:#fff}
+.sites li.sel b{color:var(--acc)}
 .sites i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;font-style:normal;background:var(--tint);color:var(--acc)}
 .tips{margin:0;padding-left:20px;color:var(--mute)}
+.getcard{max-width:640px;margin:32px auto 0;text-align:center}
+.getcard #getsteps{text-align:left;margin-top:16px}
+.getcard #getinstall+#getdone,.getcard #getinstall:not([hidden])~#getsteps{margin-top:16px}
+.tiph{margin:16px 0 4px;font-size:15px;font-weight:600;color:var(--ink)}
+.tiph:first-of-type{margin-top:0}
 .tips li{margin:8px 0}.tips b{color:var(--ink)}
 
 /* results */
@@ -276,6 +287,19 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   </div>
  </div>
 
+ <div class="sect" id="s-get">
+  <h2>Put it on your phone.</h2>
+  <p class="sub">Add Heart Phone to your home screen. It then opens full screen like an app, with its own icon. Nothing to download from an app store.</p>
+  <div class="card getcard">
+   <div id="getinstall" hidden><button class="pri" type="button" id="installbtn">Add to home screen</button></div>
+   <p id="getdone" hidden><b>Already on your home screen.</b> You're using the app version now.</p>
+   <div id="getsteps" class="grid" style="margin-top:0">
+    <div><b>iPhone (Safari)</b><p>Tap the Share button <span aria-hidden="true">(square with an arrow)</span>, then <b>Add to Home Screen</b>.</p></div>
+    <div><b>Android (Chrome)</b><p>Tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</p></div>
+   </div>
+  </div>
+ </div>
+
  <p class="fine">Research prototype for testing whether phones can capture heart sounds. It does not diagnose anything and is not a medical device. If you have chest pain, shortness of breath or fainting, seek care. Everything runs in your browser and recordings stay on your device unless you save them.</p>
 </div>
 
@@ -289,14 +313,9 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <div class="card"><h3>Heart murmur</h3><p>Listens for a whooshing sound between the two heartbeat sounds. A murmur there can be a sign of a valve problem such as a narrowed aortic valve (aortic stenosis) or a leaky mitral valve (mitral regurgitation).</p></div>
    <div class="card"><h3>Irregular heartbeat (AF)</h3><p>Checks whether your heartbeat is irregular in the way atrial fibrillation (AF) is. AF often causes no symptoms but raises the risk of stroke, and treatment lowers that risk.</p></div>
    <div class="card"><h3>Heart rate</h3><p>Your beats per minute, counted from the heart sounds themselves. A resting rate of 120 or more is flagged "Fast: get checked", because a fast heart can be AF that is harder to spot from heart sounds.</p></div>
+   <div class="card"><h3>Recording quality</h3><p>Each sound recording gets a Good, Fair or Poor grade for how clearly the heart sounds stand out from noise. If it is Poor, the app says it can't tell rather than guess.</p></div>
+   <div class="card"><h3>Chest motion <span class="pill">experimental</span></h3><p>From the Motion recording, or alongside a Sound recording: whether the phone's motion sensor could feel your heartbeat, and the heart rate it counted. For testing only, so it doesn't change the other results.</p></div>
    <div class="card"><h3>A results sheet for your doctor</h3><p>A one-page PDF showing your heartbeat, with each sound marked, and the results. You choose whether to share it. Nothing is uploaded.</p></div>
-  </div>
-  <h3 class="minor">Behind the scenes</h3>
-  <div class="grid g2">
-   <div class="card"><h3>Recording quality</h3><p>Each recording gets a Good, Fair or Poor grade for how clearly the heart sounds stand out from noise. If it is Poor, the app says it can't tell rather than guess, and shows you how to do better.</p></div>
-   <div class="card"><h3>Room noise check</h3><p>The phone first listens to the room for 3 seconds, before it touches your chest, so background noise can be measured and removed.</p></div>
-   <div class="card"><h3>Movement check</h3><p>The phone's motion sensor notices when the phone shifts or you move. Heartbeats recorded then are set aside, and moments when the app was speaking are left out too.</p></div>
-   <div class="card"><h3>Chest motion <span class="pill">experimental</span></h3><p>Each heartbeat moves the chest wall a tiny amount, and the motion sensor can feel it. The app records this and shows it next to the sound, for testing only. It does not change your results yet.</p></div>
   </div>
  </div>
  <div class="sect" id="s-how">
@@ -328,42 +347,47 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
      <g class="pt" data-loc="mitral"><circle cx="176" cy="166" r="15"/><text x="176" y="171" text-anchor="middle">M</text></g>
     </svg>
    </div>
-   <p class="note" style="text-align:center">Shown as you face the person. Tap a site to choose it for your next recording.</p>
+   <p class="note" style="text-align:center">Shown as you face the person. Tap a letter, or a site below, to see what it listens to and choose it for your next Sound recording.</p>
    <ul class="sites">
-    <li><i>A</i><span><b>Aortic</b>2nd space right of the breastbone. Best for aortic stenosis.</span></li>
-    <li><i>P</i><span><b>Pulmonic</b>2nd space left of the breastbone.</span></li>
-    <li><i>T</i><span><b>Tricuspid</b>Lower left edge of the breastbone.</span></li>
-    <li><i>M</i><span><b>Mitral (apex)</b>5th space, below the left nipple. Best for mitral regurgitation.</span></li>
+    <li data-loc="aortic" tabindex="0" role="button"><i>A</i><span><b>Aortic</b>2nd space right of the breastbone. Best for aortic stenosis.</span></li>
+    <li data-loc="pulmonic" tabindex="0" role="button"><i>P</i><span><b>Pulmonic</b>2nd space left of the breastbone. Best for pulmonic stenosis.</span></li>
+    <li data-loc="tricuspid" tabindex="0" role="button"><i>T</i><span><b>Tricuspid</b>Lower left edge of the breastbone. Best for tricuspid regurgitation.</span></li>
+    <li data-loc="mitral" tabindex="0" role="button"><i>M</i><span><b>Mitral (apex)</b>5th space, below the left nipple. Best for mitral regurgitation.</span></li>
    </ul>
   </div>
   <div class="card">
    <h3 style="font-size:22px;margin-bottom:14px">Tips for a good recording</h3>
+   <h4 class="tiph">Both recordings</h4>
    <ol class="tips">
-    <li><b>Use the bottom edge.</b> That's where the mic holes are. Press it flat and firmly on bare skin, and keep your fingers off the holes.</li>
-    <li><b>Listen for the spoken steps.</b> With the phone on your chest you can't see the screen, so the app tells you what to do, and says "done" when it has finished. Breathe gently: breath sounds are the biggest source of noise. With <b>Breath hold</b> on (recordings of 20 s or more), it will ask you to breathe out and hold for 8 seconds partway through; if you can't, just keep breathing gently.</li>
-    <li><b>Watch the live traces.</b> Shift the phone a little until the sound trace shows regular pairs of spikes. The green chest-motion trace below it shows a bump with each heartbeat when the motion sensor can feel it.</li>
-    <li><b>Try again if it's Poor.</b> In a large iPhone study, most people's first good recording came within three tries.</li>
-    <li><b>On iPhone without this page,</b> record in Voice Memos with "Enhance Recording" off, then open the file in the Record tab.</li>
+    <li><b>Take the case off</b> and use bare skin. A case or clothing muffles sound and dampens movement.</li>
+    <li><b>Be still and quiet.</b> Turn off fans and the TV, don't talk, and breathe gently. Movement and breathing are the biggest sources of noise.</li>
+    <li><b>Listen for the spoken steps.</b> You can't see the screen during a recording, so the app tells you what to do and says "done" when it has finished.</li>
+    <li><b>Check the traces.</b> A clear recording shows regular pairs of spikes in the sound trace, and a bump with each heartbeat in the green motion trace. You can see them live if the screen is in view, and on the results page.</li>
+   </ol>
+   <h4 class="tiph">Sound</h4>
+   <ol class="tips">
+    <li><b>Use the bottom edge.</b> That's where the mic holes are. Press it firmly on the site, and keep your fingers off the holes. Shift it a little if the beats are faint.</li>
+    <li><b>Breath hold</b> (recordings of 20 s or more): when asked, breathe out and hold for 8 seconds. If you can't, just keep breathing gently.</li>
+    <li><b>Try again if it's Poor.</b> In a large iPhone study, most people's first good recording came within three tries. Another site may also work better.</li>
+   </ol>
+   <h4 class="tiph">Motion</h4>
+   <ol class="tips">
+    <li><b>Lie on something firm</b>, like a bed or the floor, flat on your back.</li>
+    <li><b>Hands off the phone.</b> Lay it flat on the lower breastbone and let it rest there. Holding it adds your hand's movement.</li>
+    <li><b>Let it settle.</b> The 30 seconds start only once the phone is flat and still; the app says "Got it" when they begin.</li>
    </ol>
    <div class="cta" style="justify-content:flex-start"><button class="pri" type="button" data-go="rec">Go to Record</button></div>
-  </div>
- </div>
- <div class="card" style="margin-top:16px">
-  <h3 style="font-size:22px;margin-bottom:8px">Put Heart Phone on your home screen</h3>
-  <p>It then opens full screen like an app, with its own icon.</p>
-  <div class="grid" style="margin-top:16px">
-   <div><b>iPhone (Safari)</b><p>Tap the Share button, then <b>Add to Home Screen</b>.</p></div>
-   <div><b>Android (Chrome)</b><p>Tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</p></div>
   </div>
  </div>
  </div>
  <div class="sect" id="s-works">
   <h2>How it works.</h2>
+  <p class="sub">Everything happens on your phone. Nothing is sent anywhere.</p>
   <div class="grid">
-   <div class="card"><span class="big">1</span><h3>Recording</h3><p>The phone first listens to the room for 3 seconds, then records your heart through its microphone pressed on bare skin. The phone's voice processing is switched off, because it would remove heart sounds. The motion sensor is recorded at the same time.</p></div>
-   <div class="card"><span class="big">2</span><h3>Cleaning the sound</h3><p>The app keeps only heart-sound pitches, subtracts the room noise it measured and, where the phone allows two microphones, cancels noise the second one hears. Beats recorded while the phone moved are set aside.</p></div>
-   <div class="card"><span class="big">3</span><h3>The AI</h3><p>One model finds each S1 and S2. Separate checks then look for a systolic murmur and for an irregular, AF-like rhythm, giving less weight to beats that look like noise.</p></div>
-   <div class="card"><span class="big">4</span><h3>Chest motion</h3><p>The motion readings are filtered to heartbeat speeds, jolts and moments of movement or speaking are left out, and each beat the sensor feels is matched against S1 from the sound. Hospital studies with a phone lying flat on the breastbone found AF this way, so the app is testing whether it works at home.</p></div>
+   <div class="card"><span class="big">1</span><h3>Listening</h3><p>In a Sound recording, the phone first hears the room for 3 seconds, so it knows what background noise sounds like. Then its microphone, pressed on your chest, records your heart. The phone's motion sensor records at the same time.</p></div>
+   <div class="card"><span class="big">2</span><h3>Feeling</h3><p>Each heartbeat moves your chest a tiny amount, and the motion sensor can feel it. In a Motion recording, that's all the phone uses: no microphone, just 30 seconds lying still with the phone on your breastbone.</p></div>
+   <div class="card"><span class="big">3</span><h3>Cleaning up</h3><p>The app removes the room noise and keeps only heart-sound pitches. Moments when the phone moved, or the app was speaking, are left out so they can't be mistaken for heartbeats.</p></div>
+   <div class="card"><span class="big">4</span><h3>Checking</h3><p>AI trained on thousands of heart recordings finds each heartbeat, then checks for a murmur and for an irregular, AF-like rhythm. The heartbeats the motion sensor feels are shown alongside, for testing.</p></div>
   </div>
  </div>
  <p class="fine">Research prototype for testing whether phones can capture heart sounds. It does not diagnose anything and is not a medical device. If you have chest pain, shortness of breath or fainting, seek care. Everything runs in your browser and recordings stay on your device unless you save them.</p>
@@ -667,6 +691,14 @@ const mode = () => $('mode').value;
   // motion check: fixed 30 s, no site, no breath hold
   const sync = () => { const mo = mode() === 'motion'; $('livewrap').classList.toggle('motmode', mo); for (const id of ['siterow', 'lenrow', 'breathrow']) $(id).hidden = mo; };
   sync(); $('mode').addEventListener('change', () => { localStorage.setItem('hp-mode', mode()); sync(); if (!recording) coachIdle(); }); }
+// "Put it on your phone" (Home): one-tap install where the browser offers it, otherwise the steps; hidden steps once installed
+{ let deferred = null;
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const syncGet = () => { const inst = standalone(); $('getdone').hidden = !inst; $('getsteps').hidden = inst; $('getinstall').hidden = inst || !deferred; };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; syncGet(); });
+  addEventListener('appinstalled', () => { deferred = null; syncGet(); });
+  $('installbtn').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; syncGet(); });
+  syncGet(); }
 // placement picture pop-up: opens from "How to place it", or when a site is picked
 let placeBack = null;
 function showPlacement() {
@@ -728,10 +760,11 @@ let player = null, dl = null;
 
 // ---------- location picker ----------
 function setLoc(v) {
-  document.querySelectorAll('.pt').forEach(g => g.classList.toggle('sel', g.dataset.loc === v));
+  document.querySelectorAll('.pt, .sites li').forEach(g => g.classList.toggle('sel', g.dataset.loc === v));
   const r = $('loc-' + v); if (r && !r.checked) r.checked = true;
 }
-document.querySelectorAll('.pt').forEach(g => g.addEventListener('click', () => setLoc(g.dataset.loc)));
+document.querySelectorAll('.pt, .sites li').forEach(g => g.addEventListener('click', () => setLoc(g.dataset.loc)));
+document.querySelectorAll('.sites li').forEach(g => g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setLoc(g.dataset.loc); } }));
 $('locs').addEventListener('change', e => { setLoc(e.target.value); if (!recording && mode() === 'sound') showPlacement(); });
 const loc = () => (document.querySelector('input[name=loc]:checked') || {}).value || 'unspecified';
 setLoc(loc());
@@ -1542,7 +1575,7 @@ const ro = new ResizeObserver(() => draw()); ro.observe(document.body);
 
 // ---------- navigation: three pages, and section links for the page you're on ----------
 const PAGES = {
-  home: { panel: 'p-about', secs: [['s-top', 'Purpose'], ['s-why', 'Why it might work']] },
+  home: { panel: 'p-about', secs: [['s-top', 'Purpose'], ['s-why', 'Why it might work'], ['s-get', 'Get the app']] },
   info: { panel: 'p-info', secs: [['s-checks', 'What it checks'], ['s-how', 'How to use'], ['s-works', 'How it works']] },
   rec: { panel: 'p-rec', secs: [] }
 };
