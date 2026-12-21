@@ -111,7 +111,8 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #livemot{height:90px;margin:4px 0 10px}
 .livelbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px}
 #livewrap{scroll-margin:16px}
-#livewrap.motmode #live,#livewrap.motmode .meter{display:none}
+#livewrap.motmode #live,#livewrap.motmode .meter,#livewrap.motmode .status>span:not(:first-child){display:none}
+#livewrap.motmode .livelbl{margin-top:14px}
 .card p.coach{margin:28px 0 0;font-size:clamp(19px,2.4vw,22px);font-weight:600;line-height:1.3;color:var(--acc);min-height:28px;letter-spacing:-.015em}
 .meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .meter b{display:block;height:100%;width:0;background:var(--good);transition:width .1s}
