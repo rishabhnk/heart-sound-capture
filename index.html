@@ -230,7 +230,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .placecard li{margin:5px 0}.placecard li b{color:var(--ink)}
 .placecard [data-for][hidden]{display:none}
 .placebtns{display:flex;justify-content:flex-end}
-#siterow[hidden],#posrow[hidden],#lenrow[hidden],#breathrow[hidden]{display:none}
+#siterow[hidden],#posrow[hidden],#fbrow[hidden],#lenrow[hidden],#breathrow[hidden]{display:none}
 #placehow{min-height:36px;padding:6px 14px;font-size:14px}
 .pdfbar{display:flex;justify-content:flex-end;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
 .pdfpage{flex:1;overflow:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 16px);-webkit-overflow-scrolling:touch}
@@ -424,7 +424,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <li><b>Hands off the phone.</b> Lay it flat in the position you chose and let it rest there. Holding it adds your hand's movement.</li>
     <li><b>Let it settle.</b> The timer starts only once the phone is flat and still; the app says "Got it" when they begin.</li>
     <li><b>Phone on bone, not soft tissue.</b> Lie fully flat so your chest settles to the sides, and take your bra off. If the phone bridges across your chest, ease your chest outward with your hands (not on the phone) or choose Upper.</li>
-    <li><b>Watch "Heartbeat felt".</b> It shows how clearly the phone feels your heartbeat while you lie there. If it stays Faint early on, the app asks you to adjust and starts again.</li>
+    <li><b>Keep Live feedback on</b> (with Spoken instructions). You can't see the screen lying down, so the app tells you out loud whether it can feel your heartbeat. If it's faint early on, it asks you to adjust and starts again.</li>
    </ol>
    <div class="cta" style="justify-content:flex-start"><button class="pri" type="button" data-go="rec">Go to Record</button></div>
   </div>
@@ -456,6 +456,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <div class="toggles">
     <label><input type="checkbox" id="voice" checked><span class="lbl">Spoken instructions</span></label>
     <label id="breathrow" title="Needs a recording of 20 s or more"><input type="checkbox" id="breath" checked><span class="lbl">Breath hold</span></label>
+    <label id="fbrow" title="Motion: the app tells you out loud whether it can feel your heartbeat, and asks you to adjust if it's faint" hidden><input type="checkbox" id="livefb" checked><span class="lbl">Live feedback</span></label>
    </div>
    <label class="row" style="gap:8px" title="Motion: lying down with the phone flat on your breastbone, screen up (motion sensor only, no sound)"><span class="lbl">Record</span>
     <select id="mode"><option value="sound" selected>Sound</option><option value="motion">Motion (lie flat)</option></select>
@@ -780,7 +781,16 @@ let edgeEnd = 0, flatAsked = 0, flatFrom = null, flatTo = null, flatNote = '';
 let FLAT_SEC = 30, spokenSec = [], holdFromT = 0; const FLAT_WAIT = 60;
 // live "heartbeat felt" while lying flat: the last 8 s checked every 2 s; once, early on, a faint heartbeat
 // prompts the person to reposition and the recording starts again
-let clarAt = 0, clarFaint = 0, repositioned = false, repoMsg = '';
+let clarAt = 0, clarFaint = 0, repositioned = false, repoMsg = '', feltSaid = false, lostSaid = false;
+// spoken feedback while lying flat (the screen can't be seen): the words are left out of the analysis, and the
+// recording is lengthened by the same time so the clean length stays what was chosen
+const liveFbOn = () => $('livefb').checked;
+{ const v = localStorage.getItem('hp-livefb'); if (v !== null) $('livefb').checked = v === '1'; $('livefb').addEventListener('change', () => localStorage.setItem('hp-livefb', $('livefb').checked ? '1' : '0')); }
+function sayFlat(text) {
+  if (!voiceOn() || !liveFbOn()) return;
+  const s0 = (performance.now() - recStart) / 1000;
+  speak(text, () => { const s1 = (performance.now() - recStart) / 1000; if (s1 > s0) { spokenSec.push([s0, s1]); FLAT_SEC += s1 - s0; } });
+}
 const CLAR_EVERY = 2, CLAR_WIN = 8, CLAR_CHECK = 8;
 // own cut-offs for the short live window: in simulations, noise alone reached clarity 1.25 over 8 s, a weak heartbeat 1.9+
 const CLAR_CLEAR = 1.8, CLAR_FAINT = 1.3;
@@ -810,7 +820,7 @@ const MPOS = {
   upper: { label: 'Upper breastbone', short: 'on the upper breastbone', studied: false, tf: 'translate(0,-28)',
     best: 'larger chests, when breast tissue covers the middle of the chest.',
     why: 'The top of the breastbone is bone above the breast tissue, so contact is firm; the beat is a little weaker there. Not yet tested in studies.',
-    tips: ['Head flat and relaxed; don\u2019t talk or swallow.', 'Bra off; bare skin or a thin shirt.'],
+    tips: ['Head flat and relaxed; don\u2019t talk or swallow.', 'Bare skin or a thin shirt.'],
     say: 'on the upper part of your breastbone, just below your collarbones',
     how: 'lengthwise along the <b>upper part of your breastbone</b>, with its <b>top edge just below the notch</b> at the base of your neck',
     cap: ['top edge just below the', 'notch at the base of the neck'] },
@@ -831,7 +841,7 @@ showPosWhy();
 { const v = localStorage.getItem('hp-mode');
   if (v === 'sound' || v === 'motion') $('mode').value = v;
   // motion check: no site; Length also offers 2 and 3 min (the hospital studies used 3 min)
-  const sync = () => { const mo = mode() === 'motion'; $('livewrap').classList.toggle('motmode', mo); $('siterow').hidden = mo; $('posrow').hidden = !mo;
+  const sync = () => { const mo = mode() === 'motion'; $('livewrap').classList.toggle('motmode', mo); $('siterow').hidden = mo; $('posrow').hidden = !mo; $('fbrow').hidden = !mo;
     document.querySelectorAll('#dur .motlen').forEach(o => { o.hidden = !mo; o.disabled = !mo; });
     $('dur').value = localStorage.getItem(mo ? 'hp-len-motion' : 'hp-len-sound') || (mo ? '180' : '30'); };
   $('dur').addEventListener('change', () => { localStorage.setItem(mode() === 'motion' ? 'hp-len-motion' : 'hp-len-sound', $('dur').value); if (!recording) coachIdle(); });
@@ -867,7 +877,7 @@ function showPlacement(site) {
     $('mpostitle').textContent = 'Where: ' + P.label;
     $('mposcap1').textContent = P.cap[0]; $('mposcap2').textContent = P.cap[1];
     $('mposhow').innerHTML = 'Lay the phone flat, <b>screen up</b>, ' + P.how + '.<span class="why">' + posBestWhy(P) + '</span>';
-    $('mpostips').innerHTML = '<b>Tips for this position:</b><ul>' + P.tips.map(t => '<li>' + t + '</li>').join('') + '<li>Watch <b>Heartbeat felt</b>: if it says Faint, ease your chest to the sides with your hands (not on the phone), or try another position.</li></ul>'; }
+    $('mpostips').innerHTML = '<b>Tips for this position:</b><ul>' + P.tips.map(t => '<li>' + t + '</li>').join('') + '<li><b>Listen for the app:</b> it tells you if it can feel your heartbeat. If it says faint, ease your chest to the sides with your hands (not on the phone), or try another position.</li></ul>'; }
   placeBack = document.activeElement; $('placepop').hidden = false; $('placeok').focus();
 }
 function hidePlacement() { if ($('placepop').hidden) return; $('placepop').hidden = true; if (placeBack && placeBack.focus) placeBack.focus(); }
@@ -888,15 +898,25 @@ function flatStep() {
     const now = (performance.now() - recStart) / 1000, t = now - flatFrom;
     if (motionOnly && now - clarAt >= CLAR_EVERY && !speaking) {
       clarAt = now; const cm = liveClarity(now);
-      if (cm && !repositioned && hold === 0 && t >= CLAR_CHECK) {
+      // not during the breath hold, and not in the last few seconds
+      if (cm && liveFbOn() && (hold === 0 || hold === 4) && t >= CLAR_CHECK && FLAT_SEC - t > 5) {
         clarFaint = cm.clear ? 0 : clarFaint + 1;
-        if (clarFaint >= 2 || t >= CLAR_CHECK + 6) repositioned = true;   // checked once: faint twice in a row, or settled as fine
-        if (clarFaint >= 2) {
+        if (!repositioned) {
+          // first check: faint twice in a row -> reposition and start again (once); clear -> say so
+          if (clarFaint >= 2) {
+          repositioned = true;
           const tip = 'or switch Position to ' + Object.keys(MPOS).filter(k => k !== mpos()).map(k => MPOS[k].label).join(' or ') + '.';
           repoMsg = 'The heartbeat is faint: the phone may not be resting on the bone. Ease your chest to the sides so the phone sits flat on the bone, ' + tip + ' The recording starts again once the phone is still.';
           phase = 'flatwait'; flatFrom = null; spokenSec = []; hold = 0; clarFaint = 0; $('lclar').textContent = '–'; $('lclar').className = 'pill'; flatAsked = performance.now() + 1e9;
           speak('The heartbeat is faint. The phone may not be touching the bone. Gently ease your chest to the sides so the phone lies flat on the bone, then stay still.', () => { flatAsked = performance.now() + (voiceOn() ? 1500 : 8000); });   // time to read it and move
           return;
+        }
+          if (cm.clear) { repositioned = true; feltSaid = true; sayFlat('Good. I can feel your heartbeat. Stay still.'); }
+          else if (t >= CLAR_CHECK + 6) repositioned = true;
+        } else if (cm.clear && !feltSaid) { feltSaid = true; sayFlat('That\u2019s better. I can feel your heartbeat now. Stay still.'); }
+        else if (!cm.clear && clarFaint >= 3 && !lostSaid) {
+          lostSaid = true;
+          sayFlat(feltSaid ? 'I\u2019ve lost your heartbeat. Keep the phone flat on the bone, and stay still.' : 'Your heartbeat is still faint. Stay as still as you can.');
         }
       }
     }
@@ -1073,7 +1093,7 @@ async function startMotionOnly() {
   if (motionState !== 'granted') { $('mode').disabled = false; $('placehow').disabled = false; posLock(false); say(motionState === 'denied' ? 'The motion check needs the motion sensor. Allow motion access when asked, then tap Record again.' : 'This phone or browser gives no motion readings, so the motion check cannot run here.'); return; }
   motionOnly = true; addEventListener('devicemotion', onMotion);
   edgeEnd = 0; flatFrom = flatTo = null; flatNote = ''; hold = 0; phase = 'flatwait'; flatAsked = performance.now() + 1e9;
-  clarAt = 0; clarFaint = 0; repositioned = false; repoMsg = ''; $('lclar').textContent = '–'; $('lclar').className = 'pill';
+  clarAt = 0; clarFaint = 0; repositioned = false; repoMsg = ''; feltSaid = false; lostSaid = false; $('lclar').textContent = '–'; $('lclar').className = 'pill';
   recording = true; recStart = performance.now();
   speak('Lie down on your back, and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Then stay still.', () => { flatAsked = performance.now(); });
   $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
