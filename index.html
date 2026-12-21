@@ -108,6 +108,9 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .lbl{color:var(--mute);font-size:14px;margin-right:4px}
 canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #live{height:180px;margin:14px 0 10px}
+#livemot{height:90px;margin:4px 0 10px}
+.livelbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px}
+#livewrap{scroll-margin:16px}
 .card p.coach{margin:28px 0 0;font-size:clamp(19px,2.4vw,22px);font-weight:600;line-height:1.3;color:var(--acc);min-height:28px;letter-spacing:-.015em}
 .meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .meter b{display:block;height:100%;width:0;background:var(--good);transition:width .1s}
@@ -365,15 +368,19 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <label><input type="radio" name="loc" id="loc-mitral" value="mitral" checked>Mitral</label>
    </div>
   </div>
+  <div id="livewrap">
   <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".</p>
   <canvas id="live" aria-label="Live filtered microphone signal"></canvas>
   <div class="meter" aria-hidden="true"><b id="lvl"></b></div>
+  <div class="livelbl"><span>Chest motion</span><span id="lmaxis"></span></div>
+  <canvas id="livemot" aria-label="Live filtered chest motion from the motion sensor"></canvas>
   <div class="status">
    <span>Time <strong id="tm">0.0 s</strong></span>
    <span>Live quality <span id="lq" class="pill">–</span></span>
    <span>Live rate <strong id="lhr">–</strong></span>
    <span>Mic <strong id="mic">not started</strong></span>
    <span>Room <strong id="roomlvl">–</strong></span>
+  </div>
   </div>
   <p id="msg" class="msg" role="status"></p>
  </section>
@@ -628,6 +635,46 @@ function onMotion(e) {
   if (!w && !(a && a.x !== null) && !(g && g.x !== null)) return;          // empty reading
   motion.push({ t: (ts - recStart) / 1000, a: a && a.x !== null ? [a.x, a.y, a.z] : null, g: g && g.x !== null ? [g.x, g.y, g.z] : null,
     w, r: w ? Math.hypot(w[0] || 0, w[1] || 0, w[2] || 0) : 0, dt: e.interval || null });
+  liveMotionPush(motion[motion.length - 1]);
+}
+// live chest-motion display: each axis band-passed as it arrives (causal, 4-25 Hz); the axis where the heartbeat
+// stands out most over the last 4 s is shown (switching at most every 3 s)
+let lm = null;
+const LM_AX = ['Acc X', 'Acc Y', 'Acc Z', 'Rot α', 'Rot β', 'Rot γ'];
+function liveMotionReset() { lm = { t: [], v: [[], [], [], [], [], []], f: null, rate: 0, n: 0, ts: [], show: 2, switched: 0 }; }
+function liveMotionPush(m) {
+  if (!lm) liveMotionReset();
+  lm.n++; if (!lm.f) lm.ts.push(m.t);
+  if (!lm.f && lm.n >= 60) {                       // build the filters once the phone's rate is known (median gap: start-up bursts don't count)
+    const d = lm.ts.slice(1).map((v, i) => v - lm.ts[i]).filter(v => v > 0);
+    lm.rate = 1 / DSP.median(d);
+    const fs = Math.max(20, Math.min(200, lm.rate)), sec = DSP.bandpass(4, Math.min(25, 0.45 * fs), fs);
+    lm.f = [0, 1, 2, 3, 4, 5].map(() => DSP.makeStream(sec));
+  }
+  if (!lm.f) return;
+  const acc = m.a || m.g, vals = [acc && acc[0], acc && acc[1], acc && acc[2], m.w && m.w[0], m.w && m.w[1], m.w && m.w[2]];
+  lm.t.push(m.t); vals.forEach((v, c) => lm.v[c].push(v == null ? 0 : lm.f[c](v)));
+  const keep = m.t - 5; let k = 0; while (k < lm.t.length && lm.t[k] < keep) k++;
+  if (k > 0) { lm.t.splice(0, k); lm.v.forEach(x => x.splice(0, k)); }
+}
+function liveMotionAxis(now) {
+  if (!lm || lm.t.length < 60 || now - lm.switched < 3) return;
+  const score = lm.v.map(x => { const e = x.map(v => v * v).sort((p, q) => p - q); const p50 = e[e.length >> 1] || 1e-12, p95 = e[Math.floor(e.length * 0.95)] || 0; return p95 > 0 ? Math.log(p95 / p50) : 0; });
+  let b = score.indexOf(Math.max(...score));
+  if (b !== lm.show && score[b] > 1.2 * score[lm.show]) { lm.show = b; lm.switched = now; }
+}
+function drawLiveMotion() {
+  const { g, w, h } = prep($('livemot'));
+  g.font = '13px -apple-system, system-ui, sans-serif'; g.fillStyle = css('--mute');
+  if (motionState !== 'granted') { g.fillText(motionState === 'denied' ? 'Motion sensor not allowed' : 'No motion sensor here', 12, h / 2 + 4); $('lmaxis').textContent = ''; return; }
+  if (!lm || !lm.f) { g.fillText('Waiting for motion readings…', 12, h / 2 + 4); return; }
+  const now = (performance.now() - recStart) / 1000, W = 4, x = lm.v[lm.show];
+  liveMotionAxis(now);
+  let mx = 1e-9; for (let i = 0; i < x.length; i++) if (lm.t[i] > now - W) mx = Math.max(mx, Math.abs(x[i]));
+  g.strokeStyle = '#30d158'; g.lineWidth = 1.4; g.beginPath(); let first = true;
+  for (let i = 0; i < x.length; i++) { if (lm.t[i] < now - W) continue; const px = (lm.t[i] - (now - W)) / W * w, py = h / 2 - x[i] / mx * h * 0.42; if (first) { g.moveTo(px, py); first = false; } else g.lineTo(px, py); }
+  g.stroke();
+  $('lmaxis').textContent = LM_AX[lm.show] + ' · 4–25 Hz · ' + Math.round(lm.rate) + '/s';
 }
 function recentMotion(sec) {
   const now = (performance.now() - recStart) / 1000, out = [];
@@ -668,6 +715,10 @@ function movedSpans(from, to) {
 
 async function start() {
   say('');
+  // put the instructions and both live traces in the middle of the screen
+  { const el = $('livewrap'), r = el.getBoundingClientRect(), navH = (document.querySelector('nav') || { offsetHeight: 0 }).offsetHeight;
+    const y = scrollY + r.top + r.height / 2 - (innerHeight - navH) / 2;
+    scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
   introDoneT = Infinity;
   speak('Hold the phone in the air, away from your body, and stay quiet.', () => { introDoneT = performance.now(); });
   const motionAsk = askMotion();
@@ -707,7 +758,7 @@ async function start() {
     node.onaudioprocess = e => { const b = e.inputBuffer; push(b.numberOfChannels > 1 ? [new Float32Array(b.getChannelData(0)), new Float32Array(b.getChannelData(1))] : [new Float32Array(b.getChannelData(0))]); };
   }
   src.connect(node); node.connect(sink);
-  motion = []; motionState = await motionAsk;
+  motion = []; liveMotionReset(); motionState = await motionAsk;
   if (motionState === 'granted') addEventListener('devicemotion', onMotion);
   recording = true; recStart = performance.now();
   $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
@@ -807,6 +858,7 @@ function liveAnalyze() {
 
 function drawLive() {
   if (!recording) return;
+  drawLiveMotion();
   const { g, w, h } = prep($('live'));
   const cols = Math.min(disp.length / 2, Math.round(dispRate * 4)), s0 = disp.length / 2 - cols;
   let m = 1e-6; for (let i = s0 * 2; i < disp.length; i++) m = Math.max(m, Math.abs(disp[i]));
