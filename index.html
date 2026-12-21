@@ -109,6 +109,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #live{height:180px;margin:14px 0 10px}
 #livemot{height:90px;margin:4px 0 10px}
+#livewrap.motmode #livemot{height:180px}   /* the only live trace in Motion mode: same size as the sound trace */
 .livelbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px}
 #livewrap{scroll-margin:16px}
 #livewrap.motmode #live,#livewrap.motmode .meter,#livewrap.motmode .status>span:not(:first-child):not(.motonly){display:none}
@@ -1101,14 +1102,17 @@ async function startMotionOnly() {
   flatTimer = setInterval(() => { if (recording) flatStep(); }, 50);
   raf = requestAnimationFrame(drawLive);
 }
+// put the instructions and the live trace(s) in the middle of the screen: sound and motion alike
+function centreLive() {
+  const el = $('livewrap'), r = el.getBoundingClientRect(), navH = (document.querySelector('nav') || { offsetHeight: 0 }).offsetHeight;
+  const y = scrollY + r.top + r.height / 2 - (innerHeight - navH) / 2;
+  scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
 async function start() {
   $('mode').disabled = true; $('placehow').disabled = true; posLock(true); hidePlacement();
+  centreLive(); setTimeout(() => { if (recording) centreLive(); }, 1200);   // again once the shorter instructions show
   if (mode() === 'motion') return startMotionOnly();
   say('');
-  // put the instructions and both live traces in the middle of the screen
-  { const el = $('livewrap'), r = el.getBoundingClientRect(), navH = (document.querySelector('nav') || { offsetHeight: 0 }).offsetHeight;
-    const y = scrollY + r.top + r.height / 2 - (innerHeight - navH) / 2;
-    scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
   introDoneT = Infinity;
   speak('Hold the phone in the air, away from your body, and stay quiet.', () => { introDoneT = performance.now(); });
   const motionAsk = askMotion();
