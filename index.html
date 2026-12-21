@@ -656,8 +656,8 @@ const mode = () => $('mode').value;
   if (v === 'sound' || v === 'motion') $('mode').value = v;
   // motion check: fixed 30 s, no site, no breath hold
   const sync = () => { const mo = mode() === 'motion'; $('livewrap').classList.toggle('motmode', mo); for (const id of ['siterow', 'lenrow', 'breathrow']) $(id).hidden = mo; };
-  sync(); $('mode').addEventListener('change', () => { localStorage.setItem('hp-mode', mode()); sync(); if (!recording) coachIdle(); showPlacement(); }); }
-// placement picture pop-up: opens when a mode is picked, or from "How to place it"
+  sync(); $('mode').addEventListener('change', () => { localStorage.setItem('hp-mode', mode()); sync(); if (!recording) coachIdle(); }); }
+// placement picture pop-up: opens from "How to place it", or when a site is picked
 let placeBack = null;
 function showPlacement() {
   const m = mode();
