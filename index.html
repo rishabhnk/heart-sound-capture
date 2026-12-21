@@ -692,6 +692,9 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 <script src="dsp.js"></script>
 <script>
 // trained heart-sound segmentation network; the rule-based detector is used until (or unless) it loads
+// offline support: lets the app open without internet, and lets Android offer the one-tap install
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.info('offline support unavailable here:', e && e.message)));
 window.afReady = fetch('afnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setAfModel(w); return !!w; }).catch(() => false);
 window.murReady = fetch('murnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setMurModel(w); return !!w; }).catch(() => false);
 window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setSegModel(w); return !!w; }).catch(() => false);
@@ -726,7 +729,8 @@ const mode = () => $('mode').value;
   const ua = navigator.userAgent, android = /Android/i.test(ua), ios = !android && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
   // only this phone's steps (both on a computer); on Android the one-tap button replaces the steps when offered
   document.querySelectorAll('.gethow').forEach(el => { el.hidden = ios ? el.dataset.os !== 'ios' : android ? el.dataset.os !== 'android' : false; });
-  const syncGet = () => { const inst = standalone(); $('getdone').hidden = !inst; $('getsteps').hidden = inst; $('getinstall').hidden = inst || !deferred; };
+  // with the one-tap button (Android, or Chrome on a computer) the manual steps aren't needed
+  const syncGet = () => { const inst = standalone(); $('getdone').hidden = !inst; $('getsteps').hidden = inst || (!!deferred && !ios); $('getinstall').hidden = inst || !deferred; };
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; syncGet(); });
   addEventListener('appinstalled', () => { deferred = null; syncGet(); });
   $('installbtn').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; syncGet(); });
