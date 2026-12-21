@@ -1331,8 +1331,7 @@ function render() {
     ['Signal quality', '<span class="pill ' + q.grade + '" style="font-size:20px;padding:4px 14px">' + q.grade + '</span>', q.reasons.length ? q.reasons.length + ' issue' + (q.reasons.length > 1 ? 's' : '') + ' below' : 'no issues flagged'],
     ['Heart rate', hrTileHtml(a), hrFast(a) ? FAST_HR + '+ at rest: get checked soon' : 'autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ' bpm'],
     ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(a.rmssd) + ' ms' : ''],
-    (() => { const st = afState(a); cur.hrv = DSP.hrv(a.peaks.filter(p => p.label === 'S1').map(p => p.t), (a.moved || []).concat(a.spoken || []));
-      return hrvTile(cur.hrv, q.grade === 'Poor' ? 'recording quality is Poor' : st.k === 'flag' || st.k === 'border' || a.rhythm === 'irregular' ? 'not measured: the rhythm is irregular (HRV needs a steady rhythm)' : null); })(),
+    (() => { const r = soundHrv(a); cur.hrv = r.h; return hrvTile(r.h, r.why); })(),
     ['Best 6-second stretch', cur.best ? '<span class="pill ' + cur.best.grade + '" style="font-size:20px;padding:4px 14px">' + cur.best.grade + '</span>' : '–', cur.best ? cur.best.t0.toFixed(0) + '–' + cur.best.t1.toFixed(0) + ' s · ' + gradeShare() : 'recording too short to scan'],
     ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1 to S2 about ' + Math.round(a.sys * 1000) + ' ms'],
     aiTile(a),
@@ -1396,6 +1395,15 @@ function afState(a) {
 }
 // heart rate variability tile, for sound and motion: measured only on a steady rhythm with enough clean beats
 const HRV_MIN = 20;
+function soundHrv(a) {
+  const st = afState(a), h = DSP.hrv(a.peaks.filter(p => p.label === 'S1').map(p => p.t), (a.moved || []).concat(a.spoken || []));
+  return { h, why: a.quality.grade === 'Poor' ? 'recording quality is Poor' : st.k === 'flag' || st.k === 'border' || a.rhythm === 'irregular' ? 'not measured: the rhythm is irregular (HRV needs a steady rhythm)' : null };
+}
+// one line for the sheet and the copied summary: the value, or why there is none
+function hrvLine(r) {
+  const t = hrvTile(r.h, r.why);
+  return t[1] === '–' ? 'not measured (' + t[2].replace(/^not measured: /, '') + ')' : 'RMSSD ' + Math.round(r.h.rmssd) + ' ms, SDNN ' + Math.round(r.h.sdnn) + ' ms, pNN50 ' + Math.round(r.h.pnn50) + '% (' + r.h.n + ' steady beats)';
+}
 function hrvTile(h, why) {
   const t = 'Heart rate variability';
   if (why) return [t, '–', why];
@@ -2041,6 +2049,7 @@ function summary() {
     q.reasons.length ? 'Issues: ' + q.reasons.join(' ') : 'Issues: none flagged',
     'Heart rate: ' + (a.hr ? Math.round(a.hr) : '–') + ' bpm (autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ')' + (hrFast(a) ? ' - FAST (' + FAST_HR + ' bpm or more at rest): get checked' : ''),
     'Rhythm: ' + a.rhythm + (a.cv !== null ? ' (CV ' + (a.cv * 100).toFixed(1) + '%, RMSSD ' + Math.round(a.rmssd) + ' ms, ' + a.rr.length + ' intervals)' : ''),
+    'Heart rate variability (experimental): ' + hrvLine(soundHrv(a)),
     'AF screen (experimental): ' + afState(a).word + (a.af && a.af.p !== null ? ' (AI score ' + Math.round(a.af.p * 100) + ', flag at ' + Math.round(a.af.th * 100) + '; beat-to-beat variation ' + Math.round(a.af.rule * 100) + '%, flag at ' + Math.round(a.af.ruleTh * 100) + '%; ' + a.af.n + ' intervals; ' + (a.af.total - a.af.kept) + ' of ' + a.af.total + ' beats left out by the artifact guard)' : ''),
     'S1 ' + a.peaks.filter(p => p.label === 'S1').length + ', S2 ' + a.peaks.filter(p => p.label === 'S2').length + ', S1-S2 interval ~' + Math.round(a.sys * 1000) + ' ms',
     'Best 6 s stretch: ' + (cur.best ? cur.best.grade + ' at ' + cur.best.t0.toFixed(0) + '-' + cur.best.t1.toFixed(0) + ' s (' + gradeShare() + ')' : 'n/a'),
@@ -2081,7 +2090,8 @@ async function sheetCanvas() {
   const tiles = [
     ['Signal quality', q.grade, cur.best ? 'best 6 s: ' + cur.best.grade : '', GC[q.grade]],
     ['Heart rate', a.hr ? Math.round(a.hr) + ' bpm' : '–', hrFast(a) ? 'Fast: get checked' : a.rr.length + ' beat intervals', hrFast(a) ? GC.Fair : undefined],
-    ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '%' : ''],
+    (() => { const r = soundHrv(a), ok = hrvTile(r.h, r.why)[1] !== '–';
+      return ['Rhythm', rh, (a.cv !== null ? 'var. ' + (a.cv * 100).toFixed(1) + '%' : '') + (ok ? ' · HRV ' + Math.round(r.h.rmssd) + ' ms' : '')]; })(),
     ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1→S2 ' + Math.round(a.sys * 1000) + ' ms'],
     (() => { const st = aiState(a); return ['Murmur screen*', st.k === 'flag' ? 'Murmur likely' : st.k === 'ok' ? 'Not flagged' : st.word, a.ai && a.ai.pMur !== null ? 'score ' + Math.round(a.ai.pMur * 100) + ' / flag ' + Math.round(a.ai.thMur * 100) : (st.why || ''), st.k === 'flag' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })(),
     (() => { const st = afState(a); return ['AF screen*', st.short || st.word, a.af && a.af.p !== null ? 'AI ' + Math.round(a.af.p * 100) + ' · var. ' + Math.round(a.af.rule * 100) + '%' : '', st.k === 'flag' ? GC.Poor : st.k === 'border' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })()
@@ -2166,14 +2176,15 @@ async function sheetCanvas() {
   const notes = [
     'Sounds were labelled by ' + (a.segUsed ? 'a neural network trained on 2,114 children\u2019s stethoscope recordings (CirCor DigiScope).' : 'the rule-based detector (the neural network\u2019s timing was less consistent on this recording).'),
     'Signal issues: ' + (q.reasons.length ? q.reasons.join(' ') : 'none flagged.'),
+    'Heart rate variability (experimental; steady rhythm only; rough in short recordings): ' + hrvLine(soundHrv(a)) + '.',
     '* Murmur screen (experimental): compares each beat\u2019s systole with its diastole; diastolic murmurs are not checked. On 242 unseen children it flagged 79% of murmurs and cleared 94% without one. Not yet tested on adults or real phone recordings.',
     '* AF screen (experimental): measures how irregular the S1-to-S1 gaps are, after dropping beats whose S1-to-S2 timing does not fit. A math rule (beat-to-beat variation) and an AI model must both agree to flag; in 13 unseen AF patients 89% of AF stretches came out "likely" (7% more "possible"), and about 3% of heart-sound recordings without AF came out "likely". Not yet tested on heart sounds recorded in AF. Both are screening flags, not diagnoses: a flag means get an ECG or echo.'
   ];
-  g.font = F(400, 15);
+  g.font = F(400, 14);
   for (const n of notes) {
     const words = n.split(' '); let line = '';
-    for (const wd of words) { if (g.measureText(line + wd).width > CW) { text(line, M, y, F(400, 15), INK); y += 21; line = ''; } line += wd + ' '; }
-    text(line, M, y, F(400, 15), INK); y += 26;
+    for (const wd of words) { if (g.measureText(line + wd).width > CW) { text(line, M, y, F(400, 14), INK); y += 19; line = ''; } line += wd + ' '; }
+    text(line, M, y, F(400, 14), INK); y += 23;
   }
 
   // clinician box
