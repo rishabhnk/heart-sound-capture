@@ -474,6 +474,28 @@
       flag: aiFlag && ruleFlag, borderline: aiFlag !== ruleFlag, dropped, masd: Math.exp(fb[1]) - 1e-3, ac1: fb[7], f };
   }
 
+  // AF check on beats from the motion sensor (one time per beat, no S1/S2): the same interval measures, AI and
+  // math rule as the sound check. Gaps that cross a left-out stretch, or are longer than 2 s, are not used and
+  // break the beat-to-beat chain. Every beat counts fully (the motion beat finder has no per-beat certainty yet).
+  function afFromBeats(beats, art) {
+    if (!AF) return null;
+    const meta = AF._meta || {}, minN = meta.minN || 8;
+    const cross = (a, b) => (art || []).some(([x, y]) => b > x && a < y);
+    const rr = [], adj = []; let chain = false, skipped = 0;
+    for (let k = 1; k < beats.length; k++) {
+      const d = beats[k] - beats[k - 1];
+      if (d < 0.25 || d > 2 || cross(beats[k - 1], beats[k])) { chain = false; skipped++; continue; }
+      adj.push(chain); rr.push(d); chain = true;
+    }
+    const fs = afFeatures(rr, adj, minN);
+    const base = { n: rr.length, kept: rr.length, total: rr.length + skipped, nMoved: skipped, nOdd: 0, nDoubt: null, nLoose: null, th: meta.threshold, dropped: [], motion: true };
+    if (!fs) return Object.assign(base, { p: null, flag: false });
+    let f = fs;
+    if (meta.policy === 'w+learned') f = afFeaturesW(rr, adj, rr.map(() => 1), minN).concat(fs, [0]);
+    const p = afScore(f), ri = meta.ruleIndex || 8, rule = Math.exp(f[ri]) - 1e-3, ruleTh = meta.ruleThreshold || 0.128, ruleFlag = rule >= ruleTh, aiFlag = p >= meta.threshold;
+    return Object.assign(base, { p, aiFlag, rule, ruleTh, ruleFlag, flag: aiFlag && ruleFlag, borderline: aiFlag !== ruleFlag, masd: Math.exp(fs[1]) - 1e-3, ac1: fs[7], f });
+  }
+
   function setSegModel(w) { SEG = w; }
   const SEG_RATE = 50, SEG_BANDS = [[25, 45], [45, 80], [80, 150], [150, 400]], SEG_DIL = [1, 2, 4, 8, 16, 32];
   function segFeatures(pcg, fd) {
@@ -1185,6 +1207,6 @@
     }
   }
 
-  const DSP = { mcg, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { mcg, afFromBeats, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);

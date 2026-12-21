@@ -441,7 +441,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    </label>
    <button id="placehow" type="button" aria-haspopup="dialog">How to place it</button>
    <label class="row" id="lenrow" style="gap:8px"><span class="lbl">Length</span>
-    <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option><option value="120" class="motlen">2 min</option><option value="180" class="motlen">3 min</option></select>
+    <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option><option value="120" class="motlen">2 min</option><option value="180" class="motlen">3 min (as in the studies)</option></select>
    </label>
   </div>
   <div class="row" id="siterow" style="margin-top:14px"><span class="lbl">Site</span>
@@ -723,8 +723,8 @@ const mode = () => $('mode').value;
   // motion check: no site; Length also offers 2 and 3 min (the hospital studies used 3 min)
   const sync = () => { const mo = mode() === 'motion'; $('livewrap').classList.toggle('motmode', mo); $('siterow').hidden = mo;
     document.querySelectorAll('#dur .motlen').forEach(o => { o.hidden = !mo; o.disabled = !mo; });
-    if (!mo && +$('dur').value > 60) $('dur').value = '60'; };
-  $('dur').addEventListener('change', () => { if (!recording) coachIdle(); });
+    $('dur').value = localStorage.getItem(mo ? 'hp-len-motion' : 'hp-len-sound') || (mo ? '180' : '30'); };
+  $('dur').addEventListener('change', () => { localStorage.setItem(mode() === 'motion' ? 'hp-len-motion' : 'hp-len-sound', $('dur').value); if (!recording) coachIdle(); });
   sync(); $('mode').addEventListener('change', () => { localStorage.setItem('hp-mode', mode()); sync(); if (!recording) coachIdle(); }); }
 // "Put it on your phone" (Home): one-tap install where the browser offers it, otherwise the steps; hidden steps once installed
 { let deferred = null;
@@ -1725,11 +1725,26 @@ function drawMotFlat() {
   const m = cur && cur.mot && cur.mot.flat; if (!m || $('motcard').hidden) return;
   motFrame($('motflat'), m, 0, m.dur, {});
 }
+// AF check on motion beats: called only when the heartbeat was felt clearly. In simulations, regular rhythms
+// with clarity just above "clear" (1.1-1.4) were sometimes flagged, so rhythm needs clarity 1.5 or more.
+const MOT_AF_VIS = 1.5;
+function motAf(m) { if (m && m.af === undefined) { try { m.af = DSP.afFromBeats(m.beats, m.art); } catch (e) { console.warn(e); m.af = null; } } return m && m.af; }
+function motAfState(m) {
+  const af = motAf(m);
+  if (!af) return { k: 'none', word: 'Not loaded', col: 'var(--mute)', why: 'AF model not loaded' };
+  if (m.seen !== 'clear' || m.vis < MOT_AF_VIS) return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'heartbeat not felt clearly enough to judge the rhythm' };
+  if (af.p === null) return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'only ' + af.n + ' clean beat-to-beat gaps (needs 8): record longer and stay still' };
+  return afState({ af, quality: { grade: 'Good' } });
+}
+function motAfText(m) {
+  const s = motAfState(m), af = m && m.af;
+  return 'AF check on the motion beats: ' + s.word + (af && af.p !== null && m.seen === 'clear' && m.vis >= MOT_AF_VIS ? ' (AI ' + Math.round(af.p * 100) + '/100, beat-to-beat variation ' + Math.round(af.rule * 100) + '%)' : s.why ? ' (' + s.why + ')' : '');
+}
 // motion-only results: the same tiles as a sound recording, from the beats the motion sensor felt
 function renderMotionResults() {
   const m = cur.mot.flat, secs = cur.mot.flatWin[1] - cur.mot.flatWin[0];
   $('rtitle').textContent = 'Motion · lying flat · ' + secs.toFixed(1) + ' s';
-  $('micnote').textContent = 'Motion check (experimental): the phone lay flat on the breastbone and only its motion sensor was used. These results are for testing how well the phone can feel your heartbeat; they are not checked for AF or murmurs.';
+  $('micnote').textContent = 'Motion check (experimental): the phone lay flat on the breastbone and only its motion sensor was used. The AF screen here runs the same check as for heart sounds on the beats the motion sensor felt; it has not been tested on real AF from motion yet. Murmurs cannot be checked from motion.';
   if (!m) { $('tiles').innerHTML = '<div class="tile"><span>Heartbeat felt</span><b>–</b><em>too few motion readings</em></div>'; return; }
   const inArt = (a, b) => m.art.some(([x, y]) => b > x && a < y);
   const ints = []; for (let k = 1; k < m.beats.length; k++) { const d = m.beats[k] - m.beats[k - 1]; if (d < 2 && !inArt(m.beats[k - 1], m.beats[k])) ints.push(d); }
@@ -1743,7 +1758,10 @@ function renderMotionResults() {
     ['Heartbeat felt', '<span class="pill ' + felt[1] + '" style="font-size:20px;padding:4px 14px">' + felt[0] + '</span>', 'clarity ' + m.vis.toFixed(2) + (m.seen === 'not seen' ? ' · try lying still, phone flat' : '')],
     ['Heart rate', m.hr ? hrTileHtml({ hr: m.hr, quality: { grade: m.seen === 'clear' ? 'Good' : 'Poor' } }) : '–', fast ? FAST_HR + '+ at rest: get checked soon' : m.hr ? 'from the motion beats' : 'heartbeat not clear enough'],
     ['Rhythm', rh, cv !== null ? 'variation ' + (cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(rmssd) + ' ms' : ''],
-    ['Beats felt', m.beats.length + '', 'in ' + secs.toFixed(0) + ' s' + (m.artSec >= 0.5 ? ' · ' + m.artSec.toFixed(1) + ' s left out' : '')]
+    ['Beats felt', m.beats.length + '', 'in ' + secs.toFixed(0) + ' s' + (m.artSec >= 0.5 ? ' · ' + m.artSec.toFixed(1) + ' s left out' : '')],
+    (() => { const st = motAfState(m), af = m.af;
+      return ['AF screen', '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + st.col + '">' + st.word + '</span>',
+        af && af.p !== null && m.seen === 'clear' && m.vis >= MOT_AF_VIS ? 'AI ' + Math.round(af.p * 100) + '/100 · variation ' + Math.round(af.rule * 100) + '% · from motion, experimental' : (st.why || '') + ' · experimental']; })()
   ];
   $('tiles').innerHTML = tiles.map(t => '<div class="tile"><span>' + t[0] + '</span><b>' + t[1] + '</b><em>' + t[2] + '</em></div>').join('');
 }
@@ -1759,7 +1777,7 @@ function renderMotion() {
     if (m.hr) t += '; motion heart rate ' + Math.round(m.hr) + ' bpm' + (withSound && cur.a.hr ? ' (sound: ' + Math.round(cur.a.hr) + ' bpm)' : '');
     if (withSound && m.match) t += '; ' + m.match.hit + ' of ' + m.match.n + ' S1s from the sound had a motion beat within 80 ms (' + pct(m.match.share) + '; motion ' + (m.match.offset >= 0 ? 'after' : 'before') + ' sound by ' + Math.abs(Math.round(m.match.offset * 1000)) + ' ms)';
     if (m.artSec >= 0.5) t += '; ' + m.artSec.toFixed(1) + ' s left out';
-    return t + '.';
+    return t + '.\n  ' + motAfText(m) + '.';
   };
   const m0 = M.edge || M.flat;
   $('motsum').textContent = [m0 ? 'Motion sensor: ' + Math.round(m0.rate) + ' readings per second (' + axes(m0) + ').' : '', cur.motionOnly ? '' : part('Phone edge', M.edge, true),
