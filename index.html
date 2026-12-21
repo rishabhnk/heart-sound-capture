@@ -189,6 +189,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .placecard li{margin:5px 0}.placecard li b{color:var(--ink)}
 .placecard [data-for][hidden]{display:none}
 .placebtns{display:flex;justify-content:flex-end}
+#siterow[hidden],#lenrow[hidden],#breathrow[hidden]{display:none}
 #placehow{min-height:36px;padding:6px 14px;font-size:14px}
 .pdfbar{display:flex;justify-content:flex-end;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
 .pdfpage{flex:1;overflow:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 16px);-webkit-overflow-scrolling:touch}
@@ -368,17 +369,17 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    </div>
    <div class="toggles">
     <label><input type="checkbox" id="voice" checked><span class="lbl">Spoken instructions</span></label>
-    <label title="Needs a recording of 20 s or more"><input type="checkbox" id="breath" checked><span class="lbl">Breath hold</span></label>
+    <label id="breathrow" title="Needs a recording of 20 s or more"><input type="checkbox" id="breath" checked><span class="lbl">Breath hold</span></label>
    </div>
    <label class="row" style="gap:8px" title="Motion: 30 s lying down with the phone flat on your breastbone, screen up (motion sensor only, no sound)"><span class="lbl">Record</span>
     <select id="mode"><option value="sound" selected>Sound</option><option value="motion">Motion (lie flat)</option></select>
    </label>
    <button id="placehow" type="button" aria-haspopup="dialog">How to place it</button>
-   <label class="row" style="gap:8px"><span class="lbl">Length</span>
+   <label class="row" id="lenrow" style="gap:8px"><span class="lbl">Length</span>
     <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select>
    </label>
   </div>
-  <div class="row" style="margin-top:14px"><span class="lbl">Site</span>
+  <div class="row" id="siterow" style="margin-top:14px"><span class="lbl">Site</span>
    <div class="seg" id="locs" role="radiogroup" aria-label="Listening site">
     <label><input type="radio" name="loc" id="loc-aortic" value="aortic">Aortic</label>
     <label><input type="radio" name="loc" id="loc-pulmonic" value="pulmonic">Pulmonic</label>
@@ -648,7 +649,8 @@ const FLAT_SEC = 30, FLAT_WAIT = 60;
 const mode = () => $('mode').value;
 { const v = localStorage.getItem('hp-mode');
   if (v === 'sound' || v === 'motion') $('mode').value = v;
-  const sync = () => $('livewrap').classList.toggle('motmode', mode() === 'motion');
+  // motion check: fixed 30 s, no site, no breath hold
+  const sync = () => { const mo = mode() === 'motion'; $('livewrap').classList.toggle('motmode', mo); for (const id of ['siterow', 'lenrow', 'breathrow']) $(id).hidden = mo; };
   sync(); $('mode').addEventListener('change', () => { localStorage.setItem('hp-mode', mode()); sync(); if (!recording) coachIdle(); showPlacement(); }); }
 // placement picture pop-up: opens when a mode is picked, or from "How to place it"
 const PLACE_SITES = { aortic: [96, 60, 'Aortic'], pulmonic: [144, 60, 'Pulmonic'], tricuspid: [138, 140, 'Tricuspid'], mitral: [176, 166, 'Mitral'] };
@@ -718,7 +720,7 @@ function setLoc(v) {
   const r = $('loc-' + v); if (r && !r.checked) r.checked = true;
 }
 document.querySelectorAll('.pt').forEach(g => g.addEventListener('click', () => setLoc(g.dataset.loc)));
-$('locs').addEventListener('change', e => setLoc(e.target.value));
+$('locs').addEventListener('change', e => { setLoc(e.target.value); if (!recording && mode() === 'sound') showPlacement(); });
 const loc = () => (document.querySelector('input[name=loc]:checked') || {}).value || 'unspecified';
 setLoc(loc());
 
