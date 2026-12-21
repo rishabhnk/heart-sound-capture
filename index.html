@@ -178,6 +178,18 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .motsub{margin:14px 0 0;font-size:14px;font-weight:600;color:var(--mute)}
 .pdfview{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column}
 .pdfview[hidden]{display:none}
+.placepop{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.placepop[hidden]{display:none}
+.placecard{background:var(--panel);color:var(--ink);border-radius:24px;padding:20px 20px 16px;max-width:460px;width:100%;max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.placecard h3{margin:0 0 10px;font-size:21px}
+.placecard svg{display:block;width:100%;height:auto;margin:0 0 6px}
+.placecard .pl{font:600 12px -apple-system,system-ui,sans-serif;fill:var(--ink)}
+.placecard .ps{font:500 11px -apple-system,system-ui,sans-serif;fill:var(--mute)}
+.placecard ul{margin:4px 0 8px;padding-left:20px;font-size:15px;line-height:1.45;color:var(--mute)}
+.placecard li{margin:5px 0}.placecard li b{color:var(--ink)}
+.placecard [data-for][hidden]{display:none}
+.placebtns{display:flex;justify-content:flex-end}
+#placehow{min-height:36px;padding:6px 14px;font-size:14px}
 .pdfbar{display:flex;justify-content:flex-end;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
 .pdfpage{flex:1;overflow:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 16px);-webkit-overflow-scrolling:touch}
 .pdfpage img{display:block;width:100%;max-width:900px;margin:0 auto;background:#fff;border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -361,6 +373,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <label class="row" style="gap:8px" title="Motion: 30 s lying down with the phone flat on your breastbone, screen up (motion sensor only, no sound)"><span class="lbl">Record</span>
     <select id="mode"><option value="sound" selected>Sound</option><option value="motion">Motion (lie flat)</option></select>
    </label>
+   <button id="placehow" type="button" aria-haspopup="dialog">How to place it</button>
    <label class="row" style="gap:8px"><span class="lbl">Length</span>
     <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select>
    </label>
@@ -538,6 +551,71 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 </div>
 </main>
 
+<div id="placepop" class="placepop" hidden role="dialog" aria-modal="true" aria-labelledby="placetitle">
+ <div class="placecard">
+  <h3 id="placetitle">How to place the phone</h3>
+  <div data-for="sound">
+   <svg viewBox="0 0 330 210" role="img" aria-label="Left: the front of the chest with the chosen listening site marked. Right: side view of a person with the phone pointing straight out from the chest, its bottom edge pressed on the skin.">
+    <g transform="translate(6,22) scale(.62)">
+      <path d="M30 20 Q120 0 210 20 L222 220 L18 220 Z" fill="var(--bg)" stroke="var(--pt)" stroke-width="3"/>
+      <path d="M120 22 V150" stroke="var(--pt)" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+      <path d="M60 70 Q90 80 112 72 M180 70 Q150 80 128 72 M56 110 Q88 122 112 112 M184 110 Q152 122 128 112 M58 150 Q90 162 112 152 M182 150 Q150 162 128 152" fill="none" stroke="var(--pt)" stroke-width="3" opacity=".55"/>
+      <circle id="placesite" cx="176" cy="166" r="22" fill="var(--acc)" opacity=".25"/>
+      <circle id="placesite2" cx="176" cy="166" r="10" fill="var(--acc)"/>
+    </g>
+    <text x="80" y="14" text-anchor="middle" class="pl">Where: <tspan id="placesitename">Mitral</tspan></text>
+    <text x="250" y="14" text-anchor="middle" class="pl">How (side view)</text>
+    <circle cx="200" cy="48" r="17" fill="var(--bg)" stroke="var(--pt)" stroke-width="2"/>
+    <path d="M207 64 Q214 72 226 82 Q238 110 234 150 Q230 176 226 202 L184 202 Q178 120 186 92 Q190 74 194 64 Z" fill="var(--bg)" stroke="var(--pt)" stroke-width="2"/>
+    <rect x="235" y="117" width="78" height="12" rx="4" fill="var(--ink)"/>
+    <path d="M235.5 119 V127" stroke="var(--acc)" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="288" cy="123" rx="17" ry="13" fill="var(--pt)" opacity=".55"/>
+    <path d="M318 100 H252" stroke="var(--acc)" stroke-width="2.5"/><path d="M258 94 L250 100 L258 106" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="328" y="150" text-anchor="end" class="ps">bottom edge</text>
+    <text x="328" y="164" text-anchor="end" class="ps">(mic) on skin</text>
+    <text x="20" y="178" class="ps">your right</text><text x="141" y="178" text-anchor="end" class="ps">your left</text>
+   </svg>
+   <ul>
+    <li>Take the case off. Hold the phone by its top half.</li>
+    <li>Press the <b>bottom edge</b>, where the mic holes are, firmly onto bare skin at the chosen site, with the phone pointing straight out from your chest.</li>
+    <li>Keep your fingers off the mic holes and stay still.</li>
+   </ul>
+  </div>
+  <div data-for="motion">
+   <svg viewBox="0 0 330 210" role="img" aria-label="Left: side view of a person lying on their back with the phone flat on the chest, screen up. Right: front of the chest with the phone lying along the breastbone, its bottom edge at the lower end of the breastbone.">
+    <text x="82" y="14" text-anchor="middle" class="pl">Lie on your back</text>
+    <text x="250" y="14" text-anchor="middle" class="pl">Phone on the breastbone</text>
+    <path d="M4 150 H162" stroke="var(--pt)" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="24" cy="142" rx="18" ry="7" fill="var(--pt)" opacity=".35"/>
+    <circle cx="26" cy="124" r="14" fill="var(--bg)" stroke="var(--pt)" stroke-width="2"/>
+    <rect x="40" y="114" width="74" height="35" rx="16" fill="var(--bg)" stroke="var(--pt)" stroke-width="2"/>
+    <rect x="108" y="128" width="54" height="20" rx="9" fill="var(--bg)" stroke="var(--pt)" stroke-width="2"/>
+    <rect x="62" y="107" width="38" height="6" rx="2" fill="var(--ink)"/>
+    <path d="M99.5 108 V112" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M81 100 V78" stroke="var(--acc)" stroke-width="2.5"/><path d="M75 84 L81 76 L87 84" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="81" y="70" text-anchor="middle" class="ps">screen up</text>
+    <text x="82" y="176" text-anchor="middle" class="ps">phone flat, hands off</text>
+    <g transform="translate(176,22) scale(.62)">
+      <path d="M30 20 Q120 0 210 20 L222 220 L18 220 Z" fill="var(--bg)" stroke="var(--pt)" stroke-width="3"/>
+      <path d="M120 22 V150" stroke="var(--pt)" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+      <path d="M60 70 Q90 80 112 72 M180 70 Q150 80 128 72 M56 110 Q88 122 112 112 M184 110 Q152 122 128 112 M58 150 Q90 162 112 152 M182 150 Q150 162 128 152" fill="none" stroke="var(--pt)" stroke-width="3" opacity=".55"/>
+      <rect x="96" y="52" width="48" height="98" rx="9" fill="var(--ink)"/>
+      <rect x="100" y="57" width="40" height="88" rx="6" fill="#3a3a3c"/>
+      <path d="M100 150 H140" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <text x="190" y="174" class="ps">right</text><text x="311" y="174" text-anchor="end" class="ps">left</text>
+    <text x="250" y="190" text-anchor="middle" class="ps">bottom edge at the lower</text>
+    <text x="250" y="204" text-anchor="middle" class="ps">end of the breastbone</text>
+   </svg>
+   <ul>
+    <li>Lie flat on your back.</li>
+    <li>Lay the phone flat, <b>screen up</b>, lengthwise along your breastbone, with its <b>bottom edge at the lower end</b> of the breastbone. Bare skin or a thin shirt.</li>
+    <li>Take your hands off. Stay still and breathe gently for 30 seconds.</li>
+   </ul>
+  </div>
+  <div class="placebtns"><button id="placeok" type="button" class="pri">Got it</button></div>
+ </div>
+</div>
 <div id="pdfview" class="pdfview" hidden role="dialog" aria-modal="true" aria-label="Results sheet">
  <div class="pdfbar"><button id="pdfzoom" type="button">Zoom in</button><button id="pdfclose" type="button" class="primary">Close</button></div>
  <div class="pdfpage"><img id="pdfimg" alt="Results sheet"></div>
@@ -571,7 +649,23 @@ const mode = () => $('mode').value;
 { const v = localStorage.getItem('hp-mode');
   if (v === 'sound' || v === 'motion') $('mode').value = v;
   const sync = () => $('livewrap').classList.toggle('motmode', mode() === 'motion');
-  sync(); $('mode').addEventListener('change', () => { localStorage.setItem('hp-mode', mode()); sync(); if (!recording) coachIdle(); }); }
+  sync(); $('mode').addEventListener('change', () => { localStorage.setItem('hp-mode', mode()); sync(); if (!recording) coachIdle(); showPlacement(); }); }
+// placement picture pop-up: opens when a mode is picked, or from "How to place it"
+const PLACE_SITES = { aortic: [96, 60, 'Aortic'], pulmonic: [144, 60, 'Pulmonic'], tricuspid: [138, 140, 'Tricuspid'], mitral: [176, 166, 'Mitral'] };
+let placeBack = null;
+function showPlacement() {
+  const m = mode(), st = PLACE_SITES[loc()] || PLACE_SITES.mitral;
+  document.querySelectorAll('#placepop [data-for]').forEach(el => { el.hidden = el.dataset.for !== m; });
+  for (const id of ['placesite', 'placesite2']) { $(id).setAttribute('cx', st[0]); $(id).setAttribute('cy', st[1]); }
+  $('placesitename').textContent = st[2];
+  $('placetitle').textContent = m === 'motion' ? 'Motion: how to place the phone' : 'Sound: how to place the phone';
+  placeBack = document.activeElement; $('placepop').hidden = false; $('placeok').focus();
+}
+function hidePlacement() { if ($('placepop').hidden) return; $('placepop').hidden = true; if (placeBack && placeBack.focus) placeBack.focus(); }
+$('placehow').addEventListener('click', showPlacement);
+$('placeok').addEventListener('click', hidePlacement);
+$('placepop').addEventListener('click', e => { if (e.target === $('placepop')) hidePlacement(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') hidePlacement(); });
 function flatStep() {
   if (phase === 'flatwait') {
     // flat = gravity almost all on the screen axis, and the phone still, for 1.5 s
@@ -738,7 +832,7 @@ async function startMotionOnly() {
   say('');
   motion = []; liveMotionReset(); chunks = []; disp = []; total = 0;
   motionState = await ask;
-  if (motionState !== 'granted') { $('mode').disabled = false; say(motionState === 'denied' ? 'The motion check needs the motion sensor. Allow motion access when asked, then tap Record again.' : 'This phone or browser gives no motion readings, so the motion check cannot run here.'); return; }
+  if (motionState !== 'granted') { $('mode').disabled = false; $('placehow').disabled = false; say(motionState === 'denied' ? 'The motion check needs the motion sensor. Allow motion access when asked, then tap Record again.' : 'This phone or browser gives no motion readings, so the motion check cannot run here.'); return; }
   motionOnly = true; addEventListener('devicemotion', onMotion);
   edgeEnd = 0; flatFrom = flatTo = null; flatNote = ''; hold = 0; phase = 'flatwait'; flatAsked = performance.now() + 1e9;
   recording = true; recStart = performance.now();
@@ -749,7 +843,7 @@ async function startMotionOnly() {
   raf = requestAnimationFrame(drawLive);
 }
 async function start() {
-  $('mode').disabled = true;
+  $('mode').disabled = true; $('placehow').disabled = true; hidePlacement();
   if (mode() === 'motion') return startMotionOnly();
   say('');
   // put the instructions and both live traces in the middle of the screen
@@ -761,7 +855,7 @@ async function start() {
   const motionAsk = askMotion();
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) {
-    $('mode').disabled = false;
+    $('mode').disabled = false; $('placehow').disabled = false;
     say('This browser gives the page no microphone. Open the page from its own https link in Safari or Chrome, or analyze a recorded file below.');
     return;
   }
@@ -925,7 +1019,7 @@ function drawLive() {
 function stopMotionOnly(silent) {
   motionOnly = false; recording = false; clearInterval(flatTimer); cancelAnimationFrame(raf);
   removeEventListener('devicemotion', onMotion);
-  $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('mode').disabled = false;
+  $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('mode').disabled = false; $('placehow').disabled = false;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   speaking = false;
   const ph = phase; phase = 'idle';
@@ -949,7 +1043,7 @@ function stop(silent) {
   if (stream) stream.getTracks().forEach(t => t.stop());
   if (ac) ac.close().catch(() => {});
   ac = stream = node = null;
-  $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('mode').disabled = false; $('placed').hidden = true;
+  $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('mode').disabled = false; $('placehow').disabled = false; $('placed').hidden = true;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   speaking = false;
   if (silent || !was) { phase = 'idle'; return; }
