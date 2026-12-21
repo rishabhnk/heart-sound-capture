@@ -150,8 +150,20 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .sites i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;font-style:normal;background:var(--tint);color:var(--acc)}
 .tips{margin:0;padding-left:20px;color:var(--mute)}
 .getcard{max-width:640px;margin:32px auto 0;text-align:center}
-.getcard #getsteps{text-align:left;margin-top:16px}
-.getcard #getinstall+#getdone,.getcard #getinstall:not([hidden])~#getsteps{margin-top:16px}
+.getcard #getsteps{text-align:left;margin-top:0;display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.gethow[hidden]{display:none}
+.osname{display:block;font-size:17px;margin-bottom:6px}
+.isteps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:st}
+.isteps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;font-size:15px;color:var(--mute);line-height:1.45}
+.isteps b{color:var(--ink)}
+.ibtn{width:44px;height:44px;border-radius:12px;background:light-dark(#e8e8ed,#2c2c2e);color:#0a84ff;display:grid;place-items:center}
+.ibtn .ico{width:26px;height:26px}
+.ibtxt{font-weight:600;font-size:17px}
+.ichip{display:inline-grid;place-items:center;width:30px;height:22px;border-radius:7px;background:light-dark(#e8e8ed,#2c2c2e);color:var(--ink);vertical-align:-5px}
+.ichip .ico{width:18px;height:18px}
+.imenu{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:10px 14px;border-radius:12px;background:light-dark(#f2f2f7,#2c2c2e);color:var(--ink);font-weight:500;max-width:260px}
+.imenu .ico{width:22px;height:22px}
+.getcard #getinstall:not([hidden]){margin-bottom:18px}
 .tiph{margin:16px 0 4px;font-size:15px;font-weight:600;color:var(--ink)}
 .tiph:first-of-type{margin-top:0}
 .tips li{margin:8px 0}.tips b{color:var(--ink)}
@@ -296,9 +308,23 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <div class="card getcard">
    <div id="getinstall" hidden><button class="pri" type="button" id="installbtn">Add to home screen</button></div>
    <p id="getdone" hidden><b>Already on your home screen.</b> You're using the app version now.</p>
-   <div id="getsteps" class="grid" style="margin-top:0">
-    <div><b>iPhone (Safari)</b><p>Tap the Share button <span aria-hidden="true">(square with an arrow)</span>, then <b>Add to Home Screen</b>.</p></div>
-    <div><b>Android (Chrome)</b><p>Tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</p></div>
+   <div id="getsteps">
+    <div class="gethow" data-os="ios">
+     <b class="osname">iPhone or iPad</b>
+     <ol class="isteps">
+      <li><span class="ibtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9.5H7a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.5a2 2 0 0 0-2-2h-1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 14.5V2.8M8.3 6.3 12 2.6l3.7 3.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Tap the <b>Share</b> button in Safari's toolbar, at the bottom of the screen (top on iPad). If you don't see it, tap <span class="ichip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor"/></svg></span> first.</span></li>
+      <li><span class="ibtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Scroll down the list and tap <b>Add to Home Screen</b>:
+       <span class="imenu"><span>Add to Home Screen</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></span></li>
+      <li><span class="ibtn ibtxt">Add</span><span>Tap <b>Add</b> at the top right. Heart Phone appears on your home screen; open it from there.</span></li>
+     </ol>
+    </div>
+    <div class="gethow" data-os="android">
+     <b class="osname">Android</b>
+     <ol class="isteps">
+      <li><span class="ibtn ibtxt">⋮</span><span>In Chrome, tap the <b>⋮</b> menu at the top right.</span></li>
+      <li><span class="ibtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Tap <b>Add to Home screen</b> or <b>Install app</b>, then <b>Install</b>.</span></li>
+     </ol>
+    </div>
    </div>
   </div>
  </div>
@@ -697,6 +723,9 @@ const mode = () => $('mode').value;
 // "Put it on your phone" (Home): one-tap install where the browser offers it, otherwise the steps; hidden steps once installed
 { let deferred = null;
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ua = navigator.userAgent, android = /Android/i.test(ua), ios = !android && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  // only this phone's steps (both on a computer); on Android the one-tap button replaces the steps when offered
+  document.querySelectorAll('.gethow').forEach(el => { el.hidden = ios ? el.dataset.os !== 'ios' : android ? el.dataset.os !== 'android' : false; });
   const syncGet = () => { const inst = standalone(); $('getdone').hidden = !inst; $('getsteps').hidden = inst; $('getinstall').hidden = inst || !deferred; };
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; syncGet(); });
   addEventListener('appinstalled', () => { deferred = null; syncGet(); });
