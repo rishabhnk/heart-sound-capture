@@ -111,7 +111,8 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #livemot{height:90px;margin:4px 0 10px}
 .livelbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px}
 #livewrap{scroll-margin:16px}
-#livewrap.motmode #live,#livewrap.motmode .meter,#livewrap.motmode .status>span:not(:first-child){display:none}
+#livewrap.motmode #live,#livewrap.motmode .meter,#livewrap.motmode .status>span:not(:first-child):not(.motonly){display:none}
+#livewrap:not(.motmode) .status>.motonly{display:none}
 #livewrap.motmode .livelbl{margin-top:14px}
 .card p.coach{margin:28px 0 0;font-size:clamp(19px,2.4vw,22px);font-weight:600;line-height:1.3;color:var(--acc);min-height:28px;letter-spacing:-.015em}
 .meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
@@ -221,6 +222,9 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .placecard .psite.on text{fill:#fff}
 .placecard .psite.off{opacity:.3}
 .placecard .why{display:block;margin-top:4px;color:var(--mute);font-size:.92em}
+.placecard .mpostips{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--well, rgba(127,127,127,.08));font-size:.92em}
+.poslist{margin:8px 0 0;padding-left:18px}.poslist li{margin:6px 0}.poslist i{font-style:normal;color:var(--mute)}
+.placecard .mpostips ul{margin:4px 0 0;padding-left:18px}
 .placecard .ps{font:500 11px -apple-system,system-ui,sans-serif;fill:var(--mute)}
 .placecard ul{margin:4px 0 8px;padding-left:20px;font-size:15px;line-height:1.45;color:var(--mute)}
 .placecard li{margin:5px 0}.placecard li b{color:var(--ink)}
@@ -369,7 +373,12 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <h3 class="minor">Motion: lying down <span class="pill">experimental</span></h3>
   <div class="grid" style="margin-top:0">
    <div class="card"><span class="n">1</span><h3>Lie down</h3><p>Set Record to Motion and tap Record. Lie flat on your back. No site to choose, and the microphone isn't used.</p></div>
-   <div class="card"><span class="n">2</span><h3>Phone on the breastbone</h3><p>Lay the phone flat, screen up, lengthwise along your breastbone, with its bottom edge at the lower end of the breastbone. This is the position the studies used: solid bone carries each heartbeat's movement straight to the phone. If the phone can't lie flat on the bone (for example, with cleavage), choose Position: Slightly left, just left of the breastbone. That spot is right over the heart, so it may still feel the heartbeat, but it hasn't been tested in studies yet.</p></div>
+   <div class="card"><span class="n">2</span><h3>Choose a position</h3><p>Lay the phone flat, screen up, lengthwise, in the Position you chose:</p>
+    <ul class="poslist">
+     <li><b>Breastbone</b> (default). <i>Best for</i> most people; start here. <i>Why:</i> solid bone carries each heartbeat straight to the phone, and it's where the studies tested this.</li>
+     <li><b>Upper</b> breastbone. <i>Best for</i> larger chests, when breast tissue covers the middle. <i>Why:</i> the top of the breastbone is bone above the breast tissue, so contact is firm, though the beat is a little weaker. Not yet tested in studies.</li>
+     <li><b>Slightly left</b> of the breastbone. <i>Best for</i> when the phone rocks or won't lie flat on the breastbone. <i>Why:</i> it sits right over the heart, so it may feel the beat through the ribs. Not yet tested in studies.</li>
+    </ul></div>
    <div class="card"><span class="n">3</span><h3>Stay still</h3><p>Take your hands off. The timer starts by itself once the phone is flat and still. Breathe gently until it says "done". Pick how long under Length; longer gives the motion check more to work with.</p></div>
   </div>
   <div class="how">
@@ -414,6 +423,8 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <li><b>Lie on something firm</b>, like a bed or the floor, flat on your back.</li>
     <li><b>Hands off the phone.</b> Lay it flat in the position you chose and let it rest there. Holding it adds your hand's movement.</li>
     <li><b>Let it settle.</b> The timer starts only once the phone is flat and still; the app says "Got it" when they begin.</li>
+    <li><b>Phone on bone, not soft tissue.</b> Lie fully flat so your chest settles to the sides, and take your bra off. If the phone bridges across your chest, ease your chest outward with your hands (not on the phone) or choose Upper.</li>
+    <li><b>Watch "Heartbeat felt".</b> It shows how clearly the phone feels your heartbeat while you lie there. If it stays Faint early on, the app asks you to adjust and starts again.</li>
    </ol>
    <div class="cta" style="justify-content:flex-start"><button class="pri" type="button" data-go="rec">Go to Record</button></div>
   </div>
@@ -465,6 +476,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <div class="row" id="posrow" style="margin-top:14px" hidden><span class="lbl">Position</span>
    <div class="seg" id="mposs" role="radiogroup" aria-label="Where the phone lies">
     <label><input type="radio" name="mpos" value="sternum" checked>Breastbone</label>
+    <label><input type="radio" name="mpos" value="upper">Upper</label>
     <label><input type="radio" name="mpos" value="left">Slightly left</label>
    </div>
    <p class="note" id="mposwhy" style="margin:6px 0 0;flex-basis:100%"></p>
@@ -477,6 +489,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <canvas id="livemot" aria-label="Live filtered chest motion from the motion sensor"></canvas>
   <div class="status">
    <span>Time <strong id="tm">0.0 s</strong></span>
+   <span class="motonly">Heartbeat felt <span id="lclar" class="pill">–</span></span>
    <span>Live quality <span id="lq" class="pill">–</span></span>
    <span>Live rate <strong id="lhr">–</strong></span>
    <span>Mic <strong id="mic">not started</strong></span>
@@ -714,7 +727,9 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
       <path d="M30 20 Q120 0 210 20 L222 220 L18 220 Z" fill="var(--bg)" stroke="var(--pt)" stroke-width="3"/>
       <path d="M120 22 V150" stroke="var(--pt)" stroke-width="10" stroke-linecap="round" opacity=".55"/>
       <path d="M60 70 Q90 80 112 72 M180 70 Q150 80 128 72 M56 110 Q88 122 112 112 M184 110 Q152 122 128 112 M58 150 Q90 162 112 152 M182 150 Q150 162 128 152" fill="none" stroke="var(--pt)" stroke-width="3" opacity=".55"/>
-      <rect id="mghost" x="96" y="52" width="48" height="98" rx="9" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 6" opacity=".3"/>
+      <rect class="mghost" data-pos="sternum" x="96" y="52" width="48" height="98" rx="9" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 6" opacity=".3"/>
+      <rect class="mghost" data-pos="upper" transform="translate(0,-28)" x="96" y="52" width="48" height="98" rx="9" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 6" opacity=".3"/>
+      <rect class="mghost" data-pos="left" transform="translate(31,6)" x="96" y="52" width="48" height="98" rx="9" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 6" opacity=".3"/>
       <g id="mphone"><rect x="96" y="52" width="48" height="98" rx="9" fill="var(--ink)"/>
       <rect x="100" y="57" width="40" height="88" rx="6" fill="#3a3a3c"/>
       <path d="M100 150 H140" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/></g>
@@ -728,6 +743,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <li id="mposhow">Lay the phone flat, <b>screen up</b>, lengthwise along your breastbone, with its <b>bottom edge at the lower end</b> of the breastbone. Bare skin or a thin shirt.</li>
     <li>Take your hands off. Stay still and breathe gently for the length you chose.</li>
    </ul>
+   <div id="mpostips" class="mpostips"></div>
   </div>
   <div class="placebtns"><button id="placeok" type="button" class="pri">Got it</button></div>
  </div>
@@ -761,24 +777,56 @@ let speaking = false, speakDoneAt = 0, introDoneT = 0, speechId = 0;
 let hold = 0, holdFrom = 0, spokenSpans = [];
 // lie-flat motion check: phone flat on the lower breastbone, screen up, for the chosen Length
 let edgeEnd = 0, flatAsked = 0, flatFrom = null, flatTo = null, flatNote = '';
-let FLAT_SEC = 30, spokenSec = [], holdFromT = 0; const FLAT_WAIT = 60;   // FLAT_SEC is set from Length when the motion check starts
+let FLAT_SEC = 30, spokenSec = [], holdFromT = 0; const FLAT_WAIT = 60;
+// live "heartbeat felt" while lying flat: the last 8 s checked every 2 s; once, early on, a faint heartbeat
+// prompts the person to reposition and the recording starts again
+let clarAt = 0, clarFaint = 0, repositioned = false, repoMsg = '';
+const CLAR_EVERY = 2, CLAR_WIN = 8, CLAR_CHECK = 8;
+// own cut-offs for the short live window: in simulations, noise alone reached clarity 1.25 over 8 s, a weak heartbeat 1.9+
+const CLAR_CLEAR = 1.8, CLAR_FAINT = 1.3;
+function liveClarity(now) {
+  const t0 = Math.max(flatFrom + 0.3, now - CLAR_WIN);
+  if (now - t0 < 5) return null;
+  let m = null; try { m = DSP.mcg(motion, t0, now, { spoken: spokenSec.map(([a, b]) => [a - t0 - 0.3, b - t0 + 0.4]) }); } catch (e) {}
+  const el = $('lclar');
+  if (!m) { el.textContent = '–'; el.className = 'pill'; return null; }
+  const w = m.vis >= CLAR_CLEAR ? ['Clear', 'Good'] : m.vis >= CLAR_FAINT ? ['Faint', 'Fair'] : ['Not felt', 'Poor'];
+  el.textContent = w[0] + ' ' + m.vis.toFixed(1); el.className = 'pill ' + w[1];
+  return { vis: m.vis, clear: m.vis >= CLAR_CLEAR };
+}   // FLAT_SEC is set from Length when the motion check starts
 // what to record, one or the other: sound (phone edge on the chest; the motion sensor is logged alongside), or
 // motion (lying flat, phone on the breastbone, motion sensor only, no sound)
 const mode = () => $('mode').value;
-// where the phone lies for a Motion recording: on the breastbone (the hospital studies) or just left of it, over the heart
-// (to try when the breastbone is hard to reach flat, e.g. with cleavage; not tested in studies)
+// where the phone lies for a Motion recording. Breastbone is what the hospital studies used; Upper breastbone and
+// Slightly left are for when the phone can't rest on the lower breastbone (e.g. a larger chest); neither tested in studies.
 const MPOS = {
-  sternum: { name: 'Breastbone', short: 'on the breastbone',
-    why: 'The breastbone is solid bone that carries each heartbeat\u2019s movement straight to the phone, and it\u2019s where the studies tested this.', say: 'on the lower part of your breastbone',
-    how: 'lengthwise along your breastbone, with its <b>bottom edge at the lower end</b> of the breastbone' },
-  left: { name: 'Left of the breastbone', short: 'just left of the breastbone',
-    why: 'This spot is right over the heart, so it may still feel the heartbeat when the phone can\u2019t lie flat on the breastbone (for example, with cleavage); it hasn\u2019t been tested in studies yet.', say: 'just to the left of your breastbone, over your heart',
-    how: 'lengthwise <b>just to the left of your breastbone</b> (your left), over your heart, with its bottom edge level with the lower end of the breastbone' }
+  sternum: { label: 'Breastbone', short: 'on the breastbone', studied: true, tf: '',
+    best: 'most people. Start here.',
+    why: 'Solid bone carries each heartbeat straight to the phone, and it\u2019s where the studies tested this.',
+    tips: ['Lie fully flat so your chest settles to the sides.', 'Bra off; bare skin or a thin shirt.'],
+    say: 'on the lower part of your breastbone',
+    how: 'lengthwise along your breastbone, with its <b>bottom edge at the lower end</b> of the breastbone',
+    cap: ['bottom edge at the lower', 'end of the breastbone'] },
+  upper: { label: 'Upper breastbone', short: 'on the upper breastbone', studied: false, tf: 'translate(0,-28)',
+    best: 'larger chests, when breast tissue covers the middle of the chest.',
+    why: 'The top of the breastbone is bone above the breast tissue, so contact is firm; the beat is a little weaker there. Not yet tested in studies.',
+    tips: ['Head flat and relaxed; don\u2019t talk or swallow.', 'Bra off; bare skin or a thin shirt.'],
+    say: 'on the upper part of your breastbone, just below your collarbones',
+    how: 'lengthwise along the <b>upper part of your breastbone</b>, with its <b>top edge just below the notch</b> at the base of your neck',
+    cap: ['top edge just below the', 'notch at the base of the neck'] },
+  left: { label: 'Slightly left', short: 'just left of the breastbone', studied: false, tf: 'translate(31,6)',
+    best: 'when the phone rocks or won\u2019t lie flat on the breastbone.',
+    why: 'It sits right over the heart, so it may feel the beat through the ribs. Not yet tested in studies.',
+    tips: ['Ease your left breast outward so the phone rests on the ribs.', 'Bra off; bare skin or a thin shirt.'],
+    say: 'just to the left of your breastbone, over your heart',
+    how: 'lengthwise <b>just to the left of your breastbone</b> (your left), over your heart, with its bottom edge level with the lower end of the breastbone',
+    cap: ['just left of the breastbone,', 'over the heart'] }
 };
 const posLock = on => document.querySelectorAll('input[name=mpos]').forEach(r => { r.disabled = on; });
 const mpos = () => { const r = document.querySelector('input[name=mpos]:checked'); return r && MPOS[r.value] ? r.value : 'sternum'; };
 { const v = localStorage.getItem('hp-mpos'); if (MPOS[v]) document.querySelector('input[name=mpos][value=' + v + ']').checked = true; }
-const showPosWhy = () => { $('mposwhy').textContent = MPOS[mpos()].why; };
+const posBestWhy = P => '<b>Best for</b> ' + P.best + ' <b>Why:</b> ' + P.why;
+const showPosWhy = () => { $('mposwhy').innerHTML = posBestWhy(MPOS[mpos()]); };
 showPosWhy();
 { const v = localStorage.getItem('hp-mode');
   if (v === 'sound' || v === 'motion') $('mode').value = v;
@@ -812,14 +860,14 @@ function showPlacement(site) {
   $('placepick').innerHTML = one ? '<b>' + one[0] + '</b>: ' + one[1] + ', shown in red.' : PLACE_PICK;
   document.querySelectorAll('#placepop [data-for]').forEach(el => { el.hidden = el.dataset.for !== m; });
   $('placetitle').textContent = m === 'motion' ? 'Motion: how to place the phone' : 'Sound: how to place the phone';
-  { const P = MPOS[mpos()], left = mpos() === 'left';
-    // like the sound sites: the chosen position solid, the other one faint and dashed
-    $('mphone').setAttribute('transform', left ? 'translate(31,6)' : '');
-    $('mghost').setAttribute('transform', left ? '' : 'translate(31,6)');
-    $('mpostitle').textContent = left ? 'Where: Slightly left' : 'Where: Breastbone';
-    $('mposcap1').textContent = left ? 'just left of the breastbone,' : 'bottom edge at the lower';
-    $('mposcap2').textContent = left ? 'over the heart' : 'end of the breastbone';
-    $('mposhow').innerHTML = 'Lay the phone flat, <b>screen up</b>, ' + P.how + '. Bare skin or a thin shirt.<br><span class="why"><b>Why here:</b> ' + P.why + '</span>'; }
+  { const k = mpos(), P = MPOS[k];
+    // like the sound sites: the chosen position solid, the others faint and dashed
+    $('mphone').setAttribute('transform', P.tf);
+    document.querySelectorAll('#placepop .mghost').forEach(g => { g.style.display = g.dataset.pos === k ? 'none' : ''; });
+    $('mpostitle').textContent = 'Where: ' + P.label;
+    $('mposcap1').textContent = P.cap[0]; $('mposcap2').textContent = P.cap[1];
+    $('mposhow').innerHTML = 'Lay the phone flat, <b>screen up</b>, ' + P.how + '.<span class="why">' + posBestWhy(P) + '</span>';
+    $('mpostips').innerHTML = '<b>Tips for this position:</b><ul>' + P.tips.map(t => '<li>' + t + '</li>').join('') + '<li>Watch <b>Heartbeat felt</b>: if it says Faint, ease your chest to the sides with your hands (not on the phone), or try another position.</li></ul>'; }
   placeBack = document.activeElement; $('placepop').hidden = false; $('placeok').focus();
 }
 function hidePlacement() { if ($('placepop').hidden) return; $('placepop').hidden = true; if (placeBack && placeBack.focus) placeBack.focus(); }
@@ -838,6 +886,20 @@ function flatStep() {
     } else if (performance.now() - flatAsked > FLAT_WAIT * 1000) { flatNote = 'The phone was not laid flat within ' + FLAT_WAIT + ' s, so the lie-flat check was skipped.'; stop(); }
   } else if (phase === 'flat') {
     const now = (performance.now() - recStart) / 1000, t = now - flatFrom;
+    if (motionOnly && now - clarAt >= CLAR_EVERY && !speaking) {
+      clarAt = now; const cm = liveClarity(now);
+      if (cm && !repositioned && hold === 0 && t >= CLAR_CHECK) {
+        clarFaint = cm.clear ? 0 : clarFaint + 1;
+        if (clarFaint >= 2 || t >= CLAR_CHECK + 6) repositioned = true;   // checked once: faint twice in a row, or settled as fine
+        if (clarFaint >= 2) {
+          const tip = 'or switch Position to ' + Object.keys(MPOS).filter(k => k !== mpos()).map(k => MPOS[k].label).join(' or ') + '.';
+          repoMsg = 'The heartbeat is faint: the phone may not be resting on the bone. Ease your chest to the sides so the phone sits flat on the bone, ' + tip + ' The recording starts again once the phone is still.';
+          phase = 'flatwait'; flatFrom = null; spokenSec = []; hold = 0; clarFaint = 0; $('lclar').textContent = '–'; $('lclar').className = 'pill'; flatAsked = performance.now() + 1e9;
+          speak('The heartbeat is faint. The phone may not be touching the bone. Gently ease your chest to the sides so the phone lies flat on the bone, then stay still.', () => { flatAsked = performance.now() + (voiceOn() ? 1500 : 8000); });   // time to read it and move
+          return;
+        }
+      }
+    }
     // breath hold, as in the sound recording: halfway through, 8 s; the spoken cues are left out of the analysis
     if (motionOnly && breathOn()) {
       if (hold === 0 && t >= holdAt(FLAT_SEC)) {
@@ -1011,6 +1073,7 @@ async function startMotionOnly() {
   if (motionState !== 'granted') { $('mode').disabled = false; $('placehow').disabled = false; posLock(false); say(motionState === 'denied' ? 'The motion check needs the motion sensor. Allow motion access when asked, then tap Record again.' : 'This phone or browser gives no motion readings, so the motion check cannot run here.'); return; }
   motionOnly = true; addEventListener('devicemotion', onMotion);
   edgeEnd = 0; flatFrom = flatTo = null; flatNote = ''; hold = 0; phase = 'flatwait'; flatAsked = performance.now() + 1e9;
+  clarAt = 0; clarFaint = 0; repositioned = false; repoMsg = ''; $('lclar').textContent = '–'; $('lclar').className = 'pill';
   recording = true; recStart = performance.now();
   speak('Lie down on your back, and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Then stay still.', () => { flatAsked = performance.now(); });
   $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
@@ -1174,7 +1237,7 @@ function drawLive() {
     phase === 'room' ? 'Step 1: hold the phone in the air and stay quiet (' + Math.ceil(ROOM_SEC - total / recFs) + ')' :
     phase === 'place' ? 'Step 2: press the bottom edge onto your bare chest' + (speaking ? '.' : '. Continuing in ' + Math.max(0, Math.ceil(5 - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".') :
     phase === 'settle' ? (placeMissed ? 'Recording now. Keep the phone on your chest…' : 'Got it. Hold still…') :
-    phase === 'flatwait' ? 'Motion check: lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '.' :
+    phase === 'flatwait' ? (repoMsg || 'Motion check: lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '.') :
     phase === 'flatsettle' ? 'Got it. Stay still…' :
     phase === 'flat' ? (hold === 1 ? 'Breathe out, and hold your breath…' : hold === 2 ? 'Hold your breath (' + Math.max(0, Math.ceil(HOLD_SEC - ((performance.now() - recStart) / 1000 - holdFromT))) + ')' : hold === 3 ? 'Breathe normally.' :
       'Motion check: stay still and breathe gently (' + Math.max(0, Math.ceil(FLAT_SEC - ((performance.now() - recStart) / 1000 - flatFrom))) + ' s left)') :
@@ -1934,9 +1997,9 @@ function motStats(m) {
 function renderMotionResults() {
   const m = cur.mot.flat, secs = cur.mot.flatWin[1] - cur.mot.flatWin[0];
   const P = MPOS[cur.pos] || MPOS.sternum;
-  $('rtitle').textContent = 'Motion · ' + (cur.pos === 'left' ? 'left of the breastbone' : 'breastbone') + ' · ' + secs.toFixed(1) + ' s';
+  $('rtitle').textContent = 'Motion · ' + P.label.toLowerCase() + ' · ' + secs.toFixed(1) + ' s';
   $('motflatwrap').querySelector('h4').textContent = 'Lying flat, phone ' + P.short;
-  $('micnote').textContent = 'Motion check (experimental): the phone lay flat ' + P.short + (cur.pos === 'left' ? ' (a position not tested in the studies, which used the breastbone)' : '') + ' and only its motion sensor was used. The AF screen here runs the same check as for heart sounds on the beats the motion sensor felt; it has not been tested on real AF from motion yet. Murmurs cannot be checked from motion.';
+  $('micnote').textContent = 'Motion check (experimental): the phone lay flat ' + P.short + (P.studied ? '' : ' (a position not tested in the studies, which used the lower breastbone)') + ' and only its motion sensor was used. The AF screen here runs the same check as for heart sounds on the beats the motion sensor felt; it has not been tested on real AF from motion yet. Murmurs cannot be checked from motion.';
   if (!m) { $('tiles').innerHTML = '<div class="tile"><span>Heartbeat felt</span><b>–</b><em>too few motion readings</em></div>'; return; }
   const ms = motStats(m), { cv, rmssd, rh } = ms;
   const felt = { clear: ['Clear', 'Good'], faint: ['Faint', 'Fair'], 'not seen': ['Not felt', 'Poor'] }[m.seen];
@@ -2358,7 +2421,7 @@ async function motSheetCanvas() {
   // notes
   text('Notes', M, y, F(700, 20)); y += 28;
   const notes = [
-    'Seismocardiography: the phone lay flat, screen up, ' + (cur.pos === 'left' ? 'just left of the breastbone, over the heart (not the position used in the studies, which was on the breastbone)' : 'along the breastbone, as in the studies') + ', and its motion sensor felt each heartbeat move the chest. No sound was recorded, so murmurs cannot be checked from this recording.',
+    'Seismocardiography: the phone lay flat, screen up, ' + ((MPOS[cur.pos] || MPOS.sternum).studied ? 'along the breastbone, as in the studies' : (MPOS[cur.pos]).short + ' (not the position used in the studies, which was the lower breastbone)') + ', and its motion sensor felt each heartbeat move the chest. No sound was recorded, so murmurs cannot be checked from this recording.',
     'Heart rate variability (experimental; steady rhythm only; rough in short recordings): ' + hrvLine(ms.hrv) + '.',
     '* AF screen (experimental): the same check as for heart sounds (AI model and beat-to-beat variation rule must agree), run on the beats the motion sensor felt. Only answered when the heartbeat was felt clearly (clarity 1.5 or more). Tested on simulated recordings only, not yet on people with AF. A flag means get an ECG.'
   ];
