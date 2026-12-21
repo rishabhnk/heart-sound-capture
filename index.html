@@ -220,6 +220,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .placecard .psite.on circle{fill:var(--acc);stroke:var(--acc);r:21px}
 .placecard .psite.on text{fill:#fff}
 .placecard .psite.off{opacity:.3}
+.placecard .why{display:block;margin-top:4px;color:var(--mute);font-size:.92em}
 .placecard .ps{font:500 11px -apple-system,system-ui,sans-serif;fill:var(--mute)}
 .placecard ul{margin:4px 0 8px;padding-left:20px;font-size:15px;line-height:1.45;color:var(--mute)}
 .placecard li{margin:5px 0}.placecard li b{color:var(--ink)}
@@ -368,7 +369,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <h3 class="minor">Motion: lying down <span class="pill">experimental</span></h3>
   <div class="grid" style="margin-top:0">
    <div class="card"><span class="n">1</span><h3>Lie down</h3><p>Set Record to Motion and tap Record. Lie flat on your back. No site to choose, and the microphone isn't used.</p></div>
-   <div class="card"><span class="n">2</span><h3>Phone on the breastbone</h3><p>Lay the phone flat, screen up, lengthwise along your breastbone, with its bottom edge at the lower end of the breastbone. This is the position the studies used. If the phone can't lie flat on the bone (for example, with cleavage), choose Position: Slightly left of it, over your heart. That position is still being tested.</p></div>
+   <div class="card"><span class="n">2</span><h3>Phone on the breastbone</h3><p>Lay the phone flat, screen up, lengthwise along your breastbone, with its bottom edge at the lower end of the breastbone. This is the position the studies used: solid bone carries each heartbeat's movement straight to the phone. If the phone can't lie flat on the bone (for example, with cleavage), choose Position: Slightly left, just left of the breastbone. That spot is right over the heart, so it may still feel the heartbeat, but it hasn't been tested in studies yet.</p></div>
    <div class="card"><span class="n">3</span><h3>Stay still</h3><p>Take your hands off. The timer starts by itself once the phone is flat and still. Breathe gently until it says "done". Pick how long under Length; longer gives the motion check more to work with.</p></div>
   </div>
   <div class="how">
@@ -466,7 +467,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <label><input type="radio" name="mpos" value="sternum" checked>Breastbone</label>
     <label><input type="radio" name="mpos" value="left">Slightly left</label>
    </div>
-   <p class="note" style="margin:6px 0 0;flex-basis:100%">Breastbone is where the studies placed it. Try slightly left (over the heart) if the phone can't lie flat on the bone.</p>
+   <p class="note" id="mposwhy" style="margin:6px 0 0;flex-basis:100%"></p>
   </div>
   <div id="livewrap">
   <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".</p>
@@ -767,14 +768,18 @@ const mode = () => $('mode').value;
 // where the phone lies for a Motion recording: on the breastbone (the hospital studies) or just left of it, over the heart
 // (to try when the breastbone is hard to reach flat, e.g. with cleavage; not tested in studies)
 const MPOS = {
-  sternum: { name: 'Breastbone', short: 'on the breastbone', say: 'on the lower part of your breastbone',
+  sternum: { name: 'Breastbone', short: 'on the breastbone',
+    why: 'The breastbone is solid bone that carries each heartbeat\u2019s movement straight to the phone, and it\u2019s where the studies tested this.', say: 'on the lower part of your breastbone',
     how: 'lengthwise along your breastbone, with its <b>bottom edge at the lower end</b> of the breastbone' },
-  left: { name: 'Left of the breastbone', short: 'just left of the breastbone', say: 'just to the left of your breastbone, over your heart',
+  left: { name: 'Left of the breastbone', short: 'just left of the breastbone',
+    why: 'This spot is right over the heart, so it may still feel the heartbeat when the phone can\u2019t lie flat on the breastbone (for example, with cleavage); it hasn\u2019t been tested in studies yet.', say: 'just to the left of your breastbone, over your heart',
     how: 'lengthwise <b>just to the left of your breastbone</b> (your left), over your heart, with its bottom edge level with the lower end of the breastbone' }
 };
 const posLock = on => document.querySelectorAll('input[name=mpos]').forEach(r => { r.disabled = on; });
 const mpos = () => { const r = document.querySelector('input[name=mpos]:checked'); return r && MPOS[r.value] ? r.value : 'sternum'; };
 { const v = localStorage.getItem('hp-mpos'); if (MPOS[v]) document.querySelector('input[name=mpos][value=' + v + ']').checked = true; }
+const showPosWhy = () => { $('mposwhy').textContent = MPOS[mpos()].why; };
+showPosWhy();
 { const v = localStorage.getItem('hp-mode');
   if (v === 'sound' || v === 'motion') $('mode').value = v;
   // motion check: no site; Length also offers 2 and 3 min (the hospital studies used 3 min)
@@ -814,7 +819,7 @@ function showPlacement(site) {
     $('mpostitle').textContent = left ? 'Where: Slightly left' : 'Where: Breastbone';
     $('mposcap1').textContent = left ? 'just left of the breastbone,' : 'bottom edge at the lower';
     $('mposcap2').textContent = left ? 'over the heart' : 'end of the breastbone';
-    $('mposhow').innerHTML = 'Lay the phone flat, <b>screen up</b>, ' + P.how + '. Bare skin or a thin shirt.'; }
+    $('mposhow').innerHTML = 'Lay the phone flat, <b>screen up</b>, ' + P.how + '. Bare skin or a thin shirt.<br><span class="why"><b>Why here:</b> ' + P.why + '</span>'; }
   placeBack = document.activeElement; $('placepop').hidden = false; $('placeok').focus();
 }
 function hidePlacement() { if ($('placepop').hidden) return; $('placepop').hidden = true; if (placeBack && placeBack.focus) placeBack.focus(); }
@@ -886,7 +891,7 @@ function setLoc(v) {
 }
 document.querySelectorAll('.pt, .sites li').forEach(g => g.addEventListener('click', () => setLoc(g.dataset.loc)));
 document.querySelectorAll('.sites li').forEach(g => g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setLoc(g.dataset.loc); } }));
-$('mposs').addEventListener('change', () => { localStorage.setItem('hp-mpos', mpos()); if (!recording) { coachIdle(); showPlacement(); } });
+$('mposs').addEventListener('change', () => { localStorage.setItem('hp-mpos', mpos()); showPosWhy(); if (!recording) { coachIdle(); showPlacement(); } });
 $('locs').addEventListener('change', e => { setLoc(e.target.value); if (!recording && mode() === 'sound') showPlacement(e.target.value); });
 const loc = () => (document.querySelector('input[name=loc]:checked') || {}).value || 'unspecified';
 setLoc(loc());
