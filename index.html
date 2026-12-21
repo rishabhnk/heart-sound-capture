@@ -194,7 +194,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .transport select{min-height:44px}
 .ptime{font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:8px;white-space:nowrap;flex:0 0 auto}
 .ptime>span{flex:none}
-#results.motonly>:not(#motcard){display:none!important}
+#results.motonly>:not(#motcard):not(#rescard){display:none!important}
 .motc{width:100%;height:120px;display:block;border-radius:12px;background:var(--well, rgba(127,127,127,.08));margin-top:6px}
 #motflat{height:110px}
 #motsum{white-space:pre-line}
@@ -489,7 +489,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
  </section>
 
  <div id="results" hidden>
-  <section class="card">
+  <section class="card" id="rescard">
    <h2 id="rtitle">Results</h2>
    <p class="note" id="micnote"></p>
    <div class="head" id="tiles"></div>
@@ -714,14 +714,14 @@ let speaking = false, speakDoneAt = 0, introDoneT = 0, speechId = 0;
 let hold = 0, holdFrom = 0, spokenSpans = [];
 // lie-flat motion check: phone flat on the lower breastbone, screen up, for the chosen Length
 let edgeEnd = 0, flatAsked = 0, flatFrom = null, flatTo = null, flatNote = '';
-let FLAT_SEC = 30; const FLAT_WAIT = 60;   // FLAT_SEC is set from Length when the motion check starts
+let FLAT_SEC = 30, spokenSec = [], holdFromT = 0; const FLAT_WAIT = 60;   // FLAT_SEC is set from Length when the motion check starts
 // what to record, one or the other: sound (phone edge on the chest; the motion sensor is logged alongside), or
 // motion (lying flat, phone on the breastbone, motion sensor only, no sound)
 const mode = () => $('mode').value;
 { const v = localStorage.getItem('hp-mode');
   if (v === 'sound' || v === 'motion') $('mode').value = v;
-  // motion check: no site, no breath hold; Length also offers 2 and 3 min (the hospital studies used 3 min)
-  const sync = () => { const mo = mode() === 'motion'; $('livewrap').classList.toggle('motmode', mo); for (const id of ['siterow', 'breathrow']) $(id).hidden = mo;
+  // motion check: no site; Length also offers 2 and 3 min (the hospital studies used 3 min)
+  const sync = () => { const mo = mode() === 'motion'; $('livewrap').classList.toggle('motmode', mo); $('siterow').hidden = mo;
     document.querySelectorAll('#dur .motlen').forEach(o => { o.hidden = !mo; o.disabled = !mo; });
     if (!mo && +$('dur').value > 60) $('dur').value = '60'; };
   $('dur').addEventListener('change', () => { if (!recording) coachIdle(); });
@@ -766,15 +766,26 @@ function flatStep() {
       phase = 'flatsettle';
       speak('Got it. Stay still, and breathe gently.', () => { setTimeout(() => { if (phase === 'flatsettle') { phase = 'flat'; flatFrom = (performance.now() - recStart) / 1000; } }, 500); });
     } else if (performance.now() - flatAsked > FLAT_WAIT * 1000) { flatNote = 'The phone was not laid flat within ' + FLAT_WAIT + ' s, so the lie-flat check was skipped.'; stop(); }
-  } else if (phase === 'flat' && (performance.now() - recStart) / 1000 - flatFrom >= FLAT_SEC) {
-    flatTo = (performance.now() - recStart) / 1000; stop();
+  } else if (phase === 'flat') {
+    const now = (performance.now() - recStart) / 1000, t = now - flatFrom;
+    // breath hold, as in the sound recording: halfway through, 8 s; the spoken cues are left out of the analysis
+    if (motionOnly && breathOn()) {
+      if (hold === 0 && t >= holdAt(FLAT_SEC)) {
+        hold = 1; const s0 = now; if (voiceOn()) FLAT_SEC += 3;
+        speak('Breathe out, and hold your breath.', () => { const s1 = (performance.now() - recStart) / 1000; if (s1 > s0) spokenSec.push([s0, s1]); hold = 2; holdFromT = s1; });
+      } else if (hold === 2 && now - holdFromT >= HOLD_SEC) {
+        hold = 3; const s0 = now;
+        speak('Breathe normally.', () => { const s1 = (performance.now() - recStart) / 1000; if (s1 > s0) spokenSec.push([s0, s1]); hold = 4; });
+      }
+    }
+    if (t >= FLAT_SEC && hold !== 1 && hold !== 3) { flatTo = now; stop(); }
   }
 }
 const HOLD_SEC = 8, breathOn = () => $('breath').checked && +$('dur').value >= 20;
 const holdAt = D => Math.max(8, D / 2 - 5);
 { const v = localStorage.getItem('hp-breath'); if (v !== null) $('breath').checked = v === '1'; $('breath').addEventListener('change', () => localStorage.setItem('hp-breath', $('breath').checked ? '1' : '0')); }
 function coachIdle() {
-  if ($('mode').value === 'motion') { $('coach').textContent = 'Tap Record, then lie on your back and lay the phone flat, screen up, on the lower part of your breastbone. Stay still for ' + lenWords(+$('dur').value || 30) + (voiceOn() ? ' until it says "done".' : ' until it stops by itself.'); return; }
+  if ($('mode').value === 'motion') { $('coach').textContent = 'Tap Record, then lie on your back and lay the phone flat, screen up, on the lower part of your breastbone. Stay still for ' + lenWords(+$('dur').value || 30) + (breathOn() ? ', and hold your breath for 8 seconds when asked,' : '') + (voiceOn() ? ' until it says "done".' : ' until it stops by itself.'); return; }
   $('coach').textContent = voiceOn()
     ? 'Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".'
     : 'Take the case off and tap Record. Hold the phone in the air for 3 seconds, then press it on your chest and hold still until the recording stops by itself.';
@@ -921,7 +932,7 @@ function movedSpans(from, to) {
 let motionOnly = false, flatTimer = 0;
 function lenWords(sec) { return sec >= 120 ? sec / 60 + ' minutes' : sec + ' seconds'; }
 async function startMotionOnly() {
-  FLAT_SEC = +$('dur').value || 30;
+  FLAT_SEC = +$('dur').value || 30; spokenSec = []; holdFromT = 0;
   const ask = askMotion();                         // iOS: must be asked straight from the tap
   say('');
   motion = []; liveMotionReset(); chunks = []; disp = []; total = 0;
@@ -1094,7 +1105,8 @@ function drawLive() {
     phase === 'settle' ? (placeMissed ? 'Recording now. Keep the phone on your chest…' : 'Got it. Hold still…') :
     phase === 'flatwait' ? 'Motion check: lie on your back and lay the phone flat, screen up, on the lower part of your breastbone.' :
     phase === 'flatsettle' ? 'Got it. Stay still…' :
-    phase === 'flat' ? 'Motion check: stay still and breathe gently (' + Math.max(0, Math.ceil(FLAT_SEC - ((performance.now() - recStart) / 1000 - flatFrom))) + ' s left)' :
+    phase === 'flat' ? (hold === 1 ? 'Breathe out, and hold your breath…' : hold === 2 ? 'Hold your breath (' + Math.max(0, Math.ceil(HOLD_SEC - ((performance.now() - recStart) / 1000 - holdFromT))) + ')' : hold === 3 ? 'Breathe normally.' :
+      'Motion check: stay still and breathe gently (' + Math.max(0, Math.ceil(FLAT_SEC - ((performance.now() - recStart) / 1000 - flatFrom))) + ' s left)') :
     hold === 1 ? 'Breathe out, and hold your breath…' :
     hold === 2 ? 'Hold your breath (' + Math.max(0, Math.ceil(HOLD_SEC - (total - holdFrom) / recFs)) + ')' :
     hold === 3 ? 'Breathe normally.' :
@@ -1120,13 +1132,14 @@ function stopMotionOnly(silent) {
   if (silent) return;
   if (ph.startsWith('flat')) speak(flatTo ? 'Done. You can get up now.' : 'Done.');
   if (!flatTo) { say(flatNote || 'Stopped before the motion check finished. Tap Record to try again.'); coachIdle(); return; }
-  let flat = null; try { flat = DSP.mcg(motion, flatFrom, flatTo, {}); } catch (e) { console.warn(e); }
+  const spoken = spokenSec.map(([a, b]) => [a - flatFrom - 0.3, b - flatFrom + 0.4]).filter(([a, b]) => b > 0);
+  let flat = null; try { flat = DSP.mcg(motion, flatFrom, flatTo, { spoken }); } catch (e) { console.warn(e); }
   stopPlay();
   cur = { motionOnly: true, when: new Date(), loc: loc(), mot: { S: motion.slice(), edgeWin: null, flatWin: [flatFrom, flatTo], edge: null, flat, note: '', asked: true } };
   $('results').classList.add('motonly'); $('results').hidden = false;
-  renderMotion();
+  renderMotion(); renderMotionResults();
   $('coach').textContent = 'Done. Results are below.';
-  $('motcard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  $('rescard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 function stop(silent) {
   if (motionOnly) return stopMotionOnly(silent);
@@ -1711,6 +1724,28 @@ function drawMotEdge() {
 function drawMotFlat() {
   const m = cur && cur.mot && cur.mot.flat; if (!m || $('motcard').hidden) return;
   motFrame($('motflat'), m, 0, m.dur, {});
+}
+// motion-only results: the same tiles as a sound recording, from the beats the motion sensor felt
+function renderMotionResults() {
+  const m = cur.mot.flat, secs = cur.mot.flatWin[1] - cur.mot.flatWin[0];
+  $('rtitle').textContent = 'Motion · lying flat · ' + secs.toFixed(1) + ' s';
+  $('micnote').textContent = 'Motion check (experimental): the phone lay flat on the breastbone and only its motion sensor was used. These results are for testing how well the phone can feel your heartbeat; they are not checked for AF or murmurs.';
+  if (!m) { $('tiles').innerHTML = '<div class="tile"><span>Heartbeat felt</span><b>–</b><em>too few motion readings</em></div>'; return; }
+  const inArt = (a, b) => m.art.some(([x, y]) => b > x && a < y);
+  const ints = []; for (let k = 1; k < m.beats.length; k++) { const d = m.beats[k] - m.beats[k - 1]; if (d < 2 && !inArt(m.beats[k - 1], m.beats[k])) ints.push(d); }
+  const mean = ints.length ? ints.reduce((x, y) => x + y, 0) / ints.length : 0;
+  const cv = m.seen !== 'not seen' && ints.length >= 5 ? Math.sqrt(ints.reduce((x, y) => x + (y - mean) ** 2, 0) / ints.length) / mean : null;
+  const rmssd = cv !== null ? Math.sqrt(ints.slice(1).reduce((x, y, i) => x + (y - ints[i]) ** 2, 0) / Math.max(1, ints.length - 1)) * 1000 : null;
+  const rh = cv === null ? 'Not enough beats' : cv < 0.08 ? 'Regular' : cv < 0.15 ? 'Some variability' : 'Irregular';
+  const felt = { clear: ['Clear', 'Good'], faint: ['Faint', 'Fair'], 'not seen': ['Not felt', 'Poor'] }[m.seen];
+  const fast = m.hr && m.hr >= FAST_HR && m.seen === 'clear';
+  const tiles = [
+    ['Heartbeat felt', '<span class="pill ' + felt[1] + '" style="font-size:20px;padding:4px 14px">' + felt[0] + '</span>', 'clarity ' + m.vis.toFixed(2) + (m.seen === 'not seen' ? ' · try lying still, phone flat' : '')],
+    ['Heart rate', m.hr ? hrTileHtml({ hr: m.hr, quality: { grade: m.seen === 'clear' ? 'Good' : 'Poor' } }) : '–', fast ? FAST_HR + '+ at rest: get checked soon' : m.hr ? 'from the motion beats' : 'heartbeat not clear enough'],
+    ['Rhythm', rh, cv !== null ? 'variation ' + (cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(rmssd) + ' ms' : ''],
+    ['Beats felt', m.beats.length + '', 'in ' + secs.toFixed(0) + ' s' + (m.artSec >= 0.5 ? ' · ' + m.artSec.toFixed(1) + ' s left out' : '')]
+  ];
+  $('tiles').innerHTML = tiles.map(t => '<div class="tile"><span>' + t[0] + '</span><b>' + t[1] + '</b><em>' + t[2] + '</em></div>').join('');
 }
 function renderMotion() {
   const M = cur.mot;
