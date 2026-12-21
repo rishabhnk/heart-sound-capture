@@ -496,6 +496,29 @@
     return Object.assign(base, { p, aiFlag, rule, ruleTh, ruleFlag, flag: aiFlag && ruleFlag, borderline: aiFlag !== ruleFlag, masd: Math.exp(fs[1]) - 1e-3, ac1: fs[7], f });
   }
 
+  // heart rate variability from beat times (S1 from the sound, or motion beats). Standard time-domain measures on
+  // normal-to-normal intervals: a gap that crosses a left-out stretch, or is outside 0.3-2 s, is not used and breaks
+  // the chain; a gap more than 20% away from the local median (an extra beat or a missed one) is dropped too.
+  function hrv(times, skip) {
+    const cross = (a, b) => (skip || []).some(([x, y]) => b > x && a < y);
+    const raw = [];
+    for (let k = 1; k < times.length; k++) { const d = times[k] - times[k - 1]; raw.push(d >= 0.3 && d <= 2 && !cross(times[k - 1], times[k]) ? d : null); }
+    const total = raw.filter(v => v !== null).length, nn = [], adj = [];
+    let chain = false;
+    for (let k = 0; k < raw.length; k++) {
+      const d = raw[k]; if (d === null) { chain = false; continue; }
+      const loc = raw.slice(Math.max(0, k - 5), k + 6).filter(v => v !== null), lm = median(loc);
+      if (Math.abs(d - lm) > 0.2 * lm) { chain = false; continue; }
+      nn.push(d); adj.push(chain); chain = true;
+    }
+    if (nn.length < 3) return { n: nn.length, total };
+    const m = mean(nn), sdnn = std(nn) * 1000, diffs = [];
+    for (let k = 1; k < nn.length; k++) if (adj[k]) diffs.push(nn[k] - nn[k - 1]);
+    const rmssd = diffs.length ? Math.sqrt(mean(diffs.map(v => v * v))) * 1000 : null;
+    const pnn50 = diffs.length ? diffs.filter(v => Math.abs(v) > 0.05).length / diffs.length * 100 : null;
+    return { n: nn.length, total, nDiff: diffs.length, meanNN: m * 1000, hr: 60 / m, sdnn, rmssd, pnn50 };
+  }
+
   function setSegModel(w) { SEG = w; }
   const SEG_RATE = 50, SEG_BANDS = [[25, 45], [45, 80], [80, 150], [150, 400]], SEG_DIL = [1, 2, 4, 8, 16, 32];
   function segFeatures(pcg, fd) {
@@ -1186,7 +1209,11 @@
         let isMax = true; for (let k = Math.max(0, i - R); k <= Math.min(n - 1, i + R); k++) if (env[k] > env[i]) { isMax = false; break; }
         if (!isMax) continue;
         const loc = []; for (let k = Math.max(0, i - W); k < Math.min(n, i + W); k++) if (!art[k]) loc.push(env[k]);
-        if (env[i] >= 0.4 * percentile(loc, 0.9) && env[i] >= floor) beats.push(i / fs);
+        if (env[i] >= 0.4 * percentile(loc, 0.9) && env[i] >= floor) {
+          // time between samples: peak of the parabola through the three points around the maximum
+          const den = env[i - 1] - 2 * env[i] + env[i + 1], dl = den < 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (env[i - 1] - env[i + 1]) / den)) : 0;
+          beats.push((i + dl) / fs);
+        }
       }
     }
     const ints = []; for (let k = 1; k < beats.length; k++) { const d = beats[k] - beats[k - 1]; if (d < 2) ints.push(d); }
@@ -1207,6 +1234,6 @@
     }
   }
 
-  const DSP = { mcg, afFromBeats, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);

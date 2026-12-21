@@ -350,6 +350,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <div class="card"><h3>Heart murmur</h3><p>Listens for a whooshing sound between the two heartbeat sounds. A murmur there can be a sign of a valve problem such as a narrowed aortic valve (aortic stenosis) or a leaky mitral valve (mitral regurgitation).</p></div>
    <div class="card"><h3>Irregular heartbeat (AF)</h3><p>Checks whether your heartbeat is irregular in the way atrial fibrillation (AF) is. AF often causes no symptoms but raises the risk of stroke, and treatment lowers that risk.</p></div>
    <div class="card"><h3>Heart rate</h3><p>Your beats per minute, counted from the heart sounds themselves. A resting rate of 120 or more is flagged "Fast: get checked", because a fast heart can be AF that is harder to spot from heart sounds.</p></div>
+   <div class="card"><h3>Heart rate variability <span class="pill">experimental</span></h3><p>How much the time between heartbeats naturally changes from beat to beat (RMSSD, SDNN, pNN50). Measured only when the rhythm is steady. Short recordings give a rough value; 3 to 5 minutes is more reliable.</p></div>
    <div class="card"><h3>Recording quality</h3><p>Each sound recording gets a Good, Fair or Poor grade for how clearly the heart sounds stand out from noise. If it is Poor, the app says it can't tell rather than guess.</p></div>
    <div class="card"><h3>Chest motion <span class="pill">experimental</span></h3><p>From the Motion recording, or alongside a Sound recording: whether the phone's motion sensor could feel your heartbeat, and the heart rate it counted. For testing only, so it doesn't change the other results.</p></div>
    <div class="card"><h3>A results sheet for your doctor</h3><p>A one-page PDF showing your heartbeat, with each sound marked, and the results. You choose whether to share it. Nothing is uploaded.</p></div>
@@ -1330,6 +1331,8 @@ function render() {
     ['Signal quality', '<span class="pill ' + q.grade + '" style="font-size:20px;padding:4px 14px">' + q.grade + '</span>', q.reasons.length ? q.reasons.length + ' issue' + (q.reasons.length > 1 ? 's' : '') + ' below' : 'no issues flagged'],
     ['Heart rate', hrTileHtml(a), hrFast(a) ? FAST_HR + '+ at rest: get checked soon' : 'autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ' bpm'],
     ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(a.rmssd) + ' ms' : ''],
+    (() => { const st = afState(a); cur.hrv = DSP.hrv(a.peaks.filter(p => p.label === 'S1').map(p => p.t), (a.moved || []).concat(a.spoken || []));
+      return hrvTile(cur.hrv, q.grade === 'Poor' ? 'recording quality is Poor' : st.k === 'flag' || st.k === 'border' || a.rhythm === 'irregular' ? 'not measured: the rhythm is irregular (HRV needs a steady rhythm)' : null); })(),
     ['Best 6-second stretch', cur.best ? '<span class="pill ' + cur.best.grade + '" style="font-size:20px;padding:4px 14px">' + cur.best.grade + '</span>' : '–', cur.best ? cur.best.t0.toFixed(0) + '–' + cur.best.t1.toFixed(0) + ' s · ' + gradeShare() : 'recording too short to scan'],
     ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1 to S2 about ' + Math.round(a.sys * 1000) + ' ms'],
     aiTile(a),
@@ -1390,6 +1393,16 @@ function afState(a) {
   if (af.flag) return { k: 'flag', word: 'Likely AF', short: 'Likely AF', col: 'var(--poor)' };
   if (af.borderline) return { k: 'border', word: 'Possible AF: record again', short: 'Possible AF', col: 'var(--fair)' };
   return { k: 'ok', word: 'No AF pattern found', short: 'No AF pattern', col: 'var(--good)' };
+}
+// heart rate variability tile, for sound and motion: measured only on a steady rhythm with enough clean beats
+const HRV_MIN = 20;
+function hrvTile(h, why) {
+  const t = 'Heart rate variability';
+  if (why) return [t, '–', why];
+  if (!h || h.n < HRV_MIN || h.rmssd == null) return [t, '–', 'needs ' + HRV_MIN + ' steady beats in a row' + (h ? ' (had ' + h.n + ')' : '') + ': record longer'];
+  if (h.n < 0.7 * h.total) return [t, '–', 'too many extra or missed beats to measure'];
+  return [t, Math.round(h.rmssd) + ' <small style="font-size:16px">ms RMSSD</small>',
+    'SDNN ' + Math.round(h.sdnn) + ' ms · pNN50 ' + Math.round(h.pnn50) + '% · ' + h.n + ' beats · experimental'];
 }
 function afTile(a) {
   const s = afState(a), af = a.af;
@@ -1876,6 +1889,8 @@ function renderMotionResults() {
     ['Heartbeat felt', '<span class="pill ' + felt[1] + '" style="font-size:20px;padding:4px 14px">' + felt[0] + '</span>', 'clarity ' + m.vis.toFixed(2) + (m.seen === 'not seen' ? ' · try lying still, phone flat' : '')],
     ['Heart rate', m.hr ? hrTileHtml({ hr: m.hr, quality: { grade: m.seen === 'clear' ? 'Good' : 'Poor' } }) : '–', fast ? FAST_HR + '+ at rest: get checked soon' : m.hr ? 'from the motion beats' : 'heartbeat not clear enough'],
     ['Rhythm', rh, cv !== null ? 'variation ' + (cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(rmssd) + ' ms' : ''],
+    (() => { const st = motAfState(m); cur.hrv = DSP.hrv(m.beats, m.art);
+      return hrvTile(cur.hrv, m.seen !== 'clear' || m.vis < MOT_AF_VIS ? 'heartbeat not felt clearly enough' : st.k === 'flag' || st.k === 'border' || (cv !== null && cv >= 0.15) ? 'not measured: the rhythm is irregular (HRV needs a steady rhythm)' : null); })(),
     ['Beats felt', m.beats.length + '', 'in ' + secs.toFixed(0) + ' s' + (m.artSec >= 0.5 ? ' · ' + m.artSec.toFixed(1) + ' s left out' : '')],
     (() => { const st = motAfState(m), af = m.af;
       return ['AF screen', '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + st.col + '">' + st.word + '</span>',
