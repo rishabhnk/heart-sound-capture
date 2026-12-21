@@ -295,15 +295,24 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <div class="grid g2">
    <div class="card"><h3>Recording quality</h3><p>Each recording gets a Good, Fair or Poor grade for how clearly the heart sounds stand out from noise. If it is Poor, the app says it can't tell rather than guess, and shows you how to do better.</p></div>
    <div class="card"><h3>Room noise check</h3><p>The phone first listens to the room for 3 seconds, before it touches your chest, so background noise can be measured and removed.</p></div>
+   <div class="card"><h3>Movement check</h3><p>The phone's motion sensor notices when the phone shifts or you move. Heartbeats recorded then are set aside, and moments when the app was speaking are left out too.</p></div>
+   <div class="card"><h3>Chest motion <span class="pill">experimental</span></h3><p>Each heartbeat moves the chest wall a tiny amount, and the motion sensor can feel it. The app records this and shows it next to the sound, for testing only. It does not change your results yet.</p></div>
   </div>
  </div>
  <div class="sect" id="s-how">
   <h2>How to use it.</h2>
-  <p class="sub">Three steps, about half a minute. The app talks you through them while it records.</p>
-  <div class="grid">
+  <p class="sub">Choose what to record under <b>Record</b>: <b>Sound</b> or <b>Motion</b>. Tap <b>How to place it</b> for a picture. The app talks you through each step.</p>
+  <h3 class="minor">Sound: about 30 seconds</h3>
+  <div class="grid" style="margin-top:0">
    <div class="card"><span class="n">1</span><h3>Get ready</h3><p>Find a quiet room and turn off fans and the TV. Take the phone out of its case and lie back or sit still.</p></div>
    <div class="card"><span class="n">2</span><h3>Room check</h3><p>Tap Record and hold the phone in the air, away from your body, for 3 seconds while it measures the room.</p></div>
-   <div class="card"><span class="n">3</span><h3>On the chest</h3><p>When the app says so, press the bottom edge of the phone onto bare skin. Hold still until it says "done".</p></div>
+   <div class="card"><span class="n">3</span><h3>On the chest</h3><p>When the app says so, press the bottom edge of the phone onto bare skin at the site you chose. Hold still until it says "done".</p></div>
+  </div>
+  <h3 class="minor">Motion: 30 seconds lying down <span class="pill">experimental</span></h3>
+  <div class="grid" style="margin-top:0">
+   <div class="card"><span class="n">1</span><h3>Lie down</h3><p>Set Record to Motion and tap Record. Lie flat on your back. No site to choose, and the microphone isn't used.</p></div>
+   <div class="card"><span class="n">2</span><h3>Phone on the breastbone</h3><p>Lay the phone flat, screen up, lengthwise along your breastbone, with its bottom edge at the lower end of the breastbone.</p></div>
+   <div class="card"><span class="n">3</span><h3>Stay still</h3><p>Take your hands off. The 30 seconds start by themselves once the phone is flat and still. Breathe gently until it says "done".</p></div>
   </div>
   <div class="how">
   <div class="card">
@@ -332,7 +341,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <ol class="tips">
     <li><b>Use the bottom edge.</b> That's where the mic holes are. Press it flat and firmly on bare skin, and keep your fingers off the holes.</li>
     <li><b>Listen for the spoken steps.</b> With the phone on your chest you can't see the screen, so the app tells you what to do, and says "done" when it has finished. Breathe gently: breath sounds are the biggest source of noise. With <b>Breath hold</b> on (recordings of 20 s or more), it will ask you to breathe out and hold for 8 seconds partway through; if you can't, just keep breathing gently.</li>
-    <li><b>Watch the live trace.</b> Shift the phone a little until you see regular pairs of spikes.</li>
+    <li><b>Watch the live traces.</b> Shift the phone a little until the sound trace shows regular pairs of spikes. The green chest-motion trace below it shows a bump with each heartbeat when the motion sensor can feel it.</li>
     <li><b>Try again if it's Poor.</b> In a large iPhone study, most people's first good recording came within three tries.</li>
     <li><b>On iPhone without this page,</b> record in Voice Memos with "Enhance Recording" off, then open the file in the Record tab.</li>
    </ol>
@@ -351,9 +360,10 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
  <div class="sect" id="s-works">
   <h2>How it works.</h2>
   <div class="grid">
-   <div class="card"><span class="big">1</span><h3>Recording</h3><p>The phone first listens to the room for 3 seconds, then records your heart through its microphone pressed on bare skin. The phone's voice processing is switched off, because it would remove heart sounds.</p></div>
+   <div class="card"><span class="big">1</span><h3>Recording</h3><p>The phone first listens to the room for 3 seconds, then records your heart through its microphone pressed on bare skin. The phone's voice processing is switched off, because it would remove heart sounds. The motion sensor is recorded at the same time.</p></div>
    <div class="card"><span class="big">2</span><h3>Cleaning the sound</h3><p>The app keeps only heart-sound pitches, subtracts the room noise it measured and, where the phone allows two microphones, cancels noise the second one hears. Beats recorded while the phone moved are set aside.</p></div>
    <div class="card"><span class="big">3</span><h3>The AI</h3><p>One model finds each S1 and S2. Separate checks then look for a systolic murmur and for an irregular, AF-like rhythm, giving less weight to beats that look like noise.</p></div>
+   <div class="card"><span class="big">4</span><h3>Chest motion</h3><p>The motion readings are filtered to heartbeat speeds, jolts and moments of movement or speaking are left out, and each beat the sensor feels is matched against S1 from the sound. Hospital studies with a phone lying flat on the breastbone found AF this way, so the app is testing whether it works at home.</p></div>
   </div>
  </div>
  <p class="fine">Research prototype for testing whether phones can capture heart sounds. It does not diagnose anything and is not a medical device. If you have chest pain, shortness of breath or fainting, seek care. Everything runs in your browser and recordings stay on your device unless you save them.</p>
