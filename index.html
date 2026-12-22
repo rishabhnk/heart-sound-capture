@@ -464,7 +464,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    </label>
    <button id="placehow" type="button" aria-haspopup="dialog">How to place it</button>
    <label class="row" id="lenrow" style="gap:8px"><span class="lbl">Length</span>
-    <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option><option value="120" class="motlen">2 min</option><option value="180" class="motlen">3 min (as in the studies)</option></select>
+    <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option><option value="120" class="motlen">2 min</option><option value="180" class="motlen">3 min (as recorded in the studies)</option></select>
    </label>
   </div>
   <div class="row" id="siterow" style="margin-top:14px"><span class="lbl">Site</span>
@@ -844,7 +844,7 @@ showPosWhy();
   // motion check: no site; Length also offers 2 and 3 min (the hospital studies used 3 min)
   const sync = () => { const mo = mode() === 'motion'; $('livewrap').classList.toggle('motmode', mo); $('siterow').hidden = mo; $('posrow').hidden = !mo; $('fbrow').hidden = !mo;
     document.querySelectorAll('#dur .motlen').forEach(o => { o.hidden = !mo; o.disabled = !mo; });
-    $('dur').value = localStorage.getItem(mo ? 'hp-len-motion' : 'hp-len-sound') || (mo ? '180' : '30'); };
+    $('dur').value = localStorage.getItem(mo ? 'hp-len-motion' : 'hp-len-sound') || (mo ? '60' : '30'); };
   $('dur').addEventListener('change', () => { localStorage.setItem(mode() === 'motion' ? 'hp-len-motion' : 'hp-len-sound', $('dur').value); if (!recording) coachIdle(); });
   sync(); $('mode').addEventListener('change', () => { localStorage.setItem('hp-mode', mode()); sync(); if (!recording) coachIdle(); }); }
 // "Put it on your phone" (Home): one-tap install where the browser offers it, otherwise the steps; hidden steps once installed
@@ -1990,20 +1990,24 @@ $('mview').addEventListener('change', drawMotReview);
   $('mseek').addEventListener('input', () => { const m = mrec(); if (!m) return; if (!mscrub) mStart(); msetPh(+$('mseek').value / 1000 * m.dur); });
   $('mseek').addEventListener('change', mEnd);
 }
-// AF check on motion beats: called only when the heartbeat was felt clearly. In simulations, regular rhythms
-// with clarity just above "clear" (1.1-1.4) were sometimes flagged, so rhythm needs clarity 1.5 or more.
-const MOT_AF_VIS = 1.5;
-function motAf(m) { if (m && m.af === undefined) { try { m.af = DSP.afFromBeats(m.beats, m.art); } catch (e) { console.warn(e); m.af = null; } } return m && m.af; }
+// Can the motion beats be trusted? The same beat shape has to keep coming back across all the motion axes, and it must
+// not be a tremor (DSP.motJudge; tested in ml/motion_af). Replaces the old cut-off on clarity alone, which turned away
+// many good recordings and let body movement through.
+const MOT_WHY = { faint: 'heartbeat not felt clearly enough to judge the rhythm', uneven: "the movements felt don't repeat like a heartbeat: lie still, phone flat, and try again", tremor: 'a steady shaking (a tremor or vibration) is hiding the heartbeat: rest your hands off the phone and try again' };
+function motJudge(m) { if (!m.judge) { try { m.judge = DSP.motJudge(m); } catch (e) { console.warn(e); m.judge = { ok: false, why: 'faint' }; } } return m.judge; }
+const motOk = m => motJudge(m).ok;
+const motFelt = m => m.seen === 'clear' && !motOk(m) ? ['Unsure', 'Fair'] : { clear: ['Clear', 'Good'], faint: ['Faint', 'Fair'], 'not seen': ['Not felt', 'Poor'] }[m.seen];
+function motAf(m) { if (m && m.af === undefined) { try { m.af = DSP.afMotion(m); } catch (e) { console.warn(e); m.af = null; } } return m && m.af; }
 function motAfState(m) {
   const af = motAf(m);
   if (!af) return { k: 'none', word: 'Not loaded', col: 'var(--mute)', why: 'AF model not loaded' };
-  if (m.seen !== 'clear' || m.vis < MOT_AF_VIS) return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'heartbeat not felt clearly enough to judge the rhythm' };
+  if (!motOk(m)) return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: MOT_WHY[motJudge(m).why] };
   if (af.p === null) return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'only ' + af.n + ' clean beat-to-beat gaps (needs 8): record longer and stay still' };
   return afState({ af, quality: { grade: 'Good' } });
 }
 function motAfText(m) {
   const s = motAfState(m), af = m && m.af;
-  return 'AF check on the motion beats: ' + s.word + (af && af.p !== null && m.seen === 'clear' && m.vis >= MOT_AF_VIS ? ' (AI ' + Math.round(af.p * 100) + '/100, beat-to-beat variation ' + Math.round(af.rule * 100) + '%)' : s.why ? ' (' + s.why + ')' : '');
+  return 'AF check on the motion beats: ' + s.word + (af && af.p !== null && motOk(m) ? ' (AI ' + Math.round(af.p * 100) + '/100, beat-to-beat variation ' + Math.round(af.rule * 100) + '%)' : s.why ? ' (' + s.why + ')' : '');
 }
 // motion-only results: the same tiles as a sound recording, from the beats the motion sensor felt
 // rhythm numbers from the motion beats, shared by the results tiles and the results sheet
@@ -2011,11 +2015,11 @@ function motStats(m) {
   const inArt = (a, b) => m.art.some(([x, y]) => b > x && a < y);
   const ints = []; for (let k = 1; k < m.beats.length; k++) { const d = m.beats[k] - m.beats[k - 1]; if (d < 2 && !inArt(m.beats[k - 1], m.beats[k])) ints.push(d); }
   const mean = ints.length ? ints.reduce((x, y) => x + y, 0) / ints.length : 0;
-  const cv = m.seen !== 'not seen' && ints.length >= 5 ? Math.sqrt(ints.reduce((x, y) => x + (y - mean) ** 2, 0) / ints.length) / mean : null;
+  const cv = motOk(m) && ints.length >= 5 ? Math.sqrt(ints.reduce((x, y) => x + (y - mean) ** 2, 0) / ints.length) / mean : null;
   const rmssd = cv !== null ? Math.sqrt(ints.slice(1).reduce((x, y, i) => x + (y - ints[i]) ** 2, 0) / Math.max(1, ints.length - 1)) * 1000 : null;
-  const rh = cv === null ? 'Not enough beats' : cv < 0.08 ? 'Regular' : cv < 0.15 ? 'Some variability' : 'Irregular';
+  const rh = !motOk(m) ? "Can't tell" : cv === null ? 'Not enough beats' : cv < 0.08 ? 'Regular' : cv < 0.15 ? 'Some variability' : 'Irregular';
   const st = motAfState(m), h = DSP.hrv(m.beats, m.art);
-  const hrvWhy = m.seen !== 'clear' || m.vis < MOT_AF_VIS ? 'heartbeat not felt clearly enough' : st.k === 'flag' || st.k === 'border' || (cv !== null && cv >= 0.15) ? 'not measured: the rhythm is irregular (HRV needs a steady rhythm)' : null;
+  const hrvWhy = !motOk(m) ? 'heartbeat not felt clearly enough' : st.k === 'flag' || st.k === 'border' || (cv !== null && cv >= 0.15) ? 'not measured: the rhythm is irregular (HRV needs a steady rhythm)' : null;
   return { ints, cv, rmssd, rh, st, hrv: { h, why: hrvWhy } };
 }
 function renderMotionResults() {
@@ -2026,17 +2030,17 @@ function renderMotionResults() {
   $('micnote').textContent = 'Motion check (experimental): the phone lay flat ' + P.short + (P.studied ? '' : ' (a position not tested in the studies, which used the lower breastbone)') + ' and only its motion sensor was used. The AF screen here runs the same check as for heart sounds on the beats the motion sensor felt; it has not been tested on real AF from motion yet. Murmurs cannot be checked from motion.';
   if (!m) { $('tiles').innerHTML = '<div class="tile"><span>Heartbeat felt</span><b>–</b><em>too few motion readings</em></div>'; return; }
   const ms = motStats(m), { cv, rmssd, rh } = ms;
-  const felt = { clear: ['Clear', 'Good'], faint: ['Faint', 'Fair'], 'not seen': ['Not felt', 'Poor'] }[m.seen];
-  const fast = m.hr && m.hr >= FAST_HR && m.seen === 'clear';
+  const felt = motFelt(m);
+  const fast = m.hr && m.hr >= FAST_HR && motOk(m);
   const tiles = [
     ['Heartbeat felt', '<span class="pill ' + felt[1] + '" style="font-size:20px;padding:4px 14px">' + felt[0] + '</span>', 'clarity ' + m.vis.toFixed(2) + (m.seen === 'not seen' ? ' · try lying still, phone flat' : '')],
-    ['Heart rate', m.hr ? hrTileHtml({ hr: m.hr, quality: { grade: m.seen === 'clear' ? 'Good' : 'Poor' } }) : '–', fast ? FAST_HR + '+ at rest: get checked soon' : m.hr ? 'from the motion beats' : 'heartbeat not clear enough'],
+    ['Heart rate', m.hr && motOk(m) ? hrTileHtml({ hr: m.hr, quality: { grade: motOk(m) ? 'Good' : 'Poor' } }) : '–', fast ? FAST_HR + '+ at rest: get checked soon' : m.hr && motOk(m) ? 'from the motion beats' : 'heartbeat not clear enough'],
     ['Rhythm', rh, cv !== null ? 'variation ' + (cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(rmssd) + ' ms' : ''],
     (() => { cur.hrv = ms.hrv.h; return hrvTile(ms.hrv.h, ms.hrv.why); })(),
     ['Beats felt', m.beats.length + '', 'in ' + secs.toFixed(0) + ' s' + (m.artSec >= 0.5 ? ' · ' + m.artSec.toFixed(1) + ' s left out' : '')],
     (() => { const st = motAfState(m), af = m.af;
       return ['AF screen', '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + st.col + '">' + st.word + '</span>',
-        af && af.p !== null && m.seen === 'clear' && m.vis >= MOT_AF_VIS ? 'AI ' + Math.round(af.p * 100) + '/100 · variation ' + Math.round(af.rule * 100) + '% · from motion, experimental' : (st.why || '') + ' · experimental']; })()
+        af && af.p !== null && motOk(m) ? 'AI ' + Math.round(af.p * 100) + '/100 · variation ' + Math.round(af.rule * 100) + '% · from motion, experimental' : (st.why || '') + ' · experimental']; })()
   ];
   $('tiles').innerHTML = tiles.map(t => '<div class="tile"><span>' + t[0] + '</span><b>' + t[1] + '</b><em>' + t[2] + '</em></div>').join('');
 }
@@ -2049,7 +2053,7 @@ function renderMotion() {
   const part = (label, m, withSound) => {
     if (!m) return label + ': too few motion readings to analyze.';
     let t = label + ': heartbeat ' + seenTxt(m) + ' (clarity ' + m.vis.toFixed(2) + ', ' + m.band[0] + '–' + m.band[1] + ' Hz band, clearest axis ' + m.names[m.best] + ')';
-    if (m.hr) t += '; motion heart rate ' + Math.round(m.hr) + ' bpm' + (withSound && cur.a.hr ? ' (sound: ' + Math.round(cur.a.hr) + ' bpm)' : '');
+    if (m.hr && motOk(m)) t += '; motion heart rate ' + Math.round(m.hr) + ' bpm' + (withSound && cur.a.hr ? ' (sound: ' + Math.round(cur.a.hr) + ' bpm)' : '');
     if (withSound && m.match) t += '; ' + m.match.hit + ' of ' + m.match.n + ' S1s from the sound had a motion beat within 80 ms (' + pct(m.match.share) + '; motion ' + (m.match.offset >= 0 ? 'after' : 'before') + ' sound by ' + Math.abs(Math.round(m.match.offset * 1000)) + ' ms)';
     if (m.artSec >= 0.5) t += '; ' + m.artSec.toFixed(1) + ' s left out';
     return t + '.\n  ' + motAfText(m) + '.';
@@ -2358,12 +2362,12 @@ async function motSheetCanvas() {
   text('Lying flat, phone ' + (MPOS[cur.pos] || MPOS.sternum).short + '     Length: ' + secs.toFixed(1) + ' s     Sensors: ' + sensors + ', ' + Math.round(m.fs) + ' readings/s', M, 196, F(400, 19), MUTE);
 
   // tiles
-  const felt = { clear: ['Clear', 'Good'], faint: ['Faint', 'Fair'], 'not seen': ['Not felt', 'Poor'] }[m.seen];
-  const fast = m.hr && m.hr >= FAST_HR && m.seen === 'clear', hok = hrvTile(ms.hrv.h, ms.hrv.why)[1] !== '–';
-  const afOk = af && af.p !== null && m.seen === 'clear' && m.vis >= MOT_AF_VIS;
+  const felt = motFelt(m);
+  const fast = m.hr && m.hr >= FAST_HR && motOk(m), hok = hrvTile(ms.hrv.h, ms.hrv.why)[1] !== '–';
+  const afOk = af && af.p !== null && motOk(m);
   const tiles = [
     ['Heartbeat felt', felt[0], 'clarity ' + m.vis.toFixed(2), GC[felt[1]]],
-    ['Heart rate', m.hr && m.seen !== 'not seen' ? Math.round(m.hr) + ' bpm' : '–', fast ? 'Fast: get checked' : 'from motion beats', fast ? GC.Fair : undefined],
+    ['Heart rate', m.hr && motOk(m) ? Math.round(m.hr) + ' bpm' : '–', fast ? 'Fast: get checked' : motOk(m) ? 'from motion beats' : 'heartbeat not clear enough', fast ? GC.Fair : undefined],
     ['Rhythm', ms.rh, (ms.cv !== null ? 'var. ' + (ms.cv * 100).toFixed(1) + '%' : '') + (hok ? ' · HRV ' + Math.round(ms.hrv.h.rmssd) + ' ms' : '')],
     ['Beats felt', m.beats.length + '', 'in ' + secs.toFixed(0) + ' s'],
     ['Left out', (m.artSec || 0).toFixed(1) + ' s', 'moved, spoke, bumps'],

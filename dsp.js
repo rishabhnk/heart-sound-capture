@@ -1234,6 +1234,115 @@
     }
   }
 
-  const DSP = { mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  // ---- motion AF additions (tested in ml/motion_af): beat certainty, whole-recording vote ----
+  // Beat certainty (idea: the "noise" class of Mehrang 2022; the sound check already weights beats). The recording's
+  // own typical beat (all axes) is the template. Each beat is weighted by how much it looks like the template and how
+  // strong it is; long gaps are searched for a weak beat that matches the template.
+  function motBeats(m) {
+    const { fs, filt, have, env, art } = m, n = env.length, H = Math.round(0.12 * fs), inArt = t => art.some(([a, b]) => t >= a && t <= b);
+    const ax = []; filt.forEach((x, c) => { if (!have[c]) return; const v = []; for (let i = 0; i < n; i += 2) v.push(Math.abs(x[i])); const s = median(v) || 1e-9; ax.push([x, s, m.pk[c]]); });
+    const pmax = Math.max(...ax.map(a => a[2])), use = ax.filter(a => a[2] >= 0.6 * pmax), len = use.length * (2 * H + 1);
+    const snip = i => { if (i - H < 0 || i + H >= n) return null; const v = new Float64Array(len); let k = 0; for (const [x, s] of use) for (let j = -H; j <= H; j++) v[k++] = x[i + j] / s; return v; };
+    const corr = (u, v) => { let a = 0, b = 0, c = 0; for (let k = 0; k < len; k++) { a += u[k] * v[k]; b += u[k] * u[k]; c += v[k] * v[k]; } return a / (Math.sqrt(b * c) + 1e-12); };
+    const near = (i, T, r) => { let best = -1, at = i; for (let d = -r; d <= r; d++) { const s = snip(i + d); if (!s) continue; const c = corr(s, T); if (c > best) { best = c; at = i + d; } } return [best, at]; };
+    const idx = m.beats.map(t => Math.round(t * fs)).filter(i => i - H - 2 >= 0 && i + H + 2 < n);
+    if (idx.length < 6) return { beats: m.beats, w: m.beats.map(() => 1), added: 0 };
+    let T = null;
+    for (let it = 0; it < 3; it++) {
+      let S = idx.map(i => snip(T ? near(i, T, 2)[1] : i)).filter(Boolean);
+      if (T) { const c = S.map(s => corr(s, T)), cut = median(c); S = S.filter((s, k) => c[k] >= cut); }
+      const nT = new Float64Array(len), col = []; for (let k = 0; k < len; k++) { for (let j = 0; j < S.length; j++) col[j] = S[j][k]; col.length = S.length; nT[k] = median(col); } T = nT;
+    }
+    const hs = median(idx.map(i => env[i])) || 1e-9, cl = v => Math.max(0, Math.min(1, v));
+    const score = (i, r) => { const [c, at] = near(i, T, r); return { c, at, w: cl((c - 0.1) / 0.5) * cl((env[i] / hs - 0.15) / 0.35) }; };
+    let B = m.beats.map(t => { const s = score(Math.round(t * fs), 2); return { t, w: s.w, c: s.c }; });
+    // look inside long gaps for a weak beat that still has the typical shape
+    const ds = []; for (let k = 1; k < B.length; k++) ds.push(B[k].t - B[k - 1].t); const md = median(ds), add = [];
+    for (let k = 1; k < B.length; k++) {
+      const a = B[k - 1].t, b = B[k].t; if (b - a < Math.max(0.7, 1.35 * md) || b - a > 4 || art.some(([x, y]) => b > x && a < y)) continue;
+      const lo = Math.round((a + 0.33) * fs), hi = Math.round((b - 0.3) * fs); let best = null;
+      for (let i = lo; i <= hi; i++) { if (env[i] < env[i - 1] || env[i] < env[i + 1] || inArt(i / fs)) continue; const s = score(i, 1); if (s.c >= 0.55 && (!best || s.c > best.c)) best = { t: i / fs, w: s.w, c: s.c }; }
+      if (best) add.push(best);
+    }
+    B = B.concat(add).sort((a, b) => a.t - b.t);
+    return { beats: B.map(b => b.t), w: B.map(b => b.w), added: add.length };
+  }
+  // the AF network and math rule on motion beats, each beat counting by its certainty (as in the sound check)
+  function motAfScore(beats, w, art, t0, t1) {
+    if (!AF) return null;
+    const meta = AF._meta || {}, minN = meta.minN || 8, cross = (a, b) => (art || []).some(([x, y]) => b > x && a < y);
+    const rr = [], adj = [], ww = [], srr = [], sadj = []; let chain = false, sch = false;
+    for (let k = 1; k < beats.length; k++) {
+      if (beats[k - 1] < t0 || beats[k] > t1) { chain = sch = false; continue; }
+      const d = beats[k] - beats[k - 1]; if (d < 0.25 || d > 2 || cross(beats[k - 1], beats[k])) { chain = sch = false; continue; }
+      const q = Math.min(w[k - 1], w[k]); rr.push(d); adj.push(chain); ww.push(q); chain = true;
+      if (q >= 0.3) { srr.push(d); sadj.push(sch); sch = true; } else sch = false;
+    }
+    const fw = afFeaturesW(rr, adj, ww, minN), fs = afFeatures(srr, sadj, minN); if (!fw && !fs) return { n: rr.length, p: null };
+    const doubt = fs ? ww.filter(x => x < 0.3).length / ww.length : 1, f = (fw || fs).concat(fs || fw, [doubt]), rule = Math.exp(f[meta.ruleIndex || 8]) - 1e-3;
+    return { n: rr.length, p: afScore(f), rule, doubt, f };
+  }
+  // whole-recording vote: the AF score of each 30 s stretch (half overlapping)
+  function motVote(beats, w, art, dur) {
+    const out = []; for (let a = 0; a + 30 <= dur + 0.5; a += 15) { const s = motAfScore(beats, w, art, a, a + 30); if (s && s.p !== null) out.push(s); } return out;
+  }
+  // AF check for a motion recording: beats weighted by certainty decide; the vote over 30 s stretches can only soften
+  // "likely" to "possible", never clear a recording (letting it clear recordings missed AF in ml/motion_af tests).
+  function afMotion(m) {
+    const base = afFromBeats(m.beats, m.art); if (!base) return null;
+    const b = motBeats(m), s = motAfScore(b.beats, b.w, m.art, -1, 1e9);
+    if (!s || s.p === null) return Object.assign(base, { p: null, flag: false, borderline: false });
+    const two = (p, r) => (p >= base.th ? 1 : 0) + (r >= base.ruleTh ? 1 : 0), v = motVote(b.beats, b.w, m.art, m.dur), ruleTh = (AF._meta || {}).ruleThreshold || 0.128;
+    base.ruleTh = ruleTh; let k = two(s.p, s.rule);
+    const vote = v.length ? two(mean(v.map(x => x.p)), median(v.map(x => x.rule))) : null, softened = k === 2 && vote !== null && vote < 2;
+    if (softened) k = 1;
+    return Object.assign(base, { n: s.n, p: s.p, rule: s.rule, aiFlag: s.p >= base.th, ruleFlag: s.rule >= ruleTh, flag: k === 2, borderline: k === 1, softened, doubt: s.doubt, found: b.added, f: s.f });
+  }
+
+  // Can this motion recording be judged? (tested in ml/motion_af/gate.js; ideas: noise class of Mehrang 2022, six axes
+  // together as in Jafari Tadi 2018.) `fit`: the recording's own typical beat, across every clear axis, is slid along the
+  // recording; the typical match where it fits best. High only if the same beat shape keeps coming back.
+  function motFit(m) {
+    const { fs, filt, have, env, art, pk } = m, n = env.length, H = Math.round(0.12 * fs), bad = new Uint8Array(n);
+    for (const [a, b] of art) for (let i = Math.max(0, Math.floor(a * fs)); i < Math.min(n, b * fs); i++) bad[i] = 1;
+    const pmax = Math.max(...pk), use = []; filt.forEach((x, c) => { if (!have[c] || pk[c] < 0.6 * pmax) return; const v = []; for (let i = 0; i < n; i += 2) if (!bad[i]) v.push(Math.abs(x[i])); use.push([x, median(v) || 1e-9]); });
+    const len = use.length * (2 * H + 1), snip = i => { const v = new Float64Array(len); let k = 0; for (const [x, s] of use) for (let j = -H; j <= H; j++) v[k++] = x[i + j] / s; return v; };
+    const fit = (T, tn, i) => { let a = 0, b = 0, k = 0; for (const [x, s] of use) for (let j = -H; j <= H; j++) { const u = x[i + j] / s; a += u * T[k++]; b += u * u; } return [a / tn, a / (tn * Math.sqrt(b) + 1e-12)]; };
+    let B = m.beats.map(t => Math.round(t * fs)).filter(i => i > H + 3 && i < n - H - 4); if (B.length < 6) return 0;
+    let T = null, tn = 1, P = null, C = null, peaks = null;
+    for (let it = 0; it < 3; it++) {
+      let S = B.map(i => { if (!T) return snip(i); let bi = i, bc = -2; for (let d = -2; d <= 2; d++) { const c = fit(T, tn, i + d)[1]; if (c > bc) { bc = c; bi = i + d; } } return snip(bi); });
+      if (T) { const c = S.map(s => { let a = 0, b = 0; for (let k = 0; k < len; k++) { a += s[k] * T[k]; b += s[k] * s[k]; } return a / Math.sqrt(b + 1e-12); }), cut = median(c); S = S.filter((s, k) => c[k] >= cut); }
+      const nT = new Float64Array(len), col = []; for (let k = 0; k < len; k++) { col.length = 0; for (const s of S) col.push(s[k]); nT[k] = median(col); }
+      T = nT; tn = Math.sqrt(T.reduce((s, v) => s + v * v, 0)) || 1e-9;
+      if (it < 1) continue;
+      P = new Float32Array(n); C = new Float32Array(n); for (let i = H; i < n - H; i++) { const f = fit(T, tn, i); P[i] = Math.max(0, f[0]); C[i] = f[1]; }
+      const R = Math.round(0.3 * fs), W = Math.round(2 * fs); peaks = [];
+      for (let i = H + 1; i < n - H - 1; i++) {
+        if (bad[i] || P[i] <= 0 || P[i] < P[i - 1] || P[i] <= P[i + 1]) continue; let top = true; for (let k = Math.max(0, i - R); k <= Math.min(n - 1, i + R); k++) if (P[k] > P[i] && !bad[k]) { top = false; break; } if (!top) continue;
+        const loc = []; for (let k = Math.max(0, i - W); k < Math.min(n, i + W); k += 1) if (!bad[k]) loc.push(P[k]); if (P[i] >= 0.35 * percentile(loc, 0.97) && C[i] >= 0.25) peaks.push(i);
+      }
+      if (peaks.length < 6) return 0; B = peaks.filter(i => i > H + 3 && i < n - H - 4);
+    }
+    return median(peaks.map(i => C[i]));
+  }
+  // Tremor guard: a tremor is a steady to-and-fro wave (about 4-12 Hz), so the raw wave matches itself a fraction of a second
+  // later; a heartbeat is a short burst that dies away. Highest self-match 0.12-0.27 s later, axes weighted by clarity.
+  function motRing(m) {
+    const { fs, filt, have, art, pk } = m, n = m.env.length, bad = new Uint8Array(n); for (const [a, b] of art) for (let i = Math.max(0, Math.floor(a * fs)); i < Math.min(n, b * fs); i++) bad[i] = 1;
+    let out = 0; const use = []; filt.forEach((x, c) => { if (!have[c]) return; const v = []; for (let i = 0; i < n; i += 2) if (!bad[i]) v.push(Math.abs(x[i])); use.push([x, median(v) || 1e-9]); });
+    for (let l = Math.round(0.12 * fs); l <= Math.round(0.27 * fs); l++) {
+      let s = 0; for (const [x, md] of use) { let a = 0, b = 0, c = 0, lim = 6 * md; const q = v => Math.max(-lim, Math.min(lim, v)); for (let i = 0; i + l < n; i++) { if (bad[i] || bad[i + l]) continue; const u = q(x[i]), v = q(x[i + l]); a += u * v; b += u * u; c += v * v; } s += a / (Math.sqrt(b * c) + 1e-12); }
+      out = Math.max(out, s / use.length);
+    }
+    return out;
+  }
+  const MOT_FIT = 0.45, MOT_RING = 0.3;
+  function motJudge(m) {
+    const fit = motFit(m), ring = motRing(m), why = ring >= MOT_RING ? 'tremor' : m.vis < MCG_SEEN ? 'faint' : fit < MOT_FIT ? 'uneven' : '';
+    return { ok: !why, why, fit, ring };
+  }
+
+  const DSP = { motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
