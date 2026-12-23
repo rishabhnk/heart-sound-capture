@@ -1286,12 +1286,66 @@
   function motVote(beats, w, art, dur) {
     const out = []; for (let a = 0; a + 30 <= dur + 0.5; a += 15) { const s = motAfScore(beats, w, art, a, a + 30); if (s && s.p !== null) out.push(s); } return out;
   }
+  // ---- extra inputs for the motion AF network (Jafari Tadi 2018, Mehrang 2019), see ml/motion_af ----
+  // timing measures beyond the first 25: rr = gaps that can be trusted, adj = follows directly on the one before
+  const MOT_T = ['ac2','ac3','sinfit','lag2','sampen','p_double','p_short','p_long','entropy','loc20','loc50','loghr','added'];
+  function motTiming(beats, w, art, added) {
+    const cross = (a, b) => (art || []).some(([x, y]) => b > x && a < y), rr = [], adj = [], tt = []; let ch = false;
+    for (let k = 1; k < beats.length; k++) { const d = beats[k] - beats[k - 1]; if (d < 0.25 || d > 2 || cross(beats[k - 1], beats[k]) || Math.min(w[k], w[k - 1]) < 0.3) { ch = false; continue; } rr.push(d); adj.push(ch); tt.push(beats[k]); ch = true; }
+    const n = rr.length; if (n < 8) return null; const md = pctLinear(rr, 0.5), x = rr.map(v => Math.max(0.4, Math.min(2.2, v / md))), m = mean(x); let ss = 0; for (const v of x) ss += (v - m) ** 2; ss = ss || 1e-9;
+    const run = new Array(n).fill(0); for (let k = 1; k < n; k++) run[k] = adj[k] ? run[k - 1] + 1 : 0;
+    const lag = L => { let a = 0, b = 0; for (let k = L; k < n; k++) if (run[k] >= L) { a += (x[k] - m) * (x[k - L] - m); b++; } return b >= 4 ? a / b / (ss / n) : 0; };
+    let sf = 0; for (let f = 0.08; f <= 0.45; f += 0.01) { let cc = 0, s2 = 0, cs = 0, xc = 0, xs = 0, mc = 0, ms = 0; const C = tt.map(t => Math.cos(6.2832 * f * t)), Q = tt.map(t => Math.sin(6.2832 * f * t)); for (let i = 0; i < n; i++) { mc += C[i] / n; ms += Q[i] / n; } for (let i = 0; i < n; i++) { const c = C[i] - mc, s = Q[i] - ms, v = x[i] - m; cc += c * c; s2 += s * s; cs += c * s; xc += v * c; xs += v * s; } const D = cc * s2 - cs * cs; if (D > 1e-6) sf = Math.max(sf, (xc * xc * s2 - 2 * xc * xs * cs + xs * xs * cc) / D / ss); }
+    const l2 = []; for (let k = 2; k < n; k++) if (run[k] >= 2) l2.push(Math.abs(x[k] - x[k - 2]));
+    let A = 0, B = 0; for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n - 1; j++) if (Math.abs(x[i] - x[j]) < 0.05) { B++; if (adj[i + 1] && adj[j + 1] && Math.abs(x[i + 1] - x[j + 1]) < 0.05) A++; }
+    const h = new Array(18).fill(0); for (const v of x) h[Math.min(17, Math.floor((v - 0.4) / 0.1))]++; let en = 0; for (const v of h) if (v) en -= v / n * Math.log(v / n);
+    const lc = []; for (let k = 4; k < n; k++) if (run[k] >= 4) { const q = x.slice(k - 4, k + 1); lc.push(Math.max(...q) - Math.min(...q)); }
+    return [lag(2), lag(3), sf, Math.log((l2.length >= 4 ? pctLinear(l2, 0.5) : 0.1) + 1e-3), -Math.log((A + 1) / (B + 2)), mean(x.map(v => Math.abs(v - 0.5) < 0.08 || Math.abs(v - 2) < 0.12 || Math.abs(v - 1.5) < 0.06 ? 1 : 0)), mean(x.map(v => v < 0.8 ? 1 : 0)), mean(x.map(v => v > 1.2 ? 1 : 0)), en, Math.log((lc.length >= 4 ? pctLinear(lc, 0.2) : 0.1) + 1e-3), Math.log((lc.length >= 4 ? pctLinear(lc, 0.5) : 0.2) + 1e-3), Math.log(60 / md), added / n];
+  }
+  // the papers' measures of the signal itself, in 10-second pieces (75% overlap), middle value over the pieces.
+  // Does the energy of the beat repeat (envelope of all axes).
+  const MOT_P = ['side_peak','hnr','lag_var','env_specent','env_peakshare','env_flux','env_tpr','env_energyent','env_sampen','env_higuchi','env_centroid','env_spread','even_share'];
+  function motSignal(m) {
+    const { fs, env, art } = m, n = env.length, W = Math.round(10 * fs), hop = Math.round((n > 70 * fs ? 5 : 2.5) * fs), P = []; let last = null;
+    const spec = (x, f0, f1, df) => { const o = []; for (let f = f0; f <= f1 + 1e-9; f += df) { const c0 = 2 * Math.cos(6.2831853 * f / fs); let a = 0, b = 0; for (let i = 0; i < x.length; i++) { const t = x[i] + c0 * a - b; b = a; a = t; } o.push(Math.max(1e-15, a * a + b * b - c0 * a * b)); } let s = 0; for (const v of o) s += v; return o.map(v => v / s); };
+    const cen = (p, f0, df) => { let c = 0, s = 0; p.forEach((v, i) => c += v * (f0 + i * df)); p.forEach((v, i) => s += v * (f0 + i * df - c) ** 2); return [c, Math.sqrt(s)]; }, ent = p => { let e = 0; for (const v of p) e -= v * Math.log(v); return e / Math.log(p.length); };
+    const hig = x => { const X = [], Y = []; for (const k of [1, 2, 4, 6]) { let L = 0; for (let a = 0; a < k; a++) { let s = 0, c = 0; for (let i = a + k; i < x.length; i += k) { s += Math.abs(x[i] - x[i - k]); c++; } L += s * (x.length - 1) / (c * k) / k; } X.push(Math.log(1 / k)); Y.push(Math.log(L / k + 1e-12)); } const mx = mean(X), my = mean(Y); let a = 0, b = 0; X.forEach((v, i) => { a += (v - mx) * (Y[i] - my); b += (v - mx) ** 2; }); return a / b; };
+    for (let a = 0; a + W <= n + 2; a += hop) {
+      const e = Math.min(n, a + W); if (art.some(([p, q]) => Math.min(q * fs, e) - Math.max(p * fs, a) > 0.3 * W)) continue;
+      const x = Array.from(env.slice(a, e)), mx = mean(x), L = x.length; let sd = 0; for (let i = 0; i < L; i++) { x[i] -= mx; sd += x[i] * x[i]; } sd = Math.sqrt(sd / L) || 1e-9; for (let i = 0; i < L; i++) x[i] /= sd;
+      const R = []; for (let l = 0; l <= Math.min(L >> 1, Math.round(4.6 * fs)); l++) { let s = 0; for (let i = 0; i + l < L; i++) s += x[i] * x[i + l]; R.push(s / (L - l)); }
+      const l0 = Math.round(0.33 * fs), l1 = Math.round(1.6 * fs); let bl = l0; for (let l = l0; l <= l1 && l < R.length; l++) if (R[l] > R[bl]) bl = l; const r = Math.max(0.01, Math.min(0.99, R[bl]));
+      let ev = r >= 0.4 ? 1 : 0; for (const k of [2, 3]) { let v = -1; for (let l = Math.round(k * bl * 0.95); l <= Math.round(k * bl * 1.05) && l < R.length; l++) v = Math.max(v, R[l]); if (v < 0.25) ev = 0; }
+      const p = spec(x, 0.5, 8, 0.1), [c, s] = cen(p, 0.5, 0.1); let fl = 0; if (last) for (let i = 0; i < p.length; i++) fl += (p[i] - last[i]) ** 2; last = p;
+      let tp = 0; for (let i = 1; i < L - 1; i++) if ((x[i] - x[i - 1]) * (x[i + 1] - x[i]) < 0) tp++;
+      const E = []; for (let k = 0; k < 10; k++) { let q = 0; for (let i = Math.floor(k * L / 10); i < Math.floor((k + 1) * L / 10); i++) q += (x[i] + mx / sd) ** 2; E.push(q + 1e-9); } const es = E.reduce((u, v) => u + v, 0);
+      const dz = []; const st = fs / 10; for (let i = 0; i * st < L; i++) dz.push(x[Math.min(L - 1, Math.round(i * st))]); let A = 0, B = 0; for (let i = 0; i < dz.length - 2; i++) for (let j = i + 1; j < dz.length - 2; j++) if (Math.abs(dz[i] - dz[j]) < 0.2 && Math.abs(dz[i + 1] - dz[j + 1]) < 0.2) { B++; if (Math.abs(dz[i + 2] - dz[j + 2]) < 0.2) A++; }
+      P.push([r, Math.log(r / (1 - r)), bl / fs, ent(p), Math.max(...p), Math.log(fl + 1e-4), tp / L, ent(E.map(v => v / es)), -Math.log((A + 1) / (B + 2)), hig(x), c, s, ev]);
+    }
+    if (P.length < 2) return null; const col = (M, j) => pctLinear(M.map(v => v[j]), 0.5), lg = P.map(v => v[2]), lm = pctLinear(lg, 0.5);
+    const p = P[0].map((_, j) => col(P, j)); p[2] = pctLinear(lg.map(v => Math.abs(v - lm)), 0.5) / lm; p[12] = mean(P.map(v => v[12])); return p;
+  }
+  // the vote of three models trained on simulated motion recordings (ml/motion_af/export.py): neural net, SVM and boosted
+  // trees, as the papers compared (Jafari Tadi 2018, Mehrang 2019). Returns a score; the cut-offs are stored with it.
+  function motVoteScore(x) {
+    const M = AF.motion, z = x.map((v, j) => Math.max(-4, Math.min(4, (v - M.mu[j]) / M.sd[j]))), dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+    const nn = mean(M.mlp.map(n => n.b2 + dot(n.W2, n.W1.map((r, h) => Math.tanh(dot(r, z) + n.b1[h])))));
+    const sv = 2.5 * (M.svm.b + dot(M.svm.w, M.svm.O.map((r, k) => Math.cos(dot(r, z) + M.svm.c[k]) * Math.sqrt(2 / M.svm.w.length))));
+    const B = z.map((v, j) => { let k = 0; for (const e of M.edges[j]) if (e < v) k++; return k; });
+    let bt = 0; for (const t of M.trees) { let n = 0; for (let d = 0; d < t.length - 1; d++) n = 2 * n + (B[t[d][0][n]] > t[d][1][n] ? 1 : 0); bt += t[t.length - 1][n]; }
+    return Math.tanh(nn / 4) + Math.tanh(sv / 4) + Math.tanh(bt / 4);
+  }
   // AF check for a motion recording: beats weighted by certainty decide; the vote over 30 s stretches can only soften
   // "likely" to "possible", never clear a recording (letting it clear recordings missed AF in ml/motion_af tests).
   function afMotion(m) {
     const base = afFromBeats(m.beats, m.art); if (!base) return null;
     const b = motBeats(m), s = motAfScore(b.beats, b.w, m.art, -1, 1e9);
     if (!s || s.p === null) return Object.assign(base, { p: null, flag: false, borderline: false });
+    if (AF.motion) {
+      const T = motTiming(b.beats, b.w, m.art, b.added), P = motSignal(m), M = AF.motion; if (!T || !P) return Object.assign(base, { p: null, flag: false, borderline: false });
+      const v = motVoteScore(s.f.concat(T, P)), p = v < M.any ? 0.5 * (v + 3) / (M.any + 3) : v < M.likely ? 0.5 + 0.25 * (v - M.any) / (M.likely - M.any) : 0.75 + 0.25 * (v - M.likely) / (3 - M.likely);
+      return Object.assign(base, { n: s.n, p, th: 0.75, rule: s.rule, ruleTh: 0, aiFlag: v >= M.likely, ruleFlag: v >= M.any, flag: v >= M.likely, borderline: v >= M.any && v < M.likely, doubt: s.doubt, found: b.added, f: s.f });
+    }
     const two = (p, r) => (p >= base.th ? 1 : 0) + (r >= base.ruleTh ? 1 : 0), v = motVote(b.beats, b.w, m.art, m.dur), ruleTh = (AF._meta || {}).ruleThreshold || 0.128;
     base.ruleTh = ruleTh; let k = two(s.p, s.rule);
     const vote = v.length ? two(mean(v.map(x => x.p)), median(v.map(x => x.rule))) : null, softened = k === 2 && vote !== null && vote < 2;
@@ -1343,6 +1397,49 @@
     return { ok: !why, why, fit, ring };
   }
 
-  const DSP = { motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  // ---------- live heartbeat for the flashing heart (Sound mode) ----------
+  // step(e, t): energy of each small block of the live filtered sound, t = seconds of sound received. Returns 1 when the heart
+  // should flash. sync(s1, sys): S1 times and S1-S2 time from the full detector, run about every second on the last 6 s, says which
+  // sounds are S1; between those runs the rises in the live sound are followed.
+  // Every flash is a sound that was just heard, never a guess, so the heart cannot keep beating by itself.
+  function makePulse() {
+    const ev = []; let env = 0, hist = [], hs = 0, hc = 0, hAt = 0, floor = 0, pk = 0, up = false, lastEv = -9;
+    let on = false, sys = 0.3, S = [], lastFlash = -9, pt = null;
+    const rr = () => { const d = []; for (let i = Math.max(1, S.length - 6); i < S.length; i++) d.push(S[i] - S[i - 1]); return d; };
+    const flash = t => { const d = rr(), m = d.length ? median(d) : 0.7; if (t - lastFlash < Math.max(0.27, 0.5 * m)) return 0; lastFlash = t; return 1; };
+    // a new sound at time t: S1 or not?
+    const isS1 = t => {
+      const L = S[S.length - 1]; if (L === undefined) return false; const g = t - L; if (g < 0.27) return false;
+      const d = rr(), m = d.length >= 3 ? median(d) : 0, even = m && d.every(v => Math.abs(v - m) < 0.25 * m);
+      if (even) {                                       // fairly steady: is t nearer to where S1 or S2 should be?
+        let u = g % m; const s1 = Math.min(u, m - u), s2 = Math.min(Math.abs(u - sys), Math.abs(u - sys - m)); return s1 < s2;
+      }
+      if (g < sys + 0.09) return false;                 // uneven: S2 follows S1 at a nearly fixed time
+      if (m && g > m && Math.abs(g % m - sys) < 0.07) return false;
+      return true;
+    };
+    return {
+      get on() { return on; },
+      off() { on = false; S = []; },
+      sync(s1, sy) {
+        if (s1.length < 4) { this.off(); return; } on = true; if (sy > 0.15 && sy < 0.5) sys = sy; S = s1.slice();
+        // the live rise comes a little before the detector's time (middle of the sound): learn the usual difference
+        const d = []; for (const a of S) for (const e of ev) if (Math.abs(e - a) < 0.09) d.push(e - a); const off = d.length >= 3 ? median(d) : -0.03; S = S.map(v => v + off);
+        for (const e of ev) if (e > S[S.length - 1] + 0.1 && isS1(e)) S.push(e);
+      },
+      step(e, t) {
+        const dt = pt === null ? 0.003 : Math.max(1e-4, t - pt); pt = t; env += (Math.sqrt(e) - env) * (1 - Math.exp(-dt / 0.012));
+        hs = Math.max(hs, env); if (t >= hAt) { hist.push(hs); hs = 0; hAt = t + 0.04; if (hist.length > 75) hist.shift(); if (++hc % 5 === 0 && hist.length > 25) { floor = percentile(hist, 0.25); pk = percentile(hist, 0.92); } }
+        const th = floor + 0.4 * (pk - floor); let out = 0;
+        if (!up && env > th && pk > 1.8 * floor && t - lastEv > 0.12) {
+          up = true; lastEv = t; ev.push(t); while (ev.length && ev[0] < t - 9) ev.shift();
+          if (on && isS1(t)) { S.push(t); if (S.length > 12) S.shift(); out = flash(t); }
+        } else if (up && env < floor + 0.25 * (pk - floor)) up = false;
+        return out;
+      }
+    };
+  }
+
+  const DSP = { motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);

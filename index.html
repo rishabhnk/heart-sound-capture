@@ -108,6 +108,13 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .lbl{color:var(--mute);font-size:14px;margin-right:4px}
 canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #live{height:180px;margin:14px 0 10px}
+.beat{display:inline-flex;color:var(--poor);opacity:.28;will-change:transform,opacity}
+.beat svg{width:100%;height:auto;display:block}
+#beatrow{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 4px}
+#beatrow[hidden],#pbeat[hidden],#vibrow[hidden]{display:none}
+#beatrow .beat{width:96px}
+#beatrow span{font-size:14px;color:var(--mute)}
+#pbeat{width:26px;flex:none;align-self:center}
 #livemot{height:90px;margin:4px 0 10px}
 #livewrap.motmode #livemot{height:180px}   /* the only live trace in Motion mode: same size as the sound trace */
 .livelbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px}
@@ -485,6 +492,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   </div>
   <div id="livewrap">
   <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".</p>
+  <div id="beatrow" hidden><i class="beat" id="beat"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M24 42C10 31 2 23 2 13.5 2 7 7 2 13.2 2 17.600 2 21.700 4.300 24 8c2.300-3.700 6.400-6 10.800-6C41 2 46 7 46 13.500 46 23 38 31 24 42z" fill="currentColor"/></svg></i><span id="beatmsg"></span></div>
   <canvas id="live" aria-label="Live filtered microphone signal"></canvas>
   <div class="meter" aria-hidden="true"><b id="lvl"></b></div>
   <div class="livelbl"><span>Chest motion</span><span id="lmaxis"></span></div>
@@ -534,6 +542,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <canvas id="spec" aria-label="Spectrogram, 0 to 500 hertz"></canvas>
    <input id="pos" type="range" min="0" max="1000" value="0" aria-label="Detail window position" hidden>
    <div class="transport">
+    <i class="beat" id="pbeat" hidden><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M24 42C10 31 2 23 2 13.5 2 7 7 2 13.2 2 17.600 2 21.700 4.300 24 8c2.300-3.700 6.400-6 10.800-6C41 2 46 7 46 13.500 46 23 38 31 24 42z" fill="currentColor"/></svg></i>
     <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
     <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Playback position: drag to choose where to listen">
     <span class="ptime" aria-live="off"><span id="ptime">0.0 s</span><b id="pnow"></b></span>
@@ -547,6 +556,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
      <option value="1">Normal speed</option>
      <option value="0.5">Half speed</option>
     </select>
+    <label id="vibrow" hidden><input type="checkbox" id="vib"> Vibrate with each beat</label>
     <span class="hint">Swipe the trace or spectrogram left or right: playback starts from the centre line. Or tap the overview, or drag the slider.</span>
    </div>
    <div class="legend">
@@ -640,6 +650,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <p class="note" id="afnote"></p>
    <p class="note">How it works: AF makes the heartbeat <b>irregularly irregular</b>, with no two gaps between beats alike and no pattern to them. The app times each heartbeat from S1 to the next S1 and judges the gaps two ways: a <b>math rule</b> (how much each gap differs from the one before, as a share of the usual gap; AF is usually above about 11%) and a small <b>AI model</b> that weighs 25 such measures, including the <b>steady-beat share</b>: how many gaps sit close to the usual gap (high with extra beats, low in AF). Both flagging means "likely AF"; only one flagging means "possible AF: record again"; neither means no AF pattern. It also checks two things that can look like AF: the slow, smooth speeding up and slowing down with breathing (normal), and an occasional early beat followed by a pause (extra beats). Before scoring, an <b>artifact guard</b> drops any beat whose S1-to-S2 time doesn't fit the others, because a bump or noise mistaken for a heart sound breaks that timing, and a <b>shape check</b> drops beats that don't sound like the rest. Dropped beats are marked with a grey band on the trace above. The AI also sees every heartbeat a second way, nothing thrown out, each one <b>weighted by how trustworthy it is</b>: how sure the heart-sound detector was, how much it sounds like the other beats and how well its timing fits. If the irregularity comes mostly from doubtful beats, the AI learns it is probably noise.</p>
    <p class="note"><b>How well it works so far.</b> It was learned from the heartbeat timing of ECG recordings (PhysioNet AF, normal-rhythm and arrhythmia databases), plus a database rich in extra beats (INCART). It was also trained on deliberately corrupted copies (fake beats, missed beats, bursts of movement) so that noise doesn't look like AF. In 13 patients with AF that it never saw, 87% of AF stretches came out "likely AF" and 9% "possible AF", so 96% were caught (97% of 30-second recordings). It cleared almost all healthy normal-rhythm stretches and 95% of hospital patients' normal rhythm. People with frequent extra beats were cleared 75% of the time; when they weren't, it was usually "possible AF" rather than "likely". It was then tested the way the phone will hear it: real heart sounds from children it never saw, re-timed to those patients' heartbeat rhythms and made to sound like a phone. There 94% of AF was caught (82% "likely"), and normal rhythm came out "likely AF" 2% and "possible AF" 4% of the time. At <b>fast rates (110–180 beats a minute) only about half of AF was caught</b>, because fast heart sounds are harder to separate. It has <b>not yet been tested on heart sounds recorded from anyone in AF</b>. It can't tell AF from other irregular rhythms, and it can miss atrial flutter, which is often regular. A flag means get an ECG; it is not a diagnosis.</p>
+   <p class="note"><b>In Motion mode</b> a separate AI judges the rhythm. Three small models vote on 51 measures: the timing of the beats, and how strongly the chest movement repeats itself. They were trained on ECG heartbeat timing turned into simulated phone motion, so how well this works on real phones and real patients is not known yet.</p>
   </section>
 
   <section class="card">
@@ -1158,7 +1169,9 @@ async function start() {
   recording = true; recStart = performance.now();
   $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
   $('lq').className = 'pill'; $('lq').textContent = 'listening'; $('lhr').textContent = '–';
-  liveTimer = setInterval(liveAnalyze, 2000);
+  pulse = DSP.makePulse(); pulseFlt = DSP.makeStream(DSP.bandpass(25, 150, recFs)); liveSkip = 0;
+  $('beatrow').hidden = false; $('beatmsg').textContent = 'Not listening for your heartbeat yet';
+  liveTimer = setInterval(liveAnalyze, 1000);
   raf = requestAnimationFrame(drawLive);
 }
 
@@ -1182,6 +1195,7 @@ function push(cs) {
     for (let j = i; j < Math.min(c.length, i + 128); j++) { const v = flt(c[j]); e += v * v; if (v < lo) lo = v; if (v > hi) hi = v; }
     disp.push(lo, hi); blkE.push(e / 128 + 1e-14);
   }
+  if (phase === 'heart') { if ($('beatmsg').textContent.startsWith('Not')) $('beatmsg').textContent = 'Finding your heartbeat…'; if (pulse) pulseBlock(c, total - c.length); }
   stepPhase();
   dispRate = recFs / 128;
   if (disp.length > 2 * dispRate * 6) disp.splice(0, disp.length - 2 * dispRate * 6);
@@ -1233,9 +1247,28 @@ function joined(lastSec, list) {
   return lastSec ? out.subarray(Math.max(0, n - Math.round(lastSec * recFs))) : out;
 }
 
+// the flashing heart (Sound mode): one flash for each first heart sound as it is heard (DSP.makePulse, tested in ml/live_heart).
+// Bright at once, then fading, so the flash itself adds no delay.
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function thump(el) {
+  if (!el.animate) return; el.getAnimations().forEach(a => a.cancel());
+  el.animate(calm.matches ? [{ opacity: .9 }, { opacity: .28 }] : [{ transform: 'scale(1.22)', opacity: 1 }, { transform: 'scale(1)', opacity: .28 }], { duration: 380, easing: 'ease-out' });
+}
+let pulse = null, pulseFlt = null, liveSkip = 0;
+function pulseBlock(c, start) {
+  for (let i = 0; i < c.length; i += 128) {
+    const b = Math.min(c.length, i + 128); let e = 0; for (let j = i; j < b; j++) { const v = pulseFlt(c[j]); e += v * v; }
+    if (pulse.step(e / (b - i) + 1e-14, (start + b) / recFs) && !speaking && total - speakDoneAt > 0.3 * recFs) thump($('beat'));
+  }
+}
 function liveAnalyze() {
   if (!recording || phase !== 'heart' || total - heartStart < 6 * recFs) return;
-  const a = DSP.analyze(joined(6), recFs);
+  if (liveSkip > 0) { liveSkip--; return; }
+  const w0 = performance.now(), from = total / recFs - 6, a = DSP.analyze(joined(6), recFs);
+  liveSkip = Math.min(3, Math.floor((performance.now() - w0) / 120));       // a slow phone checks less often
+  const ok = !a.error && a.hr && a.quality.grade !== 'Poor';
+  if (ok) pulse.sync(a.peaks.filter(p => p.label === 'S1').map(p => p.t + from), a.sys); else pulse.off();
+  $('beatmsg').textContent = ok && pulse.on ? 'Flashes when it hears a heartbeat' : "Can't hear a clear heartbeat";
   if (a.error) return;
   $('lq').className = 'pill ' + a.quality.grade; $('lq').textContent = a.quality.grade;
   $('lhr').textContent = a.hr ? Math.round(a.hr) + ' bpm' : '–';
@@ -1303,7 +1336,7 @@ function stop(silent) {
   if (motionOnly) return stopMotionOnly(silent);
   const was = recording; recording = false;
   removeEventListener('devicemotion', onMotion);
-  clearInterval(liveTimer); cancelAnimationFrame(raf);
+  clearInterval(liveTimer); cancelAnimationFrame(raf); $('beatrow').hidden = true; pulse = null;
   try { node && node.disconnect(); } catch (e) {}
   if (stream) stream.getTracks().forEach(t => t.stop());
   if (ac) ac.close().catch(() => {});
@@ -2027,7 +2060,7 @@ function renderMotionResults() {
   const P = MPOS[cur.pos] || MPOS.sternum;
   $('rtitle').textContent = 'Motion · ' + P.label.toLowerCase() + ' · ' + secs.toFixed(1) + ' s';
   $('motflatwrap').querySelector('h4').textContent = 'Lying flat, phone ' + P.short;
-  $('micnote').textContent = 'Motion check (experimental): the phone lay flat ' + P.short + (P.studied ? '' : ' (a position not tested in the studies, which used the lower breastbone)') + ' and only its motion sensor was used. The AF screen here runs the same check as for heart sounds on the beats the motion sensor felt; it has not been tested on real AF from motion yet. Murmurs cannot be checked from motion.';
+  $('micnote').textContent = 'Motion check (experimental): the phone lay flat ' + P.short + (P.studied ? '' : ' (a position not tested in the studies, which used the lower breastbone)') + ' and only its motion sensor was used. The AF screen here uses its own AI, trained on simulated motion recordings; it has not been tested on real AF from motion yet. Murmurs cannot be checked from motion.';
   if (!m) { $('tiles').innerHTML = '<div class="tile"><span>Heartbeat felt</span><b>–</b><em>too few motion readings</em></div>'; return; }
   const ms = motStats(m), { cv, rmssd, rh } = ms;
   const felt = motFelt(m);
@@ -2094,10 +2127,15 @@ function stopPlay() {
   if (!player) return;
   const p = player; player = null;
   try { p.src.onended = null; p.src.stop(); } catch (e) {}
-  p.ctx.close(); cancelAnimationFrame(p.raf);
+  p.ctx.close(); cancelAnimationFrame(p.raf); $('pbeat').hidden = true;
   $('play').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>'; $('play').setAttribute('aria-label', 'Play');
   showTime();
 }
+// vibration with each beat, in replay only: during a recording the buzz would be picked up by the microphone. Android only:
+// iPhones don't let web pages vibrate the phone.
+const canBuzz = 'vibrate' in navigator && matchMedia('(pointer: coarse)').matches;
+$('vibrow').hidden = !canBuzz; $('vib').checked = localStorage.getItem('hp-vib') === '1';
+$('vib').addEventListener('change', () => { localStorage.setItem('hp-vib', $('vib').checked ? '1' : '0'); if ($('vib').checked) navigator.vibrate(35); });
 function startPlay(from) {
   stopPlay();
   const AC = window.AudioContext || window.webkitAudioContext, filtered = $('psrc').value === 'f';
@@ -2124,6 +2162,7 @@ function startPlay(from) {
     const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
     const t0 = ctx.currentTime + 0.05; src.start(t0, from / speed);
     player = { ctx, src, t0, from, raf: 0 };
+    const s1 = (cur.a.peaks || []).filter(p => p.label === 'S1').map(p => p.t); let was = from; $('pbeat').hidden = !s1.length;
     $('play').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>'; $('play').setAttribute('aria-label', 'Pause');
     src.onended = () => { if (player && player.src === src) { stopPlay(); setPh(0); } };
     const tick = () => {
@@ -2131,6 +2170,8 @@ function startPlay(from) {
       // what the listener hears now: elapsed audio time minus the output delay (Bluetooth adds more)
       const lat = (ctx.outputLatency || 0) + (ctx.baseLatency || 0);
       const t = Math.min(cur.a.dur, Math.max(from, from + (ctx.currentTime - t0 - lat) * speed));
+      if (t > was && s1.some(v => v > was && v <= t)) { thump($('pbeat')); if (canBuzz && $('vib').checked) navigator.vibrate(35); }
+      was = t;
       cur.ph = t;                                   // the trace scrolls under the fixed centre line
       if (!scrub) $('seek').value = Math.round(t * 100);
       drawViews(); showTime();
