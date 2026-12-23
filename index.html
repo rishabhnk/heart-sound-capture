@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Heart Phone</title>
-<meta name="claude:search" content="Heart Phone, a phonocardiogram feasibility tool in three pages: home (purpose), information (what it checks, how to place the phone, how it works) and a recorder that captures heart sounds through the phone microphone or opens an audio file. Results show the filtered waveform with S1 and S2 marked, a spectrogram, heart rate, rhythm regularity and a signal-quality grade. Clean white product-page style with red accents and frosted-glass controls, like a digital stethoscope app.">
+<meta name="claude:search" content="Heart Phone, a phonocardiogram feasibility tool in three pages: home (purpose), information (what it checks, how to place the phone, how it works) and a recorder that captures heart sounds through the phone microphone. Results show the filtered waveform with S1 and S2 marked, a spectrogram, heart rate, rhythm regularity and a signal-quality grade. Clean white product-page style with red accents and frosted-glass controls, like a digital stethoscope app.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -139,10 +139,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .pill.Good{background:var(--good)}.pill.Fair{background:var(--fair)}.pill.Poor{background:var(--poor)}
 .msg{padding:12px 16px;background:var(--tint);border-radius:14px;margin:14px 0 0;font-size:15px}
 .msg:empty{display:none}
-.alt h3{font-size:19px;margin-bottom:12px}
 .note{color:var(--mute);font-size:14px}
-.chk{display:flex;align-items:center;gap:8px;font-size:15px}
-.chk input{width:20px;height:20px;accent-color:var(--acc)}
 
 /* how-to */
 .how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;margin-top:32px;align-items:start}
@@ -515,25 +512,6 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   </div>
   </div>
   <p id="msg" class="msg" role="status"></p>
- </section>
-
- <section class="card alt">
-  <h3>No microphone here? Analyze a recording instead</h3>
-  <div class="row">
-   <label class="btn">Open audio file<input id="file" type="file" accept="audio/*,.wav,.m4a,.mp3,.aac,.caf"></label>
-   <label class="chk"><input type="checkbox" id="roomfirst">File starts with 3 s in the air</label>
-  </div>
-  <div class="row" style="margin-top:10px">
-   <select id="ex" aria-label="Synthetic example">
-    <option value="normal">Example: normal, 72 bpm</option>
-    <option value="diamond">Example: crescendo–decrescendo systolic murmur</option>
-    <option value="holo">Example: holosystolic murmur</option>
-    <option value="irregular">Example: irregular rhythm (AF-like)</option>
-    <option value="noisy">Example: noisy recording</option>
-   </select>
-   <button id="exgo" type="button">Load example</button>
-  </div>
-  <p class="note">The examples are synthetic signals made by this page, not patient recordings.</p>
  </section>
 
  <div id="results" hidden>
@@ -1151,7 +1129,7 @@ async function start() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) {
     $('mode').disabled = false; $('placehow').disabled = false; posLock(false);
-    say('This browser gives the page no microphone. Open the page from its own https link in Safari or Chrome, or analyze a recorded file below.');
+    say('This browser gives the page no microphone. Open the page from its own https link in Safari or Chrome.');
     return;
   }
   try {
@@ -1160,7 +1138,7 @@ async function start() {
   } catch (e) {
     stop(true);
     say(e && e.name === 'NotAllowedError'
-      ? 'Microphone access was blocked. Inside the Claude app this is expected, because the viewer has no microphone. Open the standalone link, or analyze a recorded file below.'
+      ? 'Microphone access was blocked. Inside the Claude app this is expected, because the viewer has no microphone. Open the standalone link.'
       : 'Could not start the microphone (' + (e && e.message || e) + ').');
     return;
   }
@@ -1411,46 +1389,6 @@ $('rec').addEventListener('click', () => {
 });
 $('placed').addEventListener('click', () => { if (recording && phase === 'place') placed(false); });
 addEventListener('error', e => say('Something went wrong: ' + e.message + '. Please tell Claude this message.'));
-
-// ---------- files and examples ----------
-$('file').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
-  say('Decoding ' + f.name + '…');
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext, c = new AC();
-    const ab = await f.arrayBuffer();
-    const buf = await new Promise((res, rej) => { const p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
-    c.close && c.close();
-    const n = buf.length, chs = [];
-    for (let ch = 0; ch < Math.min(2, buf.numberOfChannels); ch++) chs.push(Float32Array.from(buf.getChannelData(ch)));
-    let differ = false;
-    if (chs.length > 1) for (let i = 0; i < n; i += 8) if (Math.abs(chs[0][i] - chs[1][i]) > 1e-4) { differ = true; break; }
-    say('');
-    const use = differ ? chs : [chs[0]], fs = buf.sampleRate;
-    if ($('roomfirst').checked) {
-      const re = Math.round(ROOM_SEC * fs), pl = DSP.findPlacement(use[0], fs, re), hs = (pl > 0 ? pl : re + 2 * fs) + fs;
-      if (use[0].length - hs < 4 * fs) { say('After the first 3 s and the move to the chest, less than 4 s is left. Record longer.'); e.target.value = ''; return; }
-      const heart = use.map(c => c.slice(hs)), room = use.map(c => c.slice(Math.round(0.3 * fs), re));
-      if (pl < 0) say('Could not find the moment the phone touched the chest. Assumed 2 s after the room part.');
-      load(heart.length > 1 ? heart : heart[0], fs, f.name, loc(), room.length > 1 ? room : room[0], { x: chs[0], fs });
-    } else load(differ ? chs : chs[0], fs, f.name, loc(), null, { x: chs[0], fs });
-  } catch (err) {
-    say('This browser could not decode that file. Try WAV or M4A.');
-  }
-  e.target.value = '';
-});
-
-const EX = {
-  normal: { hr: 72, name: 'Synthetic: normal' },
-  diamond: { hr: 72, murmur: 'diamond', name: 'Synthetic: crescendo–decrescendo systolic murmur' },
-  holo: { hr: 80, murmur: 'holo', name: 'Synthetic: holosystolic murmur' },
-  irregular: { hr: 88, jitter: 0.3, dur: 30, name: 'Synthetic: irregular rhythm (AF-like)' },
-  noisy: { hr: 66, noise: 0.35, name: 'Synthetic: noisy recording' }
-};
-$('exgo').addEventListener('click', () => {
-  const o = EX[$('ex').value], s = DSP.synth(Object.assign({ dur: 20 }, o));
-  load(s.x, s.fs, o.name, 'synthetic', null, { x: s.x, fs: s.fs });
-});
 
 // ---------- analysis and results ----------
 const rank = a => ({ Good: 2, Fair: 1, Poor: 0 })[a.quality.grade] * 10 + a.quality.coverage;
