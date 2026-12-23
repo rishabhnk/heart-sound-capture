@@ -256,7 +256,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .pdfview[hidden]{display:none}
 .placepop{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
 .placepop[hidden]{display:none}
-.placecard{background:var(--panel);color:var(--ink);border-radius:24px;padding:20px 20px 16px;max-width:460px;width:100%;max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.placecard{background:var(--panel);color:var(--ink);border-radius:24px;padding:20px 20px 16px;max-width:460px;width:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .placecard h3{margin:0 0 10px;font-size:21px}
 .placecard svg{display:block;width:100%;height:auto;margin:0 0 6px}
 .placecard .pl{font:600 12px -apple-system,system-ui,sans-serif;fill:var(--ink)}
@@ -431,10 +431,10 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <ul class="sites">
     <li data-loc="aortic" tabindex="0" role="button"><i>A</i><span><b>Aortic</b>2nd space right of the breastbone. Best for aortic stenosis.</span></li>
     <li data-loc="pulmonic" tabindex="0" role="button"><i>P</i><span><b>Pulmonic</b>2nd space left of the breastbone. Best for pulmonic stenosis.</span></li>
-    <li data-loc="tricuspid" tabindex="0" role="button"><i>T</i><span><b>Tricuspid</b>Lower left edge of the breastbone. Best for tricuspid regurgitation.</span></li>
+    <li data-loc="tricuspid" tabindex="0" role="button"><i>T</i><span><b>Tricuspid</b>Just left of the lower breastbone (the person's left), beside the bone, not on it. Best for tricuspid regurgitation.</span></li>
     <li data-loc="mitral" tabindex="0" role="button"><i>M</i><span><b>Mitral (apex)</b>5th space, below the left nipple. Best for mitral regurgitation.</span></li>
    </ul>
-   <p class="note">Not sure which one? Choose <b>All four, guided</b> under Site. The voice takes you through all four, about 6 minutes with 30 seconds at each.</p>
+   <p class="note">Not sure which one? Choose <b>All four, guided</b> under Site. The voice takes you through all four. With 30 seconds at each, allow about 6 minutes: 2 of listening, and the rest for the spoken directions, moving the phone, finding your heartbeat and the breath holds.</p>
   </div>
   </div>
   <h3 class="minor">Motion: lying down <span class="pill">experimental</span></h3>
@@ -933,14 +933,21 @@ showPosWhy();
   $('installbtn').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; syncGet(); });
   syncGet(); }
 // placement picture pop-up: opens from "How to place it", or when a site is picked
+// while a pop-up is open the page behind it is pinned in place (iPhone Safari ignores overflow:hidden for touch), then put back where it was
+let lockY = null;
+function lockPage(on) {
+  const b = document.body.style;
+  if (on && lockY === null) { lockY = scrollY; b.position = 'fixed'; b.top = -lockY + 'px'; b.left = b.right = '0'; b.width = '100%'; }
+  else if (!on && lockY !== null) { const y = lockY; lockY = null; b.position = b.top = b.left = b.right = b.width = ''; window.scrollTo({ top: y, behavior: 'instant' }); }
+}
 let placeBack = null;
 // site given (picked on the Record page): that site stands out; no site (How to place it): all four, general
-const PLACE_NAMES = { aortic: ['Aortic', '2nd space right of the breastbone'], pulmonic: ['Pulmonic', '2nd space left of the breastbone'], tricuspid: ['Tricuspid', 'lower left edge of the breastbone'], mitral: ['Mitral', '5th space, below the left nipple'] };
+const PLACE_NAMES = { aortic: ['Aortic', '2nd space right of the breastbone'], pulmonic: ['Pulmonic', '2nd space left of the breastbone'], tricuspid: ['Tricuspid', 'just to the left of your lower breastbone (your left side), in the gap between the ribs, not on the bone itself'], mitral: ['Mitral', '5th space, below the left nipple'] };
 // tips for each sound site, shown like the Motion ones; 'all' is for the guided session
 const SITE_TIPS = {
   aortic: ['To find it: feel for the bony ridge across the upper breastbone, slide to your right, and press in the soft gap between the ribs just below.', 'Press on the gap between two ribs, right beside the breastbone, not on the collarbone.', 'Sit up and lean forward a little. This brings the valve closer to the chest wall.'],
   pulmonic: ['To find it: go straight across from the aortic site to the left side of the breastbone.', 'Press on the gap between two ribs, right beside the breastbone.', 'If breast tissue is in the way, ease it down and outward so the phone rests on the ribs.'],
-  tricuspid: ['To find it: slide down the left edge of the breastbone until you are near its lower end.', 'Stay right beside the bone. Going too low puts the phone on your stomach.', 'Take your bra off, and ease your left breast outward so the phone rests on the ribs.'],
+  tricuspid: ['To find it: from the pulmonic site, slide down <b>your left side</b> of the breastbone until you are near its lower end.', 'Press in the gap between two ribs, right beside the bone, not on it. Going too low puts the phone on your stomach.', 'Take your bra off, and ease your left breast outward so the phone rests on the ribs.'],
   mitral: ['To find it: feel for the spot where your heartbeat taps against your chest, and press there.', 'If breast tissue is in the way, lift it and press just underneath.', 'If the heartbeat is faint, lie down and roll partly onto your left side. This brings the heart closer to the chest wall.'],
   all: ['Take your bra off before you start, so you can reach all four sites.', 'Press on the gaps between the ribs, right beside the breastbone for the first three sites.', 'If breast tissue is in the way, ease it aside or lift it, so the phone presses on the chest wall.', 'Sit in the same position for all four sites.'] };
 const PLACE_PICK = $('placepick').innerHTML;
@@ -949,8 +956,8 @@ function showPlacement(site) {
   document.querySelectorAll('#placepop .psite').forEach(g => { g.classList.toggle('on', !!one && g.dataset.loc === site); g.classList.toggle('off', !!one && g.dataset.loc !== site); });
   const all = m === 'sound' && (site === 'all' || (!one && loc() === 'all'));
   $('placewhere').textContent = one ? 'Where: ' + one[0] : all ? 'In order: A, P, T, M' : 'Where: one of 4 sites';
-  $('placeall').hidden = !all; if (all) { const D = +$('dur').value; $('placeall').innerHTML = '<b>All four, guided.</b> The voice walks you through the aortic, pulmonic, tricuspid and mitral sites, one after the other. It records <b>' + lenWords(D) + ' at each site</b>, so allow about ' + Math.ceil((4 * D + (breathOn() ? 250 : 165)) / 60) + ' minutes in total. Move the phone only when it tells you to.'; }
-  $('placepick').innerHTML = all ? '<b>A</b> then <b>P</b>: high on the chest, right then left of the breastbone. <b>T</b>: lower left edge of the breastbone. <b>M</b>: just below the left nipple.' : one ? '<b>' + one[0] + '</b>: ' + one[1] + ', shown in red.' : PLACE_PICK;
+  $('placeall').hidden = !all; if (all) { const D = +$('dur').value; $('placeall').innerHTML = '<b>All four, guided.</b> The voice walks you through the aortic, pulmonic, tricuspid and mitral sites, one after the other. It records <b>' + lenWords(D) + ' at each site</b>, so allow about ' + Math.ceil((4 * D + (breathOn() ? 250 : 165)) / 60) + ' minutes in total, including the spoken directions and moving the phone. Move the phone only when it tells you to.'; }
+  $('placepick').innerHTML = all ? '<b>A</b> then <b>P</b>: high on the chest, right then left of the breastbone. <b>T</b>: just left of the lower breastbone (your left side), beside the bone, not on it. <b>M</b>: just below the left nipple.' : one ? '<b>' + one[0] + '</b>: ' + one[1] + ', shown in red.' : PLACE_PICK;
   { const k = one ? site : loc(), i = 'take a full breath <b>in</b>', o = 'breathe all the way <b>out</b>';      // the breath hold for this site
     $('placebreath').hidden = !breathOn(); $('placebreath').innerHTML = '<b>Breath hold:</b> when asked, ' + (all ? o + ' at A and M, or ' + i + ' at P and T,' : (HOLD_IN[k] ? i : o) + ',') + ' then hold for 8 seconds. Don\u2019t strain. If you feel dizzy, breathe normally.'; }
   { const k = all ? 'all' : one ? site : loc();
@@ -966,10 +973,10 @@ function showPlacement(site) {
     $('mposcap1').textContent = P.cap[0]; $('mposcap2').textContent = P.cap[1];
     $('mposhow').innerHTML = 'Lay the phone flat, <b>screen up</b>, ' + P.how + '.<span class="why">' + posBestWhy(P) + '</span>';
     $('mpostips').innerHTML = '<b>Tips for this position:</b><ul>' + P.tips.map(t => '<li>' + t + '</li>').join('') + '<li><b>Listen for the app:</b> it tells you if it can feel your heartbeat. If it says faint, ease your chest to the sides with your hands (not on the phone), or try another position.</li></ul>'; }
-  placeBack = document.activeElement; $('placepop').hidden = false; $('placeok').focus({ preventScroll: true });
+  placeBack = document.activeElement; $('placepop').hidden = false; lockPage(true); $('placeok').focus({ preventScroll: true });
   $('placepop').scrollTop = document.querySelector('.placecard').scrollTop = 0;      // start at the picture
 }
-function hidePlacement() { if ($('placepop').hidden) return; $('placepop').hidden = true; if (placeBack && placeBack.focus) placeBack.focus(); }
+function hidePlacement() { if ($('placepop').hidden) return; $('placepop').hidden = true; lockPage(false); if (placeBack && placeBack.focus) placeBack.focus({ preventScroll: true }); }
 $('placehow').addEventListener('click', () => showPlacement());
 // opens by itself only while "Pop-up instructions" is ticked (on by default); "How to place it" always opens it
 const autoPlacement = site => { if ($('pops').checked) showPlacement(site); };
@@ -1135,10 +1142,16 @@ const ROOM_SEC = 3;
 let tour = null;      // { i, segs: [{ loc, args } | { loc, why }], room, moveAt, moved }
 const TOUR_SAY = {
   aortic: 'First, the aortic site. Press the bottom edge of the phone firmly onto your bare chest, high up, just to the right of your breastbone. It is about three finger widths below your collarbone.',
-  pulmonic: 'Next, the pulmonic site. Move the phone straight across, to just left of your breastbone. Press firmly.',
-  tricuspid: 'Next, the tricuspid site. Move the phone down, to the lower left edge of your breastbone. Press firmly.',
+  pulmonic: 'Next, the pulmonic site. Move the phone straight across, to just left of your breastbone. Press firmly, in the gap between two ribs.',
+  tricuspid: 'Next, the tricuspid site. Move the phone down, to just left of your lower breastbone, on your left side. Press firmly beside the bone, in the gap between two ribs, not on the bone itself.',
   mitral: 'Last, the mitral site. Move the phone to just below your left nipple. If breast tissue is in the way, lift it, and press just underneath.' };
-const TOUR_TXT = { aortic: 'high up, just right of your breastbone', pulmonic: 'straight across, just left of your breastbone', tricuspid: 'lower left edge of your breastbone', mitral: 'just below your left nipple' };
+// single-site recordings: where, plus the one tip that matters most there (the rest are in the pop-up)
+const PRESS = 'Press the bottom edge of the phone firmly onto your bare chest, ', ONE_SAY = {
+  aortic: PRESS + 'high up, just to the right of your breastbone. It is about three finger widths below your collarbone.',
+  pulmonic: PRESS + 'high up, just to the left of your breastbone. It is about three finger widths below your collarbone.',
+  tricuspid: PRESS + 'just left of your lower breastbone, on your left side. Press beside the bone, in the gap between two ribs, not on the bone itself.',
+  mitral: PRESS + 'just below your left nipple. If breast tissue is in the way, lift it, and press just underneath.' };
+const TOUR_TXT = { aortic: 'high up, just right of your breastbone', pulmonic: 'straight across, just left of your breastbone', tricuspid: 'just left of your lower breastbone (your left side), beside the bone, not on it', mitral: 'just below your left nipple' };
 function drawTour() {
   $('tourbar').hidden = !tour; if (!tour) return;
   $('tourbar').innerHTML = GUIDE.map((l, i) => { const g = tour.segs[i]; return '<span class="' + (g ? g.args ? 'done' : 'skip' : i === tour.i ? 'now' : '') + '">' + SITE[l] + (g ? g.args ? ' \u2713' : ' \u2013' : '') + '</span>'; }).join('');
@@ -1410,7 +1423,7 @@ function stepPhase() {
     $('roomlvl').textContent = Math.round(lv) + ' dBFS (' + roomWord(lv) + ')';
     phase = 'place'; placeStart = total;
     if (tour) tour.room = [joined()].concat(stereoDiff ? [joined(0, chunks2)] : []).map(c => Float32Array.from(c.subarray(Math.round(0.3 * recFs), roomEnd)));
-    speak(tour ? TOUR_SAY.aortic : 'Now press the bottom edge of the phone firmly onto your bare chest.');
+    speak(tour ? TOUR_SAY.aortic : ONE_SAY[loc()] || 'Now press the bottom edge of the phone firmly onto your bare chest.');
   } else if (phase === 'place') {
     if (speaking || total - speakDoneAt < 0.4 * recFs) { placeStart = total; return; }   // own voice isn't chest contact
     // contact must change the level for a full second (two half-second windows), so a bump does not count
@@ -2261,7 +2274,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 // highlight the section being read
 addEventListener('scrollend', () => { jumpUntil = 0; });
 addEventListener('scroll', () => {
-  const secs = PAGES[page].secs; if (!secs.length || Date.now() < jumpUntil) return;
+  const secs = PAGES[page].secs; if (lockY !== null || !secs.length || Date.now() < jumpUntil) return;
   const y = innerHeight * 0.35; let cur = secs[0][0];
   for (const [id] of secs) if ($(id).getBoundingClientRect().top <= y) cur = id;
   if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = secs[secs.length - 1][0];
@@ -3083,9 +3096,9 @@ $('sheetview').addEventListener('click', async () => {
   for (const i of $('pdfpages').children) URL.revokeObjectURL(i.src); $('pdfpages').innerHTML = '';
   P.forEach((blob, i) => { const img = new Image(); img.alt = 'Results sheet, page ' + (i + 1); img.src = URL.createObjectURL(blob); $('pdfpages').appendChild(img); });
   $('pdfview').classList.remove('big'); $('pdfzoom').textContent = 'Zoom in';
-  $('pdfview').hidden = false; document.body.style.overflow = 'hidden'; say('', smsg()); $('pdfclose').focus();
+  $('pdfview').hidden = false; lockPage(true); say('', smsg()); $('pdfclose').focus();
 });
-function closePdf() { $('pdfview').hidden = true; document.body.style.overflow = ''; (cur && cur.motionOnly ? $('msheetview') : $('sheetview')).focus(); }
+function closePdf() { $('pdfview').hidden = true; lockPage(false); (cur && cur.motionOnly ? $('msheetview') : $('sheetview')).focus({ preventScroll: true }); }
 $('pdfclose').addEventListener('click', closePdf);
 $('pdfzoom').addEventListener('click', () => { const big = $('pdfview').classList.toggle('big'); $('pdfzoom').textContent = big ? 'Fit to screen' : 'Zoom in'; });
 $('pdfview').addEventListener('click', e => { if (e.target === $('pdfview')) closePdf(); });
