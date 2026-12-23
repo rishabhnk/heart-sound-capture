@@ -1404,7 +1404,7 @@
   // Every flash is a sound that was just heard, never a guess, so the heart cannot keep beating by itself.
   function makePulse() {
     const ev = []; let env = 0, hist = [], hs = 0, hc = 0, hAt = 0, floor = 0, pk = 0, up = false, lastEv = -9;
-    let on = false, sys = 0.3, S = [], lastFlash = -9, pt = null, inst = null, instAt = -9;
+    let on = false, sys = 0.3, S = [], lastFlash = -9, pt = null, inst = [], instAt = -9;
     const rr = () => { const d = []; for (let i = Math.max(1, S.length - 6); i < S.length; i++) d.push(S[i] - S[i - 1]); return d; };
     const flash = t => { const d = rr(), m = d.length ? median(d) : 0.7; if (t - lastFlash < Math.max(0.27, 0.5 * m)) return 0; lastFlash = t; return 1; };
     // a new sound at time t: S1 or not?
@@ -1420,9 +1420,10 @@
     };
     return {
       get on() { return on; },
-      // beat-to-beat heart rate: 60 / the last gap between two S1s heard live; null when there is no fresh, believable gap
-      rate(t) { return on && inst && t - instAt < 2.5 ? inst : null; },
-      off() { on = false; S = []; inst = null; },
+      // live heart rate: the average of the last 5 beat-to-beat rates (60 / gap between two S1s heard live); null when the last
+      // believable gap is over 2.5 s old. k: how many to average
+      rate(t, k) { const v = inst.slice(-(k || 5)); return on && v.length && t - instAt < 2.5 ? mean(v) : null; },
+      off() { on = false; S = []; inst = []; },
       sync(s1, sy) {
         if (s1.length < 4) { this.off(); return; } on = true; if (sy > 0.15 && sy < 0.5) sys = sy; S = s1.slice();
         // the live rise comes a little before the detector's time (middle of the sound): learn the usual difference
@@ -1437,7 +1438,7 @@
           up = true; lastEv = t; ev.push(t); while (ev.length && ev[0] < t - 9) ev.shift();
           if (on && isS1(t)) {
             // a gap about twice (missed beat) or half (extra sound) the usual one is not shown
-            const g = t - S[S.length - 1], d = rr(), m = d.length >= 3 ? median(d) : g; if (g > 0.55 * m && g < 1.6 * m && g > 0.3 && g < 2) { inst = 60 / g; instAt = t; }
+            const g = t - S[S.length - 1], d = rr(), m = d.length >= 3 ? median(d) : g; if (g > 0.55 * m && g < 1.6 * m && g > 0.3 && g < 2) { if (t - instAt > 5) inst = []; inst.push(60 / g); if (inst.length > 5) inst.shift(); instAt = t; }
             S.push(t); if (S.length > 12) S.shift(); out = flash(t); }
         } else if (up && env < floor + 0.25 * (pk - floor)) up = false;
         return out;
