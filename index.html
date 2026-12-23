@@ -118,8 +118,10 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .lbl{color:var(--mute);font-size:14px;margin-right:4px}
 canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #live{height:180px;margin:14px 0 10px}
-.beat{display:inline-flex;color:var(--poor);opacity:.28;will-change:transform,opacity}
-.beat svg{width:100%;height:auto;display:block}
+/* the beating heart: dim at rest; each beat lights it up, swells it a little and sends out a soft glow */
+.beat{position:relative;display:inline-flex}
+.beat svg{position:relative;width:100%;height:auto;display:block;overflow:visible;opacity:.5;will-change:transform,opacity}
+.beat .halo{position:absolute;inset:-45%;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(255,45,85,.6) 0%,rgba(255,45,85,.26) 38%,rgba(255,45,85,0) 68%);pointer-events:none;will-change:transform,opacity}
 #beatrow{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 4px}
 #beatrow[hidden],#pbeat[hidden],#vibrow[hidden],#vibmsg[hidden]{display:none}
 #beatrow .beat{width:96px}
@@ -448,6 +450,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <h3 style="font-size:22px;margin-bottom:14px">Tips for a good recording</h3>
    <h4 class="tiph">Both recordings</h4>
    <ol class="tips">
+    <li><b>Length is listening time.</b> Instructions for the breath hold are added on top, so a 30-second recording takes about 50 seconds. The timer pauses while the app talks.</li>
     <li><b>Take the case off</b> and use bare skin. A case or clothing muffles sound and dampens movement.</li>
     <li><b>Be still and quiet.</b> Turn off fans and the TV, don't talk, and breathe gently. Movement and breathing are the biggest sources of noise.</li>
     <li><b>Listen for the spoken steps.</b> You can't see the screen during a recording, so the app tells you what to do and says "done" when it has finished.</li>
@@ -456,7 +459,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <h4 class="tiph">Sound</h4>
    <ol class="tips">
     <li><b>Use the bottom edge.</b> That's where the mic holes are. Press it firmly on the site, and keep your fingers off the holes. Shift it a little if the beats are faint.</li>
-    <li><b>Breath hold</b> (recordings of 20 s or more): at the <b>pulmonic and tricuspid</b> sites, take a full breath <b>in</b>, then hold for 8 seconds. At the <b>aortic and mitral</b> sites, breathe all the way <b>out</b>, then hold for 8 seconds. The app tells you when. This tends to make murmurs from those valves louder. Don't strain or bear down. If you can't hold it, or feel dizzy, just keep breathing gently.</li>
+    <li><b>Breath hold</b> (recordings of 20 s or more): at the <b>pulmonic and tricuspid</b> sites, take a full breath <b>in</b>, then hold for 8 seconds. At the <b>aortic and mitral</b> sites, breathe all the way <b>out</b>, then hold for 8 seconds. The app warns you, counts down from three, then tells you when to breathe and when to hold. This tends to make murmurs from those valves louder. Don't strain or bear down. If you can't hold it, or feel dizzy, just keep breathing gently.</li>
     <li><b>Try again if it's Poor.</b> In a large iPhone study, most people's first good recording came within three tries. Another site may also work better.</li>
    </ol>
    <h4 class="tiph">Motion</h4>
@@ -481,7 +484,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <div class="card"><span class="n">M</span><h3>4. Mitral</h3><p>Just below your left nipple. If breast tissue is in the way, lift it and press just underneath.</p></div>
   </div>
   <div class="grid">
-   <div class="card"><h3>How long it takes</h3><p>The Length you choose is for <b>each</b> site. With 30 seconds, that is 2 minutes of recording, plus about 3 minutes for moving the phone and finding your heartbeat.</p></div>
+   <div class="card"><h3>How long it takes</h3><p>The Length you choose is listening time at <b>each</b> site. With 30 seconds, that is 2 minutes of recording, plus about 4 minutes for the instructions, moving it, and finding your heartbeat.</p></div>
    <div class="card"><h3>What you do</h3><p>Hold the phone in the air for 3 seconds at the start. Then move it when the voice tells you. At each site the time starts once the app hears your heartbeat. With 20 seconds or more, it asks for one 8-second breath hold: after breathing all the way out at the aortic and mitral sites, and after a full breath in at the pulmonic and tricuspid sites. If it can't hear one after three tries, it moves on.</p></div>
    <div class="card"><h3>What you get</h3><p>One plain answer for all four sites, the full results for each, and one PDF for your doctor. You can stop early: the sites you finished are kept.</p></div>
   </div>
@@ -542,7 +545,11 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <div id="livewrap">
   <div class="tour" id="tourbar" hidden aria-label="Progress through the four sites"></div>
   <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".</p>
-  <div id="beatrow" hidden><div class="beatline"><i class="beat" id="beat"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M24 42C10 31 2 23 2 13.5 2 7 7 2 13.2 2 17.600 2 21.700 4.300 24 8c2.300-3.700 6.400-6 10.800-6C41 2 46 7 46 13.500 46 23 38 31 24 42z" fill="currentColor"/></svg></i><div class="bpm" aria-label="Heart rate, average of the last 5 beats"><b id="bpm">–</b><small>bpm, last 5 beats</small></div></div><span id="beatmsg"></span></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+   <radialGradient id="hh1" cx=".34" cy=".24" r=".95"><stop offset="0" stop-color="#ff8095"/><stop offset=".38" stop-color="#ff2d55"/><stop offset="1" stop-color="#b3002d"/></radialGradient>
+   <linearGradient id="hh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+   <symbol id="hheart" viewBox="0 0 100 94"><path d="M50 90C44 90 6 63 6 33.500 6 17 18 5 32.500 5 40.500 5 47 9 50 15.500 53 9 59.500 5 67.500 5 82 5 94 17 94 33.500 94 63 56 90 50 90z" fill="url(#hh1)"/><path d="M15 32C15 20.500 23 12.500 32.500 12.500c5 0 9.200 2 11.800 5.400C34 17.500 23 23.500 18.500 38 16 39 15 36 15 32z" fill="url(#hh2)"/></symbol></defs></svg>
+  <div id="beatrow" hidden><div class="beatline"><i class="beat" id="beat"><em class="halo"></em><svg viewBox="0 0 100 94" aria-hidden="true"><use href="#hheart"/></svg></i><div class="bpm" aria-label="Heart rate, average of the last 5 beats"><b id="bpm">–</b><small>bpm, last 5 beats</small></div></div><span id="beatmsg"></span></div>
   <button id="placed" type="button" hidden>It's on my chest</button>
   <button id="startany" type="button" hidden>Start anyway</button>
   <canvas id="live" aria-label="Live filtered microphone signal"></canvas>
@@ -582,7 +589,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <canvas id="spec" aria-label="Spectrogram, 0 to 500 hertz"></canvas>
    <input id="pos" type="range" min="0" max="1000" value="0" aria-label="Detail window position" hidden>
    <div class="transport">
-    <i class="beat" id="pbeat" hidden><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M24 42C10 31 2 23 2 13.5 2 7 7 2 13.2 2 17.600 2 21.700 4.300 24 8c2.300-3.700 6.400-6 10.800-6C41 2 46 7 46 13.500 46 23 38 31 24 42z" fill="currentColor"/></svg></i>
+    <i class="beat" id="pbeat" hidden><em class="halo"></em><svg viewBox="0 0 100 94" aria-hidden="true"><use href="#hheart"/></svg></i>
     <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
     <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Playback position: drag to choose where to listen">
     <span class="ptime" aria-live="off"><span id="ptime">0.0 s</span><b id="pnow"></b></span>
@@ -939,7 +946,7 @@ function showPlacement(site) {
   document.querySelectorAll('#placepop .psite').forEach(g => { g.classList.toggle('on', !!one && g.dataset.loc === site); g.classList.toggle('off', !!one && g.dataset.loc !== site); });
   const all = m === 'sound' && (site === 'all' || (!one && loc() === 'all'));
   $('placewhere').textContent = one ? 'Where: ' + one[0] : all ? 'In order: A, P, T, M' : 'Where: one of 4 sites';
-  $('placeall').hidden = !all; if (all) { const D = +$('dur').value; $('placeall').innerHTML = '<b>All four, guided.</b> The voice walks you through the aortic, pulmonic, tricuspid and mitral sites, one after the other. It records <b>' + lenWords(D) + ' at each site</b>, so allow about ' + Math.ceil((4 * D + (breathOn() ? 190 : 165)) / 60) + ' minutes in total. Move the phone only when it tells you to.'; }
+  $('placeall').hidden = !all; if (all) { const D = +$('dur').value; $('placeall').innerHTML = '<b>All four, guided.</b> The voice walks you through the aortic, pulmonic, tricuspid and mitral sites, one after the other. It records <b>' + lenWords(D) + ' at each site</b>, so allow about ' + Math.ceil((4 * D + (breathOn() ? 250 : 165)) / 60) + ' minutes in total. Move the phone only when it tells you to.'; }
   $('placepick').innerHTML = all ? '<b>A</b> then <b>P</b>: high on the chest, right then left of the breastbone. <b>T</b>: lower left edge of the breastbone. <b>M</b>: just below the left nipple.' : one ? '<b>' + one[0] + '</b>: ' + one[1] + ', shown in red.' : PLACE_PICK;
   { const k = one ? site : loc(), i = 'take a full breath <b>in</b>', o = 'breathe all the way <b>out</b>';      // the breath hold for this site
     $('placebreath').hidden = !breathOn(); $('placebreath').innerHTML = '<b>Breath hold:</b> when asked, ' + (all ? o + ' at A and M, or ' + i + ' at P and T,' : (HOLD_IN[k] ? i : o) + ',') + ' then hold for 8 seconds. Don\u2019t strain. If you feel dizzy, breathe normally.'; }
@@ -1007,11 +1014,12 @@ function flatStep() {
     // breath hold, as in the sound recording: halfway through, 8 s; the spoken cues are left out of the analysis
     if (motionOnly && breathOn()) {
       if (hold === 0 && t >= holdAt(FLAT_SEC)) {
-        hold = 1; const s0 = now; holdSpan = [now, Infinity]; FLAT_SEC += HOLD_CUE;
-        askHold('out', () => { const s1 = (performance.now() - recStart) / 1000; if (s1 > s0) spokenSec.push([s0, s1]); hold = 2; holdFromT = s1; });
+        hold = 1; const s0 = cueAt = now; holdSpan = [now, Infinity];
+        askHold('out', null, () => { const s1 = (performance.now() - recStart) / 1000; spokenSec.push([s0, s1]); FLAT_SEC += s1 - s0 + CUE_PAD;      // the script's time is given back
+          hold = 2; holdFromT = s1; });
       } else if (hold === 2 && now - holdFromT >= HOLD_SEC) {
-        hold = 3; const s0 = now;
-        speak('Breathe normally.', () => { const s1 = (performance.now() - recStart) / 1000; if (s1 > s0) spokenSec.push([s0, s1]); hold = 4; if (holdSpan) holdSpan[1] = s1 + 1; });
+        hold = 3; const s0 = cueAt = now;
+        speak('Breathe normally.', () => { const s1 = (performance.now() - recStart) / 1000; if (s1 > s0) { spokenSec.push([s0, s1]); FLAT_SEC += s1 - s0 + CUE_PAD; } hold = 4; if (holdSpan) holdSpan[1] = s1 + 1; });
       }
     }
     if (t >= FLAT_SEC && hold !== 1 && hold !== 3) { flatTo = now; stop(); }
@@ -1020,10 +1028,34 @@ function flatStep() {
 // which way to hold, by valve: breathing in fills the right heart, so right-sided murmurs (pulmonic, tricuspid) get louder;
 // breathing out does the same for the left side (aortic, mitral). Motion mode always holds after breathing out.
 const HOLD_IN = { pulmonic: 1, tricuspid: 1 }, holdKind = () => HOLD_IN[tour ? GUIDE[tour.i] : loc()] ? 'in' : 'out';
-const HOLD_SAY = { in: 'Take a full breath in, and then hold for eight seconds. Don\u2019t strain.', out: 'Breathe all the way out, and then hold for eight seconds. Don\u2019t strain.' };
-const HOLD_SEE = { in: 'Take a full breath in, then hold for 8 seconds. Don\u2019t strain\u2026', out: 'Breathe all the way out, then hold for 8 seconds. Don\u2019t strain\u2026' };
-// the 8 s start when the instruction ends; with the voice off, the written one stays up for 5 s first, to leave time for the breath
-const HOLD_CUE = 6, askHold = (kind, done) => voiceOn() ? speak(HOLD_SAY[kind], done) : setTimeout(() => { if (recording && hold === 1) done(); }, 5000);
+// The breath hold, step by step: heads-up, countdown, the breath, "and hold", then 8 silent seconds (nothing is said during the hold,
+// it is the quietest part of the recording). Full script the first time; at the next sites of a guided session a short one that names
+// the direction. Each step: [spoken, on screen, shortest time in s]; with the voice off the written steps keep the same pace.
+const HOLD_W = { in: 'take a full breath in', out: 'breathe all the way out' }, HOLD_NEXT = { in: 'a full breath in', out: 'breathe all the way out' };
+function holdSteps(kind, before) {      // before: the direction of this session's last breath hold, if there was one
+  const W = HOLD_W[kind], w = W[0].toUpperCase() + W.slice(1), n = (before === kind ? 'again, ' : 'this time, ') + HOLD_NEXT[kind];
+  return [before ? ['Next breath hold: ' + n + '.', 'Next breath hold: ' + n + '.', 4] : ['Breath hold coming up. When I say so, ' + W + ', and hold for eight seconds.', 'Breath hold coming up. After the countdown, ' + W + ', and hold for 8 seconds.', 6],
+    ['Three.', '3\u2026 Get ready to ' + W + '.', 1], ['Two.', '2\u2026 Get ready to ' + W + '.', 1], ['One.', '1\u2026 Get ready to ' + W + '.', 1],
+    [w + '.', w + '\u2026', 3.5], before ? ['And hold.', 'And hold\u2026', 0] : ['And hold. Don\u2019t strain.', 'And hold. Don\u2019t strain\u2026', 0]];
+}
+let holdSee = '', holdRun = 0, cueAt = 0;
+// Length is listening time: instructions are added on top (with the 0.7 s of margin the analysis leaves out around each), and the timer stands still while they are spoken
+const CUE_PAD = 0.7;
+function heardSec() {
+  const cue = hold === 1 || hold === 3;
+  const v = phase === 'flat' ? (performance.now() - recStart) / 1000 - flatFrom - spokenSec.reduce((q, [a, b]) => q + b - a, 0) - (cue ? (performance.now() - recStart) / 1000 - cueAt : 0)
+    : (total - heartStart - spokenSpans.reduce((q, [a, b]) => q + b - a, 0) - (cue ? total - cueAt : 0)) / recFs;
+  return Math.max(0, Math.min(+$('dur').value, v));
+}
+function askHold(kind, before, done) {
+  const L = holdSteps(kind, before), run = ++holdRun, ok = () => run === holdRun && recording && hold === 1;
+  const step = i => {
+    if (!ok()) return; if (i >= L.length) { done(); return; }
+    const t0 = performance.now(), [say, see, min] = L[i]; holdSee = see;
+    speak(say, () => { if (ok()) setTimeout(() => step(i + 1), Math.max(0, min * 1000 - (performance.now() - t0))); });
+  };
+  step(0);
+}
 const heldTxt = h => h ? 'held after breathing ' + h.kind + ', ' + h.span[0].toFixed(0) + '\u2013' + h.span[1].toFixed(0) + ' s' : '';
 const HOLD_SEC = 8, breathOn = () => $('breath').checked && +$('dur').value >= 20;
 const holdAt = D => Math.max(8, D / 2 - 5);
@@ -1382,15 +1414,16 @@ function stepPhase() {
     phase = 'find'; findFrom = total; findHits = 0;
   } else if (phase === 'found' && !speaking && total - speakDoneAt >= 0.5 * recFs) {
     phase = 'heart'; heartStart = total; maxSamples = heartStart + Math.round(+$('dur').value * recFs);
-    if (breathOn()) maxSamples += Math.round(HOLD_CUE * recFs);          // make up for the seconds the instruction takes
   } else if (phase === 'heart' && breathOn()) {
     const t = (total - heartStart) / recFs;
     if (hold === 0 && t >= holdAt(+$('dur').value)) {
-      hold = 1; const s0 = total; holdSpan = [total / recFs, Infinity];
-      heldKind = holdKind(); askHold(heldKind, () => { if (total > s0) spokenSpans.push([s0, total]); hold = 2; holdFrom = total; });
+      hold = 1; const s0 = cueAt = total; holdSpan = [total / recFs, Infinity];
+      heldKind = holdKind(); const before = tour && tour.held; if (tour) tour.held = heldKind;
+      askHold(heldKind, before, () => { spokenSpans.push([s0, total]); maxSamples += total - s0 + Math.round(CUE_PAD * recFs); hold = 2;      // the script's time is given back
+        holdFrom = total; });
     } else if (hold === 2 && total - holdFrom >= HOLD_SEC * recFs) {
-      hold = 3; const s0 = holdEnd = total;
-      speak('Breathe normally.', () => { if (total > s0) spokenSpans.push([s0, total]); hold = 4; if (holdSpan) holdSpan[1] = total / recFs + 1; });
+      hold = 3; const s0 = cueAt = holdEnd = total;
+      speak('Breathe normally.', () => { if (total > s0) { spokenSpans.push([s0, total]); maxSamples += total - s0 + Math.round(CUE_PAD * recFs); } hold = 4; if (holdSpan) holdSpan[1] = total / recFs + 1; });
     }
   }
 }
@@ -1436,8 +1469,9 @@ function joined(lastSec, list) {
 // Bright at once, then fading, so the flash itself adds no delay.
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 function thump(el) {
-  if (!el.animate) return; el.getAnimations().forEach(a => a.cancel());
-  el.animate(calm.matches ? [{ opacity: .9 }, { opacity: .28 }] : [{ transform: 'scale(1.22)', opacity: 1 }, { transform: 'scale(1)', opacity: .28 }], { duration: 380, easing: 'ease-out' });
+  const [halo, h] = el.children; if (!h.animate) return; for (const c of el.children) c.getAnimations().forEach(a => a.cancel());
+  h.animate(calm.matches ? [{ opacity: 1 }, { opacity: .5 }] : [{ transform: 'scale(1.16)', opacity: 1 }, { transform: 'scale(1)', opacity: .9, offset: .45 }, { transform: 'scale(1)', opacity: .5 }], { duration: 520, easing: 'ease-out' });
+  if (!calm.matches) halo.animate([{ transform: 'scale(.8)', opacity: 1 }, { transform: 'scale(1.15)', opacity: 0 }], { duration: 520, easing: 'ease-out' });
 }
 let pulse = null, pulseFlt = null, liveSkip = 0;
 // average of the last 5 beat-to-beat rates; a dash when no believable beat was heard lately
@@ -1488,20 +1522,20 @@ function drawLive() {
     phase === 'flatfind' ? (findTry < 2 ? 'Stay still. Feeling for your heartbeat. The time starts when it is felt.' : 'Your heartbeat is still faint. Stay as still as you can.') :
     phase === 'flatwait' ? (repoMsg || 'Motion check: lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '.') :
     phase === 'flatsettle' ? 'Got it. Stay still…' :
-    phase === 'flat' ? (hold === 1 ? HOLD_SEE.out : hold === 2 ? 'Hold your breath (' + Math.max(0, Math.ceil(HOLD_SEC - ((performance.now() - recStart) / 1000 - holdFromT))) + ')' : hold === 3 ? 'Breathe normally.' :
+    phase === 'flat' ? (hold === 1 ? holdSee : hold === 2 ? 'Hold your breath (' + Math.max(0, Math.ceil(HOLD_SEC - ((performance.now() - recStart) / 1000 - holdFromT))) + ')' : hold === 3 ? 'Breathe normally.' :
       'Motion check: stay still and breathe gently (' + Math.max(0, Math.ceil(FLAT_SEC - ((performance.now() - recStart) / 1000 - flatFrom))) + ' s left)') :
-    hold === 1 ? HOLD_SEE[heldKind] :
+    hold === 1 ? holdSee :
     hold === 2 ? 'Hold your breath (' + Math.max(0, Math.ceil(HOLD_SEC - (total - holdFrom) / recFs)) + ')' :
     hold === 3 ? 'Breathe normally.' :
     'Step 3: hold still and breathe gently' + (voiceOn() ? ' until you hear "done"' : '') + ' (' + Math.max(0, Math.ceil((maxSamples - total) / recFs)) + ' s)';
-  if (phase === 'heart' && motion.length > 10) {
+  if (phase === 'heart' && (hold === 0 || hold === 4) && motion.length > 10) {      // the deep breath itself moves the phone
     const now = (performance.now() - recStart) / 1000, rec = motion.filter(m => m.t > now - 0.5);
     if (rec.some(m => m.r > 25 || (m.a && Math.hypot(m.a[0], m.a[1], m.a[2]) > 1.2))) $('coach').textContent = 'The phone moved. Hold it still on your chest…';
   }
   $('placed').hidden = phase !== 'place' && phase !== 'move';
   if (tour && (phase === 'place' || phase === 'move')) $('coach').textContent = 'Site ' + (tour.i + 1) + ' of 4, ' + SITE[GUIDE[tour.i]] + ': ' + TOUR_TXT[GUIDE[tour.i]] + '. Press the bottom edge firmly on bare skin.';
   else if (tour && phase !== 'intro' && phase !== 'room') $('coach').textContent = SITE[GUIDE[tour.i]] + ' (' + (tour.i + 1) + ' of 4). ' + $('coach').textContent.replace(/^Step 3: h/, 'H');
-  $('tm').textContent = phase === 'flat' ? ((performance.now() - recStart) / 1000 - flatFrom).toFixed(1) + ' s / ' + Math.round(FLAT_SEC) + ' s' : phase === 'find' || phase === 'flatfind' ? 'starts with heartbeat' : phase === 'found' || phase === 'flatfound' ? 'starting' : phase.startsWith('flat') ? 'motion check' : phase === 'heart' ? t.toFixed(1) + ' s / ' + D + ' s' : phase === 'intro' ? 'starting' : phase === 'move' ? 'move the phone' : 'calibrating';
+  $('tm').textContent = phase === 'flat' ? heardSec().toFixed(1) + ' s / ' + (+$('dur').value) + ' s' : phase === 'find' || phase === 'flatfind' ? 'starts with heartbeat' : phase === 'found' || phase === 'flatfound' ? 'starting' : phase.startsWith('flat') ? 'motion check' : phase === 'heart' ? heardSec().toFixed(1) + ' s / ' + D + ' s' : phase === 'intro' ? 'starting' : phase === 'move' ? 'move the phone' : 'calibrating';
   const last = chunks[chunks.length - 1];
   if (last) { let p = 0; for (const v of last) p = Math.max(p, Math.abs(v)); const db = 20 * Math.log10(p + 1e-9); const b = $('lvl'); b.style.width = Math.max(0, Math.min(100, (db + 70) / 70 * 100)) + '%'; b.style.background = p > .98 ? css('--poor') : css('--good'); }
   raf = requestAnimationFrame(drawLive);
