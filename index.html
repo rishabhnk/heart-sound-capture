@@ -1886,9 +1886,10 @@ addEventListener('scroll', () => {
   const b = [...$('subbar').children].find(x => x.dataset.sec === cur);
   if (b && b.getAttribute('aria-current') !== 'true') markSub(cur);
 }, { passive: true });
-{ const h = location.hash.slice(1);
-  if (PAGES[h]) showPage(h); else if (h === 'about' || h === 'screen') showPage('home');
-  else if (secOf['s-' + h]) goSection('s-' + h, false); else showPage('home', true); }
+// always open at the top of Home, whatever page the address or the browser remembers (older Home Screen icons point to #rec)
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+showPage('home');
+addEventListener('load', () => { if (page === 'home' && !jumpUntil) window.scrollTo(0, 0); });
 
 // ---------- playback, save, copy ----------
 function drawViews() { if (!cur || cur.motionOnly) return; drawOverview(); drawDetail(); drawSpec(); drawMotEdge(); }

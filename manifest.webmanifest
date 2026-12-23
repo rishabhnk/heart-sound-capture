@@ -2,7 +2,7 @@
   "name": "Heart Phone",
   "short_name": "Heart Phone",
   "description": "Record heart sounds with your phone's microphone and check the signal quality, heart rate and rhythm. Research prototype.",
-  "start_url": "./#rec",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#000000",
