@@ -270,6 +270,8 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .poslist{margin:8px 0 0;padding-left:18px}.poslist li{margin:6px 0}.poslist i{font-style:normal;color:var(--mute)}
 .placecard .mpostips ul{margin:4px 0 0;padding-left:18px}
 .placecard .ps{font:500 11px -apple-system,system-ui,sans-serif;fill:var(--mute)}
+.placecard .firm{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:var(--tint);color:var(--ink);font-size:15px;line-height:1.4}
+.placecard .firm b{color:var(--acc)}
 .placecard ul{margin:4px 0 8px;padding-left:20px;font-size:15px;line-height:1.45;color:var(--mute)}
 .placecard li{margin:5px 0}.placecard li b{color:var(--ink)}
 .placecard [data-for][hidden]{display:none}
@@ -412,7 +414,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <div class="grid steps" style="margin-top:0">
    <div class="card"><span class="n">1</span><h3>Get ready</h3><p>Find a quiet room and turn off fans and the TV. Take the phone out of its case and lie back or sit still.</p></div>
    <div class="card"><span class="n">2</span><h3>Room check</h3><p>Tap Record and hold the phone in the air, away from your body, for 3 seconds while it measures the room.</p></div>
-   <div class="card"><span class="n">3</span><h3>On the chest</h3><p>When the app says so, press the bottom edge of the phone onto bare skin at the site you chose. The time starts once the app hears your heartbeat. Hold still until it says "done".</p></div>
+   <div class="card"><span class="n">3</span><h3>On the chest</h3><p>When the app says so, press the bottom edge of the phone <b>firmly onto bare skin</b> at the site you chose, and keep pressing. The time starts once the app hears your heartbeat. Hold still until it says "done".</p></div>
   </div>
   <div class="card">
    <h3 style="font-size:22px;margin-bottom:14px">Where to place it</h3>
@@ -460,7 +462,8 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    </ol>
    <h4 class="tiph">Sound</h4>
    <ol class="tips">
-    <li><b>Use the bottom edge.</b> That's where the mic holes are. Press it firmly on the site, and keep your fingers off the holes. Shift it a little if the beats are faint.</li>
+    <li><b>Press firmly on bare skin.</b> This matters most. A loose phone slides and scratches, which can hide a murmur or sound like one. Keep the same firm press the whole time.</li>
+    <li><b>Use the bottom edge.</b> That's where the mic holes are. Keep your fingers off the holes. If the beats are faint, press a little more firmly, then shift it slightly.</li>
     <li><b>Breath hold</b> (recordings of 20 s or more): at the <b>pulmonic and tricuspid</b> sites, take a full breath <b>in</b>, then hold for 8 seconds. At the <b>aortic and mitral</b> sites, breathe all the way <b>out</b>, then hold for 8 seconds. The app warns you, counts down from three, then tells you when to breathe and when to hold. This tends to make murmurs from those valves louder. Don't strain or bear down. If you can't hold it, or feel dizzy, just keep breathing gently.</li>
     <li><b>Try again if it's Poor.</b> In a large iPhone study, most people's first good recording came within three tries. Another site may also work better.</li>
    </ol>
@@ -539,7 +542,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   </div>
   <div id="livewrap">
   <div class="tour" id="tourbar" hidden aria-label="Progress through the four sites"></div>
-  <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".</p>
+  <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it firmly on your bare chest and stay still until it says "done".</p>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
    <radialGradient id="hh1" cx=".34" cy=".24" r=".95"><stop offset="0" stop-color="#ff8095"/><stop offset=".38" stop-color="#ff2d55"/><stop offset="1" stop-color="#b3002d"/></radialGradient>
    <linearGradient id="hh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -766,11 +769,12 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <text x="328" y="164" text-anchor="end" class="ps">(mic) on skin</text>
     <text x="20" y="178" class="ps">your right</text><text x="141" y="178" text-anchor="end" class="ps">your left</text>
    </svg>
+   <p class="firm"><b>Press firmly on bare skin.</b> No case, no clothing, no gap. Keep the same firm press until it says "done". It should feel snug, not painful.</p>
    <ul>
     <li id="placeall" hidden></li>
     <li id="placepick">Choose one of the four sites under <b>Site</b>: <b>A</b> aortic, <b>P</b> pulmonic, <b>T</b> tricuspid or <b>M</b> mitral.</li>
     <li>Take the case off. Hold the phone by its top half.</li>
-    <li>Press the <b>bottom edge</b>, where the mic holes are, firmly onto bare skin at that site, with the phone pointing straight out from your chest.</li>
+    <li>Use the <b>bottom edge</b>, where the mic holes are, with the phone pointing straight out from your chest.</li>
     <li>Keep your fingers off the mic holes and stay still.</li>
     <li id="placebreath" hidden></li>
    </ul>
@@ -1081,8 +1085,8 @@ function coachIdle() {
   if ($('mode').value === 'motion') { $('coach').textContent = 'Tap Record, then lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Stay still for ' + lenWords(+$('dur').value || 30) + (breathOn() ? ', and hold your breath for 8 seconds when asked,' : '') + (voiceOn() ? ' until it says "done".' : ' until it stops by itself.'); return; }
   if (loc() === 'all') { $('coach').textContent = 'Take the case off and tap Record. The voice walks you through all four sites: hold the phone in the air for 3 seconds, then move it when it tells you. ' + (voiceOn() ? '' : 'Spoken instructions are off, so keep the screen in view.'); return; }
   $('coach').textContent = voiceOn()
-    ? 'Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".'
-    : 'Take the case off and tap Record. Hold the phone in the air for 3 seconds, then press it on your chest and hold still until the recording stops by itself.';
+    ? 'Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it firmly on your bare chest and stay still until it says "done".'
+    : 'Take the case off and tap Record. Hold the phone in the air for 3 seconds, then press it firmly on your bare chest and hold still until the recording stops by itself.';
 }
 const voiceOn = () => $('voice').checked && (!!CLIPS || 'speechSynthesis' in window);
 { const v = localStorage.getItem('hp-voice'); if (v !== null) $('voice').checked = v === '1'; $('voice').addEventListener('change', () => { localStorage.setItem('hp-voice', $('voice').checked ? '1' : '0'); if (!$('voice').checked) hush(); if (!recording) coachIdle(); }); }
@@ -1144,13 +1148,13 @@ const TOUR_SAY = {
   aortic: 'First, the aortic site. Press the bottom edge of the phone firmly onto your bare chest, high up, just to the right of your breastbone. It is about three finger widths below your collarbone.',
   pulmonic: 'Next, the pulmonic site. Move the phone straight across, to just left of your breastbone. Press firmly, in the gap between two ribs.',
   tricuspid: 'Next, the tricuspid site. Move the phone down, to just left of your lower breastbone, on your left side. Press firmly beside the bone, in the gap between two ribs, not on the bone itself.',
-  mitral: 'Last, the mitral site. Move the phone to just below your left nipple. If breast tissue is in the way, lift it, and press just underneath.' };
+  mitral: 'Last, the mitral site. Move the phone to just below your left nipple. If breast tissue is in the way, lift it, and press firmly on the bare skin just underneath.' };
 // single-site recordings: where, plus the one tip that matters most there (the rest are in the pop-up)
 const PRESS = 'Press the bottom edge of the phone firmly onto your bare chest, ', ONE_SAY = {
   aortic: PRESS + 'high up, just to the right of your breastbone. It is about three finger widths below your collarbone.',
   pulmonic: PRESS + 'high up, just to the left of your breastbone. It is about three finger widths below your collarbone.',
   tricuspid: PRESS + 'just left of your lower breastbone, on your left side. Press beside the bone, in the gap between two ribs, not on the bone itself.',
-  mitral: PRESS + 'just below your left nipple. If breast tissue is in the way, lift it, and press just underneath.' };
+  mitral: PRESS + 'just below your left nipple. If breast tissue is in the way, lift it, and press firmly on the bare skin just underneath.' };
 const TOUR_TXT = { aortic: 'high up, just right of your breastbone', pulmonic: 'straight across, just left of your breastbone', tricuspid: 'just left of your lower breastbone (your left side), beside the bone, not on it', mitral: 'just below your left nipple' };
 function drawTour() {
   $('tourbar').hidden = !tour; if (!tour) return;
@@ -1451,7 +1455,7 @@ function stepPhase() {
 }
 function placed(missed) {
   phase = 'settle'; placedAt = total; placeMissed = missed; $('placed').hidden = true;
-  speak((missed ? 'Keep the phone on your chest, and hold still' : 'Got it. Hold still') + ' while I listen for your heartbeat.');
+  speak((missed ? 'Keep the phone pressed firmly on your bare chest, and hold still' : 'Got it. Keep pressing firmly, and hold still') + ' while I listen for your heartbeat.');
 }
 // the chosen length starts after these words, so they are not in the recording
 function startHeart(words) {
@@ -1537,8 +1541,8 @@ function drawLive() {
   $('coach').textContent =
     phase === 'intro' ? 'Step 1: hold the phone in the air, away from your body, and stay quiet.' :
     phase === 'room' ? 'Step 1: hold the phone in the air and stay quiet (' + Math.ceil(ROOM_SEC - total / recFs) + ')' :
-    phase === 'place' ? 'Step 2: press the bottom edge onto your bare chest' + (speaking ? '.' : '. Continuing in ' + Math.max(0, Math.ceil(5 - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".') :
-    phase === 'settle' ? (placeMissed ? 'Keep the phone on your chest, and hold still…' : 'Got it. Hold still…') :
+    phase === 'place' ? 'Step 2: press the bottom edge firmly onto your bare chest' + (speaking ? '.' : '. Continuing in ' + Math.max(0, Math.ceil(5 - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".') :
+    phase === 'settle' ? (placeMissed ? 'Keep the phone pressed firmly on your bare chest, and hold still…' : 'Got it. Keep pressing firmly, and hold still…') :
     phase === 'find' ? (findTry === 0 ? 'Hold still. Listening for your heartbeat. The time starts when it is heard.' : findTry === 1 ? 'No clear heartbeat yet. Press a little more firmly, then hold still.' : 'Still no clear heartbeat. Move the phone slightly, press firmly, and hold still.') :
     phase === 'found' || phase === 'flatfound' ? 'Starting now. Hold still…' :
     phase === 'flatfind' ? (findTry < 2 ? 'Stay still. Feeling for your heartbeat. The time starts when it is felt.' : 'Your heartbeat is still faint. Stay as still as you can.') :
