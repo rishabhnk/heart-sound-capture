@@ -232,6 +232,8 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .aihead{font-size:20px;font-weight:600;margin:4px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .transport{display:flex;gap:12px;align-items:center;margin:12px 0 0}
 .transport.opts{flex-wrap:wrap;gap:10px;margin-top:8px}
+#vlangrow{flex-basis:100%;grid-column:1/-1}#vlang:disabled{opacity:.45}
+.vnote{flex-basis:100%;grid-column:1/-1;margin:0;color:var(--mute);font-size:14px}
 .transport #seek{flex:1 1 auto;min-width:0}
 .transport .hint{font-size:13px;color:var(--mute)}
 #play{background:var(--acc);color:#fff;width:52px;height:52px;min-width:52px;border-radius:50%;padding:0;display:grid;place-items:center;flex:0 0 auto}
@@ -497,6 +499,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <div class="card"><span class="big">4</span><h3>Checking</h3><p>AI trained on thousands of heart recordings finds each heartbeat, then checks for a murmur and for an irregular, AF-like rhythm. The heartbeats the motion sensor feels are shown alongside, for testing.</p></div>
   </div>
  </div>
+ <p class="fine">Spoken instructions are available in English, Spanish and Telugu. The voices are computer-generated: English and Spanish with <a href="https://huggingface.co/hexgrad/Kokoro-82M" rel="noopener">Kokoro-82M</a> (Apache 2.0), Telugu with the <a href="https://huggingface.co/rhasspy/piper-voices" rel="noopener">Piper Padmavathi voice</a>, trained on <a href="https://huggingface.co/datasets/ai4bharat/indicvoices_r" rel="noopener">AI4Bharat IndicVoices-R</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>; speed and loudness adjusted).</p>
  <p class="fine">Research prototype for testing whether phones can capture heart sounds. It does not diagnose anything and is not a medical device. If you have chest pain, shortness of breath or fainting, seek care. Everything runs in your browser. Recordings are kept only on this device, under Past recordings, where you can delete them or turn saving off.</p>
 </div>
 
@@ -513,6 +516,8 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <label><input type="checkbox" id="voice" checked><span class="lbl">Spoken instructions</span></label>
     <label id="breathrow" title="Needs a recording of 20 s or more"><input type="checkbox" id="breath" checked><span class="lbl">Breath hold</span></label>
     <label title="Shows how to place the phone when you pick a site or position. How to place it always opens it."><input type="checkbox" id="pops" checked><span class="lbl">Pop-up instructions</span></label>
+    <label id="vlangrow" title="The language of the spoken instructions. The text stays in English."><span class="lbl">Voice language</span> <select id="vlang" aria-label="Language of the spoken instructions"><option value="en">English</option><option value="es" lang="es">Español (Spanish)</option><option value="te" lang="te">తెలుగు (Telugu)</option></select></label>
+    <p id="vlangnote" class="vnote" aria-live="polite" hidden></p>
     <label id="fbrow" title="Motion: the app tells you out loud whether it can feel your heartbeat, and asks you to adjust if it's faint" hidden><input type="checkbox" id="livefb" checked><span class="lbl">Live feedback</span></label>
    </div>
    <label class="row" style="gap:8px" title="Motion: lying down with the phone flat on your breastbone, screen up (motion sensor only, no sound)"><span class="lbl">Record</span>
@@ -829,7 +834,8 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 // offline support: lets the app open without internet, and lets Android offer the one-tap install
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.info('offline support unavailable here:', e && e.message)));
-window.voiceReady = fetch('voice.json').then(r => r.ok ? r.json() : null).then(v => v && v.clips).catch(() => null);
+const voiceFile = l => l === 'es' || l === 'te' ? 'voice-' + l + '.json' : 'voice.json';
+window.voiceReady = fetch(voiceFile(localStorage.getItem('hp-vlang'))).then(r => r.ok ? r.json() : null).then(v => v && v.clips).catch(() => null);
 window.afReady = fetch('afnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setAfModel(w); return !!w; }).catch(() => false);
 window.murReady = fetch('murnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setMurModel(w); return !!w; }).catch(() => false);
 window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setSegModel(w); return !!w; }).catch(() => false);
@@ -843,7 +849,7 @@ let chunks2 = [], stereoDiff = false, micBase = '';
 let phase = 'idle', blkE = [], roomEnd = 0, roomRef = 0, placeStart = 0, placedAt = 0, heartStart = 0, placeMissed = false;
 // spoken instructions. The speaker sits next to the microphone, so the app only speaks between measurements and
 // waits for each instruction to finish before it listens again; it is silent while recording the heart.
-let CLIPS = null; window.voiceReady.then(v => { CLIPS = v; });
+let CLIPS = null, VLANG = localStorage.getItem('hp-vlang') || 'en'; window.voiceReady.then(v => { if (v) { CLIPS = v; return; } if (VLANG !== 'en') pickVoice('en', true); });
 let speaking = false, speakDoneAt = 0, introDoneT = 0, speechId = 0;
 // breath hold during the heart recording: "Breathe out and hold" ... 8 s ... "Breathe normally". The seconds the app is
 // speaking are left out of the analysis (spokenSpans, in samples).
@@ -1091,6 +1097,23 @@ function coachIdle() {
 const voiceOn = () => $('voice').checked && (!!CLIPS || 'speechSynthesis' in window);
 { const v = localStorage.getItem('hp-voice'); if (v !== null) $('voice').checked = v === '1'; $('voice').addEventListener('change', () => { localStorage.setItem('hp-voice', $('voice').checked ? '1' : '0'); if (!$('voice').checked) hush(); if (!recording) coachIdle(); }); }
 coachIdle();
+// language of the spoken instructions: the clips for every language are filed under the same English sentence, so nothing else changes
+function voiceNote(failed) {
+  const w = { es: '"Terminado" means done.', te: '"\u0C2A\u0C42\u0C30\u0C4D\u0C24\u0C2F\u0C3F\u0C02\u0C26\u0C3F" (p\u016Brtayindi) means done.' }[VLANG];
+  $('vlang').value = VLANG; $('vlang').disabled = !$('voice').checked;
+  $('vlangnote').textContent = failed ? 'That voice could not be loaded, so the instructions stay in ' + { en: 'English', es: 'Spanish', te: 'Telugu' }[VLANG] + '. Check your connection and choose it again.' : w || ''; $('vlangnote').hidden = !$('vlangnote').textContent || !$('voice').checked;
+}
+let vpick = 0;
+function pickVoice(l, failed) {
+  const id = ++vpick; $('vlang').value = l;
+  return fetch(voiceFile(l)).then(r => r.ok ? r.json() : null).then(v => v && v.clips).catch(() => null).then(c => {
+    if (id !== vpick) return;
+    if (!c) { voiceNote(true); return; }      // keep the voice we have
+    hush(); for (const k in vurl) { URL.revokeObjectURL(vurl[k]); delete vurl[k]; }
+    CLIPS = c; VLANG = l; if (!failed) localStorage.setItem('hp-vlang', l); voiceNote(failed); if (!recording) coachIdle();
+  });
+}
+$('vlang').addEventListener('change', () => pickVoice($('vlang').value)); $('voice').addEventListener('change', () => voiceNote());
 let speakEnd = null;
 // the app's own voice: one recorded clip per sentence (voice.json, made by ml/voice/make.py). The phone's voice is the fallback.
 const vkey = t => t.replace(/[\u2018\u2019]/g, "'").trim(), sentences = t => (t.match(/[^.?!]+[.?!]+/g) || [t]).map(vkey), VGAP = 0.32;
@@ -1113,6 +1136,7 @@ function ukVoice() {
   };
   try { return speechSynthesis.getVoices().filter(v => /^en[-_]GB/i.test(v.lang)).sort((a, b) => rank(b) - rank(a))[0] || null; } catch (e) { return null; }
 }
+voiceNote();
 if ('speechSynthesis' in window) speechSynthesis.getVoices();       // some browsers only start loading the list when asked
 function speak(text, done) {
   if (!voiceOn()) { if (done) done(); return; }
@@ -1136,7 +1160,10 @@ function speak(text, done) {
 }
 function phoneVoice(text, end) {
   if (!('speechSynthesis' in window)) { end(); return; }
-  const u = new SpeechSynthesisUtterance(text), v = ukVoice(); u.rate = 0.9; u.lang = 'en-GB'; if (v) u.voice = v;
+  // another language: the same instruction in that language, read by the phone's own voice for it, if it has one
+  let v = ukVoice(), lang = 'en-GB'; const S = sentences(text);
+  if (VLANG !== 'en' && CLIPS && S.every(k => CLIPS[k] && CLIPS[k][2])) { let o = null; try { o = speechSynthesis.getVoices().filter(x => x.lang.toLowerCase().startsWith(VLANG)); } catch (e) {} if (o && o.length) { v = o.find(x => /MX|US|419/.test(x.lang)) || o[0]; lang = v.lang; text = S.map(k => CLIPS[k][2]).join(' '); } }
+  const u = new SpeechSynthesisUtterance(text); u.rate = 0.9; u.lang = lang; if (v) u.voice = v;
   u.onend = end; u.onerror = end; speechSynthesis.speak(u);
   setTimeout(end, 2500 + 95 * text.length);     // some browsers never fire onend
 }
