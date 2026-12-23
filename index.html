@@ -91,7 +91,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 #rec i{width:14px;height:14px;border-radius:50%;background:#fff;display:inline-block}
 #rec.on i{border-radius:3px}
 #placed{display:block;width:100%;min-height:56px;margin:14px 0 0;background:var(--acc);color:#fff;font-size:18px;font-weight:600}
-#placed[hidden]{display:none}
+#startany{display:block;width:100%;min-height:48px;margin:14px 0 0;font-size:16px}
+#placed[hidden],#startany[hidden]{display:none}
 .btn input{position:absolute;opacity:0;width:1px;height:1px}
 .btn{position:relative;display:inline-flex;align-items:center}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -383,7 +384,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <div class="grid" style="margin-top:0">
    <div class="card"><span class="n">1</span><h3>Get ready</h3><p>Find a quiet room and turn off fans and the TV. Take the phone out of its case and lie back or sit still.</p></div>
    <div class="card"><span class="n">2</span><h3>Room check</h3><p>Tap Record and hold the phone in the air, away from your body, for 3 seconds while it measures the room.</p></div>
-   <div class="card"><span class="n">3</span><h3>On the chest</h3><p>When the app says so, press the bottom edge of the phone onto bare skin at the site you chose. Hold still until it says "done".</p></div>
+   <div class="card"><span class="n">3</span><h3>On the chest</h3><p>When the app says so, press the bottom edge of the phone onto bare skin at the site you chose. The time starts once the app hears your heartbeat. Hold still until it says "done".</p></div>
   </div>
   <h3 class="minor">Motion: lying down <span class="pill">experimental</span></h3>
   <div class="grid" style="margin-top:0">
@@ -394,7 +395,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
      <li><b>Upper</b> breastbone. <i>Best for</i> larger chests, when breast tissue covers the middle. <i>Why:</i> the top of the breastbone is bone above the breast tissue, so contact is firm, though the beat is a little weaker. Not yet tested in studies.</li>
      <li><b>Slightly left</b> of the breastbone. <i>Best for</i> when the phone rocks or won't lie flat on the breastbone. <i>Why:</i> it sits right over the heart, so it may feel the beat through the ribs. Not yet tested in studies.</li>
     </ul></div>
-   <div class="card"><span class="n">3</span><h3>Stay still</h3><p>Take your hands off. The timer starts by itself once the phone is flat and still. Breathe gently until it says "done". Pick how long under Length; longer gives the motion check more to work with.</p></div>
+   <div class="card"><span class="n">3</span><h3>Stay still</h3><p>Take your hands off. The time starts by itself once the app feels your heartbeat. Breathe gently until it says "done". Pick how long under Length; longer gives the motion check more to work with.</p></div>
   </div>
   <div class="how">
   <div class="card">
@@ -437,7 +438,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <ol class="tips">
     <li><b>Lie on something firm</b>, like a bed or the floor, flat on your back.</li>
     <li><b>Hands off the phone.</b> Lay it flat in the position you chose and let it rest there. Holding it adds your hand's movement.</li>
-    <li><b>Let it settle.</b> The timer starts only once the phone is flat and still; the app says "Got it" when they begin.</li>
+    <li><b>Let it settle.</b> The time starts only once the app feels your heartbeat; it tells you when.</li>
     <li><b>Phone on bone, not soft tissue.</b> Lie fully flat so your chest settles to the sides, and take your bra off. If the phone bridges across your chest, ease your chest outward with your hands (not on the phone) or choose Upper.</li>
     <li><b>Keep Live feedback on</b> (with Spoken instructions). You can't see the screen lying down, so the app tells you out loud whether it can feel your heartbeat. If it's faint early on, it asks you to adjust and starts again.</li>
    </ol>
@@ -500,6 +501,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".</p>
   <div id="beatrow" hidden><div class="beatline"><i class="beat" id="beat"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M24 42C10 31 2 23 2 13.5 2 7 7 2 13.2 2 17.600 2 21.700 4.300 24 8c2.300-3.700 6.400-6 10.800-6C41 2 46 7 46 13.500 46 23 38 31 24 42z" fill="currentColor"/></svg></i><div class="bpm" aria-label="Heart rate, average of the last 5 beats"><b id="bpm">–</b><small>bpm, last 5 beats</small></div></div><span id="beatmsg"></span></div>
   <button id="placed" type="button" hidden>It's on my chest</button>
+  <button id="startany" type="button" hidden>Start anyway</button>
   <canvas id="live" aria-label="Live filtered microphone signal"></canvas>
   <div class="meter" aria-hidden="true"><b id="lvl"></b></div>
   <div class="livelbl"><span>Chest motion</span><span id="lmaxis"></span></div>
@@ -780,9 +782,9 @@ let hold = 0, holdFrom = 0, spokenSpans = [], holdSpan = null;   // holdSpan: br
 // lie-flat motion check: phone flat on the lower breastbone, screen up, for the chosen Length
 let edgeEnd = 0, flatAsked = 0, flatFrom = null, flatTo = null, flatNote = '';
 let FLAT_SEC = 30, spokenSec = [], holdFromT = 0; const FLAT_WAIT = 60;
-// live "heartbeat felt" while lying flat: the last 8 s checked every 2 s; once, early on, a faint heartbeat
-// prompts the person to reposition and the recording starts again
-let clarAt = 0, clarFaint = 0, repositioned = false, repoMsg = '', feltSaid = false, lostSaid = false;
+// live "heartbeat felt" while lying flat: the last 8 s checked every 2 s. If no clear heartbeat is felt before
+// the time starts, the person is asked to reposition once
+let clarAt = 0, clarFaint = 0, repoMsg = '', feltSaid = false, lostSaid = false;
 // spoken feedback while lying flat (the screen can't be seen): the words are left out of the analysis, and the
 // recording is lengthened by the same time so the clean length stays what was chosen
 const liveFbOn = () => $('livefb').checked;
@@ -795,15 +797,21 @@ function sayFlat(text) {
 const CLAR_EVERY = 2, CLAR_WIN = 8, CLAR_CHECK = 8;
 // own cut-offs for the short live window: in simulations, noise alone reached clarity 1.25 over 8 s, a weak heartbeat 1.9+
 const CLAR_CLEAR = 1.8, CLAR_FAINT = 1.3;
-function liveClarity(now) {
-  const t0 = Math.max(flatFrom + 0.3, now - CLAR_WIN);
+// The chosen length starts only once a heartbeat is found (ml/live_heart/startcheck.js, ml/motion_af/startcheck.js).
+// Sound: the last 5 s hold a readable heartbeat on 2 checks in a row. Motion: clear, repeating beats on 3 checks in a row.
+// Three tries of 15 s, with a spoken tip between them; then it stops, unless "Start anyway" was tapped.
+const FIND_SEC = 15, FIND_TRIES = 3;
+let findFrom = 0, findHits = 0, findTry = 0, findAt = 0, noHeart = false;
+function findReset() { findFrom = findHits = findTry = findAt = 0; noHeart = false; $('startany').hidden = true; }
+function liveClarity(now, from) {
+  const t0 = Math.max((from === undefined ? flatFrom : from) + 0.3, now - CLAR_WIN);
   if (now - t0 < 5) return null;
   let m = null; try { m = DSP.mcg(motion, t0, now, { spoken: spokenSec.map(([a, b]) => [a - t0 - 0.3, b - t0 + 0.4]) }); } catch (e) {}
   const el = $('lclar');
   if (!m) { el.textContent = '–'; el.className = 'pill'; return null; }
   const w = m.vis >= CLAR_CLEAR ? ['Clear', 'Good'] : m.vis >= CLAR_FAINT ? ['Faint', 'Fair'] : ['Not felt', 'Poor'];
   el.textContent = w[0] + ' ' + m.vis.toFixed(1); el.className = 'pill ' + w[1];
-  return { vis: m.vis, clear: m.vis >= CLAR_CLEAR };
+  return { vis: m.vis, clear: m.vis >= CLAR_CLEAR, beating: m.vis >= CLAR_FAINT && DSP.motJudge(m).ok };
 }   // FLAT_SEC is set from Length when the motion check starts
 // what to record, one or the other: sound (phone edge on the chest; the motion sensor is logged alongside), or
 // motion (lying flat, phone on the breastbone, motion sensor only, no sound)
@@ -886,6 +894,11 @@ $('placehow').addEventListener('click', () => showPlacement());
 $('placeok').addEventListener('click', hidePlacement);
 $('placepop').addEventListener('click', e => { if (e.target === $('placepop')) hidePlacement(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') hidePlacement(); });
+// the chosen length starts here, after the words are spoken so they are not in the recording
+function startFlat(words) {
+  phase = 'flatfound'; $('startany').hidden = true; findHits = 0;
+  speak(words, () => { setTimeout(() => { if (phase === 'flatfound') { phase = 'flat'; spokenSec = []; clarFaint = 0; flatFrom = clarAt = (performance.now() - recStart) / 1000; } }, voiceOn() ? 500 : 0); });
+}
 function flatStep() {
   if (phase === 'flatwait') {
     // flat = gravity almost all on the screen axis, and the phone still, for 1.5 s
@@ -893,29 +906,33 @@ function flatStep() {
     const flatNow = rec.length > 15 && rec.every(m => m.g && Math.abs(m.g[2]) > 8.6 && Math.hypot(m.g[0], m.g[1]) < 3.5 && m.r < 20);
     if (flatNow && performance.now() > flatAsked) {
       phase = 'flatsettle';
-      speak('Got it. Stay still, and breathe gently.', () => { setTimeout(() => { if (phase === 'flatsettle') { phase = 'flat'; flatFrom = (performance.now() - recStart) / 1000; } }, 500); });
+      speak('Got it. Stay still while I feel for your heartbeat.', () => { setTimeout(() => { if (phase === 'flatsettle') { phase = 'flatfind'; findFrom = (performance.now() - recStart) / 1000; findHits = 0; } }, 500); });
     } else if (performance.now() - flatAsked > FLAT_WAIT * 1000) { flatNote = 'The phone was not laid flat within ' + FLAT_WAIT + ' s, so the lie-flat check was skipped.'; stop(); }
+  } else if (phase === 'flatfind') {
+    const now = (performance.now() - recStart) / 1000;
+    if (speaking || now - findAt < 1) return; findAt = now;
+    const cm = liveClarity(now, findFrom); if (!cm) return;
+    findHits = cm.beating ? findHits + 1 : 0;
+    if (findHits >= 3) { feltSaid = true; startFlat('Good. I can feel your heartbeat. Stay still, and breathe gently.'); return; }
+    if (now - findFrom < FIND_SEC || findHits) return;
+    findTry++; findHits = 0;
+    if (findTry >= FIND_TRIES) { noHeart = true; flatNote = 'No clear heartbeat was felt, so the recording did not start. Check the picture under "How to place it", or try another Position, then tap Record again.'; stop(); return; }
+    $('startany').hidden = false;
+    if (findTry === 1) {
+      const tip = 'or switch Position to ' + Object.keys(MPOS).filter(k => k !== mpos()).map(k => MPOS[k].label).join(' or ') + '.';
+      repoMsg = 'The heartbeat is faint: the phone may not be resting on the bone. Ease your chest to the sides so the phone sits flat on the bone, ' + tip + ' The time starts once your heartbeat is felt.';
+      phase = 'flatwait'; $('lclar').textContent = '–'; $('lclar').className = 'pill'; flatAsked = performance.now() + 1e9;
+      speak('The heartbeat is faint. The phone may not be touching the bone. Gently ease your chest to the sides so the phone lies flat on the bone, then stay still.', () => { flatAsked = performance.now() + (voiceOn() ? 1500 : 8000); });   // time to read it and move
+    } else speak('Your heartbeat is still faint. Stay as still as you can.', () => { findFrom = (performance.now() - recStart) / 1000 + 0.3; });
   } else if (phase === 'flat') {
     const now = (performance.now() - recStart) / 1000, t = now - flatFrom;
     if (motionOnly && now - clarAt >= CLAR_EVERY && !speaking) {
       clarAt = now; const cm = liveClarity(now);
       // not during the breath hold, and not in the last few seconds
       if (cm && liveFbOn() && (hold === 0 || hold === 4) && t >= CLAR_CHECK && FLAT_SEC - t > 5) {
-        clarFaint = cm.clear ? 0 : clarFaint + 1;
-        if (!repositioned) {
-          // first check: faint twice in a row -> reposition and start again (once); clear -> say so
-          if (clarFaint >= 2) {
-          repositioned = true;
-          const tip = 'or switch Position to ' + Object.keys(MPOS).filter(k => k !== mpos()).map(k => MPOS[k].label).join(' or ') + '.';
-          repoMsg = 'The heartbeat is faint: the phone may not be resting on the bone. Ease your chest to the sides so the phone sits flat on the bone, ' + tip + ' The recording starts again once the phone is still.';
-          phase = 'flatwait'; flatFrom = null; spokenSec = []; hold = 0; holdSpan = null; clarFaint = 0; $('lclar').textContent = '–'; $('lclar').className = 'pill'; flatAsked = performance.now() + 1e9;
-          speak('The heartbeat is faint. The phone may not be touching the bone. Gently ease your chest to the sides so the phone lies flat on the bone, then stay still.', () => { flatAsked = performance.now() + (voiceOn() ? 1500 : 8000); });   // time to read it and move
-          return;
-        }
-          if (cm.clear) { repositioned = true; feltSaid = true; sayFlat('Good. I can feel your heartbeat. Stay still.'); }
-          else if (t >= CLAR_CHECK + 6) repositioned = true;
-        } else if (cm.clear && !feltSaid) { feltSaid = true; sayFlat('That\u2019s better. I can feel your heartbeat now. Stay still.'); }
-        else if (!cm.clear && clarFaint >= 3 && !lostSaid) {
+        clarFaint = cm.vis >= CLAR_FAINT ? 0 : clarFaint + 1;
+        if (cm.clear && !feltSaid) { feltSaid = true; sayFlat('That\u2019s better. I can feel your heartbeat now. Stay still.'); }
+        else if (clarFaint >= 3 && !lostSaid) {
           lostSaid = true;
           sayFlat(feltSaid ? 'I\u2019ve lost your heartbeat. Keep the phone flat on the bone, and stay still.' : 'Your heartbeat is still faint. Stay as still as you can.');
         }
@@ -1105,7 +1122,7 @@ async function startMotionOnly() {
   if (motionState !== 'granted') { $('mode').disabled = false; $('placehow').disabled = false; posLock(false); say(motionState === 'denied' ? 'The motion check needs the motion sensor. Allow motion access when asked, then tap Record again.' : 'This phone or browser gives no motion readings, so the motion check cannot run here.'); return; }
   motionOnly = true; addEventListener('devicemotion', onMotion);
   edgeEnd = 0; flatFrom = flatTo = null; flatNote = ''; hold = 0; phase = 'flatwait'; flatAsked = performance.now() + 1e9;
-  clarAt = 0; clarFaint = 0; repositioned = false; repoMsg = ''; feltSaid = false; lostSaid = false; $('lclar').textContent = '–'; $('lclar').className = 'pill';
+  findReset(); clarAt = 0; clarFaint = 0; repoMsg = ''; feltSaid = false; lostSaid = false; $('lclar').textContent = '–'; $('lclar').className = 'pill';
   recording = true; recStart = performance.now();
   speak('Lie down on your back, and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Then stay still.', () => { flatAsked = performance.now(); });
   $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
@@ -1148,7 +1165,7 @@ async function start() {
     return;
   }
   recFs = ac.sampleRate; chunks = []; chunks2 = []; stereoDiff = false; disp = []; maxSamples = Infinity;
-  hold = 0; holdFrom = 0; spokenSpans = []; holdSpan = null;
+  findReset(); hold = 0; holdFrom = 0; spokenSpans = []; holdSpan = null;
   edgeEnd = 0; flatAsked = 0; flatFrom = flatTo = null; flatNote = '';
   phase = 'intro'; blkE = []; roomEnd = roomRef = placeStart = placedAt = heartStart = 0; placeMissed = false; $('roomlvl').textContent = 'waiting…';
   flt = DSP.makeStream(DSP.bandpass(25, 400, recFs));
@@ -1199,7 +1216,7 @@ function push(cs) {
     for (let j = i; j < Math.min(c.length, i + 128); j++) { const v = flt(c[j]); e += v * v; if (v < lo) lo = v; if (v > hi) hi = v; }
     disp.push(lo, hi); blkE.push(e / 128 + 1e-14);
   }
-  if (phase === 'heart') { if ($('beatmsg').textContent.startsWith('Not')) $('beatmsg').textContent = 'Finding your heartbeat…'; if (pulse) pulseBlock(c, total - c.length); }
+  if (phase === 'find' || phase === 'found' || phase === 'heart') { if ($('beatmsg').textContent.startsWith('Not')) $('beatmsg').textContent = 'Finding your heartbeat…'; if (pulse) pulseBlock(c, total - c.length); }
   stepPhase();
   dispRate = recFs / 128;
   if (disp.length > 2 * dispRate * 6) disp.splice(0, disp.length - 2 * dispRate * 6);
@@ -1223,6 +1240,8 @@ function stepPhase() {
     if (total - placeStart > 2 * W * 128 && Math.abs(l0) > Math.log(3) && Math.sign(l1) === Math.sign(l0) && Math.abs(l1) > Math.log(2)) placed(false);
     else if (total - placeStart > 5 * recFs) placed(true);
   } else if (phase === 'settle' && total - placedAt >= recFs && !speaking && total - speakDoneAt >= 0.5 * recFs) {
+    phase = 'find'; findFrom = total; findHits = 0;
+  } else if (phase === 'found' && !speaking && total - speakDoneAt >= 0.5 * recFs) {
     phase = 'heart'; heartStart = total; maxSamples = heartStart + Math.round(+$('dur').value * recFs);
     if (breathOn() && voiceOn()) maxSamples += Math.round(3 * recFs);          // make up for the seconds spent speaking
   } else if (phase === 'heart' && breathOn()) {
@@ -1238,9 +1257,31 @@ function stepPhase() {
 }
 function placed(missed) {
   phase = 'settle'; placedAt = total; placeMissed = missed; $('placed').hidden = true;
-  const tail = breathOn() ? 'breathe gently, and I will tell you when to hold your breath.' : 'and breathe gently until you hear: done.';
-  speak(missed ? 'Recording now. Keep the phone on your chest, hold still, ' + tail : 'Got it. Hold still, ' + tail);
+  speak((missed ? 'Keep the phone on your chest, and hold still' : 'Got it. Hold still') + ' while I listen for your heartbeat.');
 }
+// the chosen length starts after these words, so they are not in the recording
+function startHeart(words) {
+  phase = 'found'; $('startany').hidden = true;
+  speak(words + ' Hold still, ' + (breathOn() ? 'breathe gently, and I will tell you when to hold your breath.' : 'and breathe gently until you hear: done.'));
+}
+// is there a heartbeat yet? once a second on the last 5 s
+function findHeart() {
+  const sec = (total - findFrom) / recFs; if (speaking || sec < 5) return;
+  const w0 = performance.now(), a = DSP.analyze(joined(5), recFs), S1 = a.error ? [] : a.peaks.filter(p => p.label === 'S1');
+  liveSkip = Math.min(3, Math.floor((performance.now() - w0) / 120));
+  const ok = !a.error && a.hr && a.quality.grade !== 'Poor' && S1.length >= 3;
+  findHits = ok ? findHits + 1 : 0;
+  if (ok) pulse.sync(S1.map(p => p.t + total / recFs - 5), a.sys); else pulse.off();
+  if (!a.error) { $('lq').className = 'pill ' + a.quality.grade; $('lq').textContent = a.quality.grade; $('lhr').textContent = ok ? Math.round(a.hr) + ' bpm' : '–'; }
+  if (findHits >= 2) { $('beatmsg').textContent = 'Flashes when it hears a heartbeat'; startHeart('I can hear your heartbeat.'); return; }
+  if (sec < FIND_SEC || findHits) return;
+  findTry++;
+  if (findTry >= FIND_TRIES) { noHeart = true; stop(); return; }
+  $('startany').hidden = false; $('beatmsg').textContent = "Can't hear a clear heartbeat yet";
+  const again = () => { findFrom = total + Math.round(0.5 * recFs); findHits = 0; };
+  findFrom = total; speak(findTry === 1 ? 'I can\u2019t hear your heartbeat yet. Press a little more firmly, then hold still.' : 'I still can\u2019t hear it. Move the phone slightly, press firmly, and hold still.', again);
+}
+$('startany').addEventListener('click', () => { if (!recording) return; if (phase === 'find') startHeart('Recording now.'); else if (/^flat(wait|settle|find)$/.test(phase)) startFlat('Recording now. Stay still, and breathe gently.'); });
 const roomLevel = (x, fs) => { x = DSP.quietPart(x, fs); let s = 0; for (const v of x) s += v * v; return 10 * Math.log10(s / Math.max(1, x.length) + 1e-14); };
 const roomWord = db => db < -60 ? 'quiet' : db < -45 ? 'some noise' : 'loud';
 
@@ -1268,6 +1309,7 @@ function pulseBlock(c, start) {
   }
 }
 function liveAnalyze() {
+  if (recording && phase === 'find') { if (liveSkip > 0) liveSkip--; else findHeart(); return; }
   if (!recording || phase !== 'heart' || total - heartStart < 6 * recFs) return;
   if (!pulse.rate(total / recFs)) $('bpm').textContent = '–';
   if (liveSkip > 0) { liveSkip--; return; }
@@ -1300,7 +1342,10 @@ function drawLive() {
     phase === 'intro' ? 'Step 1: hold the phone in the air, away from your body, and stay quiet.' :
     phase === 'room' ? 'Step 1: hold the phone in the air and stay quiet (' + Math.ceil(ROOM_SEC - total / recFs) + ')' :
     phase === 'place' ? 'Step 2: press the bottom edge onto your bare chest' + (speaking ? '.' : '. Continuing in ' + Math.max(0, Math.ceil(5 - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".') :
-    phase === 'settle' ? (placeMissed ? 'Recording now. Keep the phone on your chest…' : 'Got it. Hold still…') :
+    phase === 'settle' ? (placeMissed ? 'Keep the phone on your chest, and hold still…' : 'Got it. Hold still…') :
+    phase === 'find' ? (findTry === 0 ? 'Hold still. Listening for your heartbeat. The time starts when it is heard.' : findTry === 1 ? 'No clear heartbeat yet. Press a little more firmly, then hold still.' : 'Still no clear heartbeat. Move the phone slightly, press firmly, and hold still.') :
+    phase === 'found' || phase === 'flatfound' ? 'Starting now. Hold still…' :
+    phase === 'flatfind' ? (findTry < 2 ? 'Stay still. Feeling for your heartbeat. The time starts when it is felt.' : 'Your heartbeat is still faint. Stay as still as you can.') :
     phase === 'flatwait' ? (repoMsg || 'Motion check: lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '.') :
     phase === 'flatsettle' ? 'Got it. Stay still…' :
     phase === 'flat' ? (hold === 1 ? 'Breathe out, and hold your breath…' : hold === 2 ? 'Hold your breath (' + Math.max(0, Math.ceil(HOLD_SEC - ((performance.now() - recStart) / 1000 - holdFromT))) + ')' : hold === 3 ? 'Breathe normally.' :
@@ -1314,7 +1359,7 @@ function drawLive() {
     if (rec.some(m => m.r > 25 || (m.a && Math.hypot(m.a[0], m.a[1], m.a[2]) > 1.2))) $('coach').textContent = 'The phone moved. Hold it still on your chest…';
   }
   $('placed').hidden = phase !== 'place';
-  $('tm').textContent = phase === 'flat' ? ((performance.now() - recStart) / 1000 - flatFrom).toFixed(1) + ' s / ' + Math.round(FLAT_SEC) + ' s' : phase.startsWith('flat') ? 'motion check' : phase === 'heart' ? t.toFixed(1) + ' s / ' + D + ' s' : phase === 'intro' ? 'starting' : 'calibrating';
+  $('tm').textContent = phase === 'flat' ? ((performance.now() - recStart) / 1000 - flatFrom).toFixed(1) + ' s / ' + Math.round(FLAT_SEC) + ' s' : phase === 'find' || phase === 'flatfind' ? 'starts with heartbeat' : phase === 'found' || phase === 'flatfound' ? 'starting' : phase.startsWith('flat') ? 'motion check' : phase === 'heart' ? t.toFixed(1) + ' s / ' + D + ' s' : phase === 'intro' ? 'starting' : 'calibrating';
   const last = chunks[chunks.length - 1];
   if (last) { let p = 0; for (const v of last) p = Math.max(p, Math.abs(v)); const db = 20 * Math.log10(p + 1e-9); const b = $('lvl'); b.style.width = Math.max(0, Math.min(100, (db + 70) / 70 * 100)) + '%'; b.style.background = p > .98 ? css('--poor') : css('--good'); }
   raf = requestAnimationFrame(drawLive);
@@ -1328,7 +1373,8 @@ function stopMotionOnly(silent) {
   speaking = false;
   const ph = phase; phase = 'idle';
   if (silent) return;
-  if (ph.startsWith('flat')) speak(flatTo ? 'Done. You can get up now.' : 'Done.');
+  if (ph.startsWith('flat')) speak(flatTo ? 'Done. You can get up now.' : noHeart ? 'I couldn\u2019t feel a clear heartbeat, so I\u2019ve stopped. Check where the phone sits, and try again.' : 'Done.');
+  $('startany').hidden = true;
   if (!flatTo) { say(flatNote || 'Stopped before the motion check finished. Tap Record to try again.'); coachIdle(); return; }
   const spoken = spokenSec.map(([a, b]) => [a - flatFrom - 0.3, b - flatFrom + 0.4]).filter(([a, b]) => b > 0);
   let flat = null; try { flat = DSP.mcg(motion, flatFrom, flatTo, { spoken }); } catch (e) { console.warn(e); }
@@ -1348,7 +1394,7 @@ function stop(silent) {
   if (stream) stream.getTracks().forEach(t => t.stop());
   if (ac) ac.close().catch(() => {});
   ac = stream = node = null;
-  $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('mode').disabled = false; $('placehow').disabled = false; posLock(false); $('placed').hidden = true;
+  $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('mode').disabled = false; $('placehow').disabled = false; posLock(false); $('placed').hidden = $('startany').hidden = true;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   speaking = false;
   if (silent || !was) { phase = 'idle'; return; }
@@ -1357,6 +1403,11 @@ function stop(silent) {
   if (ph === 'heart') speak('Done. You can move the phone now.');
   else if (ph.startsWith('flat')) { speak(flatTo ? 'Done. You can get up now.' : 'Done.'); if (!flatTo && !flatNote) flatNote = 'The lie-flat check was stopped before it finished.'; }
   if (ph === 'intro' || ph === 'room' || !roomEnd) { say('Stopped during the room check, before anything was recorded on the chest. Tap Record and keep going through all three steps.'); $('coach').textContent = ''; return; }
+  if (ph === 'settle' || ph === 'find' || ph === 'found') {      // the chosen length never started
+    if (noHeart) speak('I couldn\u2019t hear a clear heartbeat, so I\u2019ve stopped. Check where the phone sits, and try again.');
+    say(noHeart ? 'No clear heartbeat was heard, so the recording did not start. Press the bottom edge firmly on bare skin, in a quiet room, or try another site. Then tap Record again.' : 'Stopped before the recording started: it starts once your heartbeat is heard. Tap Record to try again.');
+    coachIdle(); return;
+  }
   const all = [joined()].concat(stereoDiff ? [joined(0, chunks2)] : []);
   // stopped early: still use whatever was recorded on the chest
   let from = heartStart;
