@@ -114,7 +114,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .beat{display:inline-flex;color:var(--poor);opacity:.28;will-change:transform,opacity}
 .beat svg{width:100%;height:auto;display:block}
 #beatrow{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 4px}
-#beatrow[hidden],#pbeat[hidden],#vibrow[hidden]{display:none}
+#beatrow[hidden],#pbeat[hidden],#vibrow[hidden],#vibmsg[hidden]{display:none}
 #beatrow .beat{width:96px}
 .beatline{display:flex;align-items:center;justify-content:center;gap:22px}
 .bpm{min-width:120px}
@@ -545,6 +545,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
      <option value="0.5">Half speed</option>
     </select>
     <label id="vibrow" hidden><input type="checkbox" id="vib"> Vibrate with each beat</label>
+    <span class="hint" id="vibmsg" role="status" hidden></span>
     <span class="hint">Swipe the trace or spectrogram left or right: playback starts from the centre line. Or tap the overview, or drag the slider.</span>
    </div>
    <div class="legend">
@@ -2125,15 +2126,21 @@ function stopPlay() {
   if (!player) return;
   const p = player; player = null;
   try { p.src.onended = null; p.src.stop(); } catch (e) {}
-  p.ctx.close(); cancelAnimationFrame(p.raf); $('pbeat').hidden = true;
+  p.ctx.close(); cancelAnimationFrame(p.raf); if (canBuzz && $('vib').checked) navigator.vibrate(0); $('pbeat').hidden = true;
   $('play').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>'; $('play').setAttribute('aria-label', 'Play');
   showTime();
 }
 // vibration with each beat, in replay only: during a recording the buzz would be picked up by the microphone. Android only:
 // iPhones don't let web pages vibrate the phone.
+const BUZZ = 90;   // ms per beat: many phone motors barely move for much less
 const canBuzz = 'vibrate' in navigator && matchMedia('(pointer: coarse)').matches;
 $('vibrow').hidden = !canBuzz; $('vib').checked = localStorage.getItem('hp-vib') === '1';
-$('vib').addEventListener('change', () => { localStorage.setItem('hp-vib', $('vib').checked ? '1' : '0'); if ($('vib').checked) navigator.vibrate(35); });
+$('vib').addEventListener('change', () => { localStorage.setItem('hp-vib', $('vib').checked ? '1' : '0'); vibMsg($('vib').checked && navigator.vibrate([200, 150, 200])); });
+// the browser can say it refused, but not whether the phone really moved, so always say what to check
+function vibMsg(ok) {
+  $('vibmsg').hidden = !$('vib').checked;
+  $('vibmsg').textContent = ok ? "You should have felt two buzzes. If not, turn off silent mode and Do Not Disturb, and turn on vibration in your phone's settings. Then press Play." : 'This browser blocked vibration. Try opening Heart Phone in Chrome.';
+}
 function startPlay(from) {
   stopPlay();
   const AC = window.AudioContext || window.webkitAudioContext, filtered = $('psrc').value === 'f';
@@ -2168,7 +2175,7 @@ function startPlay(from) {
       // what the listener hears now: elapsed audio time minus the output delay (Bluetooth adds more)
       const lat = (ctx.outputLatency || 0) + (ctx.baseLatency || 0);
       const t = Math.min(cur.a.dur, Math.max(from, from + (ctx.currentTime - t0 - lat) * speed));
-      if (t > was && s1.some(v => v > was && v <= t)) { thump($('pbeat')); if (canBuzz && $('vib').checked) navigator.vibrate(35); }
+      if (t > was && s1.some(v => v > was && v <= t)) { thump($('pbeat')); if (canBuzz && $('vib').checked && !navigator.vibrate(BUZZ)) vibMsg(false); }
       was = t;
       cur.ph = t;                                   // the trace scrolls under the fixed centre line
       if (!scrub) $('seek').value = Math.round(t * 100);
