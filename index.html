@@ -71,6 +71,7 @@ body{padding-bottom:150px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:32px}
 .card,section.card{background:var(--panel);border-radius:24px;padding:clamp(20px,3vw,30px);box-shadow:0 1px 2px light-dark(rgba(0,0,0,.04),transparent)}
 .card h3{font-size:22px;margin-bottom:8px}
+.oddlast>:last-child:nth-child(odd){grid-column:1/-1}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:620px){.g2{grid-template-columns:minmax(0,1fr)}}
 .card p{margin:0;color:var(--mute)}
 .card .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--acc);font-weight:700;margin-bottom:14px}
@@ -154,6 +155,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .note{color:var(--mute);font-size:14px}
 
 /* how-to */
+.steps{grid-template-columns:minmax(0,1fr)}
 .how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;margin-top:32px;align-items:start}
 @media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
 .chest{max-width:300px;margin:0 auto}
@@ -394,38 +396,24 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
  <div class="sect" id="s-checks" style="padding-top:0">
   <h2>What it checks.</h2>
   <p class="sub">After each recording you see a few simple results, most important first. They are early, experimental checks, so treat them as a reason to see your doctor, not as a diagnosis.</p>
-  <div class="grid g2">
+  <div class="grid g2 oddlast">
    <div class="card"><h3>Heart murmur</h3><p>Listens for a whooshing sound between the two heartbeat sounds. A murmur there can be a sign of a valve problem such as a narrowed aortic valve (aortic stenosis) or a leaky mitral valve (mitral regurgitation).</p></div>
    <div class="card"><h3>Irregular heartbeat (AF)</h3><p>Checks whether your heartbeat is irregular in the way atrial fibrillation (AF) is. AF often causes no symptoms but raises the risk of stroke, and treatment lowers that risk.</p></div>
    <div class="card"><h3>Heart rate</h3><p>Your beats per minute, counted from the heart sounds themselves. A resting rate of 120 or more is flagged "Fast: get checked", because a fast heart can be AF that is harder to spot from heart sounds.</p></div>
    <div class="card"><h3>Heart rate variability <span class="pill">experimental</span></h3><p>How much the time between heartbeats naturally changes from beat to beat (RMSSD, SDNN, pNN50). Measured only when the rhythm is steady. Short recordings give a rough value; 3 to 5 minutes is more reliable.</p></div>
    <div class="card"><h3>Breathing rate <span class="pill">experimental</span></h3><p>Breaths per minute, from your chest gently tipping the phone as it rises and falls. The breath hold is left out. It works best lying flat in Motion mode for a minute or more; adults at rest usually take 12 to 20 breaths a minute. Knowing it is being counted can change how you breathe.</p></div>
-   <div class="card"><h3>Recording quality</h3><p>Each sound recording gets a Good, Fair or Poor grade for how clearly the heart sounds stand out from noise. If it is Poor, the app says it can't tell rather than guess.</p></div>
-   <div class="card"><h3>Chest motion <span class="pill">experimental</span></h3><p>From the Motion recording, or alongside a Sound recording: whether the phone's motion sensor could feel your heartbeat, and the heart rate it counted. For testing only, so it doesn't change the other results.</p></div>
-   <div class="card"><h3>A results sheet for your doctor</h3><p>A two-page PDF showing your heartbeat, with each sound marked, the results, and how sure the app is of each one. You choose whether to share it. Nothing is uploaded.</p></div>
   </div>
  </div>
  <div class="sect" id="s-how">
   <h2>How to use it.</h2>
   <p class="sub">Choose what to record under <b>Record</b>: <b>Sound</b> or <b>Motion</b>. Tap <b>How to place it</b> for a picture. The app talks you through each step.</p>
   <h3 class="minor">Sound: about 30 seconds</h3>
-  <div class="grid" style="margin-top:0">
+  <div class="how" style="margin-top:0">
+  <div class="grid steps" style="margin-top:0">
    <div class="card"><span class="n">1</span><h3>Get ready</h3><p>Find a quiet room and turn off fans and the TV. Take the phone out of its case and lie back or sit still.</p></div>
    <div class="card"><span class="n">2</span><h3>Room check</h3><p>Tap Record and hold the phone in the air, away from your body, for 3 seconds while it measures the room.</p></div>
    <div class="card"><span class="n">3</span><h3>On the chest</h3><p>When the app says so, press the bottom edge of the phone onto bare skin at the site you chose. The time starts once the app hears your heartbeat. Hold still until it says "done".</p></div>
   </div>
-  <h3 class="minor">Motion: lying down <span class="pill">experimental</span></h3>
-  <div class="grid" style="margin-top:0">
-   <div class="card"><span class="n">1</span><h3>Lie down</h3><p>Set Record to Motion and tap Record. Lie flat on your back. No site to choose, and the microphone isn't used.</p></div>
-   <div class="card"><span class="n">2</span><h3>Choose a position</h3><p>Lay the phone flat, screen up, lengthwise, in the Position you chose:</p>
-    <ul class="poslist">
-     <li><b>Breastbone</b> (default). <i>Best for</i> most people; start here. <i>Why:</i> solid bone carries each heartbeat straight to the phone, and it's where the studies tested this.</li>
-     <li><b>Upper</b> breastbone. <i>Best for</i> larger chests, when breast tissue covers the middle. <i>Why:</i> the top of the breastbone is bone above the breast tissue, so contact is firm, though the beat is a little weaker. Not yet tested in studies.</li>
-     <li><b>Slightly left</b> of the breastbone. <i>Best for</i> when the phone rocks or won't lie flat on the breastbone. <i>Why:</i> it sits right over the heart, so it may feel the beat through the ribs. Not yet tested in studies.</li>
-    </ul></div>
-   <div class="card"><span class="n">3</span><h3>Stay still</h3><p>Take your hands off. The time starts by itself once the app feels your heartbeat. Breathe gently until it says "done". Pick how long under Length; longer gives the motion check more to work with.</p></div>
-  </div>
-  <div class="how">
   <div class="card">
    <h3 style="font-size:22px;margin-bottom:14px">Where to place it</h3>
    <div class="chest">
@@ -446,8 +434,21 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <li data-loc="tricuspid" tabindex="0" role="button"><i>T</i><span><b>Tricuspid</b>Lower left edge of the breastbone. Best for tricuspid regurgitation.</span></li>
     <li data-loc="mitral" tabindex="0" role="button"><i>M</i><span><b>Mitral (apex)</b>5th space, below the left nipple. Best for mitral regurgitation.</span></li>
    </ul>
+   <p class="note">Not sure which one? Choose <b>All four, guided</b> under Site. The voice takes you through all four, about 6 minutes with 30 seconds at each.</p>
   </div>
-  <div class="card">
+  </div>
+  <h3 class="minor">Motion: lying down <span class="pill">experimental</span></h3>
+  <div class="grid" style="margin-top:0">
+   <div class="card"><span class="n">1</span><h3>Lie down</h3><p>Set Record to Motion and tap Record. Lie flat on your back. No site to choose, and the microphone isn't used.</p></div>
+   <div class="card"><span class="n">2</span><h3>Choose a position</h3><p>Lay the phone flat, screen up, lengthwise, in the Position you chose:</p>
+    <ul class="poslist">
+     <li><b>Breastbone</b> (default). <i>Best for</i> most people; start here. <i>Why:</i> solid bone carries each heartbeat straight to the phone, and it's where the studies tested this.</li>
+     <li><b>Upper</b> breastbone. <i>Best for</i> larger chests, when breast tissue covers the middle. <i>Why:</i> the top of the breastbone is bone above the breast tissue, so contact is firm, though the beat is a little weaker. Not yet tested in studies.</li>
+     <li><b>Slightly left</b> of the breastbone. <i>Best for</i> when the phone rocks or won't lie flat on the breastbone. <i>Why:</i> it sits right over the heart, so it may feel the beat through the ribs. Not yet tested in studies.</li>
+    </ul></div>
+   <div class="card"><span class="n">3</span><h3>Stay still</h3><p>Take your hands off. The time starts by itself once the app feels your heartbeat. Breathe gently until it says "done". Pick how long under Length; longer gives the motion check more to work with.</p></div>
+  </div>
+  <div class="card" style="margin-top:32px">
    <h3 style="font-size:22px;margin-bottom:14px">Tips for a good recording</h3>
    <h4 class="tiph">Both recordings</h4>
    <ol class="tips">
@@ -474,22 +475,14 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <div class="cta" style="justify-content:flex-start"><button class="pri" type="button" data-go="rec">Go to Record</button></div>
   </div>
  </div>
- </div>
- <div class="sect" id="s-four">
-  <h2>All four sites, guided.</h2>
-  <p class="sub">Doctors listen in four places, because each heart valve is heard best in a different spot. Choose <b>All four, guided</b> under Site, and the app's voice walks you through every step.</p>
+ <div class="sect" id="s-send">
+  <h2>What you get.</h2>
+  <p class="sub">A plain answer at the top of your results, and a results sheet you can send to your doctor.</p>
   <div class="grid">
-   <div class="card"><span class="n">A</span><h3>1. Aortic</h3><p>High on the chest, just right of your breastbone, about three finger widths below the collarbone.</p></div>
-   <div class="card"><span class="n">P</span><h3>2. Pulmonic</h3><p>Straight across from the first spot, just left of your breastbone.</p></div>
-   <div class="card"><span class="n">T</span><h3>3. Tricuspid</h3><p>Down along the lower left edge of your breastbone.</p></div>
-   <div class="card"><span class="n">M</span><h3>4. Mitral</h3><p>Just below your left nipple. If breast tissue is in the way, lift it and press just underneath.</p></div>
+   <div class="card"><h3>A results sheet for your doctor</h3><p>A PDF with your heartbeat traced and each heart sound marked, your results, and how sure the app is of each one. A guided recording puts all four sites in one PDF.</p></div>
+   <div class="card"><h3>How to send it</h3><p>On the results page, tap <b>Share results sheet (PDF)</b>, then choose Mail, Messages or another app. To use your clinic's patient portal, tap <b>Download PDF</b> and attach the file to a message there.</p></div>
+   <div class="card"><h3>You choose who sees it</h3><p>Nothing is sent unless you share it. Your doctor can use the sheet to decide whether you need an exam or tests. Don't wait for a reply if you feel unwell: seek care.</p></div>
   </div>
-  <div class="grid">
-   <div class="card"><h3>How long it takes</h3><p>The Length you choose is listening time at <b>each</b> site. With 30 seconds, that is 2 minutes of recording, plus about 4 minutes for the instructions, moving it, and finding your heartbeat.</p></div>
-   <div class="card"><h3>What you do</h3><p>Hold the phone in the air for 3 seconds at the start. Then move it when the voice tells you. At each site the time starts once the app hears your heartbeat. With 20 seconds or more, it asks for one 8-second breath hold: after breathing all the way out at the aortic and mitral sites, and after a full breath in at the pulmonic and tricuspid sites. If it can't hear one after three tries, it moves on.</p></div>
-   <div class="card"><h3>What you get</h3><p>One plain answer for all four sites, the full results for each, and one PDF for your doctor. You can stop early: the sites you finished are kept.</p></div>
-  </div>
-  <div class="cta"><button class="pri" type="button" id="gofour">Set up a guided recording</button></div>
  </div>
  <div class="sect" id="s-works">
   <h2>How it works.</h2>
@@ -1190,7 +1183,6 @@ function syncTour() {
   if (!recording) coachIdle();
 }
 $('mode').addEventListener('change', syncTour);
-$('gofour').addEventListener('click', () => { $('mode').value = 'sound'; $('mode').dispatchEvent(new Event('change')); setLoc('all'); syncTour(); showPage('rec'); autoPlacement('all'); });
 
 // ---------- canvas helper ----------
 function prep(c) {
@@ -2233,7 +2225,7 @@ const ro = new ResizeObserver(() => draw()); ro.observe(document.body);
 // ---------- navigation: three pages, and section links for the page you're on ----------
 const PAGES = {
   home: { panel: 'p-about', secs: [['s-top', 'Purpose'], ['s-why', 'Why it might work'], ['s-get', 'Get the app']] },
-  info: { panel: 'p-info', secs: [['s-checks', 'What it checks'], ['s-how', 'How to use'], ['s-four', 'All four sites'], ['s-works', 'How it works']] },
+  info: { panel: 'p-info', secs: [['s-checks', 'What it checks'], ['s-how', 'How to use'], ['s-send', 'What you get'], ['s-works', 'How it works']] },
   rec: { panel: 'p-rec', secs: [['s-rec', 'New recording'], ['s-past', 'Past recordings']] }
 };
 const pageBtns = [...document.querySelectorAll('#navbar button')];
