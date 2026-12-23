@@ -185,6 +185,24 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .tips li{margin:8px 0}.tips b{color:var(--ink)}
 
 /* results */
+.answer{border-radius:18px;padding:16px 18px;margin:0 0 18px;background:var(--bg);border-left:6px solid var(--ac,var(--mute))}
+.answer:empty{display:none}
+.answer b{display:block;font-size:clamp(22px,3vw,28px);line-height:1.15;letter-spacing:-.02em;color:var(--ink)}
+.answer p{margin:8px 0 0;font-size:16px;line-height:1.45;color:var(--ink)}
+.answer small{display:block;margin-top:8px;font-size:13px;color:var(--mute)}
+.tour{display:flex;gap:8px;margin:18px 0 0}.tour[hidden]{display:none}
+.tour span{flex:1 1 0;text-align:center;font-size:13px;font-weight:600;color:var(--mute);padding:8px 2px;border-radius:12px;background:var(--bg)}
+.tour span.now{background:var(--acc);color:#fff}.tour span.done{color:var(--good)}.tour span.skip{color:var(--fair)}
+.stbl{display:grid;gap:8px;margin-top:4px}
+.stbl button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 12px;align-items:center;text-align:left;border-radius:16px;padding:12px 14px;background:var(--bg);font-weight:400}
+.stbl button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)}
+.stbl i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;background:var(--tint);color:var(--acc)}
+.stbl b{font-size:16px}.stbl em{display:block;font-style:normal;font-size:14px;color:var(--mute);line-height:1.35}
+.past{display:grid;gap:8px;margin-top:12px}
+.past article{background:var(--bg);border-radius:16px;padding:12px 14px;border-left:5px solid var(--ac,var(--mute))}
+.past b{display:block;font-size:16px}.past em{display:block;font-style:normal;font-size:14px;color:var(--mute)}
+.past .row{margin-top:8px;gap:8px}.past button,#pastall{min-height:44px;font-size:14px;padding:6px 16px}
+#sesscard[hidden],#pastcard[hidden],#pastall[hidden]{display:none}
 #results{display:grid;gap:16px}
 #results[hidden]{display:none}
 #results>.card>h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:6px}
@@ -249,6 +267,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 #placehow{min-height:36px;padding:6px 14px;font-size:14px}
 .pdfbar{display:flex;justify-content:flex-end;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
 .pdfpage{flex:1;overflow:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 16px);-webkit-overflow-scrolling:touch}
+.pdfpage img+img{margin-top:12px!important}
 .pdfpage img{display:block;width:100%;max-width:900px;margin:0 auto;background:#fff;border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .pdfview.big .pdfpage img{width:auto;max-width:none}
 .ptime b{flex:none;display:inline-block;min-width:30px;text-align:center;border-radius:8px;padding:2px 6px;color:#fff;font-size:13px;visibility:hidden}
@@ -357,7 +376,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   </div>
  </div>
 
- <p class="fine">Research prototype for testing whether phones can capture heart sounds. It does not diagnose anything and is not a medical device. If you have chest pain, shortness of breath or fainting, seek care. Everything runs in your browser and recordings stay on your device unless you save them.</p>
+ <p class="fine">Research prototype for testing whether phones can capture heart sounds. It does not diagnose anything and is not a medical device. If you have chest pain, shortness of breath or fainting, seek care. Everything runs in your browser. Recordings are kept only on this device, under Past recordings, where you can delete them or turn saving off.</p>
 </div>
 
 <!-- ============ INFORMATION ============ -->
@@ -446,6 +465,22 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   </div>
  </div>
  </div>
+ <div class="sect" id="s-four">
+  <h2>All four sites, guided.</h2>
+  <p class="sub">Doctors listen in four places, because each heart valve is heard best in a different spot. Choose <b>All four, guided</b> under Site, and the app's voice walks you through every step.</p>
+  <div class="grid">
+   <div class="card"><span class="n">A</span><h3>1. Aortic</h3><p>High on the chest, just right of your breastbone, about three finger widths below the collarbone.</p></div>
+   <div class="card"><span class="n">P</span><h3>2. Pulmonic</h3><p>Straight across from the first spot, just left of your breastbone.</p></div>
+   <div class="card"><span class="n">T</span><h3>3. Tricuspid</h3><p>Down along the lower left edge of your breastbone.</p></div>
+   <div class="card"><span class="n">M</span><h3>4. Mitral</h3><p>Just below your left nipple. If breast tissue is in the way, lift it and press just underneath.</p></div>
+  </div>
+  <div class="grid">
+   <div class="card"><h3>How long it takes</h3><p>The Length you choose is for <b>each</b> site. With 30 seconds, that is 2 minutes of recording, plus about 3 minutes for moving the phone and finding your heartbeat.</p></div>
+   <div class="card"><h3>What you do</h3><p>Hold the phone in the air for 3 seconds at the start. Then move it when the voice tells you. At each site the time starts once the app hears your heartbeat. If it can't hear one after three tries, it moves on.</p></div>
+   <div class="card"><h3>What you get</h3><p>One plain answer for all four sites, the full results for each, and one PDF for your doctor. You can stop early: the sites you finished are kept.</p></div>
+  </div>
+  <div class="cta"><button class="pri" type="button" id="gofour">Set up a guided recording</button></div>
+ </div>
  <div class="sect" id="s-works">
   <h2>How it works.</h2>
   <p class="sub">Everything happens on your phone. Nothing is sent anywhere.</p>
@@ -456,12 +491,12 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <div class="card"><span class="big">4</span><h3>Checking</h3><p>AI trained on thousands of heart recordings finds each heartbeat, then checks for a murmur and for an irregular, AF-like rhythm. The heartbeats the motion sensor feels are shown alongside, for testing.</p></div>
   </div>
  </div>
- <p class="fine">Research prototype for testing whether phones can capture heart sounds. It does not diagnose anything and is not a medical device. If you have chest pain, shortness of breath or fainting, seek care. Everything runs in your browser and recordings stay on your device unless you save them.</p>
+ <p class="fine">Research prototype for testing whether phones can capture heart sounds. It does not diagnose anything and is not a medical device. If you have chest pain, shortness of breath or fainting, seek care. Everything runs in your browser. Recordings are kept only on this device, under Past recordings, where you can delete them or turn saving off.</p>
 </div>
 
 <!-- ============ RECORD ============ -->
 <div id="p-rec" class="panel" data-page="rec" hidden>
- <div class="rechead"><h1>Record</h1></div>
+ <div class="rechead" id="s-rec"><h1>Record</h1></div>
  <div class="rec">
  <section class="card">
   <div class="ctl">
@@ -477,7 +512,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <select id="mode"><option value="sound" selected>Sound</option><option value="motion">Motion (lie flat)</option></select>
    </label>
    <button id="placehow" type="button" aria-haspopup="dialog">How to place it</button>
-   <label class="row" id="lenrow" style="gap:8px"><span class="lbl">Length</span>
+   <label class="row" id="lenrow" style="gap:8px"><span class="lbl" id="lenlbl">Length</span>
     <select id="dur"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option><option value="120" class="motlen">2 min</option><option value="180" class="motlen">3 min (as recorded in the studies)</option></select>
    </label>
   </div>
@@ -487,6 +522,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <label><input type="radio" name="loc" id="loc-pulmonic" value="pulmonic">Pulmonic</label>
     <label><input type="radio" name="loc" id="loc-tricuspid" value="tricuspid">Tricuspid</label>
     <label><input type="radio" name="loc" id="loc-mitral" value="mitral" checked>Mitral</label>
+    <label><input type="radio" name="loc" id="loc-all" value="all">All four, guided</label>
    </div>
   </div>
   <div class="row" id="posrow" style="margin-top:14px" hidden><span class="lbl">Position</span>
@@ -498,6 +534,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <p class="note" id="mposwhy" style="margin:6px 0 0;flex-basis:100%"></p>
   </div>
   <div id="livewrap">
+  <div class="tour" id="tourbar" hidden aria-label="Progress through the four sites"></div>
   <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".</p>
   <div id="beatrow" hidden><div class="beatline"><i class="beat" id="beat"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M24 42C10 31 2 23 2 13.5 2 7 7 2 13.2 2 17.600 2 21.700 4.300 24 8c2.300-3.700 6.400-6 10.800-6C41 2 46 7 46 13.500 46 23 38 31 24 42z" fill="currentColor"/></svg></i><div class="bpm" aria-label="Heart rate, average of the last 5 beats"><b id="bpm">–</b><small>bpm, last 5 beats</small></div></div><span id="beatmsg"></span></div>
   <button id="placed" type="button" hidden>It's on my chest</button>
@@ -518,8 +555,15 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <p id="msg" class="msg" role="status"></p>
  </section>
 
+ <section class="card" id="sesscard" hidden>
+  <div class="answer" id="sanswer" role="status"></div>
+  <h2 id="stitle">All four sites</h2>
+  <p class="note">Tap a site to see its full results below.</p>
+  <div class="stbl" id="stbl"></div>
+ </section>
  <div id="results" hidden>
   <section class="card" id="rescard">
+   <div class="answer" id="answer" role="status"></div>
    <h2 id="rtitle">Results</h2>
    <p class="note" id="micnote"></p>
    <div class="head" id="tiles"></div>
@@ -675,6 +719,13 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    </section>
   </div>
  </div>
+ <section class="card sect" id="s-past" style="margin-top:16px;padding-top:clamp(20px,3vw,30px)">
+  <h2 style="font-size:clamp(26px,3.600vw,36px);text-align:left">Past recordings</h2>
+  <p class="note" id="pastnote"></p>
+  <label class="row" style="gap:8px"><input type="checkbox" id="keep" checked><span class="lbl">Save new recordings on this phone</span></label>
+  <div class="past" id="past"></div>
+  <div class="row" style="margin-top:12px"><button id="pastall" type="button" hidden>Delete all</button></div>
+ </section>
  </div>
  <p class="fine">Research prototype. It does not diagnose anything.</p>
 </div>
@@ -707,6 +758,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <text x="20" y="178" class="ps">your right</text><text x="141" y="178" text-anchor="end" class="ps">your left</text>
    </svg>
    <ul>
+    <li id="placeall" hidden></li>
     <li id="placepick">Choose one of the four sites under <b>Site</b>: <b>A</b> aortic, <b>P</b> pulmonic, <b>T</b> tricuspid or <b>M</b> mitral.</li>
     <li>Take the case off. Hold the phone by its top half.</li>
     <li>Press the <b>bottom edge</b>, where the mic holes are, firmly onto bare skin at that site, with the phone pointing straight out from your chest.</li>
@@ -754,7 +806,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 </div>
 <div id="pdfview" class="pdfview" hidden role="dialog" aria-modal="true" aria-label="Results sheet">
  <div class="pdfbar"><button id="pdfzoom" type="button">Zoom in</button><button id="pdfclose" type="button" class="primary">Close</button></div>
- <div class="pdfpage"><img id="pdfimg" alt="Results sheet, page 1"><img id="pdfimg2" alt="Results sheet, page 2: confidence, notes and review" style="margin-top:12px"></div>
+ <div class="pdfpage" id="pdfpages"></div>
 </div>
 <script src="dsp.js"></script>
 <script>
@@ -762,6 +814,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 // offline support: lets the app open without internet, and lets Android offer the one-tap install
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.info('offline support unavailable here:', e && e.message)));
+window.voiceReady = fetch('voice.json').then(r => r.ok ? r.json() : null).then(v => v && v.clips).catch(() => null);
 window.afReady = fetch('afnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setAfModel(w); return !!w; }).catch(() => false);
 window.murReady = fetch('murnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setMurModel(w); return !!w; }).catch(() => false);
 window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setSegModel(w); return !!w; }).catch(() => false);
@@ -775,6 +828,7 @@ let chunks2 = [], stereoDiff = false, micBase = '';
 let phase = 'idle', blkE = [], roomEnd = 0, roomRef = 0, placeStart = 0, placedAt = 0, heartStart = 0, placeMissed = false;
 // spoken instructions. The speaker sits next to the microphone, so the app only speaks between measurements and
 // waits for each instruction to finish before it listens again; it is silent while recording the heart.
+let CLIPS = null; window.voiceReady.then(v => { CLIPS = v; });
 let speaking = false, speakDoneAt = 0, introDoneT = 0, speechId = 0;
 // breath hold during the heart recording: "Breathe out and hold" ... 8 s ... "Breathe normally". The seconds the app is
 // speaking are left out of the analysis (spokenSpans, in samples).
@@ -875,10 +929,12 @@ const PLACE_PICK = $('placepick').innerHTML;
 function showPlacement(site) {
   const m = mode(), one = typeof site === 'string' && PLACE_NAMES[site];
   document.querySelectorAll('#placepop .psite').forEach(g => { g.classList.toggle('on', !!one && g.dataset.loc === site); g.classList.toggle('off', !!one && g.dataset.loc !== site); });
-  $('placewhere').textContent = one ? 'Where: ' + one[0] : 'Where: one of 4 sites';
-  $('placepick').innerHTML = one ? '<b>' + one[0] + '</b>: ' + one[1] + ', shown in red.' : PLACE_PICK;
+  const all = m === 'sound' && (site === 'all' || (!one && loc() === 'all'));
+  $('placewhere').textContent = one ? 'Where: ' + one[0] : all ? 'In order: A, P, T, M' : 'Where: one of 4 sites';
+  $('placeall').hidden = !all; if (all) { const D = +$('dur').value; $('placeall').innerHTML = '<b>All four, guided.</b> The voice walks you through the aortic, pulmonic, tricuspid and mitral sites, one after the other. It records <b>' + lenWords(D) + ' at each site</b>, so allow about ' + Math.ceil((4 * D + 165) / 60) + ' minutes in total. Move the phone only when it tells you to.'; }
+  $('placepick').innerHTML = all ? '<b>A</b> then <b>P</b>: high on the chest, right then left of the breastbone. <b>T</b>: lower left edge of the breastbone. <b>M</b>: just below the left nipple.' : one ? '<b>' + one[0] + '</b>: ' + one[1] + ', shown in red.' : PLACE_PICK;
   document.querySelectorAll('#placepop [data-for]').forEach(el => { el.hidden = el.dataset.for !== m; });
-  $('placetitle').textContent = m === 'motion' ? 'Motion: how to place the phone' : 'Sound: how to place the phone';
+  $('placetitle').textContent = m === 'motion' ? 'Motion: how to place the phone' : all ? 'All four sites, guided' : 'Sound: how to place the phone';
   { const k = mpos(), P = MPOS[k];
     // like the sound sites: the chosen position solid, the others faint and dashed
     $('mphone').setAttribute('transform', P.tf);
@@ -956,16 +1012,26 @@ const holdAt = D => Math.max(8, D / 2 - 5);
 { const v = localStorage.getItem('hp-breath'); if (v !== null) $('breath').checked = v === '1'; $('breath').addEventListener('change', () => localStorage.setItem('hp-breath', $('breath').checked ? '1' : '0')); }
 function coachIdle() {
   if ($('mode').value === 'motion') { $('coach').textContent = 'Tap Record, then lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Stay still for ' + lenWords(+$('dur').value || 30) + (breathOn() ? ', and hold your breath for 8 seconds when asked,' : '') + (voiceOn() ? ' until it says "done".' : ' until it stops by itself.'); return; }
+  if (loc() === 'all') { $('coach').textContent = 'Take the case off and tap Record. The voice walks you through all four sites: hold the phone in the air for 3 seconds, then move it when it tells you. ' + (voiceOn() ? '' : 'Spoken instructions are off, so keep the screen in view.'); return; }
   $('coach').textContent = voiceOn()
     ? 'Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".'
     : 'Take the case off and tap Record. Hold the phone in the air for 3 seconds, then press it on your chest and hold still until the recording stops by itself.';
 }
-const voiceOn = () => $('voice').checked && 'speechSynthesis' in window;
+const voiceOn = () => $('voice').checked && (!!CLIPS || 'speechSynthesis' in window);
 { const v = localStorage.getItem('hp-voice'); if (v !== null) $('voice').checked = v === '1'; $('voice').addEventListener('change', () => { localStorage.setItem('hp-voice', $('voice').checked ? '1' : '0'); if (!$('voice').checked) hush(); if (!recording) coachIdle(); }); }
 coachIdle();
 let speakEnd = null;
+// the app's own voice: one recorded clip per sentence (voice.json, made by ml/voice/make.py). The phone's voice is the fallback.
+const vkey = t => t.replace(/[\u2018\u2019]/g, "'").trim(), sentences = t => (t.match(/[^.?!]+[.?!]+/g) || [t]).map(vkey), VGAP = 0.32;
+let vrun = 0; const vurl = {};
+const clipUrl = k => vurl[k] || (vurl[k] = URL.createObjectURL(new Blob([Uint8Array.from(atob(CLIPS[k][1]), c => c.charCodeAt(0))], { type: 'audio/mp4' })));
+const VEL = new Audio(); VEL.preload = 'auto'; VEL.setAttribute('playsinline', '');
+// phones only let a page make sound after a tap: a moment of silence, played from the tap on Record, opens the way
+function unlockVoice() { if (!CLIPS || !voiceOn()) return; try { VEL.src = clipUrl(''); const p = VEL.play(); if (p) p.catch(() => {}); } catch (e) {} }
+// stop talking; whoever was waiting for the instruction to finish carries on
+function quiet() { vrun++; try { VEL.pause(); } catch (e) {} if ('speechSynthesis' in window) speechSynthesis.cancel(); const e = speakEnd; speakEnd = null; if (e) setTimeout(e, 0); }
 // spoken instructions switched off part-way: stop talking now and carry on as if the instruction had finished
-function hush() { try { speechSynthesis.cancel(); } catch (_) {} if (speakEnd) speakEnd(); }
+function hush() { quiet(); }
 // the most natural British voice on this phone: downloaded premium/enhanced voices first, then the standard ones; the small
 // synthetic set (Eddy, Flo, ...) last. Voices that need the internet come after good ones on the phone. None: the phone's own choice.
 function ukVoice() {
@@ -979,17 +1045,60 @@ function ukVoice() {
 if ('speechSynthesis' in window) speechSynthesis.getVoices();       // some browsers only start loading the list when asked
 function speak(text, done) {
   if (!voiceOn()) { if (done) done(); return; }
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text), v = ukVoice(); u.rate = 1; u.lang = 'en-GB'; if (v) u.voice = v;
+  quiet();
   let fin = false; const id = ++speechId;
   // an instruction cut short by the next one must not mark the new one as finished
   const end = () => { if (fin) return; fin = true; if (speakEnd === end) speakEnd = null; if (id === speechId) { speaking = false; speakDoneAt = total; } if (done) done(); };
-  speakEnd = end;
-  u.onend = end; u.onerror = end;
-  speaking = true; speechSynthesis.speak(u);
-  setTimeout(end, 2500 + 85 * text.length);     // some browsers never fire onend
+  speakEnd = end; speaking = true;
+  const S = sentences(text);
+  if (CLIPS && S.every(k => CLIPS[k])) {
+    const run = vrun, next = i => {
+      if (run !== vrun) return; if (i >= S.length) { end(); return; }
+      let moved = false; const go = () => { if (moved || run !== vrun) return; moved = true; setTimeout(() => next(i + 1), i + 1 < S.length ? VGAP * 1000 : 0); };
+      const fall = () => { if (moved || run !== vrun) return; moved = true; vrun++; phoneVoice(text, end); };      // clip refused: the phone's own voice says it instead
+      VEL.onended = go; VEL.onerror = fall; VEL.src = clipUrl(S[i]);
+      const p = VEL.play(); if (p) p.catch(e => { if (e.name !== 'AbortError') fall(); });
+      setTimeout(go, CLIPS[S[i]][0] * 1000 + 1500);     // if the phone never says it finished
+    };
+    next(0);
+  } else phoneVoice(text, end);
+}
+function phoneVoice(text, end) {
+  if (!('speechSynthesis' in window)) { end(); return; }
+  const u = new SpeechSynthesisUtterance(text), v = ukVoice(); u.rate = 0.9; u.lang = 'en-GB'; if (v) u.voice = v;
+  u.onend = end; u.onerror = end; speechSynthesis.speak(u);
+  setTimeout(end, 2500 + 95 * text.length);     // some browsers never fire onend
 }
 const ROOM_SEC = 3;
+// ---------- guided session: all four sites in one go ----------
+// One room check, then for each site: spoken move -> hold still -> heartbeat found -> the chosen length. Analysed at the end, so nothing waits.
+let tour = null;      // { i, segs: [{ loc, args } | { loc, why }], room, moveAt, moved }
+const TOUR_SAY = {
+  aortic: 'First, the aortic site. Press the bottom edge of the phone firmly onto your bare chest, high up, just to the right of your breastbone. It is about three finger widths below your collarbone.',
+  pulmonic: 'Next, the pulmonic site. Move the phone straight across, to just left of your breastbone. Press firmly.',
+  tricuspid: 'Next, the tricuspid site. Move the phone down, to the lower left edge of your breastbone. Press firmly.',
+  mitral: 'Last, the mitral site. Move the phone to just below your left nipple. If breast tissue is in the way, lift it, and press just underneath.' };
+const TOUR_TXT = { aortic: 'high up, just right of your breastbone', pulmonic: 'straight across, just left of your breastbone', tricuspid: 'lower left edge of your breastbone', mitral: 'just below your left nipple' };
+function drawTour() {
+  $('tourbar').hidden = !tour; if (!tour) return;
+  $('tourbar').innerHTML = GUIDE.map((l, i) => { const g = tour.segs[i]; return '<span class="' + (g ? g.args ? 'done' : 'skip' : i === tour.i ? 'now' : '') + '">' + SITE[l] + (g ? g.args ? ' \u2713' : ' \u2013' : '') + '</span>'; }).join('');
+}
+// this site is over (ok: recorded; else no heartbeat found): on to the next, or finish
+function tourNext(ok) {
+  const l = GUIDE[tour.i]; tour.segs.push(ok ? { loc: l, args: heartArgs(heartStart, total, l) } : { loc: l, why: 'no clear heartbeat heard' });
+  tour.i++; if (tour.i >= GUIDE.length) { drawTour(); phase = 'tourend'; stop(); return; }
+  chunks = []; chunks2 = []; blkE = []; total = 0; recStart = performance.now(); motion = []; speakDoneAt = 0; heartStart = placedAt = placeStart = 0; maxSamples = Infinity; placeMissed = false;
+  findReset(); hold = 0; holdFrom = 0; spokenSpans = []; holdSpan = null; pulse = DSP.makePulse(); liveSkip = 0; $('bpm').textContent = '\u2013'; $('beatmsg').textContent = 'Not listening for your heartbeat yet';
+  phase = 'move'; tour.moveAt = Infinity; tour.moved = false; drawTour();
+  speak((ok ? 'Good. That site is done. ' : 'I couldn\u2019t hear a clear heartbeat there, so let\u2019s move on. ') + TOUR_SAY[GUIDE[tour.i]], () => { if (tour) tour.moveAt = performance.now(); });
+}
+// moved, then steady against the chest again; without a motion sensor, a fixed time to move
+function tourMove() {
+  const m = recentMotion(0.4), busy = m.some(q => q.r > 25 || (q.a && Math.hypot(q.a[0], q.a[1], q.a[2]) > 1)); if (busy) tour.moved = true;
+  const t = (performance.now() - tour.moveAt) / 1000; if (!(t > 0) || speaking) return;
+  const sensor = motionState === 'granted' && motion.length > 20, calm = !recentMotion(1.2).some(q => q.r > 15 || (q.a && Math.hypot(q.a[0], q.a[1], q.a[2]) > 0.6));
+  if (sensor ? (tour.moved && calm && t > 2.5) || t > (voiceOn() ? 12 : 20) : t > (voiceOn() ? 7 : 12)) placed(false);
+}
 let ac = null, stream = null, node = null, sink = null, recording = false, chunks = [], recFs = 48000, recStart = 0;
 let disp = [], dispRate = 375, flt = null, liveTimer = 0, raf = 0, maxSamples = 0;
 let cur = null; // {x, fs, name, loc, when, a (analysis), spec}
@@ -1003,9 +1112,18 @@ function setLoc(v) {
 document.querySelectorAll('.pt, .sites li').forEach(g => g.addEventListener('click', () => setLoc(g.dataset.loc)));
 document.querySelectorAll('.sites li').forEach(g => g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setLoc(g.dataset.loc); } }));
 $('mposs').addEventListener('change', () => { localStorage.setItem('hp-mpos', mpos()); showPosWhy(); if (!recording) { coachIdle(); showPlacement(); } });
-$('locs').addEventListener('change', e => { setLoc(e.target.value); if (!recording && mode() === 'sound') showPlacement(e.target.value); });
-const loc = () => (document.querySelector('input[name=loc]:checked') || {}).value || 'unspecified';
+$('locs').addEventListener('change', e => { setLoc(e.target.value); syncTour(); if (!recording && mode() === 'sound') showPlacement(e.target.value); });
+function loc() { return (document.querySelector('input[name=loc]:checked') || {}).value || 'unspecified'; }
 setLoc(loc());
+// guided session: the voice is on by default (the screen can't be seen); the person's own choice comes back when they leave it
+let voiceWas = null;
+function syncTour() {
+  const all = loc() === 'all'; $('lenlbl').textContent = all && mode() === 'sound' ? 'Length, each site' : 'Length';
+  if (all && voiceWas === null) { voiceWas = $('voice').checked; $('voice').checked = true; } else if (!all && voiceWas !== null) { $('voice').checked = voiceWas; voiceWas = null; }
+  if (!recording) coachIdle();
+}
+$('mode').addEventListener('change', syncTour);
+$('gofour').addEventListener('click', () => { $('mode').value = 'sound'; $('mode').dispatchEvent(new Event('change')); setLoc('all'); syncTour(); showPage('rec'); showPlacement('all'); });
 
 // ---------- canvas helper ----------
 function prep(c) {
@@ -1145,8 +1263,9 @@ async function start() {
   centreLive(); setTimeout(() => { if (recording) centreLive(); }, 1200);   // again once the shorter instructions show
   if (mode() === 'motion') return startMotionOnly();
   say('');
+  tour = loc() === 'all' ? { i: 0, segs: [], room: null, moveAt: Infinity, moved: false } : null; drawTour();
   introDoneT = Infinity;
-  speak('Hold the phone in the air, away from your body, and stay quiet.', () => { introDoneT = performance.now(); });
+  speak((tour ? 'I\u2019ll guide you through four sites on your chest. To begin: ' : '') + 'Hold the phone in the air, away from your body, and stay quiet.', () => { introDoneT = performance.now(); });
   const motionAsk = askMotion();
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) {
@@ -1220,7 +1339,7 @@ function push(cs) {
   stepPhase();
   dispRate = recFs / 128;
   if (disp.length > 2 * dispRate * 6) disp.splice(0, disp.length - 2 * dispRate * 6);
-  if (total >= maxSamples) stop();
+  if (total >= maxSamples && hold !== 1 && hold !== 3) { if (tour) tourNext(true); else stop(); }
 }
 
 // room (phone in the air) -> place (waiting for chest contact) -> settle (1 s of handling noise) -> heart
@@ -1231,7 +1350,8 @@ function stepPhase() {
     const lv = (d => roomLevel(d.x, d.fs))(DSP.decimate(joined(0).subarray(Math.round(0.3 * recFs), roomEnd), recFs, 8000));
     $('roomlvl').textContent = Math.round(lv) + ' dBFS (' + roomWord(lv) + ')';
     phase = 'place'; placeStart = total;
-    speak('Now press the bottom edge of the phone firmly onto your bare chest.');
+    if (tour) tour.room = [joined()].concat(stereoDiff ? [joined(0, chunks2)] : []).map(c => Float32Array.from(c.subarray(Math.round(0.3 * recFs), roomEnd)));
+    speak(tour ? TOUR_SAY.aortic : 'Now press the bottom edge of the phone firmly onto your bare chest.');
   } else if (phase === 'place') {
     if (speaking || total - speakDoneAt < 0.4 * recFs) { placeStart = total; return; }   // own voice isn't chest contact
     // contact must change the level for a full second (two half-second windows), so a bump does not count
@@ -1239,6 +1359,7 @@ function stepPhase() {
     const l1 = Math.log(avg(blkE.slice(-W)) / roomRef), l0 = Math.log(avg(blkE.slice(-2 * W, -W)) / roomRef);
     if (total - placeStart > 2 * W * 128 && Math.abs(l0) > Math.log(3) && Math.sign(l1) === Math.sign(l0) && Math.abs(l1) > Math.log(2)) placed(false);
     else if (total - placeStart > 5 * recFs) placed(true);
+  } else if (phase === 'move') { tourMove();
   } else if (phase === 'settle' && total - placedAt >= recFs && !speaking && total - speakDoneAt >= 0.5 * recFs) {
     phase = 'find'; findFrom = total; findHits = 0;
   } else if (phase === 'found' && !speaking && total - speakDoneAt >= 0.5 * recFs) {
@@ -1262,7 +1383,8 @@ function placed(missed) {
 // the chosen length starts after these words, so they are not in the recording
 function startHeart(words) {
   phase = 'found'; $('startany').hidden = true;
-  speak(words + ' Hold still, ' + (breathOn() ? 'breathe gently, and I will tell you when to hold your breath.' : 'and breathe gently until you hear: done.'));
+  if (tour && tour.i > 0) speak(words + ' Stay still, and breathe gently.');      // the full explanation was given at the first site
+  else speak(words + ' Hold still, ' + (breathOn() ? 'breathe gently, and I will tell you when to hold your breath.' : 'and breathe gently until you hear: done.'));
 }
 // is there a heartbeat yet? once a second on the last 5 s
 function findHeart() {
@@ -1276,7 +1398,7 @@ function findHeart() {
   if (findHits >= 2) { $('beatmsg').textContent = 'Flashes when it hears a heartbeat'; startHeart('I can hear your heartbeat.'); return; }
   if (sec < FIND_SEC || findHits) return;
   findTry++;
-  if (findTry >= FIND_TRIES) { noHeart = true; stop(); return; }
+  if (findTry >= FIND_TRIES) { if (tour) { tourNext(false); return; } noHeart = true; stop(); return; }
   $('startany').hidden = false; $('beatmsg').textContent = "Can't hear a clear heartbeat yet";
   const again = () => { findFrom = total + Math.round(0.5 * recFs); findHits = 0; };
   findFrom = total; speak(findTry === 1 ? 'I can\u2019t hear your heartbeat yet. Press a little more firmly, then hold still.' : 'I still can\u2019t hear it. Move the phone slightly, press firmly, and hold still.', again);
@@ -1358,8 +1480,10 @@ function drawLive() {
     const now = (performance.now() - recStart) / 1000, rec = motion.filter(m => m.t > now - 0.5);
     if (rec.some(m => m.r > 25 || (m.a && Math.hypot(m.a[0], m.a[1], m.a[2]) > 1.2))) $('coach').textContent = 'The phone moved. Hold it still on your chest…';
   }
-  $('placed').hidden = phase !== 'place';
-  $('tm').textContent = phase === 'flat' ? ((performance.now() - recStart) / 1000 - flatFrom).toFixed(1) + ' s / ' + Math.round(FLAT_SEC) + ' s' : phase === 'find' || phase === 'flatfind' ? 'starts with heartbeat' : phase === 'found' || phase === 'flatfound' ? 'starting' : phase.startsWith('flat') ? 'motion check' : phase === 'heart' ? t.toFixed(1) + ' s / ' + D + ' s' : phase === 'intro' ? 'starting' : 'calibrating';
+  $('placed').hidden = phase !== 'place' && phase !== 'move';
+  if (tour && (phase === 'place' || phase === 'move')) $('coach').textContent = 'Site ' + (tour.i + 1) + ' of 4, ' + SITE[GUIDE[tour.i]] + ': ' + TOUR_TXT[GUIDE[tour.i]] + '. Press the bottom edge firmly on bare skin.';
+  else if (tour && phase !== 'intro' && phase !== 'room') $('coach').textContent = SITE[GUIDE[tour.i]] + ' (' + (tour.i + 1) + ' of 4). ' + $('coach').textContent.replace(/^Step 3: h/, 'H');
+  $('tm').textContent = phase === 'flat' ? ((performance.now() - recStart) / 1000 - flatFrom).toFixed(1) + ' s / ' + Math.round(FLAT_SEC) + ' s' : phase === 'find' || phase === 'flatfind' ? 'starts with heartbeat' : phase === 'found' || phase === 'flatfound' ? 'starting' : phase.startsWith('flat') ? 'motion check' : phase === 'heart' ? t.toFixed(1) + ' s / ' + D + ' s' : phase === 'intro' ? 'starting' : phase === 'move' ? 'move the phone' : 'calibrating';
   const last = chunks[chunks.length - 1];
   if (last) { let p = 0; for (const v of last) p = Math.max(p, Math.abs(v)); const db = 20 * Math.log10(p + 1e-9); const b = $('lvl'); b.style.width = Math.max(0, Math.min(100, (db + 70) / 70 * 100)) + '%'; b.style.background = p > .98 ? css('--poor') : css('--good'); }
   raf = requestAnimationFrame(drawLive);
@@ -1369,17 +1493,22 @@ function stopMotionOnly(silent) {
   motionOnly = false; recording = false; keepAwake(false); recScreen(false); clearInterval(flatTimer); cancelAnimationFrame(raf);
   removeEventListener('devicemotion', onMotion);
   $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('mode').disabled = false; $('placehow').disabled = false; posLock(false);
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-  speaking = false;
+  quiet(); speaking = false;
   const ph = phase; phase = 'idle';
   if (silent) return;
   if (ph.startsWith('flat')) speak(flatTo ? 'Done. You can get up now.' : noHeart ? 'I couldn\u2019t feel a clear heartbeat, so I\u2019ve stopped. Check where the phone sits, and try again.' : 'Done.');
   $('startany').hidden = true;
   if (!flatTo) { say(flatNote || 'Stopped before the motion check finished. Tap Record to try again.'); coachIdle(); return; }
-  const spoken = spokenSec.map(([a, b]) => [a - flatFrom - 0.3, b - flatFrom + 0.4]).filter(([a, b]) => b > 0);
-  let flat = null; try { flat = DSP.mcg(motion, flatFrom, flatTo, { spoken }); } catch (e) { console.warn(e); }
-  stopPlay();
-  cur = { motionOnly: true, when: new Date(), loc: loc(), pos: mpos(), mot: { breath: breathOf(motion, [flatFrom, flatTo], holdSpan), S: motion.slice(), edgeWin: null, flatWin: [flatFrom, flatTo], edge: null, flat, note: '', asked: true } };
+  const src = { S: motion.slice(), win: [flatFrom, flatTo], hold: holdSpan, spoken: spokenSec.map(([a, b]) => [a - flatFrom - 0.3, b - flatFrom + 0.4]).filter(([a, b]) => b > 0), pos: mpos(), when: new Date() };
+  sess = null; $('sesscard').hidden = true; showMotion(buildMotion(src)); keepRec('motion', { mot: src });
+}
+function buildMotion(src) {
+  const { S, win, hold, spoken } = src;
+  let flat = null; try { flat = DSP.mcg(S, win[0], win[1], { spoken }); } catch (e) { console.warn(e); }
+  return { motionOnly: true, when: src.when, loc: '', pos: src.pos, mot: { breath: breathOf(S, win, hold), S, edgeWin: null, flatWin: win, edge: null, flat, note: '', asked: true } };
+}
+function showMotion(c) {
+  stopPlay(); cur = c;
   $('results').classList.add('motonly'); $('results').hidden = false;
   renderMotion(); renderMotionResults(); renderMotReview();
   $('coach').textContent = 'Done. Results are below.';
@@ -1395,9 +1524,15 @@ function stop(silent) {
   if (ac) ac.close().catch(() => {});
   ac = stream = node = null;
   $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('mode').disabled = false; $('placehow').disabled = false; posLock(false); $('placed').hidden = $('startany').hidden = true;
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-  speaking = false;
-  if (silent || !was) { phase = 'idle'; return; }
+  quiet(); speaking = false;
+  if (silent || !was) { phase = 'idle'; tour = null; drawTour(); return; }
+  if (tour) {                // guided session: keep what was finished, including this site if 10 s or more was recorded
+    const T = tour, early = phase !== 'tourend'; if (early && phase === 'heart' && total - heartStart >= 10 * recFs) T.segs.push({ loc: GUIDE[T.i], args: heartArgs(heartStart, total, GUIDE[T.i]) });
+    phase = 'idle'; tour = null; drawTour(); const got = T.segs.some(g => g.args);
+    speak(!early && got ? 'All done. You can move the phone now.' : got ? 'Done.' : early ? 'Stopped.' : 'I couldn\u2019t hear a clear heartbeat, so I\u2019ve stopped. Check where the phone sits, and try again.');
+    if (got) finishTour(T.segs, early); else { say(early ? 'Stopped before any site was recorded. Tap Record to start again.' : 'No clear heartbeat was heard at any site. Press the bottom edge firmly on bare skin, in a quiet room, then try again.'); coachIdle(); }
+    return;
+  }
   const ph = phase; phase = 'idle';
   const heartDone = ph === 'heart' || ph.startsWith('flat');
   if (ph === 'heart') speak('Done. You can move the phone now.');
@@ -1408,19 +1543,23 @@ function stop(silent) {
     say(noHeart ? 'No clear heartbeat was heard, so the recording did not start. Press the bottom edge firmly on bare skin, in a quiet room, or try another site. Then tap Record again.' : 'Stopped before the recording started: it starts once your heartbeat is heard. Tap Record to try again.');
     coachIdle(); return;
   }
-  const all = [joined()].concat(stereoDiff ? [joined(0, chunks2)] : []);
+  const pl0 = heartStart || (placedAt || DSP.findPlacement(joined(), recFs, roomEnd));
   // stopped early: still use whatever was recorded on the chest
-  let from = heartStart;
-  if (!heartDone) { const pl = placedAt || DSP.findPlacement(all[0], recFs, roomEnd); from = (pl > 0 ? pl : roomEnd + recFs) + Math.round(0.5 * recFs); }
-  const edge = edgeEnd || all[0].length, secs = (edge - from) / recFs;
+  let from = heartStart; if (!heartDone) from = (pl0 > 0 ? pl0 : roomEnd + recFs) + Math.round(0.5 * recFs);
+  const edge = edgeEnd || total, secs = (edge - from) / recFs;
   if (secs < 4) { say('Stopped after only ' + Math.max(0, secs).toFixed(1) + ' s on the chest, and at least 4 s is needed. Tap Record and let it run to the end. It stops by itself.'); $('coach').textContent = ''; return; }
   if (!heartDone || secs < +$('dur').value - 0.5) say('Stopped early. Analyzing the ' + secs.toFixed(0) + ' s recorded on the chest.');
-  const heart = all.map(c => Float32Array.from(c.subarray(from, edge))), room = all.map(c => Float32Array.from(c.subarray(Math.round(0.3 * recFs), roomEnd)));
+  load(...heartArgs(from, edge, loc()));
+}
+// everything the analysis needs for one recording on the chest, samples from..edge
+function heartArgs(from, edge, where) {
+  const all = [joined()].concat(stereoDiff ? [joined(0, chunks2)] : []);
+  const heart = all.map(c => Float32Array.from(c.subarray(from, edge))), room = tour && tour.room ? tour.room : all.map(c => Float32Array.from(c.subarray(Math.round(0.3 * recFs), roomEnd)));
   const mv = motionState === 'granted' ? movedSpans(from / recFs, edge / recFs) : null;
-  load(heart.length > 1 ? heart : heart[0], recFs, 'Live recording', loc(), room.length > 1 ? room : room[0], { x: all[0], fs: recFs, note: 'full recording incl. 3 s room check' },
+  return [heart.length > 1 ? heart : heart[0], recFs, 'Live recording', where, room.length > 1 && heart.length > 1 ? room : room[0], tour ? { x: heart[0], fs: recFs } : { x: all[0], fs: recFs, note: 'full recording incl. 3 s room check' },
     { moved: mv, motionState: mv ? 'used' : motionState === 'granted' ? 'nodata' : motionState,
       spoken: spokenSpans.map(([a, b]) => [Math.max(0, (a - from) / recFs - 0.3), (b - from) / recFs + 0.4]).filter(([a, b]) => b > 0),
-      motion: motionState === 'granted' && motion.length ? { hold: holdSpan, S: motion.slice(), edge: [from / recFs, edge / recFs], flat: null, note: '', asked: false } : null });
+      motion: motionState === 'granted' && motion.length ? { hold: holdSpan, S: motion.slice(), edge: [from / recFs, edge / recFs], flat: null, note: '', asked: false } : null }];
 }
 
 // keep the screen on from the tap on Record until the recording ends. The phone drops this whenever the app is hidden,
@@ -1440,10 +1579,10 @@ async function keepAwake(on) {
 document.addEventListener('visibilitychange', () => { if (wantAwake && document.visibilityState === 'visible') keepAwake(true); });
 $('rec').addEventListener('click', () => {
   if (recording) { stop(); return; }
-  const p = start(); keepAwake(true);
+  unlockVoice(); const p = start(); keepAwake(true);
   p.finally(() => { if (!recording) { keepAwake(false); recScreen(false); } });
 });
-$('placed').addEventListener('click', () => { if (recording && phase === 'place') placed(false); });
+$('placed').addEventListener('click', () => { if (recording && (phase === 'place' || phase === 'move')) { if (speaking) quiet(); placed(false); } });
 addEventListener('error', e => say('Something went wrong: ' + e.message + '. Please tell Claude this message.'));
 
 // ---------- analysis and results ----------
@@ -1457,14 +1596,14 @@ async function load(x, fs, name, where, room, raw, extra) {
   await new Promise(r => setTimeout(r, 60));
   await window.segReady; await window.murReady; await window.afReady;
   try {
-    if (loadNow(x, fs, name, where, room, raw, extra)) { say(prev); $('coach').textContent = 'Done. Results are below.'; }
+    const c = buildSound(x, fs, name, where, room, raw, extra); if (c) { sess = null; $('sesscard').hidden = true; showSound(c); keepRec('sound', { sites: [{ loc: where, c }] }); say(prev); $('coach').textContent = 'Done. Results are below.'; }
     else $('coach').textContent = '';
   } catch (err) {
     $('coach').textContent = '';
     say('Analysis failed: ' + (err && err.message || err) + '. Please tell Claude this message.');
   }
 }
-function loadNow(x, fs, name, where, room, raw, extra) {
+function buildSound(x, fs, name, where, room, raw, extra) {
   extra = extra || {};
   raw = raw || { x: Array.isArray(x) ? x[0] : x, fs };
   // everything is analysed at ~8 kHz: heart sounds and the noise checks fit well below 4 kHz, and phones are ~5x faster
@@ -1493,27 +1632,144 @@ function loadNow(x, fs, name, where, room, raw, extra) {
       before: before.error ? '–' : before.quality.grade, after: after.error ? '–' : after.quality.grade, ancUsed };
     if (useSub) x = sub.y;
   }
-  const a = DSP.analyze(x, fs, { moved: extra.moved || [], spoken: extra.spoken || [] });
-  if (a.error) { say(a.error); return false; }
-  stopPlay();
-  cur = { x, fs, raw, name, micNote, roomInfo, motionState: extra.motionState || 'none', loc: where, when: new Date(), a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
+  const c = buildCore({ x, fs, raw, name, micNote, roomInfo, motionState: extra.motionState || 'none', loc: where, when: new Date(), moved: extra.moved || [], spoken: extra.spoken || [], motion: extra.motion || null });
+  if (c.error) { say(c.error); return null; } return c;
+}
+// the analysis itself, from the cleaned-up sound: also used to open a saved recording. in: what gets saved
+function buildCore(src) {
+  const { x, fs, raw, name, micNote, roomInfo, motionState, loc, when } = src, a = DSP.analyze(x, fs, { moved: src.moved, spoken: src.spoken }); if (a.error) return { error: a.error };
+  const cur = { src, x, fs, raw: raw || { x, fs }, name, micNote, roomInfo, motionState, loc, when, a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
   cur.best = cur.segs.reduce((b, w) => !b || w.score > b.score ? w : b, null);
-  $('results').classList.remove('motonly'); mstop(); $('motrev').hidden = true;
   cur.mot = null;
-  if (extra.motion) {
-    const M = extra.motion, s1 = a.peaks.filter(p => p.label === 'S1').map(p => p.t);
+  if (src.motion) {
+    const M = src.motion, s1 = a.peaks.filter(p => p.label === 'S1').map(p => p.t);
     let edge = null, flat = null;
-    try { edge = DSP.mcg(M.S, M.edge[0], M.edge[1], { s1, moved: a.moved || [], spoken: extra.spoken || [] }); } catch (e) { console.warn(e); }
+    try { edge = DSP.mcg(M.S, M.edge[0], M.edge[1], { s1, moved: a.moved || [], spoken: src.spoken }); } catch (e) { console.warn(e); }
     try { flat = M.flat ? DSP.mcg(M.S, M.flat[0], M.flat[1], {}) : null; } catch (e) { console.warn(e); }
     cur.mot = { breath: breathOf(M.S, M.edge, M.hold, a.moved), S: M.S, edgeWin: M.edge, flatWin: M.flat, edge, flat, note: M.note, asked: M.asked };
   }
   if (cur.ens) cur.ensImg = specImage(cur.ens.spec);
-  cur.img = specImage(cur.spec);
+  cur.img = specImage(cur.spec); return cur;
+}
+function showSound(c, keepScroll) {
+  stopPlay(); cur = c; $('results').classList.remove('motonly'); mstop(); $('motrev').hidden = true;
   $('results').hidden = false;
   render();
-  $('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  if (!keepScroll) (sess ? $('sesscard') : $('results')).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   return true;
 }
+
+// ---------- guided session results ----------
+let sess = null;      // { when, sites: [{ loc, c } | { loc, c: null, why }] }
+async function finishTour(segs, early) {
+  $('coach').textContent = 'Analyzing\u2026'; await window.segReady; await window.murReady; await window.afReady;
+  const out = [], todo = segs.length;
+  for (const g of segs) {
+    say('Analyzing site ' + (out.length + 1) + ' of ' + todo + '\u2026 this can take a few seconds on a phone.'); await new Promise(r => setTimeout(r, 60));
+    let c = null; if (g.args) { try { c = buildSound(...g.args); } catch (e) { console.warn(e); } }
+    out.push({ loc: g.loc, c, why: g.why || 'could not be analyzed' });
+  }
+  for (const l of GUIDE) if (!out.some(o => o.loc === l)) out.push({ loc: l, c: null, why: 'not recorded' });
+  if (!out.some(o => o.c)) { say('The recordings could not be analyzed. Tap Record to try again.'); coachIdle(); return; }
+  const S = { when: new Date(), sites: out }; for (const o of out) if (o.c) o.c.when = o.c.src.when = S.when;
+  showSess(S); say(early ? 'Stopped early. The sites you finished are below.' : ''); $('coach').textContent = 'Done. Results are below.'; keepRec('tour', { sites: out });
+}
+const siteAns = c => { const f = factsOf(c), a = c.a; return f.poor ? 'Not clear enough' : [aiState(a).k === 'flag' ? 'Murmur likely' : aiState(a).k === 'ok' ? 'No murmur flagged' : 'Murmur: can\u2019t tell', afState(a).short || 'AF: can\u2019t tell', a.hr ? Math.round(a.hr) + ' bpm' : ''].filter(Boolean).join(' \u00b7 '); };
+function showSess(S) {
+  sess = S; showAnswer($('sanswer'), answerFrom(sessFacts(S))); $('sesscard').hidden = false; $('stbl').innerHTML = '';
+  for (const o of S.sites) {
+    const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i>' + SITE[o.loc][0] + '</i><span><b>' + SITE[o.loc] + (o.c ? ' <span class="pill ' + o.c.a.quality.grade + '">' + o.c.a.quality.grade + '</span>' : '') + '</b><em></em></span>';
+    b.querySelector('em').textContent = o.c ? siteAns(o.c) : o.why[0].toUpperCase() + o.why.slice(1); b.disabled = !o.c; b.dataset.loc = o.loc;
+    b.addEventListener('click', () => { pick(o); $('results').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' }); }); $('stbl').appendChild(b);
+  }
+  const pick = o => { for (const b of $('stbl').children) b.setAttribute('aria-pressed', b.dataset.loc === o.loc ? 'true' : 'false'); showSound(o.c, true); };
+  pick(S.sites.find(o => o.c && factsOf(o.c).murmur) || S.sites.find(o => o.c && o.c.a.quality.grade !== 'Poor') || S.sites.find(o => o.c));
+  $('sesscard').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
+}
+// ---------- past recordings: kept in this browser's own storage (IndexedDB), never sent anywhere ----------
+let dbp = null; const PAST_MAX = 100;
+const db = () => dbp || (dbp = new Promise((ok, no) => { const r = indexedDB.open('heartphone', 1); r.onupgradeneeded = () => { r.result.createObjectStore('info', { keyPath: 'id' }); r.result.createObjectStore('data', { keyPath: 'id' }); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+const dbDo = async (mode, f) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction(['info', 'data'], mode); let v; const q = f(t.objectStore('info'), t.objectStore('data')); if (q) q.onsuccess = () => { v = q.result; }; t.oncomplete = () => ok(v); t.onerror = t.onabort = () => no(t.error); }); };
+{ const v = localStorage.getItem('hp-keep'); if (v !== null) $('keep').checked = v === '1'; $('keep').addEventListener('change', () => localStorage.setItem('hp-keep', $('keep').checked ? '1' : '0')); }
+const infoOf = (kind, c, S) => { const f = S ? sessFacts(S) : factsOf(c), A = answerFrom(f); return { k: A.k, head: A.head, hr: f.hr ? Math.round(f.hr) : null, what: kind === 'tour' ? 'All four sites' : kind === 'motion' ? 'Motion \u00b7 ' + (MPOS[c.pos] || MPOS.sternum).label : 'Sound \u00b7 ' + (SITE[c.loc] || c.loc), sub: kind === 'tour' ? S.sites.filter(o => o.c).length + ' of 4 sites recorded' : kind === 'sound' ? 'quality ' + c.a.quality.grade : '' }; };
+const packSrc = c => Object.assign({}, c.src, { raw: null });      // the cleaned 8 kHz sound is kept, not the full-rate original
+async function keepRec(kind, d) {
+  if (!$('keep').checked) return;
+  try {
+    const when = (sess || cur).when, id = +when, info = Object.assign({ id, kind }, infoOf(kind, cur, sess));
+    const data = kind === 'motion' ? { id, kind, mot: d.mot } : { id, kind, when, sites: d.sites.map(o => ({ loc: o.loc, why: o.why || '', src: o.c ? packSrc(o.c) : null })) };
+    await dbDo('readwrite', (I, D) => { I.put(info); D.put(data); });
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    const all = await dbDo('readonly', I => I.getAllKeys()); if (all.length > PAST_MAX) await dbDo('readwrite', (I, D) => { for (const k of all.slice(0, all.length - PAST_MAX)) { I.delete(k); D.delete(k); } });
+  } catch (e) { console.warn(e); say('This recording could not be saved on this phone' + (e && e.name === 'QuotaExceededError' ? ': storage is full. Delete some past recordings.' : '.') + ' Its results are still shown below.'); }
+  drawPast();
+}
+async function openPast(id) {
+  if (recording) return;
+  const note = $('pastnote'), was = note.textContent; note.textContent = 'Opening\u2026'; await new Promise(r => setTimeout(r, 60));
+  try {
+    await window.segReady; await window.murReady; await window.afReady; const r = await dbDo('readonly', (I, D) => D.get(id)); if (!r) throw new Error('missing');
+    if (r.kind === 'motion') { sess = null; $('sesscard').hidden = true; showMotion(buildMotion(r.mot)); }
+    else { const S = { when: r.when, sites: r.sites.map(o => { const c = o.src ? buildCore(o.src) : null; return { loc: o.loc, why: o.why, c: c && !c.error ? c : null }; }) }; if (r.kind === 'tour') showSess(S); else { sess = null; $('sesscard').hidden = true; showSound(S.sites[0].c); } }
+    // read again by today's version of the app: keep the list in step with what is shown
+    const info = Object.assign({ id, kind: r.kind }, infoOf(r.kind, cur, sess)); await dbDo('readwrite', I => { I.put(info); }); say('Showing a saved recording from ' + whenTxt(id) + '.'); drawPast();
+  } catch (e) { console.warn(e); note.textContent = 'That recording could not be opened.'; return; }
+  note.textContent = was;
+}
+const whenTxt = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+async function drawPast() {
+  let L; try { L = await dbDo('readonly', I => I.getAll()); } catch (e) { $('pastnote').textContent = 'This browser doesn\u2019t let the app keep recordings here.'; $('keep').disabled = true; return; }
+  L.sort((a, b) => b.id - a.id); $('past').innerHTML = ''; $('pastall').hidden = !L.length; $('pastall').textContent = 'Delete all';
+  $('pastnote').textContent = (L.length ? L.length + ' saved. ' : 'Nothing saved yet. ') + 'Recordings are kept only on this phone, for this app, up to the last ' + PAST_MAX + '. Anyone who can unlock the phone can open them. Clearing your browser data deletes them, and Safari may delete them after a week without use unless Heart Phone is on your home screen.';
+  for (const r of L) {
+    const el = document.createElement('article'); el.style.setProperty('--ac', ACOL[r.k]); el.innerHTML = '<b></b><em></em><em></em><div class="row"><button type="button">Open</button><button type="button">Delete</button></div>';
+    el.children[0].textContent = r.head; el.children[1].textContent = whenTxt(r.id); el.children[2].textContent = [r.what, r.hr ? r.hr + ' bpm' : '', r.sub].filter(Boolean).join(' \u00b7 ');
+    const [o, d] = el.querySelectorAll('button'); o.addEventListener('click', () => openPast(r.id));
+    d.addEventListener('click', async () => { if (!sure(d, 'Tap again to delete')) return; await dbDo('readwrite', (I, D) => { I.delete(r.id); D.delete(r.id); }); drawPast(); }); $('past').appendChild(el);
+  }
+}
+// deleting takes a second tap within 4 s
+function sure(b, t) { if (b.dataset.sure) return true; const was = b.textContent; b.dataset.sure = '1'; b.textContent = t; setTimeout(() => { delete b.dataset.sure; b.textContent = was; }, 4000); return false; }
+$('pastall').addEventListener('click', async () => { if (!sure($('pastall'), 'Tap again to delete all')) return; await dbDo('readwrite', (I, D) => { I.clear(); D.clear(); }); drawPast(); });
+setTimeout(drawPast, 0);
+
+// ---------- the one plain answer at the top ----------
+// Built only from the checks below it. c: a recording (sound or motion). Worst news first; "nothing flagged" only when everything could be checked.
+const ACOL = { alert: 'var(--poor)', warn: 'var(--fair)', again: 'var(--fair)', poor: 'var(--mute)', ok: 'var(--good)' };
+const URGENT = 'If you have chest pain, fainting or trouble breathing, get emergency care now.', NOTDX = 'This is an experimental screen, not a diagnosis.';
+function answerFrom(f) {     // f: { poor, af, murmur, fast, rhythm, missing[], where, hr, motion }
+  const A = (k, head, body, small) => ({ k, head, body, small: small || NOTDX });
+  if (f.poor) return A('poor', 'Not clear enough to check', f.motion ? 'Your heartbeat wasn\u2019t felt clearly. Lie flat, keep the phone flat on the bone, stay still, and record again.' : 'Record again in a quiet room, on bare skin, with the bottom edge pressed firmly.', 'This doesn\u2019t mean anything is wrong with your heart. ' + URGENT);
+  const fast = f.fast ? ' Your heart rate was also fast (' + Math.round(f.hr) + ' a minute): get checked soon.' : '', at = f.where ? ' (' + f.where + ')' : '';
+  if (f.af === 'flag' && f.murmur) return A('alert', 'Irregular rhythm, and a possible murmur', 'The rhythm looks like atrial fibrillation (AF), and a murmur may be present' + at + '. Show your doctor the results sheet, and ask about an ECG and a heart ultrasound.' + fast, NOTDX + ' ' + URGENT);
+  if (f.af === 'flag') return A('alert', 'Irregular rhythm that could be AF', 'The rhythm looks like atrial fibrillation (AF). Show your doctor the results sheet, and ask for an ECG.' + fast, NOTDX + ' ' + URGENT);
+  if (f.murmur) return A('warn', 'Possible heart murmur', 'The app may have heard a murmur' + at + '. Many murmurs are harmless. Show your doctor the results sheet; a heart ultrasound can tell.' + fast + (f.af === 'border' || f.rhythm === 'irregular' ? ' The rhythm was also uneven, so record again too.' : ''), NOTDX + ' ' + URGENT);
+  if (f.fast) return A('warn', 'Fast heart rate', 'Your heart rate was ' + Math.round(f.hr) + ' a minute. Rest for 5 minutes and record again. If it is still ' + FAST_HR + ' or more at rest, get checked soon.', NOTDX + ' ' + URGENT);
+  if (f.af === 'border') return A('again', 'Rhythm needs another check', 'The rhythm was a little irregular. Sit still and record again. If this comes up again, ask your doctor for an ECG.');
+  if (f.rhythm === 'irregular') return A('again', 'Uneven heartbeat', 'The beats were uneven, but not in the pattern of AF. Record again. If it keeps happening, tell your doctor.');
+  if (f.missing.length) return A('again', 'Only partly checked', 'Nothing was flagged, but the app couldn\u2019t check ' + f.missing.join(' or ') + '. Record again, for 30 seconds or longer.', 'This can\u2019t rule out heart disease. If you have symptoms, see your doctor.');
+  return A('ok', 'Nothing flagged', f.motion ? 'No AF pattern was found. Motion can\u2019t check for murmurs.' : 'No systolic murmur and no AF pattern were found.', 'This can\u2019t rule out heart disease. If you have symptoms, see your doctor.');
+}
+function factsOf(c) {
+  if (c.motionOnly) { const m = c.mot.flat; if (!m || !motOk(m)) return { poor: true, motion: true, missing: [] };
+    const st = motAfState(m), b = motStats(m).beat; return { motion: true, af: st.k, rhythm: b.word, hr: m.hr, fast: !!(m.hr && m.hr >= FAST_HR), missing: st.k === 'unclear' || st.k === 'none' || b.word === 'unclear' || b.word === 'unknown' ? ['your rhythm'] : [] }; }
+  const a = c.a; if (a.quality.grade === 'Poor') return { poor: true, missing: [] };
+  const mu = aiState(a).k, af = afState(a).k, miss = []; if (mu !== 'flag' && mu !== 'ok') miss.push('for a murmur');
+  if (af === 'unclear' || af === 'none' || a.rhythm === 'unclear' || a.rhythm === 'unknown') miss.push('your rhythm');
+  return { murmur: mu === 'flag', af, rhythm: a.rhythm, hr: a.hr, fast: hrFast(a), missing: miss };
+}
+// four sites, one heart. Murmur: flagged at any site. AF: at half the sites or more; fewer means check again (tested in ml/foursite).
+function sessFacts(ss) {
+  const F = ss.sites.filter(s => s.c).map(s => [s.loc, factsOf(s.c)]).filter(x => !x[1].poor), n = F.length; if (!n) return { poor: true, missing: [] };
+  const mu = F.filter(x => x[1].murmur), J = F.filter(x => ['flag', 'border', 'ok'].includes(x[1].af)), fl = J.filter(x => x[1].af === 'flag').length, bo = J.filter(x => x[1].af === 'border').length;
+  const af = !J.length ? 'unclear' : fl && fl >= Math.ceil(J.length / 2) ? 'flag' : fl || bo >= (J.length <= 2 ? 1 : 2) ? 'border' : 'ok', hrs = F.map(x => x[1].hr).filter(Boolean), hr = hrs.length ? DSP.median(hrs) : null;
+  const ir = F.filter(x => x[1].rhythm === 'irregular').length, miss = [], bad = GUIDE.filter(l => !F.some(x => x[0] === l)).map(l => 'the ' + SITE[l].toLowerCase() + ' site');
+  if (bad.length) miss.push(bad.join(', ')); else if (F.some(x => x[1].missing.includes('for a murmur'))) miss.push('every site for a murmur');
+  if (af === 'unclear' || F.filter(x => x[1].missing.includes('your rhythm')).length > n / 2) miss.push('your rhythm');
+  return { murmur: mu.length > 0, where: mu.map(x => SITE[x[0]].toLowerCase()).join(', ') + (mu.length ? mu.length > 1 ? ' sites' : ' site' : ''), af, rhythm: ir >= n / 2 ? 'irregular' : 'regular', hr, fast: !!(hr && hr >= FAST_HR), missing: miss };
+}
+const GUIDE = ['aortic', 'pulmonic', 'tricuspid', 'mitral'], SITE = { aortic: 'Aortic', pulmonic: 'Pulmonic', tricuspid: 'Tricuspid', mitral: 'Mitral' };
+function showAnswer(el, A) { el.style.setProperty('--ac', ACOL[A.k]); el.innerHTML = '<b></b><p></p><small></small>'; el.children[0].textContent = A.head; el.children[1].textContent = A.body; el.children[2].textContent = A.small; }
 
 const fmt = (v, d) => v === null || v === undefined || !isFinite(v) ? '–' : v.toFixed(d);
 function render() {
@@ -1521,6 +1777,7 @@ function render() {
   const mot = { used: a.movedSec >= 0.5 ? ' Motion sensor: the phone moved for about ' + Math.round(a.movedSec) + ' s (shaded blue); heartbeats then were left out.' : ' Motion sensor: the phone stayed still.',
     nodata: ' Motion sensor: allowed, but this phone sent no motion readings.', denied: ' Motion sensor: not allowed, so movement could not be checked.', none: '' }[cur.motionState] || '';
   $('micnote').textContent = (cur.loc === 'synthetic' ? 'Synthetic signal made by this page.' : cur.micNote || 'One microphone channel recorded. This browser or phone gave the page a single mic, so two-mic noise cancellation was not possible.') + mot;
+  if (sess) $('answer').innerHTML = ''; else showAnswer($('answer'), answerFrom(factsOf(cur)));      // a guided session has its one answer above
   $('rtitle').textContent = cur.name + (cur.loc && cur.loc !== 'synthetic' ? ' · ' + cur.loc : '') + ' · ' + a.dur.toFixed(1) + ' s';
   const rh = RHY[a.rhythm];
   const tiles = [
@@ -1904,8 +2161,8 @@ const ro = new ResizeObserver(() => draw()); ro.observe(document.body);
 // ---------- navigation: three pages, and section links for the page you're on ----------
 const PAGES = {
   home: { panel: 'p-about', secs: [['s-top', 'Purpose'], ['s-why', 'Why it might work'], ['s-get', 'Get the app']] },
-  info: { panel: 'p-info', secs: [['s-checks', 'What it checks'], ['s-how', 'How to use'], ['s-works', 'How it works']] },
-  rec: { panel: 'p-rec', secs: [] }
+  info: { panel: 'p-info', secs: [['s-checks', 'What it checks'], ['s-how', 'How to use'], ['s-four', 'All four sites'], ['s-works', 'How it works']] },
+  rec: { panel: 'p-rec', secs: [['s-rec', 'New recording'], ['s-past', 'Past recordings']] }
 };
 const pageBtns = [...document.querySelectorAll('#navbar button')];
 let page = 'home', jumpUntil = 0;
@@ -2115,6 +2372,7 @@ function renderMotionResults() {
   $('rtitle').textContent = 'Motion · ' + P.label.toLowerCase() + ' · ' + secs.toFixed(1) + ' s';
   $('motflatwrap').querySelector('h4').textContent = 'Lying flat, phone ' + P.short;
   $('micnote').textContent = 'Motion check (experimental): the phone lay flat ' + P.short + (P.studied ? '' : ' (a position not tested in the studies, which used the lower breastbone)') + ' and only its motion sensor was used. The AF screen here uses its own AI, trained on simulated motion recordings; it has not been tested on real AF from motion yet. Murmurs cannot be checked from motion.';
+  showAnswer($('answer'), answerFrom(factsOf(cur)));
   if (!m) { $('tiles').innerHTML = '<div class="tile"><span>Heartbeat felt</span><b>–</b><em>too few motion readings</em></div>'; return; }
   const ms = motStats(m), { rh } = ms;
   const felt = motFelt(m);
@@ -2367,12 +2625,50 @@ function pageTwo(g, F, text, kind) {
 function sheetFooter(g, F, text, how) {
   for (const p of [1, 2]) { const b = p * SHEET_H; g.fillStyle = '#e5e5ea'; g.fillRect(80, b - 92, 1080, 1);
     text('Research prototype. Not a medical device and not a diagnosis. ' + how, 80, b - 64, F(400, 14), '#6e6e73');
-    text('Made by Heart Phone · rishabhnk.github.io/heart-sound-capture', 80, b - 42, F(400, 14), '#6e6e73'); text('Page ' + p + ' of 2', 1160, b - 42, F(400, 14), '#6e6e73', 'right'); }
+    text('Made by Heart Phone · rishabhnk.github.io/heart-sound-capture', 80, b - 42, F(400, 14), '#6e6e73'); text('Page ' + (sess ? 2 + sess.sites.filter(o => o.c).findIndex(o => o.c === cur) : p) + ' of ' + (sess ? 1 + sess.sites.filter(o => o.c).length : 2), 1160, b - 42, F(400, 14), '#6e6e73', 'right'); }
 }
 async function sheetPages(q) {
-  const c = await sheetCanvas(), out = [];
+  const out = [];
+  if (sess) {                // guided session: a summary page, then one page for each site
+    const jpg = (c, h) => new Promise(r => { const d = document.createElement('canvas'); d.width = c.width; d.height = SHEET_H; d.getContext('2d').drawImage(c, 0, 0); d.toBlob(r, 'image/jpeg', q); });
+    out.push(await jpg(await sessCanvas())); const was = cur; try { for (const o of sess.sites) if (o.c) { cur = o.c; out.push(await jpg(await sheetCanvas())); } } finally { cur = was; } return out;
+  }
+  const c = await sheetCanvas();
   for (let p = 0; p < 2; p++) { const d = document.createElement('canvas'); d.width = c.width; d.height = SHEET_H; d.getContext('2d').drawImage(c, 0, -p * SHEET_H); out.push(await new Promise(r => d.toBlob(r, 'image/jpeg', q))); }
   return out;
+}
+// first page of a guided session's PDF: the plain answer, all four sites side by side, and room for the clinician
+async function sessCanvas() {
+  const W = 1240, H = SHEET_H, M = 80, CW = W - 2 * M, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), F = (wt, px) => wt + ' ' + px + 'px -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif', INK = '#1d1d1f', MUTE = '#6e6e73', LINE = '#e5e5ea', GC = { Good: '#248a3d', Fair: '#c25e00', Poor: '#d70015' }, CL = { High: GC.Good, Moderate: GC.Fair, Low: GC.Poor };
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
+  const text = (t, x, y, f, col, align) => { g.font = f; g.fillStyle = col || INK; g.textAlign = align || 'left'; g.fillText(t, x, y); g.textAlign = 'left'; };
+  const para = (t, x, y, w, f, col, lh) => { g.font = f; let l = ''; for (const wd of t.split(' ')) { if (l && g.measureText(l + wd).width > w) { text(l.trim(), x, y, f, col); y += lh; l = ''; g.font = f; } l += wd + ' '; } text(l.trim(), x, y, f, col); return y + lh; };
+  const icon = await loadImg('icon-192.png'); if (icon) { g.save(); g.beginPath(); g.roundRect(M, 64, 72, 72, 16); g.clip(); g.drawImage(icon, M, 64, 72, 72); g.restore(); }
+  text('Heart Phone', M + 92, 100, F(700, 34)); text('All four sites \u00b7 results sheet', M + 92, 130, F(400, 20), MUTE);
+  text(sess.when.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }), W - M, 100, F(600, 22), INK, 'right'); text(sess.when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }), W - M, 130, F(400, 20), MUTE, 'right');
+  g.fillStyle = '#e0103a'; g.fillRect(M, 160, CW, 4);
+  const A = answerFrom(sessFacts(sess)), col = { alert: GC.Poor, warn: GC.Fair, again: GC.Fair, poor: '#8e8e93', ok: GC.Good }[A.k];
+  let y = 226; text(A.head, M + 28, y, F(700, 32)); y = para(A.body, M + 28, y + 38, CW - 40, F(400, 20), INK, 29); y = para(A.small, M + 28, y + 4, CW - 40, F(400, 16), MUTE, 23); g.fillStyle = col; g.fillRect(M, 190, 8, y - 200);
+  y += 44; text('Each site', M, y, F(700, 24)); y += 38;
+  const X = [0, 150, 270, 390, 570, 830].map(v => M + v); ['Site', 'Quality', 'Heart rate', 'Rhythm', 'Murmur screen*', 'AF screen*'].forEach((h, i) => text(h, X[i], y, F(500, 16), MUTE)); y += 14;
+  let pg = 2; for (const o of sess.sites) {
+    g.fillStyle = LINE; g.fillRect(M, y, CW, 1); y += 36; text(SITE[o.loc], X[0], y, F(600, 19));
+    if (!o.c) { text(o.why[0].toUpperCase() + o.why.slice(1), X[1], y, F(400, 18), MUTE); y += 48; continue; }
+    const a = o.c.a, R = soundConf(a), row = n => R.find(r => r[0].startsWith(n)), poor = a.quality.grade === 'Poor'; text('page ' + pg++, X[0], y + 25, F(400, 15), MUTE);
+    text(a.quality.grade, X[1], y, F(600, 18), GC[a.quality.grade]); text(a.hr && !poor ? Math.round(a.hr) + ' bpm' : '\u2013', X[2], y, F(400, 18));
+    [['Rhythm', 3], ['Murmur', 4], ['AF', 5]].forEach(([n, i]) => { const r = row(n), t = r[1], bad = n === 'Murmur' ? aiState(a).k === 'flag' : n === 'AF' ? ['flag', 'border'].includes(afState(a).k) : false; text(t, X[i], y, F(bad ? 700 : 400, 18), bad ? GC.Fair : INK); text(r[2] === 'Not rated' ? 'not rated' : r[2] + ' confidence', X[i], y + 25, F(500, 15), CL[r[2]] || MUTE); });
+    y += 52;
+  }
+  g.fillStyle = LINE; g.fillRect(M, y, CW, 1); y += 46; text('Notes', M, y, F(700, 24)); y += 34;
+  for (const n of ['Confidence describes the app\u2019s result, not the chance that the patient has the condition. It comes from repeating each check on random sets of the recording\u2019s own beats, and from how often such results were right in tests.',
+    '* Murmur: flagged overall if any site is flagged. In 249 test sets from children without a murmur, 96% were cleared; of 63 with one, 62% were caught (at three or four sites each, half made to sound like a phone; some children counted twice). Diastolic murmurs are not checked.',
+    '* AF: likely overall if at least half the sites say so; fewer means record again. Not yet tested on heart sounds recorded in AF.',
+    'Not yet tested on adults or on real phone recordings. A flag means get an ECG or an echocardiogram.']) y = para(n, M, y, CW, F(400, 17), INK, 24) + 10;
+  const by = Math.max(y + 14, H - 560), bh = H - 116 - by; g.strokeStyle = '#c7c7cc'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(M, by, CW, bh, 12); g.stroke(); text('Clinician review', M + 18, by + 30, F(600, 17), MUTE);
+  g.strokeStyle = LINE; for (let ly = by + 66; ly < by + bh - 10; ly += 34) { g.beginPath(); g.moveTo(M + 18, ly); g.lineTo(W - M - 18, ly); g.stroke(); }
+  g.fillStyle = LINE; g.fillRect(M, H - 92, CW, 1); text('Research prototype. Not a medical device and not a diagnosis. Recorded through a phone microphone held on the chest.', M, H - 64, F(400, 14), MUTE);
+  text('Made by Heart Phone \u00b7 rishabhnk.github.io/heart-sound-capture', M, H - 42, F(400, 14), MUTE); text('Page 1 of ' + (1 + sess.sites.filter(o => o.c).length), W - M, H - 42, F(400, 14), MUTE, 'right'); return c;
 }
 // the table on the sheet; returns the y below it
 function drawConf(g, F, text, rows, M, CW, y, note) {
@@ -2501,7 +2797,7 @@ async function sheetCanvas() {
     y += 216;
   } else { text('Not enough clearly labelled beats to average.', M, y + 28, F(400, 16), MUTE); y += 50; }
 
-  text('How sure the app is of each result: see page 2.', M, SHEET_H - 112, F(500, 17), MUTE);
+  text('How sure the app is of each result: see page ' + (sess ? 1 : 2) + '.', M, SHEET_H - 112, F(500, 17), MUTE);
   // confidence
   y = drawConf(g, F, text, soundConf(a), M, CW, pageTwo(g, F, text, 'Heart sound recording'), 'CI: 95% confidence interval. Re-draws repeat the check on random sets of this recording\u2019s own beats; they cannot catch an error that affects every beat, such as steady noise. Tests: S1, S2, rhythm and murmur against experts in children never used in training, half made phone-like; few had a truly irregular rhythm. AF: ECG rhythms of unseen patients. Confidence describes the app\u2019s result, not the chance that the patient has the condition.');
 
@@ -2638,7 +2934,7 @@ async function motSheetCanvas() {
     else text('Not enough consecutive beats to chart.', M + 60, top + h / 2, F(400, 16), MUTE);
     y = top + h + 36; }
 
-  text('How sure the app is of each result: see page 2.', M, SHEET_H - 112, F(500, 17), MUTE);
+  text('How sure the app is of each result: see page ' + (sess ? 1 : 2) + '.', M, SHEET_H - 112, F(500, 17), MUTE);
   // confidence
   y = drawConf(g, F, text, motionConf(m, ms, af), M, CW, pageTwo(g, F, text, 'Chest motion recording'), 'CI: 95% confidence interval. Re-draws repeat the check on random parts of this recording; they cannot catch an error that affects all of it. Tests used real heart rhythms but simulated chest movement, so expect real recordings to do worse. Confidence describes the app\u2019s result, not the chance that the patient has the condition.');
 
@@ -2686,7 +2982,7 @@ function pdfFromJpegs(jpgs, title) {
 async function makeSheet() {
   const jpgs = []; for (const b of await sheetPages(0.9)) jpgs.push(new Uint8Array(await b.arrayBuffer()));
   const stamp = cur.when.getFullYear() + String(cur.when.getMonth() + 1).padStart(2, '0') + String(cur.when.getDate()).padStart(2, '0') + '-' + String(cur.when.getHours()).padStart(2, '0') + String(cur.when.getMinutes()).padStart(2, '0');
-  const filename = 'heart-phone-results-' + (cur.motionOnly ? 'motion-' + (cur.pos || 'sternum') : cur.loc) + '-' + stamp + '.pdf';
+  const filename = 'heart-phone-results-' + (sess ? 'four-sites' : cur.motionOnly ? 'motion-' + (cur.pos || 'sternum') : cur.loc) + '-' + stamp + '.pdf';
   return { filename, blob: pdfFromJpegs(jpgs, 'Heart Phone results ' + stamp) };
 }
 const smsg = () => cur && cur.motionOnly ? $('mmsg') : $('msg2');
@@ -2718,7 +3014,8 @@ $('sheetview').addEventListener('click', async () => {
   if (!cur) return;
   say('Making the results sheet…', smsg());
   let P; try { P = await sheetPages(0.92); } catch (e) { say('The results sheet could not be made here.', smsg()); return; }
-  P.forEach((blob, i) => { const img = $(i ? 'pdfimg2' : 'pdfimg'); if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(blob); });
+  for (const i of $('pdfpages').children) URL.revokeObjectURL(i.src); $('pdfpages').innerHTML = '';
+  P.forEach((blob, i) => { const img = new Image(); img.alt = 'Results sheet, page ' + (i + 1); img.src = URL.createObjectURL(blob); $('pdfpages').appendChild(img); });
   $('pdfview').classList.remove('big'); $('pdfzoom').textContent = 'Zoom in';
   $('pdfview').hidden = false; document.body.style.overflow = 'hidden'; say('', smsg()); $('pdfclose').focus();
 });
