@@ -1522,11 +1522,11 @@ function render() {
     nodata: ' Motion sensor: allowed, but this phone sent no motion readings.', denied: ' Motion sensor: not allowed, so movement could not be checked.', none: '' }[cur.motionState] || '';
   $('micnote').textContent = (cur.loc === 'synthetic' ? 'Synthetic signal made by this page.' : cur.micNote || 'One microphone channel recorded. This browser or phone gave the page a single mic, so two-mic noise cancellation was not possible.') + mot;
   $('rtitle').textContent = cur.name + (cur.loc && cur.loc !== 'synthetic' ? ' · ' + cur.loc : '') + ' · ' + a.dur.toFixed(1) + ' s';
-  const rh = { regular: 'Regular', variable: 'Some variability', irregular: 'Irregular', unknown: 'Not enough beats' }[a.rhythm];
+  const rh = RHY[a.rhythm];
   const tiles = [
     ['Signal quality', '<span class="pill ' + q.grade + '" style="font-size:20px;padding:4px 14px">' + q.grade + '</span>', q.reasons.length ? q.reasons.length + ' issue' + (q.reasons.length > 1 ? 's' : '') + ' below' : 'no issues flagged'],
     ['Heart rate', hrTileHtml(a), hrFast(a) ? FAST_HR + '+ at rest: get checked soon' : 'autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ' bpm'],
-    ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(a.rmssd) + ' ms' : ''],
+    ['Rhythm', rh, rhythmSub(a.beat, afState(a).k, q.grade === 'Poor')],
     (() => { const r = soundHrv(a); cur.hrv = r.h; return hrvTile(r.h, r.why); })(),
     breathTile(cur.mot && cur.mot.breath),
     ['Best 6-second stretch', cur.best ? '<span class="pill ' + cur.best.grade + '" style="font-size:20px;padding:4px 14px">' + cur.best.grade + '</span>' : '–', cur.best ? cur.best.t0.toFixed(0) + '–' + cur.best.t1.toFixed(0) + ' s · ' + gradeShare() : 'recording too short to scan'],
@@ -1591,10 +1591,19 @@ function afState(a) {
   return { k: 'ok', word: 'No AF pattern found', short: 'No AF pattern', col: 'var(--good)' };
 }
 // heart rate variability tile, for sound and motion: measured only on a steady rhythm with enough clean beats
+const RHY = { regular: 'Regular', variable: 'Some variability', irregular: 'Irregular', unknown: 'Not enough beats', unclear: "Can't tell" };
+// the rhythm tile's small print. b: DSP.rhythmSound / rhythmMotion; k: AF screen answer; poor: recording not good enough
+const leftTxt = b => b.left ? b.left + ' doubtful of ' + b.total + ' left out' : 'all ' + b.total + ' beat gaps used';
+function rhythmSub(b, k, poor) {
+  if (poor) return 'recording not clear enough: record again somewhere quiet';
+  if (b.word === 'unknown') return 'needs 8 beat-to-beat gaps: record longer';
+  if (b.word === 'unclear') return 'only ' + b.n + ' of ' + b.total + ' beat gaps were clear: record again';
+  return (b.word === 'irregular' && k === 'ok' ? 'Uneven, but not an AF pattern. Record again; if it keeps happening, tell your doctor. ' : '') + 'variation ' + (b.cv * 100).toFixed(1) + '% · ' + leftTxt(b);
+}
 const HRV_MIN = 20;
 function soundHrv(a) {
   const st = afState(a), h = DSP.hrv(a.peaks.filter(p => p.label === 'S1').map(p => p.t), (a.moved || []).concat(a.spoken || []));
-  return { h, why: a.quality.grade === 'Poor' ? 'recording quality is Poor' : st.k === 'flag' || st.k === 'border' || a.rhythm === 'irregular' ? 'not measured: the rhythm is irregular (HRV needs a steady rhythm)' : null };
+  return { h, why: a.quality.grade === 'Poor' ? 'recording quality is Poor' : st.k === 'flag' || st.k === 'border' || a.rhythm === 'irregular' ? 'not measured: the rhythm is irregular (HRV needs a steady rhythm)' : a.rhythm === 'unclear' ? 'not measured: too few clear beats' : null };
 }
 // breathing rate from the chest tipping the phone (DSP.breath). win: [from, to] in seconds; hold: breath hold, left out
 function breathOf(S, win, hold, moved) {
@@ -1843,7 +1852,7 @@ function drawRR() {
   g.strokeStyle = css('--acc'); g.lineWidth = 2; g.beginPath();
   rr.forEach((v, i) => { const X = 44 + i / (rr.length - 1) * (w - 52); i ? g.lineTo(X, y(v)) : g.moveTo(X, y(v)); });
   g.stroke(); g.lineWidth = 1;
-  $('rrnote').textContent = rr.length + ' beat-to-beat (S1 to S1) intervals' + (a.gaps ? ', ' + a.gaps + ' long gap' + (a.gaps > 1 ? 's' : '') + ' left out as likely missed beats' : '') + '. Normal sinus arrhythmia with breathing can show up as mild variation.';
+  $('rrnote').textContent = rr.length + ' beat-to-beat (S1 to S1) intervals' + (a.gaps ? ', ' + a.gaps + ' long gap' + (a.gaps > 1 ? 's' : '') + ' left out as likely missed beats' : '') + ', drawn before doubtful beats are removed. The rhythm result uses only the gaps between beats whose timing and sound fit the rest (' + a.beat.n + ' of ' + a.beat.total + '). Normal sinus arrhythmia with breathing can show up as mild variation.';
 }
 
 // choosing where to listen: tap or drag on the overview, detail trace or spectrogram, or drag the slider.
@@ -2018,7 +2027,7 @@ function drawMotRR() {
   for (const v of [0.5, 1.0]) { g.beginPath(); g.moveTo(40, y(v)); g.lineTo(w, y(v)); g.stroke(); g.fillText(v.toFixed(1) + ' s', 2, y(v) + 4); }
   g.fillStyle = '#30d158'; for (const [t, d] of pts) { g.beginPath(); g.arc(X(t), y(d), 2.5, 0, 2 * Math.PI); g.fill(); }
   g.strokeStyle = 'rgba(48,209,88,.5)'; g.lineWidth = 1.2; g.beginPath(); pts.forEach(([t, d], i) => i ? g.lineTo(X(t), y(d)) : g.moveTo(X(t), y(d))); g.stroke(); g.lineWidth = 1;
-  $('mrrnote').textContent = pts.length + ' beat-to-beat intervals from the motion beats, plotted across the recording. A regular rhythm makes a flat band (rising and falling a little with breathing); AF scatters the dots with no pattern.';
+  $('mrrnote').textContent = pts.length + ' beat-to-beat intervals from the motion beats, plotted across the recording. The rhythm result leaves out doubtful beats. A regular rhythm makes a flat band (rising and falling a little with breathing); AF scatters the dots with no pattern.';
 }
 function msetPh(t) { const m = mrec(); if (!m) return; cur.mph = Math.max(0, Math.min(m.dur, t)); drawMotReview(); }
 function mstop() {
@@ -2094,15 +2103,11 @@ function motAfText(m) {
 // motion-only results: the same tiles as a sound recording, from the beats the motion sensor felt
 // rhythm numbers from the motion beats, shared by the results tiles and the results sheet
 function motStats(m) {
-  const inArt = (a, b) => m.art.some(([x, y]) => b > x && a < y);
-  const ints = []; for (let k = 1; k < m.beats.length; k++) { const d = m.beats[k] - m.beats[k - 1]; if (d < 2 && !inArt(m.beats[k - 1], m.beats[k])) ints.push(d); }
-  const mean = ints.length ? ints.reduce((x, y) => x + y, 0) / ints.length : 0;
-  const cv = motOk(m) && ints.length >= 5 ? Math.sqrt(ints.reduce((x, y) => x + (y - mean) ** 2, 0) / ints.length) / mean : null;
-  const rmssd = cv !== null ? Math.sqrt(ints.slice(1).reduce((x, y, i) => x + (y - ints[i]) ** 2, 0) / Math.max(1, ints.length - 1)) * 1000 : null;
-  const rh = !motOk(m) ? "Can't tell" : cv === null ? 'Not enough beats' : cv < 0.08 ? 'Regular' : cv < 0.15 ? 'Some variability' : 'Irregular';
+  const beat = m.rhythm || (m.rhythm = DSP.rhythmMotion(m)), cv = motOk(m) ? beat.cv : null;
+  const rh = motOk(m) ? RHY[beat.word] : RHY.unclear;
   const st = motAfState(m), h = DSP.hrv(m.beats, m.art);
-  const hrvWhy = !motOk(m) ? 'heartbeat not felt clearly enough' : st.k === 'flag' || st.k === 'border' || (cv !== null && cv >= 0.15) ? 'not measured: the rhythm is irregular (HRV needs a steady rhythm)' : null;
-  return { ints, cv, rmssd, rh, st, hrv: { h, why: hrvWhy } };
+  const hrvWhy = !motOk(m) ? 'heartbeat not felt clearly enough' : st.k === 'flag' || st.k === 'border' || (cv !== null && cv >= 0.15) ? 'not measured: the rhythm is irregular (HRV needs a steady rhythm)' : beat.word === 'unclear' ? 'not measured: too few clear beats' : null;
+  return { beat, cv, rh, st, hrv: { h, why: hrvWhy } };
 }
 function renderMotionResults() {
   const m = cur.mot.flat, secs = cur.mot.flatWin[1] - cur.mot.flatWin[0];
@@ -2111,13 +2116,13 @@ function renderMotionResults() {
   $('motflatwrap').querySelector('h4').textContent = 'Lying flat, phone ' + P.short;
   $('micnote').textContent = 'Motion check (experimental): the phone lay flat ' + P.short + (P.studied ? '' : ' (a position not tested in the studies, which used the lower breastbone)') + ' and only its motion sensor was used. The AF screen here uses its own AI, trained on simulated motion recordings; it has not been tested on real AF from motion yet. Murmurs cannot be checked from motion.';
   if (!m) { $('tiles').innerHTML = '<div class="tile"><span>Heartbeat felt</span><b>–</b><em>too few motion readings</em></div>'; return; }
-  const ms = motStats(m), { cv, rmssd, rh } = ms;
+  const ms = motStats(m), { rh } = ms;
   const felt = motFelt(m);
   const fast = m.hr && m.hr >= FAST_HR && motOk(m);
   const tiles = [
     ['Heartbeat felt', '<span class="pill ' + felt[1] + '" style="font-size:20px;padding:4px 14px">' + felt[0] + '</span>', 'clarity ' + m.vis.toFixed(2) + (m.seen === 'not seen' ? ' · try lying still, phone flat' : '')],
     ['Heart rate', m.hr && motOk(m) ? hrTileHtml({ hr: m.hr, quality: { grade: motOk(m) ? 'Good' : 'Poor' } }) : '–', fast ? FAST_HR + '+ at rest: get checked soon' : m.hr && motOk(m) ? 'from the motion beats' : 'heartbeat not clear enough'],
-    ['Rhythm', rh, cv !== null ? 'variation ' + (cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(rmssd) + ' ms' : ''],
+    ['Rhythm', rh, rhythmSub(ms.beat, ms.st.k, !motOk(m))],
     (() => { cur.hrv = ms.hrv.h; return hrvTile(ms.hrv.h, ms.hrv.why); })(),
     breathTile(cur.mot.breath),
     ['Beats felt', m.beats.length + '', 'in ' + secs.toFixed(0) + ' s' + (m.artSec >= 0.5 ? ' · ' + m.artSec.toFixed(1) + ' s left out' : '')],
@@ -2284,7 +2289,7 @@ function summary() {
     'Signal quality: ' + q.grade + ' (periodicity ' + fmt(q.periodicity, 2) + ', prominence ' + fmt(q.prominence, 1) + 'x, HF noise ratio ' + fmt(q.noiseRatio, 2) + ', low-band share ' + fmt(q.lowFrac * 100, 0) + '%, level ' + fmt(q.rmsDb, 0) + ' dBFS, clipping ' + fmt(q.clipFrac * 100, 2) + '%)',
     q.reasons.length ? 'Issues: ' + q.reasons.join(' ') : 'Issues: none flagged',
     'Heart rate: ' + (a.hr ? Math.round(a.hr) : '–') + ' bpm (autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ')' + (hrFast(a) ? ' - FAST (' + FAST_HR + ' bpm or more at rest): get checked' : ''),
-    'Rhythm: ' + a.rhythm + (a.cv !== null ? ' (CV ' + (a.cv * 100).toFixed(1) + '%, RMSSD ' + Math.round(a.rmssd) + ' ms, ' + a.rr.length + ' intervals)' : ''),
+    'Rhythm: ' + RHY[a.rhythm] + (a.cv !== null ? ' (CV ' + (a.cv * 100).toFixed(1) + '%, RMSSD ' + Math.round(a.rmssd) + ' ms, ' + leftTxt(a.beat) + ')' : ''),
     'Heart rate variability (experimental): ' + hrvLine(soundHrv(a)),
     breathLine(cur.mot && cur.mot.breath),
     'AF screen (experimental): ' + afState(a).word + (a.af && a.af.p !== null ? ' (AI score ' + Math.round(a.af.p * 100) + ', flag at ' + Math.round(a.af.th * 100) + '; beat-to-beat variation ' + Math.round(a.af.rule * 100) + '%, flag at ' + Math.round(a.af.ruleTh * 100) + '%; ' + a.af.n + ' intervals; ' + (a.af.total - a.af.kept) + ' of ' + a.af.total + ' beats left out by the artifact guard)' : ''),
@@ -2303,12 +2308,12 @@ $('copy').addEventListener('click', async () => {
 // ---------- how sure each result is (results sheets) ----------
 // Two separate things. "This recording": the check is run again on re-drawn sets of its own beats (DSP.conf...). "In tests": how often
 // results with the same confidence were right (ml/confidence, benchmark-results.md): [right, total, 95% interval]. Sound S1/S2,
-// rhythm and murmur: CirCor children never used in training, half of them made phone-like. AF: ECG rhythms of unseen patients. Motion: simulated movement.
+// rhythm (ml/rhythm) and murmur: CirCor children never used in training, half of them made phone-like; very few had a truly irregular rhythm. AF: ECG rhythms of unseen patients. Motion: simulated movement.
 const CONF_T = {
-  rhythm: { regular: ['High', 554, 577, '94–97'], variableHi: ['Moderate', 56, 79, '60–80'], variable: ['Low', 134, 534, '22–29'], irregular: ['Low', 17, 75, '15–33'] },
+  rhythm: { regularHi: ['High', 285, 292, '95–99'], regular: ['Moderate', 71, 85, '74–90'], variableHi: ['Moderate', 67, 79, '75–91'], variable: ['Low', 52, 98, '43–63'], irregularHi: ['Low', 2, 11, '5–48'], irregular: ['Low', 2, 11, '5–48'] },
   murmur: { flag: ['High', 102, 109, '87–97'], ok: ['High', 1039, 1110, '92–95'], mid: ['Moderate', 46, 59, '66–87'], low: ['Low', 27, 51, '40–66'] },
   af: { flag: ['High', 29, 30, '83–99'], ok: ['High', 421, 422, '99–100'], mid: ['Moderate', 96, 103, '87–97'], low: ['Low', 14, 21, '45–83'], border: ['Low', 15, 38, '26–55'] },
-  motRhythm: { regular: ['High', 152, 155, '94–99'], variable: ['Low', 78, 157, '42–57'], irregularHi: ['Moderate', 317, 394, '76–84'], irregular: ['Low', 56, 129, '35–52'] },
+  motRhythm: { regularHi: ['High', 130, 132, '95–100'], regular: ['High', 50, 53, '85–98'], variableHi: ['Moderate', 30, 35, '71–94'], variable: ['Low', 56, 88, '53–73'], irregularHi: ['High', 230, 243, '91–97'], irregular: ['Low', 59, 101, '49–68'] },
   motAf: { flag: ['High', 25, 25, '87–100'], ok: ['High', 118, 118, '97–100'], mid: ['Moderate', 15, 18, '61–94'], low: ['Low', 2, 3, '21–94'], border: ['Low', 2, 12, '5–45'] }
 };
 // S1/S2: the network's certainty for each mark, turned into how often marks that certain were right
@@ -2332,10 +2337,12 @@ function confAfRow(st, af, c, T, why) {
   const t = st.k === 'border' ? T.border : c.agree >= 0.95 ? T[st.k] : c.agree >= 0.6 ? T.mid : T.low;
   return ['AF screen*', st.short || st.word, t[0], sc + ' (CI ' + Math.round(c.lo * 100) + '–' + Math.round(c.hi * 100) + '); ' + agreeTxt(c), confTests(t, st.k === 'border' ? 'AF present' : 'right')];
 }
+const rhyConf = (T, w, agree) => T[w + (agree >= (w === 'variable' ? 0.8 : 0.95) ? 'Hi' : '')];
+const confNoRhy = b => b.word === 'unclear' ? 'only ' + b.n + ' of ' + b.total + ' beat gaps were clear' : 'needs 8 beat-to-beat gaps';
 function soundConf(a) {
-  const C = DSP.confSound(a), poor = a.quality.grade === 'Poor', out = [confMarks(a, 'S1'), confMarks(a, 'S2')], rw = { regular: 'Regular', variable: 'Some variability', irregular: 'Irregular', unknown: 'Not enough beats' }[a.rhythm];
-  if (poor || !C.rhythm) out.push(['Rhythm', rw, 'Not rated', poor ? 'recording quality is Poor' : 'needs 8 beat-to-beat gaps', '–']);
-  else { const T = CONF_T.rhythm, t = a.rhythm === 'variable' && C.rhythm.agree >= 0.95 ? T.variableHi : T[a.rhythm]; out.push(['Rhythm', rw, t[0], 'variation ' + (a.cv * 100).toFixed(1) + '%; ' + agreeTxt(C.rhythm), confTests(t)]); }
+  const C = DSP.confSound(a), poor = a.quality.grade === 'Poor', out = [confMarks(a, 'S1'), confMarks(a, 'S2')], rw = RHY[a.rhythm];
+  if (poor || !C.rhythm) out.push(['Rhythm', rw, 'Not rated', poor ? 'recording quality is Poor' : confNoRhy(a.beat), '–']);
+  else { const t = rhyConf(CONF_T.rhythm, a.rhythm, C.rhythm.agree); out.push(['Rhythm', rw, t[0], 'variation ' + (a.cv * 100).toFixed(1) + '%; ' + agreeTxt(C.rhythm), confTests(t)]); }
   const ms = aiState(a), mw = ms.k === 'flag' ? 'Murmur likely' : ms.k === 'ok' ? 'Not flagged' : ms.word, m = C.murmur;
   if (ms.k !== 'flag' && ms.k !== 'ok') out.push(['Murmur screen*', mw, 'Not rated', ms.why || '–', '–']);
   else if (!m) out.push(['Murmur screen*', mw, 'Not rated', 'needs 5 clear beats', '–']);
@@ -2344,10 +2351,9 @@ function soundConf(a) {
   return out;
 }
 function motionConf(m, ms, af) {
-  const inArt = (a, b) => m.art.some(([x, y]) => b > x && a < y), g = []; for (let k = 1; k < m.beats.length; k++) { const d = m.beats[k] - m.beats[k - 1]; if (d < 2 && !inArt(m.beats[k - 1], m.beats[k])) g.push(d); }
-  const c = ms.cv === null ? null : DSP.confRhythm(g), out = [];
-  if (!c) out.push(['Rhythm', ms.rh, 'Not rated', motOk(m) ? 'needs 8 beat-to-beat gaps' : 'heartbeat not felt clearly enough', '–']);
-  else { const T = CONF_T.motRhythm, hi = c.agree >= 0.95, t = ms.cv < 0.08 ? T.regular : ms.cv < 0.15 ? T.variable : hi ? T.irregularHi : T.irregular; out.push(['Rhythm', ms.rh, t[0], 'variation ' + (ms.cv * 100).toFixed(1) + '%; ' + agreeTxt(c), confTests(t)]); }
+  const c = ms.cv === null ? null : DSP.confRhythm(ms.beat.gaps), out = [];
+  if (!c) out.push(['Rhythm', ms.rh, 'Not rated', motOk(m) ? confNoRhy(ms.beat) : 'heartbeat not felt clearly enough', '–']);
+  else { const t = rhyConf(CONF_T.motRhythm, ms.beat.word, c.agree); out.push(['Rhythm', ms.rh, t[0], 'variation ' + (ms.cv * 100).toFixed(1) + '%; ' + agreeTxt(c), confTests(t)]); }
   out.push(confAfRow(ms.st, af, af && af.p !== null && motOk(m) ? DSP.confAfMotion(m, af) : null, CONF_T.motAf, 'needs 40 s or longer'));
   return out;
 }
@@ -2409,13 +2415,13 @@ async function sheetCanvas() {
   text('Site: ' + siteName + '     Length: ' + a.dur.toFixed(1) + ' s     Source: ' + cur.name, M, 196, F(400, 19), MUTE);
 
   // tiles
-  const rh = { regular: 'Regular', variable: 'Some variability', irregular: 'Irregular', unknown: 'Not enough beats' }[a.rhythm];
+  const rh = RHY[a.rhythm];
   const pct = v => v === null ? '–' : Math.round(v * 100) + '%';
   const tiles = [
     ['Signal quality', q.grade, cur.best ? 'best 6 s: ' + cur.best.grade : '', GC[q.grade]],
     ['Heart rate', a.hr ? Math.round(a.hr) + ' bpm' : '–', hrFast(a) ? 'Fast: get checked' : a.rr.length + ' beat intervals', hrFast(a) ? GC.Fair : undefined],
     (() => { const r = soundHrv(a), ok = hrvTile(r.h, r.why)[1] !== '–';
-      return ['Rhythm', rh, (a.cv !== null ? 'var. ' + (a.cv * 100).toFixed(1) + '%' : '') + (ok ? ' · HRV ' + Math.round(r.h.rmssd) + ' ms' : '')]; })(),
+      return ['Rhythm', rh, (a.cv !== null ? 'var. ' + (a.cv * 100).toFixed(1) + '%' + (a.beat.left ? ', ' + a.beat.left + ' left out' : '') : '') + (ok && !a.beat.left ? ' · HRV ' + Math.round(r.h.rmssd) + ' ms' : '')]; })(),
     ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1→S2 ' + Math.round(a.sys * 1000) + ' ms'],
     (() => { const st = aiState(a); return ['Murmur screen*', st.k === 'flag' ? 'Murmur likely' : st.k === 'ok' ? 'Not flagged' : st.word, a.ai && a.ai.pMur !== null ? 'score ' + Math.round(a.ai.pMur * 100) + ' / flag ' + Math.round(a.ai.thMur * 100) : (st.why || ''), st.k === 'flag' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })(),
     (() => { const st = afState(a); return ['AF screen*', st.short || st.word, a.af && a.af.p !== null ? 'AI ' + Math.round(a.af.p * 100) + ' · var. ' + Math.round(a.af.rule * 100) + '%' : '', st.k === 'flag' ? GC.Poor : st.k === 'border' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })()
@@ -2554,7 +2560,7 @@ async function motSheetCanvas() {
   const tiles = [
     ['Heartbeat felt', felt[0], 'clarity ' + m.vis.toFixed(2), GC[felt[1]]],
     ['Heart rate', m.hr && motOk(m) ? Math.round(m.hr) + ' bpm' : '–', fast ? 'Fast: get checked' : motOk(m) ? 'from motion beats' : 'heartbeat not clear enough', fast ? GC.Fair : undefined],
-    ['Rhythm', ms.rh, (ms.cv !== null ? 'var. ' + (ms.cv * 100).toFixed(1) + '%' : '') + (hok ? ' · HRV ' + Math.round(ms.hrv.h.rmssd) + ' ms' : '')],
+    ['Rhythm', ms.rh, (ms.cv !== null ? 'var. ' + (ms.cv * 100).toFixed(1) + '%' + (ms.beat.left ? ', ' + ms.beat.left + ' left out' : '') : '') + (hok && !ms.beat.left ? ' · HRV ' + Math.round(ms.hrv.h.rmssd) + ' ms' : '')],
     ['Beats felt', m.beats.length + '', 'in ' + secs.toFixed(0) + ' s, ' + (m.artSec || 0).toFixed(1) + ' s left out'],
     (() => { const b = cur.mot.breath; return ['Breathing rate*', b && b.rate ? Math.round(b.rate) + ' / min' : '–', b && b.rate ? 'usual at rest 12–20' : 'not clear enough']; })(),
     ['AF screen*', ms.st.short || ms.st.word, afOk ? 'AI ' + Math.round(af.p * 100) + ' · var. ' + Math.round(af.rule * 100) + '%' : '',

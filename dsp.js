@@ -314,6 +314,37 @@
     }
     return { rr, adj, kept: ok.filter(Boolean).length, total: n, ok };
   }
+  // ---- rhythm word (ml/rhythm): only gaps between beats that can be trusted count ----
+  // Sound: a gap counts when its S1-to-S2 timing fits the other beats (afClean), the beat looks like the others, nothing moved, and
+  // the beat after it fits too, because one wrong S1 spoils the gap on both sides. Gaps are never dropped for being long or short:
+  // that would hide real early beats. Fewer than 8 trusted gaps, or under half of them, gives no answer.
+  const RHY_MIN = 8, RHY_SHARE = 0.5;
+  function rhythmOf(g, adj, total) {
+    const n = g.length, out = { n, total, left: Math.max(0, total - n), gaps: g, cv: null, rmssd: null, word: 'unknown' };
+    if (total < RHY_MIN) return out;
+    if (n < RHY_MIN || n < RHY_SHARE * total) { out.word = 'unclear'; return out; }
+    out.cv = std0(g) / mean(g); const d = []; for (let k = 1; k < n; k++) if (adj[k]) d.push((g[k] - g[k - 1]) ** 2);
+    out.rmssd = d.length ? Math.sqrt(mean(d)) * 1000 : null; out.word = out.cv < 0.08 ? 'regular' : out.cv < 0.15 ? 'variable' : 'irregular'; return out;
+  }
+  const std0 = v => { const m = mean(v); let s = 0; for (const q of v) s += (q - m) ** 2; return Math.sqrt(s / v.length); };
+  function rhythmSound(peaks, hitMoved, shape) {
+    const s1 = peaks.filter(p => p.label === 'S1').map(p => p.t); let total = 0;
+    for (let k = 1; k < s1.length; k++) { const d = s1[k] - s1[k - 1]; if (d >= 0.3 && d <= 2.2 && !(hitMoved && hitMoved(s1[k - 1], s1[k]))) total++; }
+    const T = afBeats(peaks).filter(b => !(hitMoved && hitMoved(b[0], b[2]))); if (!T.length) return rhythmOf([], [], total);
+    const odd = new Set(); if (shape && shape.length >= 3) { const cs = shapeCorr(shape); shape.forEach((b, k) => { if (cs[k] < 0.3) odd.add(b.t1); }); }
+    const fit = afClean(T).ok, ok = T.map((b, k) => fit[k] && !odd.has(b[0])), by = new Map(T.map((b, k) => [b[0], ok[k]])), g = [], adj = []; let last = null;
+    T.forEach((b, k) => { if (!ok[k] || by.get(b[2]) === false) { last = null; return; } adj.push(last !== null && Math.abs(b[0] - last) < 1e-6); g.push(b[2] - b[0]); last = b[2]; });
+    return rhythmOf(g, adj, total);
+  }
+  // Motion: the beats have no S1 and S2, so each beat's certainty (does it move the chest like the others, motBeats) decides
+  function rhythmMotion(m) {
+    const { beats, w } = motBeats(m), g = [], adj = []; let total = 0, ch = false;
+    for (let k = 1; k < beats.length; k++) {
+      const d = beats[k] - beats[k - 1]; if (d < 0.25 || d >= 2.2 || m.art.some(([x, y]) => beats[k] > x && beats[k - 1] < y)) { ch = false; continue; }
+      total++; if (Math.min(w[k], w[k - 1]) < 0.5) { ch = false; continue; } g.push(d); adj.push(ch); ch = true;
+    }
+    return rhythmOf(g, adj, total);
+  }
   // irregularity measures of the kept S1-to-S1 intervals. Mirrors features() in ml/af_train.py.
   function afFeatures(rr, adj, minN) {
     const n = rr.length; if (n < minN) return null;
@@ -764,15 +795,10 @@
     const rrMed = median(rr);
     const gaps = rr.filter(v => v > 1.75 * rrMed).length;
     rr = rr.filter(v => v <= 1.75 * rrMed);
-    const cv = rr.length >= 3 ? std(rr) / mean(rr) : null;
-    let rmssd = null;
-    if (rr.length >= 3) { let s = 0; for (let k = 1; k < rr.length; k++) s += (rr[k] - rr[k - 1]) ** 2; rmssd = Math.sqrt(s / (rr.length - 1)) * 1000; }
     const hrBeats = rr.length >= 3 ? 60 / median(rr) : null;
     // when beat-by-beat labelling skipped many beats, its rate is a fraction of the true one; trust the
     // autocorrelation then (S1-to-S1 gaps near 2x or 3x the cycle)
     const hr = hrBeats && hrAuto && hrBeats < 0.7 * hrAuto && rr.length < 0.5 * dur / (60 / hrAuto) ? hrAuto : hrBeats || hrAuto || null;
-    let rhythm = 'unknown';
-    if (cv !== null) rhythm = cv < 0.08 ? 'regular' : cv < 0.15 ? 'variable' : 'irregular';
 
     // exploratory: energy between the heart sounds relative to the sounds themselves
     const seg2 = (t0, t1) => rms(pcg, t0 * fd, t1 * fd);
@@ -819,14 +845,16 @@
     if (prominence < 2 || rmsDb < -70 || coverage < 0.3 || sysSd === null || sysSd > 0.06 || (periodicity < 0.2 && prominence < 4)) grade = 'Poor';
     else if (consistent && coverage >= 0.6 && prominence >= 3 && noiseRatio <= 1.5 && clipFrac <= 0.001 && (periodicity >= 0.4 || prominence >= 6)) grade = 'Good';
 
-    let shape = null;        // the beats' sound pictures, kept for the confidence numbers
+    // the beats' sound pictures, for the beat checks and the confidence numbers
+    const shape = opts.af === false ? null : (() => { const B = bandsOnce(); return B ? murBeats(B, fd, peaks) : null; })();
+    const beat = rhythmSound(peaks, hitMoved, shape); if (grade === 'Poor' && beat.cv !== null) { beat.cv = beat.rmssd = null; beat.word = 'unclear'; }
     return {
       fs, fd, dur, pcg, env, envRate: rate, edge, peaks, T, sys, periodicity, autocorr: r,
-      hr, hrAuto, hrBeats, rr, cv, rmssd, rhythm, gaps,
+      hr, hrAuto, hrBeats, rr, cv: beat.cv, rmssd: beat.rmssd, rhythm: beat.word, beat, gaps,
       murmur: { sys: sysR.length ? median(sysR) : null, dia: diaR.length ? median(diaR) : null, nSys: sysR.length, nDia: diaR.length },
       rhythmReliable: grade === 'Good', orient, flipP, segUsed,
       ai: opts.mur === false ? null : murmurModel(d.x, fd, peaks, edge, hitMoved, bandsOnce()),
-      af: opts.af === false ? null : afModel(peaks, hitMoved, (shape = (() => { const B = bandsOnce(); return B ? murBeats(B, fd, peaks) : null; })())),
+      af: opts.af === false ? null : afModel(peaks, hitMoved, shape),
       shape,
       moved, movedSec, spoken,
       quality: { grade, periodicity, prominence, noiseRatio, lowFrac, clipFrac, rmsDb, coverage, sysSd, reasons }
@@ -1404,7 +1432,7 @@
     }
     const c = confSum(v, k, afLevel(af), R); return c && Object.assign({ value: af.p }, c);
   }
-  function confSound(a) { const skip = (a.moved || []).concat(a.spoken || []); return { rhythm: a.cv === null ? null : confRhythm(Array.from(a.rr)), murmur: confMurmur(a.ai), af: confAf(a.peaks, skip, a.shape, a.af) }; }
+  function confSound(a) { const skip = (a.moved || []).concat(a.spoken || []); return { rhythm: a.cv === null ? null : confRhythm(a.beat.gaps), murmur: confMurmur(a.ai), af: confAf(a.peaks, skip, a.shape, a.af) }; }
 
   // Can this motion recording be judged? (tested in ml/motion_af/gate.js; ideas: noise class of Mehrang 2022, six axes
   // together as in Jafari Tadi 2018.) `fit`: the recording's own typical beat, across every clear axis, is slid along the
@@ -1545,6 +1573,6 @@
     const longest = Math.max(...wins.map(w => w[1])) / fs, good = longest >= 14 ? clear >= o.min && agree >= 0.6 : clear >= 0.7 && agree === 1; return { rate: good ? rate : null, guess: rate, clear, agree, secs, why: good ? '' : 'unclear' };
   }
 
-  const DSP = { confSound, confRhythm, confMurmur, confAf, confAfMotion, breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { rhythmSound, rhythmMotion, confSound, confRhythm, confMurmur, confAf, confAfMotion, breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
