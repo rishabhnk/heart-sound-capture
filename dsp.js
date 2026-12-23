@@ -819,13 +819,15 @@
     if (prominence < 2 || rmsDb < -70 || coverage < 0.3 || sysSd === null || sysSd > 0.06 || (periodicity < 0.2 && prominence < 4)) grade = 'Poor';
     else if (consistent && coverage >= 0.6 && prominence >= 3 && noiseRatio <= 1.5 && clipFrac <= 0.001 && (periodicity >= 0.4 || prominence >= 6)) grade = 'Good';
 
+    let shape = null;        // the beats' sound pictures, kept for the confidence numbers
     return {
       fs, fd, dur, pcg, env, envRate: rate, edge, peaks, T, sys, periodicity, autocorr: r,
       hr, hrAuto, hrBeats, rr, cv, rmssd, rhythm, gaps,
       murmur: { sys: sysR.length ? median(sysR) : null, dia: diaR.length ? median(diaR) : null, nSys: sysR.length, nDia: diaR.length },
       rhythmReliable: grade === 'Good', orient, flipP, segUsed,
       ai: opts.mur === false ? null : murmurModel(d.x, fd, peaks, edge, hitMoved, bandsOnce()),
-      af: opts.af === false ? null : afModel(peaks, hitMoved, (() => { const B = bandsOnce(); return B ? murBeats(B, fd, peaks) : null; })()),
+      af: opts.af === false ? null : afModel(peaks, hitMoved, (shape = (() => { const B = bandsOnce(); return B ? murBeats(B, fd, peaks) : null; })())),
+      shape,
       moved, movedSec, spoken,
       quality: { grade, periodicity, prominence, noiseRatio, lowFrac, clipFrac, rmsDb, coverage, sysSd, reasons }
     };
@@ -1337,13 +1339,14 @@
   }
   // AF check for a motion recording: beats weighted by certainty decide; the vote over 30 s stretches can only soften
   // "likely" to "possible", never clear a recording (letting it clear recordings missed AF in ml/motion_af tests).
+  const motShow = v => { const M = AF.motion; return v < M.any ? 0.5 * (v + 3) / (M.any + 3) : v < M.likely ? 0.5 + 0.25 * (v - M.any) / (M.likely - M.any) : 0.75 + 0.25 * (v - M.likely) / (3 - M.likely); };
   function afMotion(m) {
     const base = afFromBeats(m.beats, m.art); if (!base) return null;
     const b = motBeats(m), s = motAfScore(b.beats, b.w, m.art, -1, 1e9);
     if (!s || s.p === null) return Object.assign(base, { p: null, flag: false, borderline: false });
     if (AF.motion) {
       const T = motTiming(b.beats, b.w, m.art, b.added), P = motSignal(m), M = AF.motion; if (!T || !P) return Object.assign(base, { p: null, flag: false, borderline: false });
-      const v = motVoteScore(s.f.concat(T, P)), p = v < M.any ? 0.5 * (v + 3) / (M.any + 3) : v < M.likely ? 0.5 + 0.25 * (v - M.any) / (M.likely - M.any) : 0.75 + 0.25 * (v - M.likely) / (3 - M.likely);
+      const v = motVoteScore(s.f.concat(T, P)), p = motShow(v);
       return Object.assign(base, { n: s.n, p, th: 0.75, rule: s.rule, ruleTh: 0, aiFlag: v >= M.likely, ruleFlag: v >= M.any, flag: v >= M.likely, borderline: v >= M.any && v < M.likely, doubt: s.doubt, found: b.added, f: s.f });
     }
     const two = (p, r) => (p >= base.th ? 1 : 0) + (r >= base.ruleTh ? 1 : 0), v = motVote(b.beats, b.w, m.art, m.dur), ruleTh = (AF._meta || {}).ruleThreshold || 0.128;
@@ -1352,6 +1355,56 @@
     if (softened) k = 1;
     return Object.assign(base, { n: s.n, p: s.p, rule: s.rule, aiFlag: s.p >= base.th, ruleFlag: s.rule >= ruleTh, flag: k === 2, borderline: k === 1, softened, doubt: s.doubt, found: b.added, f: s.f });
   }
+
+  // ---------- how sure each result is (for the results sheet; tested in ml/confidence) ----------
+  // The same check is run again on many re-drawn versions of the recording's own beats (bootstrap). ci: middle 95% of the
+  // values; agree: share of re-draws that give the same answer. This shows how much the answer depends on which beats
+  // happened to be recorded. It cannot show errors that affect every beat, such as noise taken for a murmur.
+  function confRng(s) { return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function confSum(v, k, k0, asked) { return v.length < 0.5 * asked ? null : { lo: pctLinear(v, 0.025), hi: pctLinear(v, 0.975), agree: k.filter(q => q === k0).length / k.length, n: v.length }; }
+  const cvOf = v => { const m = mean(v); let s = 0; for (const q of v) s += (q - m) ** 2; return Math.sqrt(s / v.length) / m; }, cvWord = c => c < 0.08 ? 0 : c < 0.15 ? 1 : 2;
+  // rhythm: variation of the beat-to-beat gaps, re-drawn in runs of 3 so neighbouring gaps stay together
+  function confRhythm(rr, R = 400) {
+    const n = rr.length; if (n < 8) return null; const u = confRng(n), v = [], k = [], full = cvOf(rr);
+    for (let r = 0; r < R; r++) { const x = []; while (x.length < n) { const i = Math.floor(u() * n); for (let j = 0; j < 3 && x.length < n; j++) x.push(rr[(i + j) % n]); } const c = cvOf(x) * Math.sqrt(n / (n - 1)); v.push(c); k.push(cvWord(c)); }
+    return Object.assign({ value: full }, confSum(v, k, cvWord(full), R));
+  }
+  // murmur screen: the score is the average over beats, so the beats are re-drawn
+  function confMurmur(ai, R = 400) {
+    if (!ai || ai.pMur === null || ai.beats.length < 5) return null; const L = ai.beats.map(b => { const p = Math.max(1e-6, Math.min(1 - 1e-6, b.pm)); return Math.log(p / (1 - p)); }), n = L.length, u = confRng(n), v = [], k = [];
+    for (let r = 0; r < R; r++) { let s = 0; for (let i = 0; i < n; i++) s += L[Math.floor(u() * n)]; const p = 1 / (1 + Math.exp(-s / n)); v.push(p); k.push(p >= ai.thMur ? 1 : 0); }
+    return Object.assign({ value: ai.pMur }, confSum(v, k, ai.flagMur ? 1 : 0, R));
+  }
+  const afLevel = q => q.flag ? 2 : q.borderline ? 1 : 0;
+  // AF screen, sound: runs of 6 beats re-drawn and laid end to end with a pause, so no made-up gap is counted
+  function confAf(peaks, skip, shape, af, R = 100) {
+    if (!af || af.p === null) return null;
+    const ps = peaks.filter(p => (p.label === 'S1' || p.label === 'S2') && !(skip || []).some(([a, b]) => p.t > a && p.t < b)).slice().sort((a, b) => a.t - b.t), s1 = []; ps.forEach((p, i) => { if (p.label === 'S1') s1.push(i); });
+    const L = 6, m = s1.length - 1; if (m < 12) return null; const u = confRng(m), v = [], k = [], by = new Map((shape || []).map(b => [b.t1, b]));
+    const crosses = (a, b) => (skip || []).some(([x, y]) => b > x && a < y);
+    for (let r = 0; r < R; r++) {
+      const out = [], sh = []; let at = 0;
+      for (let got = 0; got < m; got += L) {
+        const i = Math.floor(u() * (m - L + 1)), a = s1[i], b = s1[i + L], t0 = ps[a].t;
+        for (let j = a; j <= b; j++) { const p = ps[j]; if (p.label === 'S1' && j > a && crosses(ps[j - 1].t, p.t)) at += 3; out.push({ t: p.t - t0 + at, label: p.label, conf: p.conf }); const q = j < b && by.get(p.t); if (q) sh.push({ G: q.G, t1: p.t - t0 + at }); }
+        at += ps[b].t - t0 + 3;
+      }
+      const q = afModel(out, null, sh.length ? sh : null); if (q && q.p !== null) { v.push(q.p); k.push(afLevel(q)); }
+    }
+    const c = confSum(v, k, afLevel(af), R); return c && Object.assign({ value: af.p }, c);
+  }
+  // AF screen, motion: a random half of the recording is left out each time, in 5 s pieces, keeping the timing of the rest.
+  //
+  function confAfMotion(m, af, R = 60) {
+    if (!af || af.p === null || m.dur < 40 || !AF.motion) return null; const b = motBeats(m), P = motSignal(m), M = AF.motion, u = confRng(m.beats.length), v = [], k = [], nb = Math.floor(m.dur / 5); if (!P) return null;
+    for (let r = 0; r < R; r++) {
+      const id = Array.from({ length: nb }, (_, i) => i); for (let i = nb - 1; i > 0; i--) { const j = Math.floor(u() * (i + 1)); [id[i], id[j]] = [id[j], id[i]]; }
+      const art = m.art.concat(id.slice(0, nb >> 1).map(i => [i * 5, i === nb - 1 ? m.dur + 1 : i * 5 + 5])), s = motAfScore(b.beats, b.w, art, -1, 1e9), T = s && s.p !== null && motTiming(b.beats, b.w, art, b.added); if (!T) continue;
+      const z = motVoteScore(s.f.concat(T, P)); v.push(motShow(z)); k.push(z >= M.likely ? 2 : z >= M.any ? 1 : 0);
+    }
+    const c = confSum(v, k, afLevel(af), R); return c && Object.assign({ value: af.p }, c);
+  }
+  function confSound(a) { const skip = (a.moved || []).concat(a.spoken || []); return { rhythm: a.cv === null ? null : confRhythm(Array.from(a.rr)), murmur: confMurmur(a.ai), af: confAf(a.peaks, skip, a.shape, a.af) }; }
 
   // Can this motion recording be judged? (tested in ml/motion_af/gate.js; ideas: noise class of Mehrang 2022, six axes
   // together as in Jafari Tadi 2018.) `fit`: the recording's own typical beat, across every clear axis, is slid along the
@@ -1492,6 +1545,6 @@
     const longest = Math.max(...wins.map(w => w[1])) / fs, good = longest >= 14 ? clear >= o.min && agree >= 0.6 : clear >= 0.7 && agree === 1; return { rate: good ? rate : null, guess: rate, clear, agree, secs, why: good ? '' : 'unclear' };
   }
 
-  const DSP = { breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { confSound, confRhythm, confMurmur, confAf, confAfMotion, breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);

@@ -374,7 +374,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <div class="card"><h3>Breathing rate <span class="pill">experimental</span></h3><p>Breaths per minute, from your chest gently tipping the phone as it rises and falls. The breath hold is left out. It works best lying flat in Motion mode for a minute or more; adults at rest usually take 12 to 20 breaths a minute. Knowing it is being counted can change how you breathe.</p></div>
    <div class="card"><h3>Recording quality</h3><p>Each sound recording gets a Good, Fair or Poor grade for how clearly the heart sounds stand out from noise. If it is Poor, the app says it can't tell rather than guess.</p></div>
    <div class="card"><h3>Chest motion <span class="pill">experimental</span></h3><p>From the Motion recording, or alongside a Sound recording: whether the phone's motion sensor could feel your heartbeat, and the heart rate it counted. For testing only, so it doesn't change the other results.</p></div>
-   <div class="card"><h3>A results sheet for your doctor</h3><p>A one-page PDF showing your heartbeat, with each sound marked, and the results. You choose whether to share it. Nothing is uploaded.</p></div>
+   <div class="card"><h3>A results sheet for your doctor</h3><p>A two-page PDF showing your heartbeat, with each sound marked, the results, and how sure the app is of each one. You choose whether to share it. Nothing is uploaded.</p></div>
   </div>
  </div>
  <div class="sect" id="s-how">
@@ -754,7 +754,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 </div>
 <div id="pdfview" class="pdfview" hidden role="dialog" aria-modal="true" aria-label="Results sheet">
  <div class="pdfbar"><button id="pdfzoom" type="button">Zoom in</button><button id="pdfclose" type="button" class="primary">Close</button></div>
- <div class="pdfpage"><img id="pdfimg" alt="Results sheet"></div>
+ <div class="pdfpage"><img id="pdfimg" alt="Results sheet, page 1"><img id="pdfimg2" alt="Results sheet, page 2: confidence, notes and review" style="margin-top:12px"></div>
 </div>
 <script src="dsp.js"></script>
 <script>
@@ -2300,15 +2300,101 @@ $('copy').addEventListener('click', async () => {
   catch (e) { say('Copy was blocked. The summary is below for you to select.\n\n' + summary(), $('msg2')); $('msg2').style.whiteSpace = 'pre-wrap'; }
 });
 
-// ---------- results sheet (one-page PDF) ----------
+// ---------- how sure each result is (results sheets) ----------
+// Two separate things. "This recording": the check is run again on re-drawn sets of its own beats (DSP.conf...). "In tests": how often
+// results with the same confidence were right (ml/confidence, benchmark-results.md): [right, total, 95% interval]. Sound S1/S2,
+// rhythm and murmur: CirCor children never used in training, half of them made phone-like. AF: ECG rhythms of unseen patients. Motion: simulated movement.
+const CONF_T = {
+  rhythm: { regular: ['High', 554, 577, '94–97'], variableHi: ['Moderate', 56, 79, '60–80'], variable: ['Low', 134, 534, '22–29'], irregular: ['Low', 17, 75, '15–33'] },
+  murmur: { flag: ['High', 102, 109, '87–97'], ok: ['High', 1039, 1110, '92–95'], mid: ['Moderate', 46, 59, '66–87'], low: ['Low', 27, 51, '40–66'] },
+  af: { flag: ['High', 29, 30, '83–99'], ok: ['High', 421, 422, '99–100'], mid: ['Moderate', 96, 103, '87–97'], low: ['Low', 14, 21, '45–83'], border: ['Low', 15, 38, '26–55'] },
+  motRhythm: { regular: ['High', 152, 155, '94–99'], variable: ['Low', 78, 157, '42–57'], irregularHi: ['Moderate', 317, 394, '76–84'], irregular: ['Low', 56, 129, '35–52'] },
+  motAf: { flag: ['High', 25, 25, '87–100'], ok: ['High', 118, 118, '97–100'], mid: ['Moderate', 15, 18, '61–94'], low: ['Low', 2, 3, '21–94'], border: ['Low', 2, 12, '5–45'] }
+};
+// S1/S2: the network's certainty for each mark, turned into how often marks that certain were right
+const MARK_X = [0.371, 0.555, 0.659, 0.762, 0.832, 0.880, 0.923, 0.967], MARK_Y = [0.627, 0.751, 0.788, 0.838, 0.934, 0.974, 0.987, 0.992];
+function markRight(c) { if (c <= MARK_X[0]) return MARK_Y[0]; for (let i = 1; i < MARK_X.length; i++) if (c <= MARK_X[i]) return MARK_Y[i - 1] + (MARK_Y[i] - MARK_Y[i - 1]) * (c - MARK_X[i - 1]) / (MARK_X[i] - MARK_X[i - 1]); return MARK_Y[MARK_Y.length - 1]; }
+const confTests = (t, what) => (what || 'right') + ' in ' + t[1] + ' of ' + t[2] + ' (' + (t[1] < t[2] ? Math.min(99.8, Math.round(100 * t[1] / t[2])) : 100) + '%, CI ' + t[3] + '%)';
+const agreeTxt = c => 'same answer in ' + Math.round(c.agree * 100) + '% of re-draws';
+function confMarks(a, lab) {
+  const P = a.peaks.filter(p => p.label === lab), res = P.length + ' found';
+  if (a.quality.grade === 'Poor') return [lab + ' marks', res, 'Not rated', 'recording quality is Poor', '–'];
+  if (!a.segUsed) return [lab + ' marks', res, 'Low', 'marked by simple rules, which give no certainty', 'about 84% of such marks right'];
+  if (P.length < 5) return [lab + ' marks', res, 'Not rated', 'too few to rate', '–'];
+  const e = P.reduce((s, p) => s + markRight(p.conf), 0) / P.length;
+  const [lv, low] = e >= 0.985 ? ['High', 'at least 98%'] : e >= 0.975 ? ['High', 'at least 95%'] : e >= 0.96 ? ['Moderate', 'at least 79%'] : e >= 0.93 ? ['Moderate', 'at least 72%'] : ['Low', ''];
+  return [lab + ' marks', res, lv, 'about ' + Math.round(e * 100) + '% expected to be right', low ? '19 in 20 similar recordings: ' + low + ' right' : 'varied widely, some all wrong'];
+}
+function confAfRow(st, af, c, T, why) {
+  if (st.k !== 'flag' && st.k !== 'border' && st.k !== 'ok') return ['AF screen*', st.short || st.word, 'Not rated', st.why || '–', '–'];
+  const sc = 'score ' + Math.round(af.p * 100);
+  if (!c) return ['AF screen*', st.short || st.word, 'Not rated', sc + '; ' + why, '–'];
+  const t = st.k === 'border' ? T.border : c.agree >= 0.95 ? T[st.k] : c.agree >= 0.6 ? T.mid : T.low;
+  return ['AF screen*', st.short || st.word, t[0], sc + ' (CI ' + Math.round(c.lo * 100) + '–' + Math.round(c.hi * 100) + '); ' + agreeTxt(c), confTests(t, st.k === 'border' ? 'AF present' : 'right')];
+}
+function soundConf(a) {
+  const C = DSP.confSound(a), poor = a.quality.grade === 'Poor', out = [confMarks(a, 'S1'), confMarks(a, 'S2')], rw = { regular: 'Regular', variable: 'Some variability', irregular: 'Irregular', unknown: 'Not enough beats' }[a.rhythm];
+  if (poor || !C.rhythm) out.push(['Rhythm', rw, 'Not rated', poor ? 'recording quality is Poor' : 'needs 8 beat-to-beat gaps', '–']);
+  else { const T = CONF_T.rhythm, t = a.rhythm === 'variable' && C.rhythm.agree >= 0.95 ? T.variableHi : T[a.rhythm]; out.push(['Rhythm', rw, t[0], 'variation ' + (a.cv * 100).toFixed(1) + '%; ' + agreeTxt(C.rhythm), confTests(t)]); }
+  const ms = aiState(a), mw = ms.k === 'flag' ? 'Murmur likely' : ms.k === 'ok' ? 'Not flagged' : ms.word, m = C.murmur;
+  if (ms.k !== 'flag' && ms.k !== 'ok') out.push(['Murmur screen*', mw, 'Not rated', ms.why || '–', '–']);
+  else if (!m) out.push(['Murmur screen*', mw, 'Not rated', 'needs 5 clear beats', '–']);
+  else { const T = CONF_T.murmur, t = m.agree >= 0.95 ? T[ms.k] : m.agree >= 0.8 ? T.mid : T.low; out.push(['Murmur screen*', mw, t[0], 'score ' + Math.round(m.value * 100) + ' (CI ' + Math.round(m.lo * 100) + '–' + Math.round(m.hi * 100) + '); ' + agreeTxt(m), confTests(t)]); }
+  out.push(confAfRow(afState(a), a.af, C.af, CONF_T.af, 'needs 12 beats in a row'));
+  return out;
+}
+function motionConf(m, ms, af) {
+  const inArt = (a, b) => m.art.some(([x, y]) => b > x && a < y), g = []; for (let k = 1; k < m.beats.length; k++) { const d = m.beats[k] - m.beats[k - 1]; if (d < 2 && !inArt(m.beats[k - 1], m.beats[k])) g.push(d); }
+  const c = ms.cv === null ? null : DSP.confRhythm(g), out = [];
+  if (!c) out.push(['Rhythm', ms.rh, 'Not rated', motOk(m) ? 'needs 8 beat-to-beat gaps' : 'heartbeat not felt clearly enough', '–']);
+  else { const T = CONF_T.motRhythm, hi = c.agree >= 0.95, t = ms.cv < 0.08 ? T.regular : ms.cv < 0.15 ? T.variable : hi ? T.irregularHi : T.irregular; out.push(['Rhythm', ms.rh, t[0], 'variation ' + (ms.cv * 100).toFixed(1) + '%; ' + agreeTxt(c), confTests(t)]); }
+  out.push(confAfRow(ms.st, af, af && af.p !== null && motOk(m) ? DSP.confAfMotion(m, af) : null, CONF_T.motAf, 'needs 40 s or longer'));
+  return out;
+}
+const SHEET_H = 1754;
+// page 2 heading; returns the y where its content starts
+function pageTwo(g, F, text, kind) {
+  text('Heart Phone', 80, SHEET_H + 96, F(700, 26)); text(kind + ' · confidence, notes and review', 80, SHEET_H + 126, F(400, 19), '#6e6e73');
+  text(cur.when.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) + ', ' + cur.when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }), 1160, SHEET_H + 96, F(500, 19), '#6e6e73', 'right');
+  g.fillStyle = '#e0103a'; g.fillRect(80, SHEET_H + 148, 1080, 4); return SHEET_H + 206;
+}
+function sheetFooter(g, F, text, how) {
+  for (const p of [1, 2]) { const b = p * SHEET_H; g.fillStyle = '#e5e5ea'; g.fillRect(80, b - 92, 1080, 1);
+    text('Research prototype. Not a medical device and not a diagnosis. ' + how, 80, b - 64, F(400, 14), '#6e6e73');
+    text('Made by Heart Phone · rishabhnk.github.io/heart-sound-capture', 80, b - 42, F(400, 14), '#6e6e73'); text('Page ' + p + ' of 2', 1160, b - 42, F(400, 14), '#6e6e73', 'right'); }
+}
+async function sheetPages(q) {
+  const c = await sheetCanvas(), out = [];
+  for (let p = 0; p < 2; p++) { const d = document.createElement('canvas'); d.width = c.width; d.height = SHEET_H; d.getContext('2d').drawImage(c, 0, -p * SHEET_H); out.push(await new Promise(r => d.toBlob(r, 'image/jpeg', q))); }
+  return out;
+}
+// the table on the sheet; returns the y below it
+function drawConf(g, F, text, rows, M, CW, y, note) {
+  const X = [0, 160, 335, 460, 790].map(v => M + v), W = [150, 165, 115, 318, CW - 790], CL = { High: '#248a3d', Moderate: '#c25e00', Low: '#d70015' };
+  text('How sure is each result?', M, y, F(700, 24)); y += 36;
+  ['Check', 'Result', 'Confidence', 'This recording', 'In tests'].forEach((h, i) => text(h, X[i], y, F(500, 16), '#6e6e73')); y += 12;
+  for (const r of rows) {
+    g.fillStyle = '#e5e5ea'; g.fillRect(M, y, CW, 1); y += 30;
+    let two = 0;
+    r.forEach((t, i) => { const f = F(i === 0 || i === 2 ? 600 : 400, 17), ls = ['']; g.font = f;
+      for (const w of t.split(' ')) { if (ls[ls.length - 1] && g.measureText(ls[ls.length - 1] + w).width > W[i]) ls.push(''); ls[ls.length - 1] += w + ' '; }
+      ls.forEach((l, k) => text(l.trim(), X[i], y + k * 23, f, i === 2 ? CL[t] || '#6e6e73' : '#1d1d1f')); two = Math.max(two, ls.length - 1); });
+    y += 16 + two * 23;
+  }
+  y += 24; g.font = F(400, 16); let line = '';
+  for (const wd of note.split(' ')) { if (g.measureText(line + wd).width > CW) { text(line, M, y, F(400, 16), '#6e6e73'); y += 23; line = ''; g.font = F(400, 16); } line += wd + ' '; }
+  text(line, M, y, F(400, 16), '#6e6e73'); return y + 60;
+}
+
+// ---------- results sheet (two-page PDF) ----------
 function loadImg(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
 async function sheetCanvas() {
   if (cur.motionOnly) return motSheetCanvas();
   const a = cur.a, q = a.quality, m = a.murmur, W = 1240, H = 1754, M = 80, CW = W - 2 * M;
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const c = document.createElement('canvas'); c.width = W; c.height = 2 * H;
   const g = c.getContext('2d'), F = (wt, px) => wt + ' ' + px + 'px -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif';
   const INK = '#1d1d1f', MUTE = '#6e6e73', LINE = '#e5e5ea', RED = '#e0103a', BLUE = '#0a6cff', GC = { Good: '#248a3d', Fair: '#c25e00', Poor: '#d70015' };
-  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, 2 * H); g.textBaseline = 'alphabetic';
   const text = (t, x, y, f, col, align) => { g.font = f; g.fillStyle = col || INK; g.textAlign = align || 'left'; g.fillText(t, x, y); g.textAlign = 'left'; };
 
   // header
@@ -2409,8 +2495,12 @@ async function sheetCanvas() {
     y += 216;
   } else { text('Not enough clearly labelled beats to average.', M, y + 28, F(400, 16), MUTE); y += 50; }
 
+  text('How sure the app is of each result: see page 2.', M, SHEET_H - 112, F(500, 17), MUTE);
+  // confidence
+  y = drawConf(g, F, text, soundConf(a), M, CW, pageTwo(g, F, text, 'Heart sound recording'), 'CI: 95% confidence interval. Re-draws repeat the check on random sets of this recording\u2019s own beats; they cannot catch an error that affects every beat, such as steady noise. Tests: S1, S2, rhythm and murmur against experts in children never used in training, half made phone-like; few had a truly irregular rhythm. AF: ECG rhythms of unseen patients. Confidence describes the app\u2019s result, not the chance that the patient has the condition.');
+
   // notes
-  y += 26; text('Notes', M, y, F(700, 20)); y += 28;
+  text('Notes', M, y, F(700, 24)); y += 34;
   const notes = [
     'Sounds were labelled by ' + (a.segUsed ? 'a neural network trained on 2,114 children\u2019s stethoscope recordings (CirCor DigiScope).' : 'the rule-based detector (the neural network\u2019s timing was less consistent on this recording).'),
     'Signal issues: ' + (q.reasons.length ? q.reasons.join(' ') : 'none flagged.'),
@@ -2418,33 +2508,31 @@ async function sheetCanvas() {
     '* Murmur screen (experimental): compares each beat\u2019s systole with its diastole; diastolic murmurs are not checked. On 242 unseen children it flagged 79% of murmurs and cleared 94% without one. Not yet tested on adults or real phone recordings.',
     '* AF screen (experimental): measures how irregular the S1-to-S1 gaps are, after dropping beats whose S1-to-S2 timing does not fit. A math rule (beat-to-beat variation) and an AI model must both agree to flag; in 13 unseen AF patients 89% of AF stretches came out "likely" (7% more "possible"), and about 3% of heart-sound recordings without AF came out "likely". Not yet tested on heart sounds recorded in AF. Both are screening flags, not diagnoses: a flag means get an ECG or echo.'
   ];
-  g.font = F(400, 14);
+  g.font = F(400, 18);
   for (const n of notes) {
     const words = n.split(' '); let line = '';
-    for (const wd of words) { if (g.measureText(line + wd).width > CW) { text(line, M, y, F(400, 14), INK); y += 19; line = ''; } line += wd + ' '; }
-    text(line, M, y, F(400, 14), INK); y += 23;
+    for (const wd of words) { if (g.measureText(line + wd).width > CW) { text(line, M, y, F(400, 18), INK); y += 25; line = ''; } line += wd + ' '; }
+    text(line, M, y, F(400, 18), INK); y += 36;
   }
 
   // clinician box
-  const by = Math.max(y + 4, H - 230), bh = H - 110 - by;
+  const by = Math.max(y + 10, 2 * H - 620), bh = 2 * H - 110 - by;
   g.strokeStyle = '#c7c7cc'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(M, by, CW, bh, 12); g.stroke();
   text('Clinician review', M + 18, by + 30, F(600, 17), MUTE);
   g.strokeStyle = LINE; for (let ly = by + 66; ly < by + bh - 10; ly += 34) { g.beginPath(); g.moveTo(M + 18, ly); g.lineTo(W - M - 18, ly); g.stroke(); }
 
   // footer
-  g.fillStyle = LINE; g.fillRect(M, H - 92, CW, 1);
-  text('Research prototype. Not a medical device and not a diagnosis. Recorded through a phone microphone held on the chest.', M, H - 64, F(400, 14), MUTE);
-  text('Made by Heart Phone · rishabhnk.github.io/heart-sound-capture', M, H - 42, F(400, 14), MUTE);
+  sheetFooter(g, F, text, 'Recorded through a phone microphone held on the chest.');
   return c;
 }
 // results sheet for a Motion recording: same page, header, clinician box and footer as the sound sheet
 async function motSheetCanvas() {
   const m = cur.mot.flat; if (!m) throw new Error('no motion data');
   const W = 1240, H = 1754, M = 80, CW = W - 2 * M;
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const c = document.createElement('canvas'); c.width = W; c.height = 2 * H;
   const g = c.getContext('2d'), F = (wt, px) => wt + ' ' + px + 'px -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif';
   const INK = '#1d1d1f', MUTE = '#6e6e73', LINE = '#e5e5ea', RED = '#e0103a', GRN = '#1f9d49', GC = { Good: '#248a3d', Fair: '#c25e00', Poor: '#d70015' };
-  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, 2 * H); g.textBaseline = 'alphabetic';
   const text = (t, x, y, f, col, align) => { g.font = f; g.fillStyle = col || INK; g.textAlign = align || 'left'; g.fillText(t, x, y); g.textAlign = 'left'; };
   const ms = motStats(m), af = motAf(m), secs = m.dur;
 
@@ -2544,8 +2632,12 @@ async function motSheetCanvas() {
     else text('Not enough consecutive beats to chart.', M + 60, top + h / 2, F(400, 16), MUTE);
     y = top + h + 36; }
 
+  text('How sure the app is of each result: see page 2.', M, SHEET_H - 112, F(500, 17), MUTE);
+  // confidence
+  y = drawConf(g, F, text, motionConf(m, ms, af), M, CW, pageTwo(g, F, text, 'Chest motion recording'), 'CI: 95% confidence interval. Re-draws repeat the check on random parts of this recording; they cannot catch an error that affects all of it. Tests used real heart rhythms but simulated chest movement, so expect real recordings to do worse. Confidence describes the app\u2019s result, not the chance that the patient has the condition.');
+
   // notes
-  text('Notes', M, y, F(700, 20)); y += 28;
+  text('Notes', M, y, F(700, 24)); y += 34;
   const notes = [
     'Seismocardiography: the phone lay flat, screen up, ' + ((MPOS[cur.pos] || MPOS.sternum).studied ? 'along the breastbone, as in the studies' : (MPOS[cur.pos]).short + ' (not the position used in the studies, which was the lower breastbone)') + ', and its motion sensor felt each heartbeat move the chest. No sound was recorded, so murmurs cannot be checked from this recording.',
     'Heart rate variability (experimental; steady rhythm only; rough in short recordings): ' + hrvLine(ms.hrv) + '.',
@@ -2553,45 +2645,43 @@ async function motSheetCanvas() {
     '* AF screen (experimental): its own AI, trained on simulated motion recordings, run on the beats the motion sensor felt. Only answered when the heartbeat was felt clearly. Not yet tested on people with AF. A flag means get an ECG. Breathing rate: tested on simulated movement only.'
   ];
   for (const n of notes) {
-    const words = n.split(' '); let line = ''; g.font = F(400, 14);
-    for (const wd of words) { if (g.measureText(line + wd).width > CW) { text(line, M, y, F(400, 14), INK); y += 19; line = ''; g.font = F(400, 14); } line += wd + ' '; }
-    text(line, M, y, F(400, 14), INK); y += 23;
+    const words = n.split(' '); let line = ''; g.font = F(400, 18);
+    for (const wd of words) { if (g.measureText(line + wd).width > CW) { text(line, M, y, F(400, 18), INK); y += 25; line = ''; g.font = F(400, 18); } line += wd + ' '; }
+    text(line, M, y, F(400, 18), INK); y += 36;
   }
 
   // clinician box
-  const by = Math.max(y + 4, H - 230), bh = H - 110 - by;
+  const by = Math.max(y + 10, 2 * H - 620), bh = 2 * H - 110 - by;
   g.strokeStyle = '#c7c7cc'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(M, by, CW, bh, 12); g.stroke();
   text('Clinician review', M + 18, by + 30, F(600, 17), MUTE);
   g.strokeStyle = LINE; for (let ly = by + 66; ly < by + bh - 10; ly += 34) { g.beginPath(); g.moveTo(M + 18, ly); g.lineTo(W - M - 18, ly); g.stroke(); }
-  g.fillStyle = LINE; g.fillRect(M, H - 92, CW, 1);
-  text('Research prototype. Not a medical device and not a diagnosis. Recorded with the phone\u2019s motion sensor lying on the chest.', M, H - 64, F(400, 14), MUTE);
-  text('Made by Heart Phone · rishabhnk.github.io/heart-sound-capture', M, H - 42, F(400, 14), MUTE);
+  sheetFooter(g, F, text, 'Recorded with the phone\u2019s motion sensor lying on the chest.');
   return c;
 }
-function pdfFromJpeg(jpg, title) {
+function pdfFromJpegs(jpgs, title) {
   const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
   const add = b => { const u = typeof b === 'string' ? enc.encode(b) : b; parts.push(u); len += u.length; };
   const obj = (n, body, stream) => { offs[n] = len; add(n + ' 0 obj\n' + body); if (stream) { add('\nstream\n'); add(stream); add('\nendstream'); } add('\nendobj\n'); };
-  const PW = 595.28, PH = 841.89, content = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im0 Do Q';
+  const PW = 595.28, PH = 841.89, content = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im0 Do Q', n = jpgs.length, last = 3 + 3 * n;
   const safe = title.replace(/[()\\]/g, '').replace(/[^\x20-\x7e]/g, '-');
   add('%PDF-1.4\n%\xff\xff\n');
   obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
-  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
-  obj(4, '<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>', jpg);
-  obj(5, '<< /Length ' + content.length + ' >>', enc.encode(content));
-  obj(6, '<< /Title (' + safe + ') /Producer (Heart Phone) >>');
-  const x = len; let t = 'xref\n0 7\n0000000000 65535 f \n';
-  for (let i = 1; i <= 6; i++) t += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
-  add(t + 'trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n' + x + '\n%%EOF\n');
+  obj(2, '<< /Type /Pages /Kids [' + jpgs.map((_, i) => (3 + 3 * i) + ' 0 R').join(' ') + '] /Count ' + n + ' >>');
+  jpgs.forEach((jpg, i) => { const k = 3 + 3 * i;
+    obj(k, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + (k + 1) + ' 0 R >> >> /Contents ' + (k + 2) + ' 0 R >>');
+    obj(k + 1, '<< /Type /XObject /Subtype /Image /Width 1240 /Height ' + SHEET_H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>', jpg);
+    obj(k + 2, '<< /Length ' + content.length + ' >>', enc.encode(content)); });
+  obj(last, '<< /Title (' + safe + ') /Producer (Heart Phone) >>');
+  const x = len; let t = 'xref\n0 ' + (last + 1) + '\n0000000000 65535 f \n';
+  for (let i = 1; i <= last; i++) t += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+  add(t + 'trailer\n<< /Size ' + (last + 1) + ' /Root 1 0 R /Info ' + last + ' 0 R >>\nstartxref\n' + x + '\n%%EOF\n');
   return new Blob(parts, { type: 'application/pdf' });
 }
 async function makeSheet() {
-  const c = await sheetCanvas();
-  const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9))).arrayBuffer());
+  const jpgs = []; for (const b of await sheetPages(0.9)) jpgs.push(new Uint8Array(await b.arrayBuffer()));
   const stamp = cur.when.getFullYear() + String(cur.when.getMonth() + 1).padStart(2, '0') + String(cur.when.getDate()).padStart(2, '0') + '-' + String(cur.when.getHours()).padStart(2, '0') + String(cur.when.getMinutes()).padStart(2, '0');
   const filename = 'heart-phone-results-' + (cur.motionOnly ? 'motion-' + (cur.pos || 'sternum') : cur.loc) + '-' + stamp + '.pdf';
-  return { filename, blob: pdfFromJpeg(jpg, 'Heart Phone results ' + stamp) };
+  return { filename, blob: pdfFromJpegs(jpgs, 'Heart Phone results ' + stamp) };
 }
 const smsg = () => cur && cur.motionOnly ? $('mmsg') : $('msg2');
 // the Motion results use the same sheet buttons' actions
@@ -2617,14 +2707,12 @@ async function savePdf(r) {
     say('Downloaded ' + r.filename + ' to this device.', smsg());
   } else say('Saving files is not available in this view.', smsg());
 }
-// view only: show the sheet on screen (the PDF is this same one-page image), nothing saved or shared
+// view only: show the sheet on screen (the PDF is these same page images), nothing saved or shared
 $('sheetview').addEventListener('click', async () => {
   if (!cur) return;
   say('Making the results sheet…', smsg());
-  let c; try { c = await sheetCanvas(); } catch (e) { say('The results sheet could not be made here.', smsg()); return; }
-  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)), img = $('pdfimg');
-  if (img.src) URL.revokeObjectURL(img.src);
-  img.src = URL.createObjectURL(blob);
+  let P; try { P = await sheetPages(0.92); } catch (e) { say('The results sheet could not be made here.', smsg()); return; }
+  P.forEach((blob, i) => { const img = $(i ? 'pdfimg2' : 'pdfimg'); if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(blob); });
   $('pdfview').classList.remove('big'); $('pdfzoom').textContent = 'Zoom in';
   $('pdfview').hidden = false; document.body.style.overflow = 'hidden'; say('', smsg()); $('pdfclose').focus();
 });
