@@ -456,7 +456,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <h4 class="tiph">Sound</h4>
    <ol class="tips">
     <li><b>Use the bottom edge.</b> That's where the mic holes are. Press it firmly on the site, and keep your fingers off the holes. Shift it a little if the beats are faint.</li>
-    <li><b>Breath hold</b> (recordings of 20 s or more): when asked, breathe out and hold for 8 seconds. If you can't, just keep breathing gently.</li>
+    <li><b>Breath hold</b> (recordings of 20 s or more): when asked, hold your breath for 8 seconds. At the <b>pulmonic and tricuspid</b> sites you breathe <b>in</b> first; at the <b>aortic and mitral</b> sites you breathe <b>out</b> first. This tends to make murmurs from those valves louder. Don't strain or bear down. If you can't hold it, or feel dizzy, just keep breathing gently.</li>
     <li><b>Try again if it's Poor.</b> In a large iPhone study, most people's first good recording came within three tries. Another site may also work better.</li>
    </ol>
    <h4 class="tiph">Motion</h4>
@@ -482,7 +482,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   </div>
   <div class="grid">
    <div class="card"><h3>How long it takes</h3><p>The Length you choose is for <b>each</b> site. With 30 seconds, that is 2 minutes of recording, plus about 3 minutes for moving the phone and finding your heartbeat.</p></div>
-   <div class="card"><h3>What you do</h3><p>Hold the phone in the air for 3 seconds at the start. Then move it when the voice tells you. At each site the time starts once the app hears your heartbeat. If it can't hear one after three tries, it moves on.</p></div>
+   <div class="card"><h3>What you do</h3><p>Hold the phone in the air for 3 seconds at the start. Then move it when the voice tells you. At each site the time starts once the app hears your heartbeat. With 20 seconds or more, it asks for one short breath hold: breathe out at the aortic and mitral sites, breathe in at the pulmonic and tricuspid sites. If it can't hear one after three tries, it moves on.</p></div>
    <div class="card"><h3>What you get</h3><p>One plain answer for all four sites, the full results for each, and one PDF for your doctor. You can stop early: the sites you finished are kept.</p></div>
   </div>
   <div class="cta"><button class="pri" type="button" id="gofour">Set up a guided recording</button></div>
@@ -607,6 +607,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <span><i style="background:rgba(142,142,147,.35);border-radius:2px"></i>Beat left out of the rhythm check (timing didn't fit)</span>
     <span><i style="background:rgba(10,132,255,.4);border-radius:2px"></i>Phone moved (motion sensor): beats left out</span>
     <span><i style="background:rgba(175,82,222,.45);border-radius:2px"></i>App speaking (breath-hold cue): left out</span>
+    <span id="heldleg" hidden><i style="background:rgba(48,176,199,.5);border-radius:2px"></i><b style="font-weight:inherit"></b></span>
     <span><i style="background:#8892aa"></i>Other peak (? unlabelled, + extra sound in systole)</span>
     <span>Spectrogram 0–500 Hz. A murmur shows as energy between S1 and S2 that reaches above about 150 Hz.</span>
    </div>
@@ -769,6 +770,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <li>Take the case off. Hold the phone by its top half.</li>
     <li>Press the <b>bottom edge</b>, where the mic holes are, firmly onto bare skin at that site, with the phone pointing straight out from your chest.</li>
     <li>Keep your fingers off the mic holes and stay still.</li>
+    <li id="placebreath" hidden></li>
    </ul>
   </div>
   <div data-for="motion">
@@ -838,7 +840,7 @@ let CLIPS = null; window.voiceReady.then(v => { CLIPS = v; });
 let speaking = false, speakDoneAt = 0, introDoneT = 0, speechId = 0;
 // breath hold during the heart recording: "Breathe out and hold" ... 8 s ... "Breathe normally". The seconds the app is
 // speaking are left out of the analysis (spokenSpans, in samples).
-let hold = 0, holdFrom = 0, spokenSpans = [], holdSpan = null;   // holdSpan: breath hold incl. its spoken cues, left out of the breathing rate
+let hold = 0, holdEnd = 0, heldKind = 'out', holdFrom = 0, spokenSpans = [], holdSpan = null;   // holdSpan: breath hold incl. its spoken cues, left out of the breathing rate
 // lie-flat motion check: phone flat on the lower breastbone, screen up, for the chosen Length
 let edgeEnd = 0, flatAsked = 0, flatFrom = null, flatTo = null, flatNote = '';
 let FLAT_SEC = 30, spokenSec = [], holdFromT = 0; const FLAT_WAIT = 60;
@@ -939,6 +941,8 @@ function showPlacement(site) {
   $('placewhere').textContent = one ? 'Where: ' + one[0] : all ? 'In order: A, P, T, M' : 'Where: one of 4 sites';
   $('placeall').hidden = !all; if (all) { const D = +$('dur').value; $('placeall').innerHTML = '<b>All four, guided.</b> The voice walks you through the aortic, pulmonic, tricuspid and mitral sites, one after the other. It records <b>' + lenWords(D) + ' at each site</b>, so allow about ' + Math.ceil((4 * D + 165) / 60) + ' minutes in total. Move the phone only when it tells you to.'; }
   $('placepick').innerHTML = all ? '<b>A</b> then <b>P</b>: high on the chest, right then left of the breastbone. <b>T</b>: lower left edge of the breastbone. <b>M</b>: just below the left nipple.' : one ? '<b>' + one[0] + '</b>: ' + one[1] + ', shown in red.' : PLACE_PICK;
+  { const k = one ? site : loc(), i = 'breathe <b>in</b>', o = 'breathe <b>out</b>';      // the breath hold for this site
+    $('placebreath').hidden = !breathOn(); $('placebreath').innerHTML = '<b>Breath hold:</b> when asked, ' + (all ? o + ' at A and M, or ' + i + ' at P and T,' : HOLD_IN[k] ? i : o) + ' and hold for 8 seconds. Don\u2019t strain. If you feel dizzy, breathe normally.'; }
   document.querySelectorAll('#placepop [data-for]').forEach(el => { el.hidden = el.dataset.for !== m; });
   $('placetitle').textContent = m === 'motion' ? 'Motion: how to place the phone' : all ? 'All four sites, guided' : 'Sound: how to place the phone';
   { const k = mpos(), P = MPOS[k];
@@ -1003,8 +1007,8 @@ function flatStep() {
     // breath hold, as in the sound recording: halfway through, 8 s; the spoken cues are left out of the analysis
     if (motionOnly && breathOn()) {
       if (hold === 0 && t >= holdAt(FLAT_SEC)) {
-        hold = 1; const s0 = now; holdSpan = [now, Infinity]; if (voiceOn()) FLAT_SEC += 3;
-        speak('Breathe out, and hold your breath.', () => { const s1 = (performance.now() - recStart) / 1000; if (s1 > s0) spokenSec.push([s0, s1]); hold = 2; holdFromT = s1; });
+        hold = 1; const s0 = now; holdSpan = [now, Infinity]; if (voiceOn()) FLAT_SEC += 4;
+        speak(HOLD_SAY.out, () => { const s1 = (performance.now() - recStart) / 1000; if (s1 > s0) spokenSec.push([s0, s1]); hold = 2; holdFromT = s1; });
       } else if (hold === 2 && now - holdFromT >= HOLD_SEC) {
         hold = 3; const s0 = now;
         speak('Breathe normally.', () => { const s1 = (performance.now() - recStart) / 1000; if (s1 > s0) spokenSec.push([s0, s1]); hold = 4; if (holdSpan) holdSpan[1] = s1 + 1; });
@@ -1013,6 +1017,11 @@ function flatStep() {
     if (t >= FLAT_SEC && hold !== 1 && hold !== 3) { flatTo = now; stop(); }
   }
 }
+// which way to hold, by valve: breathing in fills the right heart, so right-sided murmurs (pulmonic, tricuspid) get louder;
+// breathing out does the same for the left side (aortic, mitral). Motion mode always holds after breathing out.
+const HOLD_IN = { pulmonic: 1, tricuspid: 1 }, holdKind = () => HOLD_IN[tour ? GUIDE[tour.i] : loc()] ? 'in' : 'out';
+const HOLD_SAY = { in: 'Breathe in, and hold your breath. Don\u2019t strain.', out: 'Breathe out, and hold your breath. Don\u2019t strain.' };
+const heldTxt = h => h ? 'held after breathing ' + h.kind + ', ' + h.span[0].toFixed(0) + '\u2013' + h.span[1].toFixed(0) + ' s' : '';
 const HOLD_SEC = 8, breathOn = () => $('breath').checked && +$('dur').value >= 20;
 const holdAt = D => Math.max(8, D / 2 - 5);
 { const v = localStorage.getItem('hp-breath'); if (v !== null) $('breath').checked = v === '1'; $('breath').addEventListener('change', () => localStorage.setItem('hp-breath', $('breath').checked ? '1' : '0')); }
@@ -1094,7 +1103,7 @@ function tourNext(ok) {
   const l = GUIDE[tour.i]; tour.segs.push(ok ? { loc: l, args: heartArgs(heartStart, total, l) } : { loc: l, why: 'no clear heartbeat heard' });
   tour.i++; if (tour.i >= GUIDE.length) { drawTour(); phase = 'tourend'; stop(); return; }
   chunks = []; chunks2 = []; blkE = []; total = 0; recStart = performance.now(); motion = []; speakDoneAt = 0; heartStart = placedAt = placeStart = 0; maxSamples = Infinity; placeMissed = false;
-  findReset(); hold = 0; holdFrom = 0; spokenSpans = []; holdSpan = null; pulse = DSP.makePulse(); liveSkip = 0; $('bpm').textContent = '\u2013'; $('beatmsg').textContent = 'Not listening for your heartbeat yet';
+  findReset(); hold = 0; holdFrom = 0; holdEnd = 0; spokenSpans = []; holdSpan = null; pulse = DSP.makePulse(); liveSkip = 0; $('bpm').textContent = '\u2013'; $('beatmsg').textContent = 'Not listening for your heartbeat yet';
   phase = 'move'; tour.moveAt = Infinity; tour.moved = false; drawTour();
   speak((ok ? 'Good. That site is done. ' : 'I couldn\u2019t hear a clear heartbeat there, so let\u2019s move on. ') + TOUR_SAY[GUIDE[tour.i]], () => { if (tour) tour.moveAt = performance.now(); });
 }
@@ -1290,7 +1299,7 @@ async function start() {
     return;
   }
   recFs = ac.sampleRate; chunks = []; chunks2 = []; stereoDiff = false; disp = []; maxSamples = Infinity;
-  findReset(); hold = 0; holdFrom = 0; spokenSpans = []; holdSpan = null;
+  findReset(); hold = 0; holdFrom = 0; holdEnd = 0; spokenSpans = []; holdSpan = null;
   edgeEnd = 0; flatAsked = 0; flatFrom = flatTo = null; flatNote = '';
   phase = 'intro'; blkE = []; roomEnd = roomRef = placeStart = placedAt = heartStart = 0; placeMissed = false; $('roomlvl').textContent = 'waiting…';
   flt = DSP.makeStream(DSP.bandpass(25, 400, recFs));
@@ -1370,14 +1379,14 @@ function stepPhase() {
     phase = 'find'; findFrom = total; findHits = 0;
   } else if (phase === 'found' && !speaking && total - speakDoneAt >= 0.5 * recFs) {
     phase = 'heart'; heartStart = total; maxSamples = heartStart + Math.round(+$('dur').value * recFs);
-    if (breathOn() && voiceOn()) maxSamples += Math.round(3 * recFs);          // make up for the seconds spent speaking
+    if (breathOn() && voiceOn()) maxSamples += Math.round(4 * recFs);          // make up for the seconds spent speaking
   } else if (phase === 'heart' && breathOn()) {
     const t = (total - heartStart) / recFs;
     if (hold === 0 && t >= holdAt(+$('dur').value)) {
       hold = 1; const s0 = total; holdSpan = [total / recFs, Infinity];
-      speak('Breathe out, and hold your breath.', () => { if (total > s0) spokenSpans.push([s0, total]); hold = 2; holdFrom = total; });
+      heldKind = holdKind(); speak(HOLD_SAY[heldKind], () => { if (total > s0) spokenSpans.push([s0, total]); hold = 2; holdFrom = total; });
     } else if (hold === 2 && total - holdFrom >= HOLD_SEC * recFs) {
-      hold = 3; const s0 = total;
+      hold = 3; const s0 = holdEnd = total;
       speak('Breathe normally.', () => { if (total > s0) spokenSpans.push([s0, total]); hold = 4; if (holdSpan) holdSpan[1] = total / recFs + 1; });
     }
   }
@@ -1476,9 +1485,9 @@ function drawLive() {
     phase === 'flatfind' ? (findTry < 2 ? 'Stay still. Feeling for your heartbeat. The time starts when it is felt.' : 'Your heartbeat is still faint. Stay as still as you can.') :
     phase === 'flatwait' ? (repoMsg || 'Motion check: lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '.') :
     phase === 'flatsettle' ? 'Got it. Stay still…' :
-    phase === 'flat' ? (hold === 1 ? 'Breathe out, and hold your breath…' : hold === 2 ? 'Hold your breath (' + Math.max(0, Math.ceil(HOLD_SEC - ((performance.now() - recStart) / 1000 - holdFromT))) + ')' : hold === 3 ? 'Breathe normally.' :
+    phase === 'flat' ? (hold === 1 ? 'Breathe out, and hold. Don\u2019t strain…' : hold === 2 ? 'Hold your breath (' + Math.max(0, Math.ceil(HOLD_SEC - ((performance.now() - recStart) / 1000 - holdFromT))) + ')' : hold === 3 ? 'Breathe normally.' :
       'Motion check: stay still and breathe gently (' + Math.max(0, Math.ceil(FLAT_SEC - ((performance.now() - recStart) / 1000 - flatFrom))) + ' s left)') :
-    hold === 1 ? 'Breathe out, and hold your breath…' :
+    hold === 1 ? (heldKind === 'in' ? 'Breathe in, and hold. Don\u2019t strain…' : 'Breathe out, and hold. Don\u2019t strain…') :
     hold === 2 ? 'Hold your breath (' + Math.max(0, Math.ceil(HOLD_SEC - (total - holdFrom) / recFs)) + ')' :
     hold === 3 ? 'Breathe normally.' :
     'Step 3: hold still and breathe gently' + (voiceOn() ? ' until you hear "done"' : '') + ' (' + Math.max(0, Math.ceil((maxSamples - total) / recFs)) + ' s)';
@@ -1565,6 +1574,7 @@ function heartArgs(from, edge, where) {
   return [heart.length > 1 ? heart : heart[0], recFs, 'Live recording', where, room.length > 1 && heart.length > 1 ? room : room[0], tour ? { x: heart[0], fs: recFs } : { x: all[0], fs: recFs, note: 'full recording incl. 3 s room check' },
     { moved: mv, motionState: mv ? 'used' : motionState === 'granted' ? 'nodata' : motionState,
       spoken: spokenSpans.map(([a, b]) => [Math.max(0, (a - from) / recFs - 0.3), (b - from) / recFs + 0.4]).filter(([a, b]) => b > 0),
+      held: holdFrom > from && (holdEnd || edge) - holdFrom >= 2 * recFs ? { kind: heldKind, span: [(holdFrom - from) / recFs, (Math.min(edge, holdEnd || edge) - from) / recFs] } : null,
       motion: motionState === 'granted' && motion.length ? { hold: holdSpan, S: motion.slice(), edge: [from / recFs, edge / recFs], flat: null, note: '', asked: false } : null }];
 }
 
@@ -1638,13 +1648,13 @@ function buildSound(x, fs, name, where, room, raw, extra) {
       before: before.error ? '–' : before.quality.grade, after: after.error ? '–' : after.quality.grade, ancUsed };
     if (useSub) x = sub.y;
   }
-  const c = buildCore({ x, fs, raw, name, micNote, roomInfo, motionState: extra.motionState || 'none', loc: where, when: new Date(), moved: extra.moved || [], spoken: extra.spoken || [], motion: extra.motion || null });
+  const c = buildCore({ x, fs, raw, name, micNote, roomInfo, motionState: extra.motionState || 'none', loc: where, when: new Date(), moved: extra.moved || [], spoken: extra.spoken || [], held: extra.held || null, motion: extra.motion || null });
   if (c.error) { say(c.error); return null; } return c;
 }
 // the analysis itself, from the cleaned-up sound: also used to open a saved recording. in: what gets saved
 function buildCore(src) {
   const { x, fs, raw, name, micNote, roomInfo, motionState, loc, when } = src, a = DSP.analyze(x, fs, { moved: src.moved, spoken: src.spoken }); if (a.error) return { error: a.error };
-  const cur = { src, x, fs, raw: raw || { x, fs }, name, micNote, roomInfo, motionState, loc, when, a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
+  const cur = { src, held: src.held || null, x, fs, raw: raw || { x, fs }, name, micNote, roomInfo, motionState, loc, when, a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
   cur.best = cur.segs.reduce((b, w) => !b || w.score > b.score ? w : b, null);
   cur.mot = null;
   if (src.motion) {
@@ -1784,6 +1794,7 @@ function render() {
     nodata: ' Motion sensor: allowed, but this phone sent no motion readings.', denied: ' Motion sensor: not allowed, so movement could not be checked.', none: '' }[cur.motionState] || '';
   $('micnote').textContent = (cur.loc === 'synthetic' ? 'Synthetic signal made by this page.' : cur.micNote || 'One microphone channel recorded. This browser or phone gave the page a single mic, so two-mic noise cancellation was not possible.') + mot;
   if (sess) $('answer').innerHTML = ''; else showAnswer($('answer'), answerFrom(factsOf(cur)));      // a guided session has its one answer above
+  $('heldleg').hidden = !cur.held; $('heldleg').lastElementChild.textContent = cur.held ? 'Breath ' + heldTxt(cur.held) + ' (on the overview)' : '';
   $('rtitle').textContent = cur.name + (cur.loc && cur.loc !== 'synthetic' ? ' · ' + cur.loc : '') + ' · ' + a.dur.toFixed(1) + ' s';
   const rh = RHY[a.rhythm];
   const tiles = [
@@ -1965,6 +1976,7 @@ function drawOverview() {
   const a = cur.a, { g, w, h } = prep($('ov')), x = a.pcg, per = x.length / w;
   g.fillStyle = 'rgba(10,132,255,.16)'; for (const [t0, t1] of a.moved || []) g.fillRect(t0 / a.dur * w, 0, (t1 - t0) / a.dur * w, h);
   g.fillStyle = 'rgba(175,82,222,.20)'; for (const [t0, t1] of a.spoken || []) g.fillRect(t0 / a.dur * w, 0, (t1 - t0) / a.dur * w, h);
+  if (cur.held) { const [t0, t1] = cur.held.span; g.fillStyle = 'rgba(48,176,199,.22)'; g.fillRect(t0 / a.dur * w, 0, (t1 - t0) / a.dur * w, h); }
   let m = DSP.percentile(Array.from({ length: Math.min(x.length, 20000) }, (_, i) => Math.abs(x[Math.floor(i * x.length / Math.min(x.length, 20000))])), 0.999) || 1;
   g.strokeStyle = css('--trace'); g.beginPath();
   for (let px = 0; px < w; px++) {
@@ -2555,6 +2567,7 @@ function summary() {
     'Heart rate: ' + (a.hr ? Math.round(a.hr) : '–') + ' bpm (autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ')' + (hrFast(a) ? ' - FAST (' + FAST_HR + ' bpm or more at rest): get checked' : ''),
     'Rhythm: ' + RHY[a.rhythm] + (a.cv !== null ? ' (CV ' + (a.cv * 100).toFixed(1) + '%, RMSSD ' + Math.round(a.rmssd) + ' ms, ' + leftTxt(a.beat) + ')' : ''),
     'Heart rate variability (experimental): ' + hrvLine(soundHrv(a)),
+    'Breath hold: ' + (cur.held ? heldTxt(cur.held) : 'none'),
     breathLine(cur.mot && cur.mot.breath),
     'AF screen (experimental): ' + afState(a).word + (a.af && a.af.p !== null ? ' (AI score ' + Math.round(a.af.p * 100) + ', flag at ' + Math.round(a.af.th * 100) + '; beat-to-beat variation ' + Math.round(a.af.rule * 100) + '%, flag at ' + Math.round(a.af.ruleTh * 100) + '%; ' + a.af.n + ' intervals; ' + (a.af.total - a.af.kept) + ' of ' + a.af.total + ' beats left out by the artifact guard)' : ''),
     'S1 ' + a.peaks.filter(p => p.label === 'S1').length + ', S2 ' + a.peaks.filter(p => p.label === 'S2').length + ', S1-S2 interval ~' + Math.round(a.sys * 1000) + ' ms',
@@ -2714,7 +2727,7 @@ async function sheetCanvas() {
   text(cur.when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }), W - M, 130, F(400, 20), MUTE, 'right');
   g.fillStyle = RED; g.fillRect(M, 160, CW, 4);
   const siteName = { aortic: 'Aortic area', pulmonic: 'Pulmonic area', tricuspid: 'Tricuspid area', mitral: 'Mitral area (apex)', synthetic: 'Synthetic example' }[cur.loc] || cur.loc;
-  text('Site: ' + siteName + '     Length: ' + a.dur.toFixed(1) + ' s     Source: ' + cur.name, M, 196, F(400, 19), MUTE);
+  text('Site: ' + siteName + '     Length: ' + a.dur.toFixed(1) + ' s     Source: ' + cur.name + (cur.held ? '     Breath: ' + heldTxt(cur.held) : ''), M, 196, F(400, 19), MUTE);
 
   // tiles
   const rh = RHY[a.rhythm];
@@ -2784,7 +2797,8 @@ async function sheetCanvas() {
   // whole recording
   let y = 402 + rows * 268 + 18;
   text('Whole recording', M, y, F(700, 20));
-  text('bars below: quality of each second (green good, orange fair, red poor)', W - M, y, F(400, 15), MUTE, 'right');
+  text((cur.held ? 'blue: breath held · ' : '') + 'bars below: quality of each second (green good, orange fair, red poor)', W - M, y, F(400, 15), MUTE, 'right');
+  if (cur.held) { const [t0, t1] = cur.held.span; g.fillStyle = 'rgba(48,176,199,.22)'; g.fillRect(M + t0 / a.dur * CW, y + 12, (t1 - t0) / a.dur * CW, 84); }
   y += 12; trace(a.pcg, a.fd, 0, a.dur, M, y, CW, 84, marks.filter(k => k[0] === 'S1' || k[0] === 'S2').map(k => [k[0], k[1], 1]));
   for (const sg of cur.segs) { const cc = (sg.t0 + sg.t1) / 2; g.fillStyle = GC[sg.grade]; g.fillRect(M + (cc - 0.5) / a.dur * CW, y + 88, CW / a.dur + 1, 6); }
   g.strokeStyle = RED; g.lineWidth = 2; g.strokeRect(M + s0 / a.dur * CW, y, span / a.dur * CW, 84);
