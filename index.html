@@ -113,6 +113,10 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #beatrow{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 4px}
 #beatrow[hidden],#pbeat[hidden],#vibrow[hidden]{display:none}
 #beatrow .beat{width:96px}
+.beatline{display:flex;align-items:center;justify-content:center;gap:22px}
+.bpm{min-width:120px}
+.bpm b{display:block;font-size:52px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bpm small{font-size:13px;color:var(--mute)}
 #beatrow span{font-size:14px;color:var(--mute)}
 #pbeat{width:26px;flex:none;align-self:center}
 #livemot{height:90px;margin:4px 0 10px}
@@ -364,6 +368,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <div class="card"><h3>Irregular heartbeat (AF)</h3><p>Checks whether your heartbeat is irregular in the way atrial fibrillation (AF) is. AF often causes no symptoms but raises the risk of stroke, and treatment lowers that risk.</p></div>
    <div class="card"><h3>Heart rate</h3><p>Your beats per minute, counted from the heart sounds themselves. A resting rate of 120 or more is flagged "Fast: get checked", because a fast heart can be AF that is harder to spot from heart sounds.</p></div>
    <div class="card"><h3>Heart rate variability <span class="pill">experimental</span></h3><p>How much the time between heartbeats naturally changes from beat to beat (RMSSD, SDNN, pNN50). Measured only when the rhythm is steady. Short recordings give a rough value; 3 to 5 minutes is more reliable.</p></div>
+   <div class="card"><h3>Breathing rate <span class="pill">experimental</span></h3><p>Breaths per minute, from your chest gently tipping the phone as it rises and falls. The breath hold is left out. It works best lying flat in Motion mode for a minute or more; adults at rest usually take 12 to 20 breaths a minute. Knowing it is being counted can change how you breathe.</p></div>
    <div class="card"><h3>Recording quality</h3><p>Each sound recording gets a Good, Fair or Poor grade for how clearly the heart sounds stand out from noise. If it is Poor, the app says it can't tell rather than guess.</p></div>
    <div class="card"><h3>Chest motion <span class="pill">experimental</span></h3><p>From the Motion recording, or alongside a Sound recording: whether the phone's motion sensor could feel your heartbeat, and the heart rate it counted. For testing only, so it doesn't change the other results.</p></div>
    <div class="card"><h3>A results sheet for your doctor</h3><p>A one-page PDF showing your heartbeat, with each sound marked, and the results. You choose whether to share it. Nothing is uploaded.</p></div>
@@ -492,7 +497,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   </div>
   <div id="livewrap">
   <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".</p>
-  <div id="beatrow" hidden><i class="beat" id="beat"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M24 42C10 31 2 23 2 13.5 2 7 7 2 13.2 2 17.600 2 21.700 4.300 24 8c2.300-3.700 6.400-6 10.800-6C41 2 46 7 46 13.500 46 23 38 31 24 42z" fill="currentColor"/></svg></i><span id="beatmsg"></span></div>
+  <div id="beatrow" hidden><div class="beatline"><i class="beat" id="beat"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M24 42C10 31 2 23 2 13.5 2 7 7 2 13.2 2 17.600 2 21.700 4.300 24 8c2.300-3.700 6.400-6 10.800-6C41 2 46 7 46 13.500 46 23 38 31 24 42z" fill="currentColor"/></svg></i><div class="bpm" aria-label="Heart rate from the last beat"><b id="bpm">–</b><small>bpm, beat to beat</small></div></div><span id="beatmsg"></span></div>
   <canvas id="live" aria-label="Live filtered microphone signal"></canvas>
   <div class="meter" aria-hidden="true"><b id="lvl"></b></div>
   <div class="livelbl"><span>Chest motion</span><span id="lmaxis"></span></div>
@@ -787,7 +792,7 @@ let phase = 'idle', blkE = [], roomEnd = 0, roomRef = 0, placeStart = 0, placedA
 let speaking = false, speakDoneAt = 0, introDoneT = 0, speechId = 0;
 // breath hold during the heart recording: "Breathe out and hold" ... 8 s ... "Breathe normally". The seconds the app is
 // speaking are left out of the analysis (spokenSpans, in samples).
-let hold = 0, holdFrom = 0, spokenSpans = [];
+let hold = 0, holdFrom = 0, spokenSpans = [], holdSpan = null;   // holdSpan: breath hold incl. its spoken cues, left out of the breathing rate
 // lie-flat motion check: phone flat on the lower breastbone, screen up, for the chosen Length
 let edgeEnd = 0, flatAsked = 0, flatFrom = null, flatTo = null, flatNote = '';
 let FLAT_SEC = 30, spokenSec = [], holdFromT = 0; const FLAT_WAIT = 60;
@@ -919,7 +924,7 @@ function flatStep() {
           repositioned = true;
           const tip = 'or switch Position to ' + Object.keys(MPOS).filter(k => k !== mpos()).map(k => MPOS[k].label).join(' or ') + '.';
           repoMsg = 'The heartbeat is faint: the phone may not be resting on the bone. Ease your chest to the sides so the phone sits flat on the bone, ' + tip + ' The recording starts again once the phone is still.';
-          phase = 'flatwait'; flatFrom = null; spokenSec = []; hold = 0; clarFaint = 0; $('lclar').textContent = '–'; $('lclar').className = 'pill'; flatAsked = performance.now() + 1e9;
+          phase = 'flatwait'; flatFrom = null; spokenSec = []; hold = 0; holdSpan = null; clarFaint = 0; $('lclar').textContent = '–'; $('lclar').className = 'pill'; flatAsked = performance.now() + 1e9;
           speak('The heartbeat is faint. The phone may not be touching the bone. Gently ease your chest to the sides so the phone lies flat on the bone, then stay still.', () => { flatAsked = performance.now() + (voiceOn() ? 1500 : 8000); });   // time to read it and move
           return;
         }
@@ -935,11 +940,11 @@ function flatStep() {
     // breath hold, as in the sound recording: halfway through, 8 s; the spoken cues are left out of the analysis
     if (motionOnly && breathOn()) {
       if (hold === 0 && t >= holdAt(FLAT_SEC)) {
-        hold = 1; const s0 = now; if (voiceOn()) FLAT_SEC += 3;
+        hold = 1; const s0 = now; holdSpan = [now, Infinity]; if (voiceOn()) FLAT_SEC += 3;
         speak('Breathe out, and hold your breath.', () => { const s1 = (performance.now() - recStart) / 1000; if (s1 > s0) spokenSec.push([s0, s1]); hold = 2; holdFromT = s1; });
       } else if (hold === 2 && now - holdFromT >= HOLD_SEC) {
         hold = 3; const s0 = now;
-        speak('Breathe normally.', () => { const s1 = (performance.now() - recStart) / 1000; if (s1 > s0) spokenSec.push([s0, s1]); hold = 4; });
+        speak('Breathe normally.', () => { const s1 = (performance.now() - recStart) / 1000; if (s1 > s0) spokenSec.push([s0, s1]); hold = 4; if (holdSpan) holdSpan[1] = s1 + 1; });
       }
     }
     if (t >= FLAT_SEC && hold !== 1 && hold !== 3) { flatTo = now; stop(); }
@@ -1097,7 +1102,7 @@ function movedSpans(from, to) {
 let motionOnly = false, flatTimer = 0;
 function lenWords(sec) { return sec >= 120 ? sec / 60 + ' minutes' : sec + ' seconds'; }
 async function startMotionOnly() {
-  FLAT_SEC = +$('dur').value || 30; spokenSec = []; holdFromT = 0;
+  FLAT_SEC = +$('dur').value || 30; spokenSec = []; holdFromT = 0; holdSpan = null;
   const ask = askMotion();                         // iOS: must be asked straight from the tap
   say('');
   motion = []; liveMotionReset(); chunks = []; disp = []; total = 0;
@@ -1144,7 +1149,7 @@ async function start() {
     return;
   }
   recFs = ac.sampleRate; chunks = []; chunks2 = []; stereoDiff = false; disp = []; maxSamples = Infinity;
-  hold = 0; holdFrom = 0; spokenSpans = [];
+  hold = 0; holdFrom = 0; spokenSpans = []; holdSpan = null;
   edgeEnd = 0; flatAsked = 0; flatFrom = flatTo = null; flatNote = '';
   phase = 'intro'; blkE = []; roomEnd = roomRef = placeStart = placedAt = heartStart = 0; placeMissed = false; $('roomlvl').textContent = 'waiting…';
   flt = DSP.makeStream(DSP.bandpass(25, 400, recFs));
@@ -1170,7 +1175,7 @@ async function start() {
   $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
   $('lq').className = 'pill'; $('lq').textContent = 'listening'; $('lhr').textContent = '–';
   pulse = DSP.makePulse(); pulseFlt = DSP.makeStream(DSP.bandpass(25, 150, recFs)); liveSkip = 0;
-  $('beatrow').hidden = false; $('beatmsg').textContent = 'Not listening for your heartbeat yet';
+  $('beatrow').hidden = false; $('beatmsg').textContent = 'Not listening for your heartbeat yet'; $('bpm').textContent = '–';
   liveTimer = setInterval(liveAnalyze, 1000);
   raf = requestAnimationFrame(drawLive);
 }
@@ -1224,11 +1229,11 @@ function stepPhase() {
   } else if (phase === 'heart' && breathOn()) {
     const t = (total - heartStart) / recFs;
     if (hold === 0 && t >= holdAt(+$('dur').value)) {
-      hold = 1; const s0 = total;
+      hold = 1; const s0 = total; holdSpan = [total / recFs, Infinity];
       speak('Breathe out, and hold your breath.', () => { if (total > s0) spokenSpans.push([s0, total]); hold = 2; holdFrom = total; });
     } else if (hold === 2 && total - holdFrom >= HOLD_SEC * recFs) {
       hold = 3; const s0 = total;
-      speak('Breathe normally.', () => { if (total > s0) spokenSpans.push([s0, total]); hold = 4; });
+      speak('Breathe normally.', () => { if (total > s0) spokenSpans.push([s0, total]); hold = 4; if (holdSpan) holdSpan[1] = total / recFs + 1; });
     }
   }
 }
@@ -1255,14 +1260,17 @@ function thump(el) {
   el.animate(calm.matches ? [{ opacity: .9 }, { opacity: .28 }] : [{ transform: 'scale(1.22)', opacity: 1 }, { transform: 'scale(1)', opacity: .28 }], { duration: 380, easing: 'ease-out' });
 }
 let pulse = null, pulseFlt = null, liveSkip = 0;
+// heart rate from the last two beats heard; a dash when there is no fresh, believable pair
+function showBpm(t) { const r = pulse && pulse.rate(t); $('bpm').textContent = r ? Math.round(r) : '–'; }
 function pulseBlock(c, start) {
   for (let i = 0; i < c.length; i += 128) {
     const b = Math.min(c.length, i + 128); let e = 0; for (let j = i; j < b; j++) { const v = pulseFlt(c[j]); e += v * v; }
-    if (pulse.step(e / (b - i) + 1e-14, (start + b) / recFs) && !speaking && total - speakDoneAt > 0.3 * recFs) thump($('beat'));
+    if (pulse.step(e / (b - i) + 1e-14, (start + b) / recFs) && !speaking && total - speakDoneAt > 0.3 * recFs) { thump($('beat')); showBpm((start + b) / recFs); }
   }
 }
 function liveAnalyze() {
   if (!recording || phase !== 'heart' || total - heartStart < 6 * recFs) return;
+  if (!pulse.rate(total / recFs)) $('bpm').textContent = '–';
   if (liveSkip > 0) { liveSkip--; return; }
   const w0 = performance.now(), from = total / recFs - 6, a = DSP.analyze(joined(6), recFs);
   liveSkip = Math.min(3, Math.floor((performance.now() - w0) / 120));       // a slow phone checks less often
@@ -1326,7 +1334,7 @@ function stopMotionOnly(silent) {
   const spoken = spokenSec.map(([a, b]) => [a - flatFrom - 0.3, b - flatFrom + 0.4]).filter(([a, b]) => b > 0);
   let flat = null; try { flat = DSP.mcg(motion, flatFrom, flatTo, { spoken }); } catch (e) { console.warn(e); }
   stopPlay();
-  cur = { motionOnly: true, when: new Date(), loc: loc(), pos: mpos(), mot: { S: motion.slice(), edgeWin: null, flatWin: [flatFrom, flatTo], edge: null, flat, note: '', asked: true } };
+  cur = { motionOnly: true, when: new Date(), loc: loc(), pos: mpos(), mot: { breath: breathOf(motion, [flatFrom, flatTo], holdSpan), S: motion.slice(), edgeWin: null, flatWin: [flatFrom, flatTo], edge: null, flat, note: '', asked: true } };
   $('results').classList.add('motonly'); $('results').hidden = false;
   renderMotion(); renderMotionResults(); renderMotReview();
   $('coach').textContent = 'Done. Results are below.';
@@ -1362,7 +1370,7 @@ function stop(silent) {
   load(heart.length > 1 ? heart : heart[0], recFs, 'Live recording', loc(), room.length > 1 ? room : room[0], { x: all[0], fs: recFs, note: 'full recording incl. 3 s room check' },
     { moved: mv, motionState: mv ? 'used' : motionState === 'granted' ? 'nodata' : motionState,
       spoken: spokenSpans.map(([a, b]) => [Math.max(0, (a - from) / recFs - 0.3), (b - from) / recFs + 0.4]).filter(([a, b]) => b > 0),
-      motion: motionState === 'granted' && motion.length ? { S: motion.slice(), edge: [from / recFs, edge / recFs], flat: null, note: '', asked: false } : null });
+      motion: motionState === 'granted' && motion.length ? { hold: holdSpan, S: motion.slice(), edge: [from / recFs, edge / recFs], flat: null, note: '', asked: false } : null });
 }
 
 $('rec').addEventListener('click', () => recording ? stop() : start());
@@ -1468,7 +1476,7 @@ function loadNow(x, fs, name, where, room, raw, extra) {
     let edge = null, flat = null;
     try { edge = DSP.mcg(M.S, M.edge[0], M.edge[1], { s1, moved: a.moved || [], spoken: extra.spoken || [] }); } catch (e) { console.warn(e); }
     try { flat = M.flat ? DSP.mcg(M.S, M.flat[0], M.flat[1], {}) : null; } catch (e) { console.warn(e); }
-    cur.mot = { S: M.S, edgeWin: M.edge, flatWin: M.flat, edge, flat, note: M.note, asked: M.asked };
+    cur.mot = { breath: breathOf(M.S, M.edge, M.hold, a.moved), S: M.S, edgeWin: M.edge, flatWin: M.flat, edge, flat, note: M.note, asked: M.asked };
   }
   if (cur.ens) cur.ensImg = specImage(cur.ens.spec);
   cur.img = specImage(cur.spec);
@@ -1491,6 +1499,7 @@ function render() {
     ['Heart rate', hrTileHtml(a), hrFast(a) ? FAST_HR + '+ at rest: get checked soon' : 'autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ' bpm'],
     ['Rhythm', rh, a.cv !== null ? 'variation ' + (a.cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(a.rmssd) + ' ms' : ''],
     (() => { const r = soundHrv(a); cur.hrv = r.h; return hrvTile(r.h, r.why); })(),
+    breathTile(cur.mot && cur.mot.breath),
     ['Best 6-second stretch', cur.best ? '<span class="pill ' + cur.best.grade + '" style="font-size:20px;padding:4px 14px">' + cur.best.grade + '</span>' : '–', cur.best ? cur.best.t0.toFixed(0) + '–' + cur.best.t1.toFixed(0) + ' s · ' + gradeShare() : 'recording too short to scan'],
     ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1 to S2 about ' + Math.round(a.sys * 1000) + ' ms'],
     aiTile(a),
@@ -1558,6 +1567,16 @@ function soundHrv(a) {
   const st = afState(a), h = DSP.hrv(a.peaks.filter(p => p.label === 'S1').map(p => p.t), (a.moved || []).concat(a.spoken || []));
   return { h, why: a.quality.grade === 'Poor' ? 'recording quality is Poor' : st.k === 'flag' || st.k === 'border' || a.rhythm === 'irregular' ? 'not measured: the rhythm is irregular (HRV needs a steady rhythm)' : null };
 }
+// breathing rate from the chest tipping the phone (DSP.breath). win: [from, to] in seconds; hold: breath hold, left out
+function breathOf(S, win, hold, moved) {
+  try { return DSP.breath(S, win[0], win[1], (hold ? [[hold[0] - win[0], Math.min(hold[1], win[1]) - win[0]]] : []).concat(moved || [])); } catch (e) { console.warn(e); return null; }
+}
+const BREATH_WHY = { short: 'needs 15 s of normal breathing: record longer', nodata: 'too few motion readings', unclear: 'breathing movement not clear enough' };
+function breathTile(b) {
+  return b && b.rate ? ['Breathing rate', Math.round(b.rate) + ' <small style="font-size:16px">a minute</small>', 'from the chest moving the phone · usual at rest 12–20 · experimental']
+    : ['Breathing rate', '–', b ? BREATH_WHY[b.why] : 'needs the motion sensor'];
+}
+const breathLine = b => 'Breathing rate (experimental, from the phone\u2019s motion sensor): ' + (b && b.rate ? Math.round(b.rate) + ' breaths a minute (usual adult at rest 12-20)' : 'not measured (' + breathTile(b)[2] + ')');
 // one line for the sheet and the copied summary: the value, or why there is none
 function hrvLine(r) {
   const t = hrvTile(r.h, r.why);
@@ -2070,6 +2089,7 @@ function renderMotionResults() {
     ['Heart rate', m.hr && motOk(m) ? hrTileHtml({ hr: m.hr, quality: { grade: motOk(m) ? 'Good' : 'Poor' } }) : '–', fast ? FAST_HR + '+ at rest: get checked soon' : m.hr && motOk(m) ? 'from the motion beats' : 'heartbeat not clear enough'],
     ['Rhythm', rh, cv !== null ? 'variation ' + (cv * 100).toFixed(1) + '% · RMSSD ' + Math.round(rmssd) + ' ms' : ''],
     (() => { cur.hrv = ms.hrv.h; return hrvTile(ms.hrv.h, ms.hrv.why); })(),
+    breathTile(cur.mot.breath),
     ['Beats felt', m.beats.length + '', 'in ' + secs.toFixed(0) + ' s' + (m.artSec >= 0.5 ? ' · ' + m.artSec.toFixed(1) + ' s left out' : '')],
     (() => { const st = motAfState(m), af = m.af;
       return ['AF screen', '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + st.col + '">' + st.word + '</span>',
@@ -2230,6 +2250,7 @@ function summary() {
     'Heart rate: ' + (a.hr ? Math.round(a.hr) : '–') + ' bpm (autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ')' + (hrFast(a) ? ' - FAST (' + FAST_HR + ' bpm or more at rest): get checked' : ''),
     'Rhythm: ' + a.rhythm + (a.cv !== null ? ' (CV ' + (a.cv * 100).toFixed(1) + '%, RMSSD ' + Math.round(a.rmssd) + ' ms, ' + a.rr.length + ' intervals)' : ''),
     'Heart rate variability (experimental): ' + hrvLine(soundHrv(a)),
+    breathLine(cur.mot && cur.mot.breath),
     'AF screen (experimental): ' + afState(a).word + (a.af && a.af.p !== null ? ' (AI score ' + Math.round(a.af.p * 100) + ', flag at ' + Math.round(a.af.th * 100) + '; beat-to-beat variation ' + Math.round(a.af.rule * 100) + '%, flag at ' + Math.round(a.af.ruleTh * 100) + '%; ' + a.af.n + ' intervals; ' + (a.af.total - a.af.kept) + ' of ' + a.af.total + ' beats left out by the artifact guard)' : ''),
     'S1 ' + a.peaks.filter(p => p.label === 'S1').length + ', S2 ' + a.peaks.filter(p => p.label === 'S2').length + ', S1-S2 interval ~' + Math.round(a.sys * 1000) + ' ms',
     'Best 6 s stretch: ' + (cur.best ? cur.best.grade + ' at ' + cur.best.t0.toFixed(0) + '-' + cur.best.t1.toFixed(0) + ' s (' + gradeShare() + ')' : 'n/a'),
@@ -2357,7 +2378,7 @@ async function sheetCanvas() {
   const notes = [
     'Sounds were labelled by ' + (a.segUsed ? 'a neural network trained on 2,114 children\u2019s stethoscope recordings (CirCor DigiScope).' : 'the rule-based detector (the neural network\u2019s timing was less consistent on this recording).'),
     'Signal issues: ' + (q.reasons.length ? q.reasons.join(' ') : 'none flagged.'),
-    'Heart rate variability (experimental; steady rhythm only; rough in short recordings): ' + hrvLine(soundHrv(a)) + '.',
+    'Heart rate variability (experimental; steady rhythm only; rough in short recordings): ' + hrvLine(soundHrv(a)) + '. ' + breathLine(cur.mot && cur.mot.breath) + '.',
     '* Murmur screen (experimental): compares each beat\u2019s systole with its diastole; diastolic murmurs are not checked. On 242 unseen children it flagged 79% of murmurs and cleared 94% without one. Not yet tested on adults or real phone recordings.',
     '* AF screen (experimental): measures how irregular the S1-to-S1 gaps are, after dropping beats whose S1-to-S2 timing does not fit. A math rule (beat-to-beat variation) and an AI model must both agree to flag; in 13 unseen AF patients 89% of AF stretches came out "likely" (7% more "possible"), and about 3% of heart-sound recordings without AF came out "likely". Not yet tested on heart sounds recorded in AF. Both are screening flags, not diagnoses: a flag means get an ECG or echo.'
   ];
@@ -2410,8 +2431,8 @@ async function motSheetCanvas() {
     ['Heartbeat felt', felt[0], 'clarity ' + m.vis.toFixed(2), GC[felt[1]]],
     ['Heart rate', m.hr && motOk(m) ? Math.round(m.hr) + ' bpm' : '–', fast ? 'Fast: get checked' : motOk(m) ? 'from motion beats' : 'heartbeat not clear enough', fast ? GC.Fair : undefined],
     ['Rhythm', ms.rh, (ms.cv !== null ? 'var. ' + (ms.cv * 100).toFixed(1) + '%' : '') + (hok ? ' · HRV ' + Math.round(ms.hrv.h.rmssd) + ' ms' : '')],
-    ['Beats felt', m.beats.length + '', 'in ' + secs.toFixed(0) + ' s'],
-    ['Left out', (m.artSec || 0).toFixed(1) + ' s', 'moved, spoke, bumps'],
+    ['Beats felt', m.beats.length + '', 'in ' + secs.toFixed(0) + ' s, ' + (m.artSec || 0).toFixed(1) + ' s left out'],
+    (() => { const b = cur.mot.breath; return ['Breathing rate*', b && b.rate ? Math.round(b.rate) + ' / min' : '–', b && b.rate ? 'usual at rest 12–20' : 'not clear enough']; })(),
     ['AF screen*', ms.st.short || ms.st.word, afOk ? 'AI ' + Math.round(af.p * 100) + ' · var. ' + Math.round(af.rule * 100) + '%' : '',
       ms.st.k === 'flag' ? GC.Poor : ms.st.k === 'border' ? GC.Fair : ms.st.k === 'ok' ? GC.Good : MUTE]
   ];
@@ -2492,7 +2513,8 @@ async function motSheetCanvas() {
   const notes = [
     'Seismocardiography: the phone lay flat, screen up, ' + ((MPOS[cur.pos] || MPOS.sternum).studied ? 'along the breastbone, as in the studies' : (MPOS[cur.pos]).short + ' (not the position used in the studies, which was the lower breastbone)') + ', and its motion sensor felt each heartbeat move the chest. No sound was recorded, so murmurs cannot be checked from this recording.',
     'Heart rate variability (experimental; steady rhythm only; rough in short recordings): ' + hrvLine(ms.hrv) + '.',
-    '* AF screen (experimental): the same check as for heart sounds (AI model and beat-to-beat variation rule must agree), run on the beats the motion sensor felt. Only answered when the heartbeat was felt clearly (clarity 1.5 or more). Tested on simulated recordings only, not yet on people with AF. A flag means get an ECG.'
+    breathLine(cur.mot.breath) + '.',
+    '* AF screen (experimental): its own AI, trained on simulated motion recordings, run on the beats the motion sensor felt. Only answered when the heartbeat was felt clearly. Not yet tested on people with AF. A flag means get an ECG. Breathing rate: tested on simulated movement only.'
   ];
   for (const n of notes) {
     const words = n.split(' '); let line = ''; g.font = F(400, 14);

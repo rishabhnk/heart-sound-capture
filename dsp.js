@@ -1404,7 +1404,7 @@
   // Every flash is a sound that was just heard, never a guess, so the heart cannot keep beating by itself.
   function makePulse() {
     const ev = []; let env = 0, hist = [], hs = 0, hc = 0, hAt = 0, floor = 0, pk = 0, up = false, lastEv = -9;
-    let on = false, sys = 0.3, S = [], lastFlash = -9, pt = null;
+    let on = false, sys = 0.3, S = [], lastFlash = -9, pt = null, inst = null, instAt = -9;
     const rr = () => { const d = []; for (let i = Math.max(1, S.length - 6); i < S.length; i++) d.push(S[i] - S[i - 1]); return d; };
     const flash = t => { const d = rr(), m = d.length ? median(d) : 0.7; if (t - lastFlash < Math.max(0.27, 0.5 * m)) return 0; lastFlash = t; return 1; };
     // a new sound at time t: S1 or not?
@@ -1420,7 +1420,9 @@
     };
     return {
       get on() { return on; },
-      off() { on = false; S = []; },
+      // beat-to-beat heart rate: 60 / the last gap between two S1s heard live; null when there is no fresh, believable gap
+      rate(t) { return on && inst && t - instAt < 2.5 ? inst : null; },
+      off() { on = false; S = []; inst = null; },
       sync(s1, sy) {
         if (s1.length < 4) { this.off(); return; } on = true; if (sy > 0.15 && sy < 0.5) sys = sy; S = s1.slice();
         // the live rise comes a little before the detector's time (middle of the sound): learn the usual difference
@@ -1433,13 +1435,62 @@
         const th = floor + 0.4 * (pk - floor); let out = 0;
         if (!up && env > th && pk > 1.8 * floor && t - lastEv > 0.12) {
           up = true; lastEv = t; ev.push(t); while (ev.length && ev[0] < t - 9) ev.shift();
-          if (on && isS1(t)) { S.push(t); if (S.length > 12) S.shift(); out = flash(t); }
+          if (on && isS1(t)) {
+            // a gap about twice (missed beat) or half (extra sound) the usual one is not shown
+            const g = t - S[S.length - 1], d = rr(), m = d.length >= 3 ? median(d) : g; if (g > 0.55 * m && g < 1.6 * m && g > 0.3 && g < 2) { inst = 60 / g; instAt = t; }
+            S.push(t); if (S.length > 12) S.shift(); out = flash(t); }
         } else if (up && env < floor + 0.25 * (pk - floor)) up = false;
         return out;
       }
     };
   }
 
-  const DSP = { motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  // Breathing rate from the chest tipping the phone as it rises and falls (tested in ml/breath). S: raw motion readings;
+  // skip: [[a, b], ...] seconds from t0 left out (voice, breath hold, bumps). The tilt comes two ways: from the direction of
+  // gravity and from the turning rate added up over time. In each stretch of about 24 s the steady rhythm between 6 and 36 a
+  // minute that explains most of the slow movement is found; the stretches must agree.
+  function breath(S, t0, t1, skip, opts) {
+    const o = Object.assign({ min: 0.45, agree: 3, win: 24, need: 15 }, opts), fs = 5, n = Math.floor((t1 - t0) * fs), none = why => ({ rate: null, why, clear: 0, secs: 0 });
+    if (n < o.need * fs) return none('short');
+    const sum = Array.from({ length: 6 }, () => new Float64Array(n)), cnt = [new Uint16Array(n), new Uint16Array(n)], bad = new Uint8Array(n);
+    for (const m of S) {
+      const i = Math.floor((m.t - t0) * fs); if (i < 0 || i >= n) continue;
+      if (m.g) { cnt[0][i]++; for (let c = 0; c < 3; c++) sum[c][i] += m.g[c] - (m.a ? m.a[c] : 0); }
+      if (m.w) { cnt[1][i]++; for (let c = 0; c < 3; c++) sum[3 + c][i] += m.w[c]; }
+    }
+    for (const [a, b] of skip || []) for (let i = Math.max(0, Math.floor(a * fs)); i < Math.min(n, Math.ceil(b * fs)); i++) bad[i] = 1;
+    const kinds = [0, 1].filter(k => { let c = 0; for (const v of cnt[k]) if (v) c++; return c > 0.8 * n; }); if (!kinds.length) return none('nodata');
+    for (let i = 0; i < n; i++) if (kinds.some(k => !cnt[k][i] && !(i && cnt[k][i - 1]))) bad[i] = 1;       // 0.4 s without readings
+    // the unbroken stretches, cut into overlapping windows
+    const wins = []; let secs = 0;
+    for (let i = 0; i < n;) {
+      if (bad[i]) { i++; continue; } let j = i; while (j < n && !bad[j]) j++;
+      const len = j - i; if (len >= 9 * fs) { secs += len / fs; const W = Math.min(len, o.win * fs); for (let a = i; a + W <= j; a += 6 * fs) wins.push([a, W]); if ((len - W) % (6 * fs) > fs) wins.push([j - W, W]); }
+      i = j;
+    }
+    if (secs < o.need) return none('short');
+    const F = []; for (let f = 0.1; f <= 0.601; f += 0.005) F.push(f);
+    const solve = (A, b) => { const m = b.length; for (let i = 0; i < m; i++) { let p = i; for (let r = i + 1; r < m; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r; [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]]; for (let r = i + 1; r < m; r++) { const q = A[r][i] / (A[i][i] || 1e-12); for (let c = i; c < m; c++) A[r][c] -= q * A[i][c]; b[r] -= q * b[i]; } } for (let i = m - 1; i >= 0; i--) { for (let c = i + 1; c < m; c++) b[i] -= A[i][c] * b[c]; b[i] /= A[i][i] || 1e-12; } return b; };
+    const fitErr = (X, y) => { const m = X.length, A = X.map(p => X.map(q => { let s = 0; for (let i = 0; i < y.length; i++) s += p[i] * q[i]; return s; })), b = X.map(p => { let s = 0; for (let i = 0; i < y.length; i++) s += p[i] * y[i]; return s; }), k = solve(A, b.slice()); let e = 0; for (let i = 0; i < y.length; i++) { let v = y[i]; for (let j = 0; j < m; j++) v -= k[j] * X[j][i]; e += v * v; } return e; };
+    const res = [];
+    for (const [a, W] of wins) {
+      const P = [0, 1, 2].map(p => Float64Array.from({ length: W }, (_, i) => (2 * i / (W - 1) - 1) ** p));             // slow drift
+      const score = new Float64Array(F.length); let used = 0;
+      for (const k of kinds) {
+        const Y = [0, 1, 2].map(c => { const y = new Float64Array(W); let last = 0, acc = 0; for (let i = 0; i < W; i++) { const q = cnt[k][a + i]; if (q) last = sum[3 * k + c][a + i] / q; y[i] = k ? (acc += last / fs) : last; } return y; });
+        const base = Y.map(y => fitErr(P, y)), tot = base.reduce((x, v) => x + v, 0); if (!(tot > 1e-9)) continue; used++;
+        F.forEach((f, j) => { const X = P.concat([Float64Array.from({ length: W }, (_, i) => Math.sin(6.283185 * f * i / fs)), Float64Array.from({ length: W }, (_, i) => Math.cos(6.283185 * f * i / fs))]); let e = 0; for (const y of Y) e += fitErr(X, y); score[j] += 1 - e / tot; });
+      }
+      if (!used) continue; let b = -1; for (let j = 1; j < F.length - 1; j++) if (score[j] >= score[j - 1] && score[j] >= score[j + 1] && (b < 0 || score[j] > score[b])) b = j;
+      if (b < 0) { res.push([null, 0, W]); continue; }
+      const den = score[b - 1] - 2 * score[b] + score[b + 1], d = den ? 0.5 * (score[b - 1] - score[b + 1]) / den : 0; res.push([60 * (F[b] + 0.005 * d), score[b] / used, W]);
+    }
+    const ok = res.filter(r => r[0]); if (!ok.length) return Object.assign(none('unclear'), { secs });
+    const rate = median(ok.map(r => r[0])), clear = median(res.map(r => r[1])), agree = res.filter(r => r[0] && Math.abs(r[0] - rate) <= Math.max(o.agree, 0.2 * rate)).length / res.length;
+    // only short stretches: two or three breaths can look regular by chance, so ask for more
+    const longest = Math.max(...wins.map(w => w[1])) / fs, good = longest >= 14 ? clear >= o.min && agree >= 0.6 : clear >= 0.7 && agree === 1; return { rate: good ? rate : null, guess: rate, clear, agree, secs, why: good ? '' : 'unclear' };
+  }
+
+  const DSP = { breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
