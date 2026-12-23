@@ -88,7 +88,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 #rec.on{background:linear-gradient(180deg,#48484a,#1d1d1f);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 22px var(--shade)}
 #rec i{width:14px;height:14px;border-radius:50%;background:#fff;display:inline-block}
 #rec.on i{border-radius:3px}
-#placed{background:var(--glass);border:1px solid var(--rim);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);color:var(--acc);font-weight:600}
+#placed{display:block;width:100%;min-height:56px;margin:14px 0 0;background:var(--acc);color:#fff;font-size:18px;font-weight:600}
+#placed[hidden]{display:none}
 .btn input{position:absolute;opacity:0;width:1px;height:1px}
 .btn{position:relative;display:inline-flex;align-items:center}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -464,7 +465,6 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <div class="ctl">
    <div class="row">
     <button id="rec" type="button"><i></i><span>Record</span></button>
-    <button id="placed" type="button" hidden>It's on my chest</button>
    </div>
    <div class="toggles">
     <label><input type="checkbox" id="voice" checked><span class="lbl">Spoken instructions</span></label>
@@ -498,6 +498,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <div id="livewrap">
   <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it on your chest and stay still until it says "done".</p>
   <div id="beatrow" hidden><div class="beatline"><i class="beat" id="beat"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M24 42C10 31 2 23 2 13.5 2 7 7 2 13.2 2 17.600 2 21.700 4.300 24 8c2.300-3.700 6.400-6 10.800-6C41 2 46 7 46 13.500 46 23 38 31 24 42z" fill="currentColor"/></svg></i><div class="bpm" aria-label="Heart rate from the last beat"><b id="bpm">–</b><small>bpm, beat to beat</small></div></div><span id="beatmsg"></span></div>
+  <button id="placed" type="button" hidden>It's on my chest</button>
   <canvas id="live" aria-label="Live filtered microphone signal"></canvas>
   <div class="meter" aria-hidden="true"><b id="lvl"></b></div>
   <div class="livelbl"><span>Chest motion</span><span id="lmaxis"></span></div>
@@ -965,10 +966,21 @@ coachIdle();
 let speakEnd = null;
 // spoken instructions switched off part-way: stop talking now and carry on as if the instruction had finished
 function hush() { try { speechSynthesis.cancel(); } catch (_) {} if (speakEnd) speakEnd(); }
+// the most natural British voice on this phone: downloaded premium/enhanced voices first, then the standard ones; the small
+// synthetic set (Eddy, Flo, ...) last. Voices that need the internet come after good ones on the phone. None: the phone's own choice.
+function ukVoice() {
+  const rank = v => {
+    const n = v.name + ' ' + v.voiceURI;
+    return (/premium|neural|natural/i.test(n) ? 60 : /enhanced|siri/i.test(n) ? 50 : 0) + (/\b(Serena|Kate|Stephanie|Jamie|Oliver|Martha|Arthur)\b/.test(n) ? 12 : /\bDaniel\b|Google UK English Female/.test(n) ? 10 : 0)
+      - (/\b(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b|eloquence|espeak/i.test(n) ? 40 : 0) - (v.localService === false ? 5 : 0);
+  };
+  try { return speechSynthesis.getVoices().filter(v => /^en[-_]GB/i.test(v.lang)).sort((a, b) => rank(b) - rank(a))[0] || null; } catch (e) { return null; }
+}
+if ('speechSynthesis' in window) speechSynthesis.getVoices();       // some browsers only start loading the list when asked
 function speak(text, done) {
   if (!voiceOn()) { if (done) done(); return; }
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.rate = 1; u.lang = 'en-US';
+  const u = new SpeechSynthesisUtterance(text), v = ukVoice(); u.rate = 1; u.lang = 'en-GB'; if (v) u.voice = v;
   let fin = false; const id = ++speechId;
   // an instruction cut short by the next one must not mark the new one as finished
   const end = () => { if (fin) return; fin = true; if (speakEnd === end) speakEnd = null; if (id === speechId) { speaking = false; speakDoneAt = total; } if (done) done(); };
@@ -1238,7 +1250,7 @@ function stepPhase() {
   }
 }
 function placed(missed) {
-  phase = 'settle'; placedAt = total; placeMissed = missed;
+  phase = 'settle'; placedAt = total; placeMissed = missed; $('placed').hidden = true;
   const tail = breathOn() ? 'breathe gently, and I will tell you when to hold your breath.' : 'and breathe gently until you hear: done.';
   speak(missed ? 'Recording now. Keep the phone on your chest, hold still, ' + tail : 'Got it. Hold still, ' + tail);
 }
@@ -1322,7 +1334,7 @@ function drawLive() {
 }
 
 function stopMotionOnly(silent) {
-  motionOnly = false; recording = false; clearInterval(flatTimer); cancelAnimationFrame(raf);
+  motionOnly = false; recording = false; keepAwake(false); clearInterval(flatTimer); cancelAnimationFrame(raf);
   removeEventListener('devicemotion', onMotion);
   $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('mode').disabled = false; $('placehow').disabled = false; posLock(false);
   if ('speechSynthesis' in window) speechSynthesis.cancel();
@@ -1342,7 +1354,7 @@ function stopMotionOnly(silent) {
 }
 function stop(silent) {
   if (motionOnly) return stopMotionOnly(silent);
-  const was = recording; recording = false;
+  const was = recording; recording = false; keepAwake(false);
   removeEventListener('devicemotion', onMotion);
   clearInterval(liveTimer); cancelAnimationFrame(raf); $('beatrow').hidden = true; pulse = null;
   try { node && node.disconnect(); } catch (e) {}
@@ -1373,7 +1385,26 @@ function stop(silent) {
       motion: motionState === 'granted' && motion.length ? { hold: holdSpan, S: motion.slice(), edge: [from / recFs, edge / recFs], flat: null, note: '', asked: false } : null });
 }
 
-$('rec').addEventListener('click', () => recording ? stop() : start());
+// keep the screen on from the tap on Record until the recording ends. The phone drops this whenever the app is hidden,
+// so it is asked for again on return. Not available on older phones; may be refused in low-power mode.
+let wantAwake = false, wakeLock = null;
+async function keepAwake(on) {
+  wantAwake = on;
+  if (!on) { const w = wakeLock; wakeLock = null; if (w) w.release().catch(() => {}); return; }
+  if (wakeLock && !wakeLock.released) return;
+  try {
+    const w = await navigator.wakeLock.request('screen');
+    if (wantAwake && (!wakeLock || wakeLock.released)) wakeLock = w; else w.release().catch(() => {});
+  } catch (e) {
+    if (wantAwake && document.visibilityState === 'visible') say('This phone may turn its screen off while recording. To prevent that, turn off Low Power Mode or set a longer Auto-Lock (screen timeout) in Settings.');
+  }
+}
+document.addEventListener('visibilitychange', () => { if (wantAwake && document.visibilityState === 'visible') keepAwake(true); });
+$('rec').addEventListener('click', () => {
+  if (recording) { stop(); return; }
+  const p = start(); keepAwake(true);
+  p.finally(() => { if (!recording) keepAwake(false); });
+});
 $('placed').addEventListener('click', () => { if (recording && phase === 'place') placed(false); });
 addEventListener('error', e => say('Something went wrong: ' + e.message + '. Please tell Claude this message.'));
 
