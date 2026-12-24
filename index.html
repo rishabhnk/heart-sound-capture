@@ -495,7 +495,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <div class="grid">
    <div class="card"><span class="big">1</span><h3>Listening</h3><p>In a Sound recording, the phone first hears the room for 3 seconds, so it knows what background noise sounds like. Then its microphone, pressed on your chest, records your heart. The phone's motion sensor records at the same time.</p></div>
    <div class="card"><span class="big">2</span><h3>Feeling</h3><p>Each heartbeat moves your chest a tiny amount, and the motion sensor can feel it. In a Motion recording, that's all the phone uses: no microphone, just lying still with the phone on your breastbone.</p></div>
-   <div class="card"><span class="big">3</span><h3>Cleaning up</h3><p>The app removes the room noise and keeps only heart-sound pitches. Moments when the phone moved, or the app was speaking, are left out so they can't be mistaken for heartbeats.</p></div>
+   <div class="card"><span class="big">3</span><h3>Cleaning up</h3><p>The app removes the room noise and keeps only heart-sound pitches. The parts where the app was talking are cut out of the recording, and moments when the phone moved are left out, so they can't be mistaken for heartbeats.</p></div>
    <div class="card"><span class="big">4</span><h3>Checking</h3><p>AI trained on thousands of heart recordings finds each heartbeat, then checks for a murmur and for an irregular, AF-like rhythm. The heartbeats the motion sensor feels are shown alongside, for testing.</p></div>
   </div>
  </div>
@@ -616,7 +616,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <span><i style="background:rgba(255,159,10,.5);border-radius:2px"></i>Systole of a beat flagged for a murmur</span>
     <span><i style="background:rgba(142,142,147,.35);border-radius:2px"></i>Beat left out of the rhythm check (timing didn't fit)</span>
     <span><i style="background:rgba(10,132,255,.4);border-radius:2px"></i>Phone moved (motion sensor): beats left out</span>
-    <span><i style="background:rgba(175,82,222,.45);border-radius:2px"></i>App speaking (breath-hold cue): left out</span>
+    <span id="cutleg" hidden><i style="background:none;border-left:2px dashed rgb(175,82,222);border-radius:0;width:2px"></i>The app's talking was cut out here</span>
     <span id="heldleg" hidden><i style="background:rgba(48,176,199,.5);border-radius:2px"></i><b style="font-weight:inherit"></b></span>
     <span><i style="background:#8892aa"></i>Other peak (? unlabelled, + extra sound in systole)</span>
     <span>Spectrogram 0–500 Hz. A murmur shows as energy between S1 and S2 that reaches above about 150 Hz.</span>
@@ -1661,7 +1661,7 @@ function heartArgs(from, edge, where) {
   const all = [joined()].concat(stereoDiff ? [joined(0, chunks2)] : []);
   const heart = all.map(c => Float32Array.from(c.subarray(from, edge))), room = tour && tour.room ? tour.room : all.map(c => Float32Array.from(c.subarray(Math.round(0.3 * recFs), roomEnd)));
   const mv = motionState === 'granted' ? movedSpans(from / recFs, edge / recFs) : null;
-  return [heart.length > 1 ? heart : heart[0], recFs, 'Live recording', where, room.length > 1 && heart.length > 1 ? room : room[0], tour ? { x: heart[0], fs: recFs } : { x: all[0], fs: recFs, note: 'full recording incl. 3 s room check' },
+  return [heart.length > 1 ? heart : heart[0], recFs, 'Live recording', where, room.length > 1 && heart.length > 1 ? room : room[0], { x: heart[0], fs: recFs },
     { moved: mv, motionState: mv ? 'used' : motionState === 'granted' ? 'nodata' : motionState,
       spoken: spokenSpans.map(([a, b]) => [Math.max(0, (a - from) / recFs - 0.3), (b - from) / recFs + 0.4]).filter(([a, b]) => b > 0),
       held: holdFrom > from && (holdEnd || edge) - holdFrom >= 2 * recFs ? { kind: heldKind, span: [(holdFrom - from) / recFs, (Math.min(edge, holdEnd || edge) - from) / recFs] } : null,
@@ -1709,8 +1709,24 @@ async function load(x, fs, name, where, room, raw, extra) {
     say('Analysis failed: ' + (err && err.message || err) + '. Please tell Claude this message.');
   }
 }
+// The stretches where the app was talking are cut out and the rest is joined up, so they are never heard, drawn or measured.
+// Every join is remembered in spoken as a sliver of time: the beat and the gap that run across it are not real, so nothing counts them.
+function cutTalk(o) {
+  const X = Array.isArray(o.x) ? o.x : [o.x], fs = o.fs, D = X[0].length / fs, keep = []; let at = 0;
+  for (const [a, b] of (o.spoken || []).slice().sort((p, q) => p[0] - q[0])) { if (a - at >= 1) keep.push([at, a]); at = Math.max(at, b); }
+  if (!at) return null; if (D - at >= 1) keep.push([at, D]); if (!keep.length) return null;
+  const iv = keep.map(([a, b]) => [Math.round(a * fs), Math.min(X[0].length, Math.round(b * fs))]), len = iv.reduce((q, [a, b]) => q + b - a, 0), F = Math.round(0.01 * fs);
+  const x = X.map(c => { const y = new Float32Array(len); let k = 0; iv.forEach(([a, b], j) => { y.set(c.subarray(a, b), k); for (let i = 0; i < F; i++) { if (j) y[k + i] *= i / F; if (j < iv.length - 1) y[k + b - a - 1 - i] *= i / F; } k += b - a; }); return y; });
+  const to = t => keep.reduce((q, [a, b]) => q + Math.max(0, Math.min(t, b) - a), 0);
+  const joins = []; let j = 0; for (const [a, b] of keep.slice(0, -1)) joins.push(j += b - a);
+  const cuts = []; at = 0; for (const [a, b] of keep.concat([[D, D]])) { if (a > at) cuts.push([at, a]); at = b; }
+  const map = L => (L || []).map(([a, b]) => [to(a), to(b)]).filter(([a, b]) => b - a > 0.05), H = o.held && map([o.held.span])[0];
+  return { x: Array.isArray(o.x) ? x : x[0], moved: map(o.moved), spoken: joins.map(t => [Math.max(0, t - 0.25), t + 0.25]), held: H ? Object.assign({}, o.held, { span: H }) : null, talk: { cuts, moved: o.moved || [], keep } };
+}
+const talkBack = (T, t) => { for (const [a, b] of T.keep) { if (t <= b - a) return a + t; t -= b - a; } return T.keep[T.keep.length - 1][1]; };
 function buildSound(x, fs, name, where, room, raw, extra) {
   extra = extra || {};
+  { const c = cutTalk({ x, fs, spoken: extra.spoken, moved: extra.moved, held: extra.held }); if (c) { x = c.x; raw = { x: Array.isArray(x) ? x[0] : x, fs }; extra = Object.assign({}, extra, { spoken: c.spoken, moved: c.moved, held: c.held, talk: c.talk }); } }
   raw = raw || { x: Array.isArray(x) ? x[0] : x, fs };
   // everything is analysed at ~8 kHz: heart sounds and the noise checks fit well below 4 kHz, and phones are ~5x faster
   if (fs > 12000) {
@@ -1738,21 +1754,25 @@ function buildSound(x, fs, name, where, room, raw, extra) {
       before: before.error ? '–' : before.quality.grade, after: after.error ? '–' : after.quality.grade, ancUsed };
     if (useSub) x = sub.y;
   }
-  const c = buildCore({ x, fs, raw, name, micNote, roomInfo, motionState: extra.motionState || 'none', loc: where, when: new Date(), moved: extra.moved || [], spoken: extra.spoken || [], held: extra.held || null, motion: extra.motion || null });
+  const c = buildCore({ x, fs, raw, name, micNote, roomInfo, motionState: extra.motionState || 'none', loc: where, when: new Date(), moved: extra.moved || [], spoken: extra.spoken || [], held: extra.held || null, talk: extra.talk || null, motion: extra.motion || null });
   if (c.error) { say(c.error); return null; } return c;
 }
 // the analysis itself, from the cleaned-up sound: also used to open a saved recording. in: what gets saved
 function buildCore(src) {
+  // saved before the talking was cut out: cut it now
+  if (!src.talk && src.spoken && src.spoken.length) { const c = cutTalk(src); if (c) src = Object.assign({}, src, c); }
   const { x, fs, raw, name, micNote, roomInfo, motionState, loc, when } = src, a = DSP.analyze(x, fs, { moved: src.moved, spoken: src.spoken }); if (a.error) return { error: a.error };
   const cur = { src, held: src.held || null, x, fs, raw: raw || { x, fs }, name, micNote, roomInfo, motionState, loc, when, a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
-  cur.best = cur.segs.reduce((b, w) => !b || w.score > b.score ? w : b, null);
+  // the stretch to show first: the best one without a join in it, if there is one
+  const whole = cur.segs.filter(w => !(a.spoken || []).some(([p, q]) => q > w.t0 && p < w.t1));
+  cur.best = (whole.length ? whole : cur.segs).reduce((b, w) => !b || w.score > b.score ? w : b, null);
   cur.mot = null;
   if (src.motion) {
     const M = src.motion, s1 = a.peaks.filter(p => p.label === 'S1').map(p => p.t);
     let edge = null, flat = null;
-    try { edge = DSP.mcg(M.S, M.edge[0], M.edge[1], { s1, moved: a.moved || [], spoken: src.spoken }); } catch (e) { console.warn(e); }
+    try { edge = DSP.mcg(M.S, M.edge[0], M.edge[1], src.talk ? { s1: s1.map(t => talkBack(src.talk, t)), moved: src.talk.moved, spoken: src.talk.cuts } : { s1, moved: a.moved || [], spoken: src.spoken }); } catch (e) { console.warn(e); }
     try { flat = M.flat ? DSP.mcg(M.S, M.flat[0], M.flat[1], {}) : null; } catch (e) { console.warn(e); }
-    cur.mot = { breath: breathOf(M.S, M.edge, M.hold, a.moved), S: M.S, edgeWin: M.edge, flatWin: M.flat, edge, flat, note: M.note, asked: M.asked };
+    cur.mot = { breath: breathOf(M.S, M.edge, M.hold, src.talk ? src.talk.moved : a.moved), S: M.S, edgeWin: M.edge, flatWin: M.flat, edge, flat, note: M.note, asked: M.asked };
   }
   if (cur.ens) cur.ensImg = specImage(cur.ens.spec);
   cur.img = specImage(cur.spec); return cur;
@@ -1884,6 +1904,7 @@ function render() {
     nodata: ' Motion sensor: allowed, but this phone sent no motion readings.', denied: ' Motion sensor: not allowed, so movement could not be checked.', none: '' }[cur.motionState] || '';
   $('micnote').textContent = (cur.loc === 'synthetic' ? 'Synthetic signal made by this page.' : cur.micNote || 'One microphone channel recorded. This browser or phone gave the page a single mic, so two-mic noise cancellation was not possible.') + mot;
   if (sess) $('answer').innerHTML = ''; else showAnswer($('answer'), answerFrom(factsOf(cur)));      // a guided session has its one answer above
+  $('cutleg').hidden = !(a.spoken || []).length;
   $('heldleg').hidden = !cur.held; $('heldleg').lastElementChild.textContent = cur.held ? 'Breath ' + heldTxt(cur.held) + ' (on the overview)' : '';
   $('rtitle').textContent = cur.name + (cur.loc && cur.loc !== 'synthetic' ? ' · ' + cur.loc : '') + ' · ' + a.dur.toFixed(1) + ' s';
   const rh = RHY[a.rhythm];
@@ -2062,10 +2083,12 @@ function centreLine(g, w, h, col) {
 }
 const colOf = l => l === 'S1' ? css('--acc') : l === 'S2' ? css('--s2') : '#8892aa';
 
+// where the app's talking was cut out: the pieces on either side did not follow each other
+function joinLine(g, x, y, h) { g.save(); g.strokeStyle = 'rgb(175,82,222)'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + h); g.stroke(); g.restore(); }
 function drawOverview() {
   const a = cur.a, { g, w, h } = prep($('ov')), x = a.pcg, per = x.length / w;
   g.fillStyle = 'rgba(10,132,255,.16)'; for (const [t0, t1] of a.moved || []) g.fillRect(t0 / a.dur * w, 0, (t1 - t0) / a.dur * w, h);
-  g.fillStyle = 'rgba(175,82,222,.20)'; for (const [t0, t1] of a.spoken || []) g.fillRect(t0 / a.dur * w, 0, (t1 - t0) / a.dur * w, h);
+  for (const [t0, t1] of a.spoken || []) joinLine(g, (t0 + t1) / 2 / a.dur * w, 0, h);
   if (cur.held) { const [t0, t1] = cur.held.span; g.fillStyle = 'rgba(48,176,199,.22)'; g.fillRect(t0 / a.dur * w, 0, (t1 - t0) / a.dur * w, h); }
   let m = DSP.percentile(Array.from({ length: Math.min(x.length, 20000) }, (_, i) => Math.abs(x[Math.floor(i * x.length / Math.min(x.length, 20000))])), 0.999) || 1;
   g.strokeStyle = css('--trace'); g.beginPath();
@@ -2103,8 +2126,7 @@ function drawDetail() {
   }
   g.fillStyle = 'rgba(10,132,255,.16)';
   for (const [t0, t1] of a.moved || []) if (t1 > s && t0 < s + W) g.fillRect(X(Math.max(s, t0)), top, X(Math.min(s + W, t1)) - X(Math.max(s, t0)), H);
-  g.fillStyle = 'rgba(175,82,222,.18)';
-  for (const [t0, t1] of a.spoken || []) if (t1 > s && t0 < s + W) g.fillRect(X(Math.max(s, t0)), top, X(Math.min(s + W, t1)) - X(Math.max(s, t0)), H);
+  for (const [t0, t1] of a.spoken || []) if (t1 > s && t0 < s + W) joinLine(g, X((t0 + t1) / 2), top, H);
   if (a.af && a.af.dropped) {
     g.fillStyle = 'rgba(142,142,147,.22)';
     for (const b of a.af.dropped) if (b.t3 > s && b.t1 < s + W) g.fillRect(X(b.t1), top, X(b.t3) - X(b.t1), H);
@@ -2658,6 +2680,7 @@ function summary() {
     'Rhythm: ' + RHY[a.rhythm] + (a.cv !== null ? ' (CV ' + (a.cv * 100).toFixed(1) + '%, RMSSD ' + Math.round(a.rmssd) + ' ms, ' + leftTxt(a.beat) + ')' : ''),
     'Heart rate variability (experimental): ' + hrvLine(soundHrv(a)),
     'Breath hold: ' + (cur.held ? heldTxt(cur.held) : 'none'),
+    cur.src.talk ? 'Talking by the app cut out: ' + cur.src.talk.cuts.reduce((q, [p, z]) => q + z - p, 0).toFixed(1) + ' s' : 'Talking by the app cut out: none',
     breathLine(cur.mot && cur.mot.breath),
     'AF screen (experimental): ' + afState(a).word + (a.af && a.af.p !== null ? ' (AI score ' + Math.round(a.af.p * 100) + ', flag at ' + Math.round(a.af.th * 100) + '; beat-to-beat variation ' + Math.round(a.af.rule * 100) + '%, flag at ' + Math.round(a.af.ruleTh * 100) + '%; ' + a.af.n + ' intervals; ' + (a.af.total - a.af.kept) + ' of ' + a.af.total + ' beats left out by the artifact guard)' : ''),
     'S1 ' + a.peaks.filter(p => p.label === 'S1').length + ', S2 ' + a.peaks.filter(p => p.label === 'S2').length + ', S1-S2 interval ~' + Math.round(a.sys * 1000) + ' ms',
@@ -2873,6 +2896,7 @@ async function sheetCanvas() {
   const span = Math.min(6, a.dur), rows = span > 3 ? 2 : 1, rowDur = span / rows;
   let s0 = cur.best ? cur.best.t0 : 0; const fS1 = a.peaks.find(p => p.label === 'S1' && p.t >= s0);
   if (fS1) s0 = Math.max(0, fS1.t - 0.15); s0 = Math.min(s0, Math.max(0, a.dur - span));
+  { const j = (a.spoken || []).map(([p, q]) => (p + q) / 2).find(t => t > s0 && t < s0 + span); if (j != null && j - span >= 0 && !(a.spoken || []).some(([p, q]) => (p + q) / 2 > j - span && (p + q) / 2 < j)) s0 = j - span; }
   text('Phonocardiogram, 25–400 Hz · ' + s0.toFixed(1) + '–' + (s0 + span).toFixed(1) + ' s', M, 386, F(700, 22));
   text('Grid: 0.2 s.  S1 red, S2 blue.', W - M, 386, F(400, 16), MUTE, 'right');
   let mx = 1e-9; for (let i = Math.floor(s0 * a.fd); i < Math.min(a.pcg.length, (s0 + span) * a.fd); i++) mx = Math.max(mx, Math.abs(a.pcg[i]));
@@ -2881,15 +2905,17 @@ async function sheetCanvas() {
     const t0 = s0 + r * rowDur, y = 402 + r * 268;
     trace(a.pcg, a.fd, t0, t0 + rowDur, M, y, CW, 168, marks, mx);
     spec(cur.img, cur.spec, t0, t0 + rowDur, M, y + 172, CW, 66);
+    for (const [ja, jb] of a.spoken || []) { const t = (ja + jb) / 2; if (t > t0 && t < t0 + rowDur) joinLine(g, M + (t - t0) / rowDur * CW, y, 238); }
     text(t0.toFixed(1) + ' s', M, y + 258, F(400, 14), MUTE); text((t0 + rowDur).toFixed(1) + ' s', W - M, y + 258, F(400, 14), MUTE, 'right');
   }
 
   // whole recording
   let y = 402 + rows * 268 + 18;
   text('Whole recording', M, y, F(700, 20));
-  text((cur.held ? 'blue: breath held · ' : '') + 'bars below: quality of each second (green good, orange fair, red poor)', W - M, y, F(400, 15), MUTE, 'right');
+  text((cur.held ? 'blue: breath held · ' : '') + ((a.spoken || []).length ? 'dashed: app\u2019s talking cut out · ' : '') + 'bars below: quality of each second (green good, orange fair, red poor)', W - M, y, F(400, 15), MUTE, 'right');
   if (cur.held) { const [t0, t1] = cur.held.span; g.fillStyle = 'rgba(48,176,199,.22)'; g.fillRect(M + t0 / a.dur * CW, y + 12, (t1 - t0) / a.dur * CW, 84); }
   y += 12; trace(a.pcg, a.fd, 0, a.dur, M, y, CW, 84, marks.filter(k => k[0] === 'S1' || k[0] === 'S2').map(k => [k[0], k[1], 1]));
+  for (const [ja, jb] of a.spoken || []) joinLine(g, M + (ja + jb) / 2 / a.dur * CW, y, 84);
   for (const sg of cur.segs) { const cc = (sg.t0 + sg.t1) / 2; g.fillStyle = GC[sg.grade]; g.fillRect(M + (cc - 0.5) / a.dur * CW, y + 88, CW / a.dur + 1, 6); }
   g.strokeStyle = RED; g.lineWidth = 2; g.strokeRect(M + s0 / a.dur * CW, y, span / a.dur * CW, 84);
 

@@ -622,6 +622,8 @@
   function analyze(input, fs, opts) {
     opts = Object.assign({ denoise: false, contrast: true, labeler: 'dp', moved: [] }, opts);
     // moved: the phone moved (motion sensor); spoken: the app was speaking an instruction. Beats in either are left out.
+    // acrossTalk: two sounds with a cut between them did not follow each other, so their spacing means nothing
+    const acrossTalk = (t0, t1) => (opts.spoken || []).some(([a, b]) => t1 > a && t0 < b);
     const moved = opts.moved || [], spoken = opts.spoken || [], skip = moved.concat(spoken), hitMoved = (t0, t1) => skip.some(([a, b]) => t1 > a && t0 < b);
     const N = input.length, dur = N / fs;
     if (dur < 4) return { error: 'Recording is shorter than 4 seconds.' };
@@ -778,7 +780,7 @@
       const net = segPeaks(pcg, fd, env, rate).filter(p => p.t >= lo && p.t <= hi);
       const steadiness = ps => {
         const m = ps.filter(p => p.label === 'S1' || p.label === 'S2'), d = [];
-        for (let k = 0; k + 1 < m.length; k++) if (m[k].label === 'S1' && m[k + 1].label === 'S2') d.push(m[k + 1].t - m[k].t);
+        for (let k = 0; k + 1 < m.length; k++) if (m[k].label === 'S1' && m[k + 1].label === 'S2' && !acrossTalk(m[k].t, m[k + 1].t)) d.push(m[k + 1].t - m[k].t);
         return d.length >= 3 ? std(Float32Array.from(d)) : Infinity;
       };
       const sn = steadiness(net), sr = steadiness(peaks);
@@ -791,7 +793,7 @@
     // rhythm from consecutive S1s
     const s1 = peaks.filter(p => p.label === 'S1').map(p => p.t);
     let rr = [];
-    for (let k = 1; k < s1.length; k++) { const dd = s1[k] - s1[k - 1]; if (dd >= 0.3 && dd <= 2.2) rr.push(dd); }
+    for (let k = 1; k < s1.length; k++) { const dd = s1[k] - s1[k - 1]; if (dd >= 0.3 && dd <= 2.2 && !acrossTalk(s1[k - 1], s1[k])) rr.push(dd); }
     const rrMed = median(rr);
     const gaps = rr.filter(v => v > 1.75 * rrMed).length;
     rr = rr.filter(v => v <= 1.75 * rrMed);
@@ -805,7 +807,7 @@
     const sysR = [], diaR = [];
     const main = peaks.filter(p => p.label !== 'x');
     for (let k = 0; k + 1 < main.length; k++) {
-      const p = main[k], q = main[k + 1];
+      const p = main[k], q = main[k + 1]; if (acrossTalk(p.t, q.t)) continue;
       if (p.label === 'S1' && q.label === 'S2') {
         const w0 = p.t + 0.06, w1 = q.t - 0.05;
         if (w1 - w0 >= 0.05) sysR.push(seg2(w0, w1) / (seg2(p.t - 0.04, p.t + 0.04) + 1e-12));
@@ -818,7 +820,7 @@
 
     // S1->S2 interval consistency: systole barely varies beat to beat (even in AF), random noise peaks do
     const sysInts = [];
-    for (let k = 0; k + 1 < main.length; k++) if (main[k].label === 'S1' && main[k + 1].label === 'S2') sysInts.push(main[k + 1].t - main[k].t);
+    for (let k = 0; k + 1 < main.length; k++) if (main[k].label === 'S1' && main[k + 1].label === 'S2' && !acrossTalk(main[k].t, main[k + 1].t)) sysInts.push(main[k + 1].t - main[k].t);
     const sysSd = sysInts.length >= 3 ? std(sysInts) : null;
     const cycle = hr ? 60 / hr : T, coverage = cycle ? sysInts.length / Math.max(1, (dur - 2 * edge) / cycle) : 0;
 
@@ -1059,7 +1061,7 @@
     const rrMed = a.rr.length ? median(a.rr) : a.T;
     if (s1.length < 3 || !rrMed) return null;
     const fd = a.fd, pre = 0.1, L = Math.round((pre + 0.85 * rrMed) * fd), P0 = Math.round(pre * fd), sh = Math.round(0.03 * fd);
-    const starts = s1.map(t => Math.round(t * fd) - P0).filter(i => i - sh >= 0 && i + L + sh <= a.pcg.length);
+    const starts = s1.map(t => Math.round(t * fd) - P0).filter(i => i - sh >= 0 && i + L + sh <= a.pcg.length && !(a.spoken || []).some(([p, q]) => i + L > p * fd && i < q * fd));
     if (starts.length < 3) return null;
     const segAt = i => a.pcg.subarray(i, i + L);
     const avgOf = list => { const m = new Float32Array(L); for (const i of list) { const s = segAt(i); for (let j = 0; j < L; j++) m[j] += s[j] / list.length; } return m; };
