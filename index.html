@@ -699,7 +699,8 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <span id="dropleg" hidden><i style="background:rgba(142,142,147,.35);border-radius:2px"></i>Beat left out</span>
     <span id="movleg" hidden><i style="background:rgba(10,132,255,.4);border-radius:2px"></i>Phone moved</span>
     <span id="cutleg" hidden><i style="background:none;border-left:2px dashed rgb(175,82,222);border-radius:0;width:2px"></i>App's talking cut out</span>
-    <span id="heldleg" hidden><i style="background:rgba(48,176,199,.5);border-radius:2px"></i><b style="font-weight:inherit"></b></span>
+    <span><i style="background:linear-gradient(90deg,var(--good) 34%,var(--fair) 34% 67%,var(--poor) 67%);border-radius:2px;width:22px;height:5px;vertical-align:3px"></i>Signal quality each second: good, fair, poor</span>
+    <span id="heldleg" hidden><i style="background:rgb(64,200,224);border-radius:2px"></i><b style="font-weight:inherit"></b></span>
     <span id="othleg" hidden><i style="background:#8892aa"></i>Other sound</span>
    </div>
    <div class="row" style="margin-top:16px">
@@ -2032,7 +2033,7 @@ function render() {
   $('murleg').hidden = !(a.ai && a.ai.pMur !== null && (a.ai.beats || []).some(b => b.pm >= a.ai.thMur));
   $('dropleg').hidden = !(a.af && (a.af.dropped || []).length); $('movleg').hidden = !(a.moved || []).length;
   $('othleg').hidden = !a.peaks.some(p => p.label !== 'S1' && p.label !== 'S2');
-  $('heldleg').hidden = !cur.held; $('heldleg').lastElementChild.textContent = cur.held ? 'Breath ' + heldTxt(cur.held) + ' (on the overview)' : '';
+  $('heldleg').hidden = !cur.held; $('heldleg').lastElementChild.textContent = cur.held ? 'Breath ' + heldTxt(cur.held) : '';
   $('rtitle').textContent = cur.name + (cur.loc && cur.loc !== 'synthetic' ? ' · ' + cur.loc : '') + ' · ' + a.dur.toFixed(1) + ' s';
   const rh = RHY[a.rhythm];
   const main = [
@@ -2230,11 +2231,12 @@ const colOf = l => l === 'S1' ? css('--acc') : l === 'S2' ? css('--s2') : '#8892
 
 // where the app's talking was cut out: the pieces on either side did not follow each other
 function joinLine(g, x, y, h) { g.save(); g.strokeStyle = 'rgb(175,82,222)'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + h); g.stroke(); g.restore(); }
+const HOLDC = 'rgb(64,200,224)';      // the breath hold
 function drawOverview() {
   const a = cur.a, { g, w, h } = prep($('ov')), x = a.pcg, per = x.length / w;
   g.fillStyle = 'rgba(10,132,255,.16)'; for (const [t0, t1] of a.moved || []) g.fillRect(t0 / a.dur * w, 0, (t1 - t0) / a.dur * w, h);
   for (const [t0, t1] of a.spoken || []) joinLine(g, (t0 + t1) / 2 / a.dur * w, 0, h);
-  if (cur.held) { const [t0, t1] = cur.held.span; g.fillStyle = 'rgba(48,176,199,.22)'; g.fillRect(t0 / a.dur * w, 0, (t1 - t0) / a.dur * w, h); }
+  if (cur.held) { const [t0, t1] = cur.held.span; g.fillStyle = 'rgba(48,176,199,.42)'; g.fillRect(t0 / a.dur * w, 0, (t1 - t0) / a.dur * w, h); }
   let m = DSP.percentile(Array.from({ length: Math.min(x.length, 20000) }, (_, i) => Math.abs(x[Math.floor(i * x.length / Math.min(x.length, 20000))])), 0.999) || 1;
   g.strokeStyle = css('--trace'); g.beginPath();
   for (let px = 0; px < w; px++) {
@@ -2244,6 +2246,7 @@ function drawOverview() {
   g.stroke();
   for (const p of a.peaks) { g.fillStyle = colOf(p.label); g.fillRect(p.t / a.dur * w - 1, 0, 2, 7); }
   for (const s of cur.segs) { const c = (s.t0 + s.t1) / 2; g.fillStyle = css('--' + s.grade.toLowerCase()); g.fillRect((c - 0.5) / a.dur * w, h - 5, 1 / a.dur * w + 1, 5); }
+  if (cur.held) { const [t0, t1] = cur.held.span; g.fillStyle = HOLDC; for (const t of [t0, t1]) g.fillRect(Math.min(w - 2, t / a.dur * w), 0, 2, h - 5); }
   const s = viewStart();
   g.fillStyle = 'rgba(224,17,95,.12)'; g.fillRect(s / a.dur * w, 0, win() / a.dur * w, h);
   g.strokeStyle = css('--acc'); g.strokeRect(s / a.dur * w + .5, .5, win() / a.dur * w - 1, h - 1);
@@ -2262,6 +2265,11 @@ function drawDetail() {
   g.globalAlpha = 1;
   g.font = '12px -apple-system, system-ui, sans-serif'; g.fillStyle = css('--mute'); g.strokeStyle = css('--line');
   for (let t = Math.max(0, Math.ceil(s * 2) / 2); t <= Math.min(a.dur, s + W); t += 0.5) { g.beginPath(); g.moveTo(X(t), top); g.lineTo(X(t), top + H); g.stroke(); g.fillText(t.toFixed(1) + ' s', X(t) + 3, h - 5); }
+  if (cur.held && cur.held.span[1] > s && cur.held.span[0] < s + W) {
+    const [t0, t1] = cur.held.span, X0 = Math.max(0, X(t0)), X1 = Math.min(w, X(t1)); g.fillStyle = 'rgba(48,176,199,.2)'; g.fillRect(X0, top, X1 - X0, H); g.fillStyle = HOLDC;
+    for (const t of [t0, t1]) if (t >= s && t <= s + W) g.fillRect(X(t) - 1, top, 2, H);
+    if (X1 - X0 > 84) { g.font = '600 12px -apple-system, system-ui, sans-serif'; g.fillText('Breath hold', X0 + 6, top + H - 6); g.font = '12px -apple-system, system-ui, sans-serif'; }
+  }
   if (a.ai && a.ai.beats && a.ai.pMur !== null) {
     g.fillStyle = 'rgba(255,159,10,.2)';
     for (const b of a.ai.beats) if (b.pm >= a.ai.thMur) {
@@ -2428,6 +2436,7 @@ $('seek').addEventListener('pointerdown', () => { if (cur && !scrub) scrubStart(
 $('seek').addEventListener('input', () => { if (!cur) return; if (!scrub) scrubStart(); setPh(+$('seek').value / 100); });
 $('seek').addEventListener('change', scrubEnd);
 const ro = new ResizeObserver(() => draw()); ro.observe(document.body);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => requestAnimationFrame(() => draw()));   // the phone switched between light and dark
 
 // ---------- navigation: three pages, and section links for the page you're on ----------
 const PAGES = {
