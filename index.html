@@ -74,6 +74,7 @@ body{padding-bottom:150px}
 .oddlast>:last-child:nth-child(odd){grid-column:1/-1}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:620px){.g2{grid-template-columns:minmax(0,1fr)}}
 .card p{margin:0;color:var(--mute)}
+#s-problem a,.fine a{color:inherit;text-underline-offset:2px}
 .card .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--acc);font-weight:700;margin-bottom:14px}
 .big{font-weight:700;font-size:clamp(40px,6vw,56px);line-height:1;color:var(--acc);letter-spacing:-.03em;display:block;margin-bottom:8px}
 .fine{color:var(--mute);font-size:14px;text-align:center;max-width:70ch;margin:40px auto 56px}
@@ -343,6 +344,15 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <rect x="60" y="40" width="440" height="120" rx="38" fill="url(#gl)" opacity=".08"/>
   </svg>
   <div class="cta"><button class="pri" type="button" data-go="s-how">How to use it</button><button type="button" data-go="rec">Start recording</button></div>
+ </div>
+
+ <div class="sect" id="s-problem">
+  <h2>Many people don't know they have it.</h2>
+  <div class="grid">
+   <div class="card"><span class="big">57%</span><h3>Valve disease, undiagnosed</h3><p>When 2,500 people aged 65 and over in the UK had heart ultrasounds, more than half of the moderate or severe valve disease had never been diagnosed. (<a href="https://doi.org/10.1093/eurheartj/ehw229" rel="noopener">d'Arcy, 2016</a>)</p></div>
+   <div class="card"><span class="big">11–23%</span><h3>Atrial fibrillation, undiagnosed</h3><p>An estimated 0.6 to 1.5 million people in the US have atrial fibrillation (AF) and don't know it. (<a href="https://doi.org/10.1002/clc.23983" rel="noopener">Turakhia, 2023</a>)</p></div>
+   <div class="card"><span class="big">1 in 5</span><h3>Found only after a stroke</h3><p>In about 20% of people who have a stroke linked to AF, the AF is first diagnosed at the time of the stroke or soon after. (<a href="https://doi.org/10.1001/jama.2021.23732" rel="noopener">USPSTF, 2022</a>)</p></div>
+  </div>
  </div>
 
  <div class="sect" id="s-screen">
