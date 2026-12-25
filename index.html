@@ -1209,7 +1209,7 @@ const heldTxt = h => h ? 'held after breathing ' + h.kind + ', ' + h.span[0].toF
 const HOLD_SEC = 8, breathOn = () => $('breath').checked && +$('dur').value >= 20;
 const holdAt = D => Math.max(8, D / 2 - 5);
 { const v = localStorage.getItem('hp-breath'); if (v !== null) $('breath').checked = v === '1'; $('breath').addEventListener('change', () => localStorage.setItem('hp-breath', $('breath').checked ? '1' : '0')); }
-const REST = 'Rest for 5 minutes first. ';
+const REST = 'Rest for 5 minutes first. ', RESTED = 'Before you start, make sure you\u2019ve rested for five minutes. ';
 function coachIdle() {
   if ($('mode').value === 'motion') { $('coach').textContent = REST + 'Tap Record, then lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Stay still for ' + lenWords(+$('dur').value || 30) + (breathOn() ? ', and hold your breath for 8 seconds when asked,' : '') + (voiceOn() ? ' until it says "done".' : ' until it stops by itself.'); return; }
   if (loc() === 'all') { $('coach').textContent = REST + 'Take the case off and tap Record. The voice walks you through all four sites: hold the phone in the air for 3 seconds, then move it when it tells you. ' + (voiceOn() ? '' : 'Spoken instructions are off, so keep the screen in view.'); return; }
@@ -1468,7 +1468,7 @@ async function startMotionOnly() {
   edgeEnd = 0; flatFrom = flatTo = null; flatNote = ''; hold = 0; phase = 'flatwait'; flatAsked = performance.now() + 1e9;
   findReset(); clarAt = 0; clarFaint = 0; repoMsg = ''; feltSaid = false; lostSaid = false; $('lclar').textContent = '–'; $('lclar').className = 'pill';
   recording = true; recStart = performance.now();
-  speak('Lie down on your back, and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Then stay still.', () => { flatAsked = performance.now(); });
+  speak(RESTED + 'Lie down on your back, and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Then stay still.', () => { flatAsked = performance.now(); });
   $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
   $('mic').textContent = 'not used (motion only)'; $('lq').className = 'pill'; $('lq').textContent = '–'; $('lhr').textContent = '–'; $('roomlvl').textContent = '–';
   flatTimer = setInterval(() => { if (recording) flatStep(); }, 50);
@@ -1491,7 +1491,7 @@ async function start() {
   say('');
   tour = loc() === 'all' ? { i: 0, segs: [], room: null, moveAt: Infinity, moved: false } : null; drawTour();
   introDoneT = Infinity;
-  speak((tour ? 'I\u2019ll guide you through four sites on your chest. To begin: ' : '') + 'Hold the phone in the air, away from your body, and stay quiet.', () => { introDoneT = performance.now(); });
+  speak((tour ? 'I\u2019ll guide you through four sites on your chest. ' + RESTED + 'To begin: ' : RESTED) + 'Hold the phone in the air, away from your body, and stay quiet.', () => { introDoneT = performance.now(); });
   const motionAsk = askMotion();
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) {
