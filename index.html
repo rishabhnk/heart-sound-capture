@@ -268,7 +268,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #ov.held{height:108px!important}#det.held{height:238px!important}
 #det{height:220px;margin-top:10px}
 #spec{height:150px;margin-top:6px}
-#murdraw{height:170px;margin-top:10px}#murmot,#avgmot{height:130px;margin-top:6px}#murmotwrap,#avgmotwrap{margin-top:14px}#murcard .note{margin-top:10px}#murcard .hw{color:var(--ink);margin:0;font-weight:600;font-size:17px}#avgrows .q{grid-template-columns:1fr auto}#avgrows{margin-top:12px}#avg{height:150px;margin-top:6px}#avgspec{height:130px;margin-top:6px}
+#murdraw{height:170px;margin-top:10px}#avgmot{height:130px;margin-top:6px}#avgmotwrap{margin-top:14px}#murcard .note{margin-top:10px}#murcard .hw{color:var(--ink);margin:0;font-weight:600;font-size:17px}#avgrows .q{grid-template-columns:1fr auto}#avgrows{margin-top:12px}#avg{height:150px;margin-top:6px}#avgspec{height:130px;margin-top:6px}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 button.primary{background:var(--acc);color:#fff;font-weight:600}
 .aihead{font-size:20px;font-weight:600;margin:4px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -696,8 +696,6 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <h3>Shape of the murmur</h3>
    <p class="hw" id="murword"></p>
    <canvas id="murdraw" role="img" aria-label="Drawing of the murmur between the first and second heart sounds"></canvas>
-   <div id="murmotwrap" hidden><h4 class="motsub">Chest movement in the same heartbeat</h4>
-   <canvas id="murmot" role="img" aria-label="Average movement of the chest during one heartbeat"></canvas></div>
    <p class="note" id="murnote"></p>
   </section>
 
@@ -2271,7 +2269,7 @@ function renderShape(a, st) {
   // chest movement, averaged on the same heartbeats (needs the phone's motion recorded with the sound)
   cur.move = null; const M = cur.mot && cur.mot.edge, tk = cur.src && cur.src.talk, T = t => tk ? talkBack(tk, t) : t;
   if (M && a.quality.grade !== 'Poor' && a.ai && a.ai.beats) try { const v = DSP.motAverage(M, a.ai.beats.map(q => ({ t1: T(q.t1), t2: T(q.t2), t3: T(q.t3) }))); if (v && v.ok) cur.move = v; } catch (e) { console.warn(e); }
-  $('murmotwrap').hidden = $('avgmotwrap').hidden = $('avgmotnote').hidden = !cur.move;
+  $('avgmotwrap').hidden = $('avgmotnote').hidden = !cur.move;
   if (cur.move) $('avgmotnote').textContent = 'The movement felt by the phone, from ' + cur.move.n + ' heartbeats. Shaded: how much it varied. To look at only: it does not change any result.';
   cur.shape = b; const on = !!b && st.k === 'flag'; $('murcard').hidden = !on;
   const row = (l, v) => '<div class="q"><span>' + l + '</span><span>' + v + '</span></div>', d = b && Math.round(Math.abs(b.s1s2));
@@ -2279,7 +2277,7 @@ function renderShape(a, st) {
     row('Systole (S1 to S2)', Math.round(b.sys * 1000) + ' ms') + row('Diastole (S2 to S1)', Math.round(b.dia * 1000) + ' ms');
   if (!on) return;
   $('murword').textContent = { lasts: 'Lasts from S1 to S2', fades: 'Fades before S2', mid: 'Shape unclear' }[b.k];
-  $('murnote').textContent = 'Drawn from ' + b.n + ' of this person\u2019s heartbeats. Taller means louder. The shape can\u2019t tell which valve.' + (cur.move ? ' The movement is only to look at.' : '');
+  $('murnote').textContent = 'Drawn from ' + b.n + ' of this person\u2019s heartbeats. Taller means louder. The shape can\u2019t tell which valve.';
 }
 // one average heartbeat of chest movement, on the same time scale as the murmur drawing, with S1 and S2 from the sound
 function drawMove(id) {
@@ -2295,7 +2293,7 @@ function drawMove(id) {
   g.restore();
 }
 function drawMurmur() {
-  drawMove('murmot'); drawMove('avgmot'); const b = cur.shape; if (!b || $('murcard').hidden) return;
+  drawMove('avgmot'); const b = cur.shape; if (!b || $('murcard').hidden) return;
   const { g, w, h } = prep($('murdraw')), base = h - 34, top = 30, H = base - top, bw = 12, x1 = 26, total = b.sys + Math.min(b.dia, b.sys * 1.3), k = (w - x1 - 22) / total, x2 = x1 + b.sys * k;
   const F = (n, z) => n + ' ' + z + 'px -apple-system, system-ui, sans-serif', hs = v => H * Math.max(.3, Math.min(1, v));
   const q = Math.pow(10, b.s1s2 / 20), h1 = hs(q >= 1 ? 1 : q), h2 = hs(q >= 1 ? 1 / q : 1);
