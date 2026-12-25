@@ -2179,7 +2179,7 @@ function holdOf(c) {
   if (c.a.quality.grade === 'Poor') return { word: "Can't tell", note: 'The recording quality is Poor.' };
   if (h.k === 'few') return { word: "Can't tell", note: 'Too few clear heartbeats to compare (' + h.nHold + ' during the hold, ' + h.nRest + ' while breathing).' };
   const beats = ' ' + h.nHold + ' heartbeats during the hold, ' + h.nRest + ' while breathing.';
-  if (h.k === 'none') return { word: 'No murmur in either part', note: 'No extra sound was flagged between S1 and S2, holding after breathing ' + kind + ' or breathing normally.' + beats };
+  if (h.k === 'none') return { word: 'No systolic murmur flagged', note: 'Checked in systole (between S1 and S2), both while holding after breathing ' + kind + ' and while breathing normally.' + beats };
   const db = Math.abs(h.rel) > 20 ? 'over 20 dB' : Math.abs(h.rel).toFixed(0) + ' dB', up = h.k === 'up';
   const only = c.a.ai.flagMur ? '' : (h.pHold >= th && h.pRest < th ? ' It was only flagged during the hold.' : h.pRest >= th && h.pHold < th ? ' It was only flagged while breathing.' : '') + ' This does not change the result above; record again to check.';
   if (h.k === 'same') return { word: 'No clear change', note: 'The sound between S1 and S2 was about the same, holding after breathing ' + kind + ' or breathing normally.' + only + beats };
