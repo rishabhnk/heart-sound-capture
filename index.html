@@ -47,7 +47,8 @@ body{padding-bottom:150px}
 .subtabs button{font-size:13px;min-height:34px;padding:0 14px;flex:0 0 auto}
 .subtabs:empty{display:none}
 .panel[hidden]{display:none}
-.tile b .pill{display:inline-block;max-width:100%;white-space:normal;line-height:1.2}
+.tile b .pill{display:inline-block;box-sizing:border-box;max-width:100%;white-space:normal;line-height:1.25;text-align:center;text-wrap:balance;vertical-align:top;border-radius:18px}
+#tiles .tile b>.pill:only-child{padding:9px 16px!important;font-size:17px!important;letter-spacing:-.01em}
 .sect{scroll-margin-top:24px}
 @media(max-width:640px){
  nav{bottom:max(14px,env(safe-area-inset-bottom));gap:6px}
