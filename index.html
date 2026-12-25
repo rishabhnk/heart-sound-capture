@@ -569,6 +569,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <details class="fold"><summary>Murmur screen</summary>
    <p>A second network looks at each heartbeat using the S1 and S2 the first network found. It compares systole with the quiet diastole of the same beat, across 12 pitch bands from 31 to 750 Hz, and scores each beat. The recording's score is the average over beats. Because it judges only systole (blanking systole removed the flag in 100 of 101 flagged test recordings), a flag means a <b>systolic</b> murmur. Diastolic murmurs are <b>not checked</b>: the training data had only 5 children with one. Flagged beats have their systole shaded on the heart sound trace.</p>
    <p><b>How well it works so far.</b> It was learned from children recorded with a stethoscope (CirCor). On 242 children it never saw, it flagged 42 of the 53 with a murmur (79%) and correctly left 177 of the 189 without one unflagged (94%). It caught 84% of holosystolic murmurs and 62% of early-systolic ones. On muffled, noisy phone-like copies it caught 75%, and 72% when bumps, taps, rubbing, speech and coughs were added. It has not been tested on adults or real phone recordings, apart from one healthy adult phone recording, which it correctly did not flag.</p>
+   <p><b>Can't tell.</b> A murmur is flagged from a score of 82 out of 100. Scores from 50 to 81 say "Can't tell: record again", because 35 of 86 test recordings scoring there did have a murmur. In tests without added noise, this cut the murmurs wrongly passed as "not flagged" from 24% to 13%. The cost: 16% of recordings without a murmur say "can't tell", up from 11%. In a four-site session, one such site is enough. If it comes up twice in a row, the app suggests having someone listen.</p>
    <p><b>Abnormal (research only)</b> was learned from PhysioNet 2016 recordings labelled normal or abnormal. It scored well on stethoscope recordings it never saw (84% of abnormal found, 81% of normal cleared), but it marks almost every phone recording and synthetic example as abnormal, including a healthy adult. So it is shown for research and never used for the result. A screening flag, not a diagnosis.</p>
   </details>
   <details class="fold"><summary>Murmur during the breath hold</summary>
@@ -1932,7 +1933,7 @@ function showSess(S) {
     b.addEventListener('click', () => { pick(o); $('results').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' }); }); $('stbl').appendChild(b);
   }
   const pick = o => { for (const b of $('stbl').children) b.setAttribute('aria-pressed', b.dataset.loc === o.loc ? 'true' : 'false'); showSound(o.c, true); };
-  pick(S.sites.find(o => o.c && factsOf(o.c).murmur) || S.sites.find(o => o.c && o.c.a.quality.grade !== 'Poor') || S.sites.find(o => o.c));
+  pick(S.sites.find(o => o.c && factsOf(o.c).murmur) || S.sites.find(o => o.c && factsOf(o.c).mid) || S.sites.find(o => o.c && o.c.a.quality.grade !== 'Poor') || S.sites.find(o => o.c));
   $('s-res').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
 }
 // ---------- past recordings: kept in this browser's own storage (IndexedDB), never sent anywhere ----------
@@ -1940,10 +1941,10 @@ let dbp = null; const PAST_MAX = 100;
 const db = () => dbp || (dbp = new Promise((ok, no) => { const r = indexedDB.open('heartphone', 1); r.onupgradeneeded = () => { r.result.createObjectStore('info', { keyPath: 'id' }); r.result.createObjectStore('data', { keyPath: 'id' }); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
 const dbDo = async (mode, f) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction(['info', 'data'], mode); let v; const q = f(t.objectStore('info'), t.objectStore('data')); if (q) q.onsuccess = () => { v = q.result; }; t.oncomplete = () => ok(v); t.onerror = t.onabort = () => no(t.error); }); };
 { const v = localStorage.getItem('hp-keep'); if (v !== null) $('keep').checked = v === '1'; $('keep').addEventListener('change', () => localStorage.setItem('hp-keep', $('keep').checked ? '1' : '0')); }
-const infoOf = (kind, c, S) => { const f = S ? sessFacts(S) : factsOf(c), A = answerFrom(f); return { k: A.k, head: A.head, hr: f.hr ? Math.round(f.hr) : null, what: kind === 'tour' ? 'All four sites' : kind === 'motion' ? 'Motion \u00b7 ' + (MPOS[c.pos] || MPOS.sternum).label : 'Sound \u00b7 ' + (SITE[c.loc] || c.loc), sub: kind === 'tour' ? S.sites.filter(o => o.c).length + ' of 4 sites recorded' : kind === 'sound' ? 'quality ' + c.a.quality.grade : '' }; };
+const infoOf = (kind, c, S) => { const f = S ? sessFacts(S) : factsOf(c), A = answerFrom(f); return { mu: f.mu || null, k: A.k, head: A.head, hr: f.hr ? Math.round(f.hr) : null, what: kind === 'tour' ? 'All four sites' : kind === 'motion' ? 'Motion \u00b7 ' + (MPOS[c.pos] || MPOS.sternum).label : 'Sound \u00b7 ' + (SITE[c.loc] || c.loc), sub: kind === 'tour' ? S.sites.filter(o => o.c).length + ' of 4 sites recorded' : kind === 'sound' ? 'quality ' + c.a.quality.grade : '' }; };
 const packSrc = c => Object.assign({}, c.src, { raw: null });      // the cleaned 8 kHz sound is kept, not the full-rate original
 async function keepRec(kind, d) {
-  savedId = null; drawWho();
+  savedId = null; drawWho(); { const mu = infoOf(kind, cur, sess).mu; if (mu) muSeen.push({ id: +(sess || cur).when, mu }); }
   if (!$('keep').checked) return;
   try {
     const when = (sess || cur).when, id = +when, info = Object.assign({ id, kind }, infoOf(kind, cur, sess));
@@ -1978,7 +1979,7 @@ async function setWho(id, v) {
   v = v.replace(/\s+/g, ' ').trim().slice(0, 40); v = names().find(n => n.toLowerCase() === v.toLowerCase()) || v;     // "mom" joins "Mom"
   try { const r = await dbDo('readonly', I => I.get(id)); if (!r) return; r.who = v; await dbDo('readwrite', I => { I.put(r); }); if (v) pastOpen.add(v); }
   catch (e) { console.warn(e); say('The name could not be saved.'); }
-  await drawPast();
+  await drawPast(); if (cur && id === savedId) showAnswer($(sess ? 'sanswer' : 'answer'), answerFrom(sess ? sessFacts(sess) : factsOf(cur)));      // "the one before" goes by name
 }
 function drawWho(ask) {
   const r = savedId && pastL.find(x => x.id === savedId), box = $('who'); box.hidden = !r; if (!r) return;
@@ -2015,7 +2016,7 @@ const SAMPLES = [
     ['lasts', 'Murmur from S1 to S2', 'mitral', 'murmur all through systole, flat, grade II'],
     ['fades', 'Murmur that fades early', 'pulmonic', 'early systolic murmur, fading, grade I'],
     ['risefall', 'Murmur that rises and falls', 'pulmonic', 'mid-systolic murmur, rising then falling, grade III. The app\u2019s drawing can\u2019t reliably show this shape yet'],
-    ['faint', 'Faint murmur the app misses', 'mitral', 'murmur all through systole, flat, grade I'],
+    ['faint', 'Faint murmur the app isn\u2019t sure of', 'mitral', 'murmur all through systole, flat, grade I'],
     ['diastolic', 'Murmur after S2 (diastolic)', 'pulmonic', 'early diastolic murmur, fading, grade I. The app does not check for murmurs after S2']]],
   ['AFib', [
     ['afib', 'AFib rhythm, recreated', 'pulmonic', '']]]];
@@ -2064,13 +2065,14 @@ const URGENT = 'If you have chest pain, fainting or trouble breathing, get emerg
 function answerFrom(f) {     // f: { poor, af, murmur, fast, rhythm, missing[], where, hr, motion }
   const A = (k, head, body, small) => ({ k, head, body, small: small || NOTDX });
   if (f.poor) return A('poor', 'Not clear enough to check', f.motion ? 'Your heartbeat wasn\u2019t felt clearly. Lie flat, keep the phone flat on the bone, stay still, and record again.' : 'Record again in a quiet room, on bare skin, with the bottom edge pressed firmly.', 'This doesn\u2019t mean anything is wrong with your heart. ' + URGENT);
-  const fast = f.fast ? ' Your heart rate was also fast (' + Math.round(f.hr) + ' a minute): get checked soon.' : '', at = f.where ? ' (' + f.where + ')' : '';
+  const fast = f.fast ? ' Your heart rate was also fast (' + Math.round(f.hr) + ' a minute): get checked soon.' : '', at = f.where ? ' (' + f.where + ')' : '', also = f.mid ? ' The murmur check couldn\u2019t tell either way' + at + '.' : '';
   if (f.af === 'flag' && f.murmur) return A('alert', 'Irregular rhythm, and a possible murmur', 'The rhythm looks like atrial fibrillation (AF), and a murmur may be present' + at + '. Show your doctor the results sheet, and ask about an ECG and a heart ultrasound.' + fast, NOTDX + ' ' + URGENT);
-  if (f.af === 'flag') return A('alert', 'Irregular rhythm that could be AF', 'The rhythm looks like atrial fibrillation (AF). Show your doctor the results sheet, and ask for an ECG.' + fast, NOTDX + ' ' + URGENT);
+  if (f.af === 'flag') return A('alert', 'Irregular rhythm that could be AF', 'The rhythm looks like atrial fibrillation (AF). Show your doctor the results sheet, and ask for an ECG.' + fast + also, NOTDX + ' ' + URGENT);
   if (f.murmur) return A('warn', 'Possible heart murmur', 'The app may have heard a murmur' + at + '. Many murmurs are harmless. Show your doctor the results sheet; a heart ultrasound can tell.' + fast + (f.af === 'border' || f.rhythm === 'irregular' ? ' The rhythm was also uneven, so record again too.' : ''), NOTDX + ' ' + URGENT);
-  if (f.fast) return A('warn', 'Fast heart rate', 'Your heart rate was ' + Math.round(f.hr) + ' a minute. Rest for 5 minutes and record again. If it is still ' + FAST_HR + ' or more at rest, get checked soon.', NOTDX + ' ' + URGENT);
-  if (f.af === 'border') return A('again', 'Rhythm needs another check', 'The rhythm was a little irregular. Sit still and record again. If this comes up again, ask your doctor for an ECG.');
-  if (f.rhythm === 'irregular') return A('again', 'Uneven heartbeat', 'The beats were uneven, but not in the pattern of AF. Record again. If it keeps happening, tell your doctor.');
+  if (f.fast) return A('warn', 'Fast heart rate', 'Your heart rate was ' + Math.round(f.hr) + ' a minute. Rest for 5 minutes and record again. If it is still ' + FAST_HR + ' or more at rest, get checked soon.' + also, NOTDX + ' ' + URGENT);
+  if (f.af === 'border') return A('again', 'Rhythm needs another check', 'The rhythm was a little irregular. Sit still and record again. If this comes up again, ask your doctor for an ECG.' + also);
+  if (f.rhythm === 'irregular') return A('again', 'Uneven heartbeat', 'The beats were uneven, but not in the pattern of AF. Record again. If it keeps happening, tell your doctor.' + also);
+  if (f.mid) return A('again', 'Can\u2019t tell if there is a murmur', midBefore() ? 'The recording before this one couldn\u2019t tell either' + (f.where ? '. This time it was the ' + f.where : '') + '. Ask a doctor or nurse to listen to your heart.' : 'There may be an extra sound' + at + ', but it isn\u2019t clear. Record again in a quiet room, pressing firmly on bare skin. If this comes up again, ask a doctor or nurse to listen to your heart.', NOTDX + ' ' + URGENT);
   if (f.missing.length) return A('again', 'Only partly checked', 'Nothing was flagged, but the app couldn\u2019t check ' + f.missing.join(' or ') + '. Record again, for 30 seconds or longer.', 'This can\u2019t rule out heart disease. If you have symptoms, see your doctor.');
   return A('ok', 'Nothing flagged', f.motion ? 'No AF pattern was found. Motion can\u2019t check for murmurs.' : 'No systolic murmur and no AF pattern were found.', 'This can\u2019t rule out heart disease. If you have symptoms, see your doctor.');
 }
@@ -2078,19 +2080,19 @@ function factsOf(c) {
   if (c.motionOnly) { const m = c.mot.flat; if (!m || !motOk(m)) return { poor: true, motion: true, missing: [] };
     const st = motAfState(m), b = motStats(m).beat; return { motion: true, af: st.k, rhythm: b.word, hr: m.hr, fast: !!(m.hr && m.hr >= FAST_HR), missing: st.k === 'unclear' || st.k === 'none' || b.word === 'unclear' || b.word === 'unknown' ? ['your rhythm'] : [] }; }
   const a = c.a; if (a.quality.grade === 'Poor') return { poor: true, missing: [] };
-  const mu = aiState(a).k, af = afState(a).k, miss = []; if (mu !== 'flag' && mu !== 'ok') miss.push('for a murmur');
+  const mu = aiState(a).k, af = afState(a).k, miss = []; if (mu !== 'flag' && mu !== 'ok' && mu !== 'mid') miss.push('for a murmur');
   if (af === 'unclear' || af === 'none' || a.rhythm === 'unclear' || a.rhythm === 'unknown') miss.push('your rhythm');
-  return { murmur: mu === 'flag', af, rhythm: a.rhythm, hr: a.hr, fast: hrFast(a), missing: miss };
+  return { murmur: mu === 'flag', mid: mu === 'mid', mu, af, rhythm: a.rhythm, hr: a.hr, fast: hrFast(a), missing: miss };
 }
-// four sites, one heart. Murmur: flagged at any site. AF: at half the sites or more; fewer means check again (tested in ml/foursite).
+// four sites, one heart. Murmur: flagged at any site; else can't tell if any site was too close to call (ml/unsure). AF: at half the sites or more; fewer means check again (tested in ml/foursite).
 function sessFacts(ss) {
   const F = ss.sites.filter(s => s.c).map(s => [s.loc, factsOf(s.c)]).filter(x => !x[1].poor), n = F.length; if (!n) return { poor: true, missing: [] };
-  const mu = F.filter(x => x[1].murmur), J = F.filter(x => ['flag', 'border', 'ok'].includes(x[1].af)), fl = J.filter(x => x[1].af === 'flag').length, bo = J.filter(x => x[1].af === 'border').length;
+  const mu = F.filter(x => x[1].murmur), md = mu.length ? [] : F.filter(x => x[1].mid), sites = L => L.map(x => SITE[x[0]].toLowerCase()).join(', ') + (L.length ? L.length > 1 ? ' sites' : ' site' : ''), J = F.filter(x => ['flag', 'border', 'ok'].includes(x[1].af)), fl = J.filter(x => x[1].af === 'flag').length, bo = J.filter(x => x[1].af === 'border').length;
   const af = !J.length ? 'unclear' : fl && fl >= Math.ceil(J.length / 2) ? 'flag' : fl || bo >= (J.length <= 2 ? 1 : 2) ? 'border' : 'ok', hrs = F.map(x => x[1].hr).filter(Boolean), hr = hrs.length ? DSP.median(hrs) : null;
   const ir = F.filter(x => x[1].rhythm === 'irregular').length, miss = [], bad = GUIDE.filter(l => !F.some(x => x[0] === l)).map(l => 'the ' + SITE[l].toLowerCase() + ' site');
   if (bad.length) miss.push(bad.join(', ')); else if (F.some(x => x[1].missing.includes('for a murmur'))) miss.push('every site for a murmur');
   if (af === 'unclear' || F.filter(x => x[1].missing.includes('your rhythm')).length > n / 2) miss.push('your rhythm');
-  return { murmur: mu.length > 0, where: mu.map(x => SITE[x[0]].toLowerCase()).join(', ') + (mu.length ? mu.length > 1 ? ' sites' : ' site' : ''), af, rhythm: ir >= n / 2 ? 'irregular' : 'regular', hr, fast: !!(hr && hr >= FAST_HR), missing: miss };
+  return { murmur: mu.length > 0, mid: md.length > 0, mu: mu.length ? 'flag' : md.length ? 'mid' : F.some(x => x[1].mu === 'ok') ? 'ok' : 'unclear', where: sites(mu.length ? mu : md), af, rhythm: ir >= n / 2 ? 'irregular' : 'regular', hr, fast: !!(hr && hr >= FAST_HR), missing: miss };
 }
 const GUIDE = ['aortic', 'pulmonic', 'tricuspid', 'mitral'], SITE = { aortic: 'Aortic', pulmonic: 'Pulmonic', tricuspid: 'Tricuspid', mitral: 'Mitral' };
 function showAnswer(el, A) { el.style.setProperty('--ac', ACOL[A.k]); el.innerHTML = '<b></b><p></p><small></small>'; el.children[0].textContent = A.head; el.children[1].textContent = A.body; el.children[2].textContent = A.small; }
@@ -2155,11 +2157,22 @@ function render() {
   renderMotion(); draw(); showTime();
 }
 
+// murmur scores from 50 up to the flag level are not called clear: in tests 35 of 86 such recordings had a murmur (ml/unsure)
+const MUR_LO = 0.5;
+function murScore(ai) { const n = Math.round(ai.pMur * 100), t = Math.round(ai.thMur * 100); return ai.flagMur ? Math.max(n, t) : ai.pMur >= MUR_LO ? Math.min(n, t - 1) : Math.min(n, MUR_LO * 100 - 1); }
+// did the recording before this one also say "can't tell" for a murmur? Same name, or no name yet; within 30 days.
+const muSeen = [];     // this visit, also when recordings are not being kept
+function midBefore() {
+  if (!cur || cur.sample) return false; const id = +(sess || cur).when, me = pastL.find(x => x.id === id), who = me && me.who || '';
+  const p = pastL.concat(muSeen.filter(q => !pastL.some(x => x.id === q.id))).filter(x => x.mu && x.id < id && id - x.id < 30 * 864e5 && (!who || !x.who || x.who === who)).sort((a, b) => b.id - a.id)[0];
+  return !!p && p.mu === 'mid';
+}
 function aiState(a) {
   const ai = a.ai;
   if (!ai) return { k: 'none', word: 'Not loaded', col: 'var(--mute)' };
   if (ai.pMur === null) return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'fewer than 3 clearly labelled heartbeats' };
   if (a.quality.grade === 'Poor') return { k: 'unclear', word: "Can't tell", col: 'var(--mute)', why: 'recording quality is Poor' };
+  if (!ai.flagMur && ai.pMur >= MUR_LO) return { k: 'mid', word: "Can't tell", col: 'var(--mute)', why: 'score ' + murScore(ai) + ' of 100, too close to call (' + MUR_LO * 100 + '–' + (Math.round(ai.thMur * 100) - 1) + '): record again' };
   return ai.flagMur ? { k: 'flag', word: 'Systolic murmur likely', col: 'var(--fair)' } : { k: 'ok', word: 'No systolic murmur flagged', col: 'var(--good)' };
 }
 // fast resting heart rate: 120 bpm or more (chosen by the user, 2026-12-20). Not called on Poor recordings.
@@ -2241,7 +2254,7 @@ function renderAF(a) {
 function aiTile(a) {
   const s = aiState(a), ai = a.ai;
   return ['Murmur screen', '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + s.col + '">' + s.word + '</span>',
-    s.why || (ai ? 'score ' + Math.round(ai.pMur * 100) + ' of 100, flagged from ' + Math.round(ai.thMur * 100) : '')];
+    s.why || (ai ? 'score ' + murScore(ai) + ' of 100, flagged from ' + Math.round(ai.thMur * 100) : '')];
 }
 // breath hold: did the sound between S1 and S2 change, against normal breathing (DSP.holdCompare)? Never changes the result.
 // The change is measured against each beat's own S1 and S2, so pressing the phone harder does not count.
@@ -2253,6 +2266,7 @@ function holdOf(c) {
   if (c.a.quality.grade === 'Poor') return { word: "Can't tell", note: 'The recording quality is Poor.' };
   if (h.k === 'few') return { word: "Can't tell", note: 'Too few clear heartbeats to compare (' + h.nHold + ' during the hold, ' + h.nRest + ' while breathing).' };
   const beats = ' ' + h.nHold + ' heartbeats during the hold, ' + h.nRest + ' while breathing.';
+  if (h.k === 'none' && aiState(c.a).k === 'mid') return { word: "Can't tell", note: 'Any extra sound in systole (between S1 and S2) was too unclear to compare.' + beats };
   if (h.k === 'none') return { word: 'No systolic murmur flagged', note: 'Checked in systole (between S1 and S2), both while holding after breathing ' + kind + ' and while breathing normally.' + beats };
   const db = Math.abs(h.rel) > 20 ? 'over 20 dB' : Math.abs(h.rel).toFixed(0) + ' dB', up = h.k === 'up';
   const only = c.a.ai.flagMur ? '' : (h.pHold >= th && h.pRest < th ? ' It was only flagged during the hold.' : h.pRest >= th && h.pHold < th ? ' It was only flagged while breathing.' : '') + ' This does not change the result above; record again to check.';
@@ -2318,12 +2332,13 @@ function renderAI(a) {
   $('aihead').innerHTML = '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + s.col + '">' + s.word + '</span>';
   const row = (label, p, th, neutral) => {
     if (p === null) return '<div class="q"><span>' + label + '</span><div class="bar"></div><span>–</span></div>';
-    return '<div class="q"><span>' + label + '</span><div class="bar" style="position:relative"><b style="width:' + Math.max(2, p * 100) + '%;background:' + (neutral ? 'var(--mute)' : p >= th ? 'var(--fair)' : 'var(--good)') + '"></b><i title="flag level" style="position:absolute;left:' + th * 100 + '%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></i></div><span>' + Math.round(p * 100) + ' / 100</span></div>';
+    return '<div class="q"><span>' + label + '</span><div class="bar" style="position:relative"><b style="width:' + Math.max(2, p * 100) + '%;background:' + (neutral ? 'var(--mute)' : p >= th ? 'var(--fair)' : p >= MUR_LO ? 'var(--mute)' : 'var(--good)') + '"></b><i title="flag level" style="position:absolute;left:' + th * 100 + '%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></i></div><span>' + (neutral ? Math.round(p * 100) : murScore(ai)) + ' / 100</span></div>';
   };
   $('airows').innerHTML = row('Systolic murmur', ai.pMur, ai.thMur) + row('Abnormal (research only)', ai.pAbn, ai.thAbn, true);
   const nf = ai.beats.filter(b => b.pm >= ai.thMur).length;
   $('ainote').textContent = ({
     flag: 'An extra sound was heard between S1 and S2. It stood out in ' + nf + ' of ' + ai.n + ' heartbeats.',
+    mid: 'There may be an extra sound between S1 and S2, but not clearly. In tests, 35 of 86 recordings with a score like this had a murmur.',
     ok: 'No extra sound stood out between S1 and S2, over ' + ai.n + ' heartbeats.' }[s.k] || 'Not judged: ' + s.why + '.') +
     ' Murmurs after S2 (diastolic) are not checked.' + (ai.pMur === null ? '' : ' Black line: flag level.');
 }
@@ -2945,7 +2960,7 @@ $('pspd').addEventListener('change', () => { if (player && cur) startPlay(cur.ph
 // rhythm (ml/rhythm) and murmur: CirCor children never used in training, half of them made phone-like; very few had a truly irregular rhythm. AF: ECG rhythms of unseen patients. Motion: simulated movement.
 const CONF_T = {
   rhythm: { regularHi: ['High', 285, 292, '95–99'], regular: ['Moderate', 71, 85, '74–90'], variableHi: ['Moderate', 67, 79, '75–91'], variable: ['Low', 52, 98, '43–63'], irregularHi: ['Low', 2, 11, '5–48'], irregular: ['Low', 2, 11, '5–48'] },
-  murmur: { flag: ['High', 102, 109, '87–97'], ok: ['High', 1039, 1110, '92–95'], mid: ['Moderate', 46, 59, '66–87'], low: ['Low', 27, 51, '40–66'] },
+  murmur: { flag: ['High', 102, 109, '87–97'], ok: ['High', 1026, 1085, '93–96'], mid: ['Moderate', 19, 23, '63–93'], low: ['Low', 16, 26, '43–78'] },
   af: { flag: ['High', 29, 30, '83–99'], ok: ['High', 421, 422, '99–100'], mid: ['Moderate', 96, 103, '87–97'], low: ['Low', 14, 21, '45–83'], border: ['Low', 15, 38, '26–55'] },
   motRhythm: { regularHi: ['High', 130, 132, '95–100'], regular: ['High', 50, 53, '85–98'], variableHi: ['Moderate', 30, 35, '71–94'], variable: ['Low', 56, 88, '53–73'], irregularHi: ['High', 230, 243, '91–97'], irregular: ['Low', 59, 101, '49–68'] },
   motAf: { flag: ['High', 25, 25, '87–100'], ok: ['High', 118, 118, '97–100'], mid: ['Moderate', 15, 18, '61–94'], low: ['Low', 2, 3, '21–94'], border: ['Low', 2, 12, '5–45'] }
@@ -2978,7 +2993,8 @@ function soundConf(a) {
   if (poor || !C.rhythm) out.push(['Rhythm', rw, 'Not rated', poor ? 'recording quality is Poor' : confNoRhy(a.beat), '–']);
   else { const t = rhyConf(CONF_T.rhythm, a.rhythm, C.rhythm.agree); out.push(['Rhythm', rw, t[0], 'variation ' + (a.cv * 100).toFixed(1) + '%; ' + agreeTxt(C.rhythm), confTests(t)]); }
   const ms = aiState(a), mw = ms.k === 'flag' ? 'Murmur likely' : ms.k === 'ok' ? 'Not flagged' : ms.word, m = C.murmur;
-  if (ms.k !== 'flag' && ms.k !== 'ok') out.push(['Murmur screen*', mw, 'Not rated', ms.why || '–', '–']);
+  if (ms.k === 'mid') out.push(['Murmur screen*', mw, 'Not rated', 'score ' + murScore(a.ai) + ', between clear and flagged', 'a murmur in 35 of 86 such results (41%, CI 31–51%)']);
+  else if (ms.k !== 'flag' && ms.k !== 'ok') out.push(['Murmur screen*', mw, 'Not rated', ms.why || '–', '–']);
   else if (!m) out.push(['Murmur screen*', mw, 'Not rated', 'needs 5 clear beats', '–']);
   else { const T = CONF_T.murmur, t = m.agree >= 0.95 ? T[ms.k] : m.agree >= 0.8 ? T.mid : T.low; out.push(['Murmur screen*', mw, t[0], 'score ' + Math.round(m.value * 100) + ' (CI ' + Math.round(m.lo * 100) + '–' + Math.round(m.hi * 100) + '); ' + agreeTxt(m), confTests(t)]); }
   out.push(confAfRow(afState(a), a.af, C.af, CONF_T.af, 'needs 12 beats in a row'));
@@ -3038,7 +3054,7 @@ async function sessCanvas() {
   }
   g.fillStyle = LINE; g.fillRect(M, y, CW, 1); y += 46; text('Notes', M, y, F(700, 24)); y += 34;
   for (const n of ['Confidence describes the app\u2019s result, not the chance that the patient has the condition. It comes from repeating each check on random sets of the recording\u2019s own beats, and from how often such results were right in tests.',
-    '* Murmur: flagged overall if any site is flagged. In 249 test sets from children without a murmur, 96% were cleared; of 63 with one, 62% were caught (at three or four sites each, half made to sound like a phone; some children counted twice). Diastolic murmurs are not checked.',
+    '* Murmur: flagged overall if any site is flagged; otherwise can\u2019t tell if any site is too close to call. In 249 test sets from children without a murmur, 96% were not flagged; of 63 with one, 62% were caught (at three or four sites each, half made to sound like a phone; some children counted twice). Diastolic murmurs are not checked.',
     '* AF: likely overall if at least half the sites say so; fewer means record again. Not yet tested on heart sounds recorded in AF.',
     'Not yet tested on adults or on real phone recordings. A flag means get an ECG or an echocardiogram.']) y = para(n, M, y, CW, F(400, 17), INK, 24) + 10;
   const by = Math.max(y + 14, H - 560), bh = H - 116 - by; g.strokeStyle = '#c7c7cc'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(M, by, CW, bh, 12); g.stroke(); text('Clinician review', M + 18, by + 30, F(600, 17), MUTE);
@@ -3095,7 +3111,7 @@ async function sheetCanvas() {
     (() => { const r = soundHrv(a), ok = hrvTile(r.h, r.why)[1] !== '–';
       return ['Rhythm', rh, (a.cv !== null ? 'var. ' + (a.cv * 100).toFixed(1) + '%' + (a.beat.left ? ', ' + a.beat.left + ' left out' : '') : '') + (ok && !a.beat.left ? ' · HRV ' + Math.round(r.h.rmssd) + ' ms' : '')]; })(),
     ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1→S2 ' + Math.round(a.sys * 1000) + ' ms'],
-    (() => { const st = aiState(a); return ['Murmur screen*', st.k === 'flag' ? 'Murmur likely' : st.k === 'ok' ? 'Not flagged' : st.word, a.ai && a.ai.pMur !== null ? 'score ' + Math.round(a.ai.pMur * 100) + ' / flag ' + Math.round(a.ai.thMur * 100) : (st.why || ''), st.k === 'flag' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })(),
+    (() => { const st = aiState(a); return ['Murmur screen*', st.k === 'flag' ? 'Murmur likely' : st.k === 'ok' ? 'Not flagged' : st.word, a.ai && a.ai.pMur !== null ? 'score ' + murScore(a.ai) + ' / flag ' + Math.round(a.ai.thMur * 100) : (st.why || ''), st.k === 'flag' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })(),
     (() => { const st = afState(a); return ['AF screen*', st.short || st.word, a.af && a.af.p !== null ? 'AI ' + Math.round(a.af.p * 100) + ' · var. ' + Math.round(a.af.rule * 100) + '%' : '', st.k === 'flag' ? GC.Poor : st.k === 'border' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })()
   ];
   const tw = (CW - 5 * 16) / 6;
