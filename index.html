@@ -477,7 +477,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <h3 class="minor">Sound: about 30 seconds</h3>
   <div class="how" style="margin-top:0">
   <div class="grid steps" style="margin-top:0">
-   <div class="card"><span class="n">1</span><h3>Get ready</h3><p>Find a quiet room and turn off fans and the TV. Take the phone out of its case and lie back or sit still.</p></div>
+   <div class="card"><span class="n">1</span><h3>Rest first</h3><p><b>Rest for 5 minutes, and don't record right after exercise.</b> Find a quiet room and turn off fans and the TV. Take the phone out of its case and lie back or sit still.</p></div>
    <div class="card"><span class="n">2</span><h3>Room check</h3><p>Tap Record and hold the phone in the air, away from your body, for 3 seconds while it measures the room.</p></div>
    <div class="card"><span class="n">3</span><h3>On the chest</h3><p>When the app says so, press the bottom edge of the phone <b>firmly onto bare skin</b> at the site you chose, and keep pressing. The time starts once the app hears your heartbeat. Hold still until it says "done".</p></div>
   </div>
@@ -519,6 +519,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <h3 style="font-size:22px;margin-bottom:14px">Tips for a good recording</h3>
    <h4 class="tiph">Both recordings</h4>
    <ol class="tips">
+    <li><b>Rest for 5 minutes first.</b> Don't record right after exercise. A fast heart can make a harmless murmur: in one study, 52 of 160 recordings made straight after a treadmill run had one (<a href="https://github.com/yixinzh97/exertion-aware-auscultation" rel="noopener">Zhang and others</a>).</li>
     <li><b>Length is listening time.</b> Instructions for the breath hold are added on top, so a 30-second recording takes about 50 seconds. The timer pauses while the app talks.</li>
     <li><b>Take the case off</b> and use bare skin. A case or clothing muffles sound and dampens movement.</li>
     <li><b>Be still and quiet.</b> Turn off fans and the TV, don't talk, and breathe gently. Movement and breathing are the biggest sources of noise.</li>
@@ -651,7 +652,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   </div>
   <div id="livewrap">
   <div class="tour" id="tourbar" hidden aria-label="Progress through the four sites"></div>
-  <p id="coach" class="coach" aria-live="polite">Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it firmly on your bare chest and stay still until it says "done".</p>
+  <p id="coach" class="coach" aria-live="polite">Rest for 5 minutes first. Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it firmly on your bare chest and stay still until it says "done".</p>
   <div id="beatrow" hidden><div class="beatline"><i class="beat" id="beat"><em class="halo"></em><svg viewBox="0 0 100 94" aria-hidden="true"><use href="#hheart"/></svg></i><div class="bpm" aria-label="Heart rate, average of the last 5 beats"><b id="bpm">–</b><small>bpm, last 5 beats</small></div></div><span id="beatmsg"></span></div>
   <button id="placed" type="button" hidden>It's on my chest</button>
   <button id="startany" type="button" hidden>Start anyway</button>
@@ -898,6 +899,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <ul>
     <li id="placeall" hidden></li>
     <li id="placepick">Choose one of the four sites under <b>Site</b>: <b>A</b> aortic, <b>P</b> pulmonic, <b>T</b> tricuspid or <b>M</b> mitral.</li>
+    <li><b>Rest for 5 minutes first.</b> Don't record right after exercise.</li>
     <li>Take the case off. Hold the phone by its top half.</li>
     <li>Use the <b>bottom edge</b>, where the mic holes are, with the phone pointing straight out from your chest.</li>
     <li>Keep your fingers off the mic holes and stay still.</li>
@@ -935,7 +937,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <text x="250" y="204" text-anchor="middle" class="ps" id="mposcap2">end of the breastbone</text>
    </svg>
    <ul>
-    <li>Lie flat on your back.</li>
+    <li><b>Rest for 5 minutes first</b>, lying flat on your back.</li>
     <li id="mposhow">Lay the phone flat, <b>screen up</b>, lengthwise along your breastbone, with its <b>bottom edge at the lower end</b> of the breastbone. Bare skin or a thin shirt.</li>
     <li>Take your hands off. Stay still and breathe gently for the length you chose.</li>
    </ul>
@@ -1207,12 +1209,13 @@ const heldTxt = h => h ? 'held after breathing ' + h.kind + ', ' + h.span[0].toF
 const HOLD_SEC = 8, breathOn = () => $('breath').checked && +$('dur').value >= 20;
 const holdAt = D => Math.max(8, D / 2 - 5);
 { const v = localStorage.getItem('hp-breath'); if (v !== null) $('breath').checked = v === '1'; $('breath').addEventListener('change', () => localStorage.setItem('hp-breath', $('breath').checked ? '1' : '0')); }
+const REST = 'Rest for 5 minutes first. ';
 function coachIdle() {
-  if ($('mode').value === 'motion') { $('coach').textContent = 'Tap Record, then lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Stay still for ' + lenWords(+$('dur').value || 30) + (breathOn() ? ', and hold your breath for 8 seconds when asked,' : '') + (voiceOn() ? ' until it says "done".' : ' until it stops by itself.'); return; }
-  if (loc() === 'all') { $('coach').textContent = 'Take the case off and tap Record. The voice walks you through all four sites: hold the phone in the air for 3 seconds, then move it when it tells you. ' + (voiceOn() ? '' : 'Spoken instructions are off, so keep the screen in view.'); return; }
-  $('coach').textContent = voiceOn()
+  if ($('mode').value === 'motion') { $('coach').textContent = REST + 'Tap Record, then lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Stay still for ' + lenWords(+$('dur').value || 30) + (breathOn() ? ', and hold your breath for 8 seconds when asked,' : '') + (voiceOn() ? ' until it says "done".' : ' until it stops by itself.'); return; }
+  if (loc() === 'all') { $('coach').textContent = REST + 'Take the case off and tap Record. The voice walks you through all four sites: hold the phone in the air for 3 seconds, then move it when it tells you. ' + (voiceOn() ? '' : 'Spoken instructions are off, so keep the screen in view.'); return; }
+  $('coach').textContent = REST + (voiceOn()
     ? 'Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it firmly on your bare chest and stay still until it says "done".'
-    : 'Take the case off and tap Record. Hold the phone in the air for 3 seconds, then press it firmly on your bare chest and hold still until the recording stops by itself.';
+    : 'Take the case off and tap Record. Hold the phone in the air for 3 seconds, then press it firmly on your bare chest and hold still until the recording stops by itself.');
 }
 const voiceOn = () => $('voice').checked && (!!CLIPS || 'speechSynthesis' in window);
 { const v = localStorage.getItem('hp-voice'); if (v !== null) $('voice').checked = v === '1'; $('voice').addEventListener('change', () => { localStorage.setItem('hp-voice', $('voice').checked ? '1' : '0'); if (!$('voice').checked) hush(); if (!recording) coachIdle(); }); }

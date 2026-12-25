@@ -1,7 +1,7 @@
 // Heart Phone offline support (service worker).
 // Network first: when online you always get the newest version, and each file fetched is saved.
 // When offline, the saved copy is used, so the app still opens and analyses recordings.
-const CACHE = 'heartphone-v23';
+const CACHE = 'heartphone-v24';
 const FILES = ['./', 'index.html', 'dsp.js', 'afnet.json', 'murnet.json', 'segnet.json', 'voice.json', 'manifest.webmanifest',
   'icon.svg', 'icon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
