@@ -231,6 +231,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .stbl button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)}
 .stbl i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;background:var(--tint);color:var(--acc)}
 .stbl b{font-size:16px}.stbl em{display:block;font-style:normal;font-size:14px;color:var(--mute);line-height:1.35}
+#samplenote{margin:0 0 14px;padding:12px 16px;border-radius:16px;background:var(--tint);font-size:15px}
 .past{display:grid;gap:8px;margin-top:12px}
 .past details{background:var(--bg);border-radius:16px;overflow:hidden}
 .past summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 16px}
@@ -267,7 +268,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #ov.held{height:108px!important}#det.held{height:238px!important}
 #det{height:220px;margin-top:10px}
 #spec{height:150px;margin-top:6px}
-#murdraw{height:170px;margin-top:10px}#murcard .note{margin-top:10px}#murcard .hw{color:var(--ink);margin:0;font-weight:600;font-size:17px}#avgrows .q{grid-template-columns:1fr auto}#avgrows{margin-top:12px}#avg{height:150px;margin-top:6px}#avgspec{height:130px;margin-top:6px}
+#murdraw{height:170px;margin-top:10px}#murmot,#avgmot{height:130px;margin-top:6px}#murmotwrap,#avgmotwrap{margin-top:14px}#murcard .note{margin-top:10px}#murcard .hw{color:var(--ink);margin:0;font-weight:600;font-size:17px}#avgrows .q{grid-template-columns:1fr auto}#avgrows{margin-top:12px}#avg{height:150px;margin-top:6px}#avgspec{height:130px;margin-top:6px}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 button.primary{background:var(--acc);color:#fff;font-weight:600}
 .aihead{font-size:20px;font-weight:600;margin:4px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -586,6 +587,12 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <p>When a systolic murmur is flagged, the app draws how loud it is from S1 to S2, averaged over the heartbeats. The bars are S1 and S2, and taller means louder. The murmur is scaled to its own loudest point, so its height can't be compared with S1 or S2, or between recordings.</p>
    <p><b>How well it works so far.</b> Tested on 312 flagged recordings from children, made to sound like a phone, against experts' notes. When the app said "lasts from S1 to S2", the experts agreed 84% of the time. When it said "fades before S2", they had written early or mid-systolic about 70% of the time. It couldn't reliably tell a rising-and-falling murmur from a flat one, so it doesn't name that. It has not been tested on adults or real phone recordings, and it can't tell which valve is involved.</p>
   </details>
+  <details class="fold"><summary>Sample recordings</summary>
+   <p>The samples under Past recordings are real children's heart sounds from the <a href="https://doi.org/10.13026/tshs-mw03" rel="noopener">CirCor DigiScope dataset</a> (Oliveira and others, PhysioNet), recorded with a digital stethoscope and used under the Open Data Commons Attribution License. They are cut to 20 seconds and carry no names. The AFib sample is recreated: heart sounds from the same dataset, moved to heartbeat timing from the <a href="https://doi.org/10.13026/C2MW2D" rel="noopener">MIT-BIH Atrial Fibrillation Database</a>. The app learned from the "rises and falls" recording during training, but not from the others.</p>
+  </details>
+  <details class="fold"><summary>Chest movement in one heartbeat</summary>
+   <p>If the phone's motion sensor felt your heartbeat while recording the sound, the app lines up the movement on each S1 it heard and averages the beats, so you can see the chest move alongside the heart sounds. It is only shown when two halves of the beats give the same picture. The motion sensor can't feel a murmur, which is too fast for it. The sound and motion clocks in a phone can differ by a few hundredths of a second, so the lines for S1 and S2 are approximate. It has only been tested with simulated movement, and it does not change any result.</p>
+  </details>
   <details class="fold"><summary>Chest motion</summary>
    <p>The phone's accelerometer and gyroscope can feel each heartbeat move the chest wall (seismocardiography and gyrocardiography). Hospital studies with the phone lying flat on the breastbone found AF this way. In a Sound recording it is only recorded and shown, to see how well it works on your phone; it does not change any result yet. The top trace follows the heart sound trace. "Filtered" keeps the band in which the heartbeat showed up more clearly: 4–40 Hz (the sharp vibration of each beat) or 1–10 Hz (the whole phone rocking). Raw keeps everything.</p>
   </details>
@@ -675,6 +682,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <section class="card" id="rescard">
    <div class="answer" id="answer" role="status"></div>
    <h2 id="rtitle">Results</h2>
+   <p id="samplenote" hidden></p>
    <div class="head" id="tiles"></div>
    <div id="who" hidden>
     <div id="whois" hidden><span>Recording of <b></b></span><button type="button">Change</button></div>
@@ -688,6 +696,8 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <h3>Shape of the murmur</h3>
    <p class="hw" id="murword"></p>
    <canvas id="murdraw" role="img" aria-label="Drawing of the murmur between the first and second heart sounds"></canvas>
+   <div id="murmotwrap" hidden><h4 class="motsub">Chest movement in the same heartbeat</h4>
+   <canvas id="murmot" role="img" aria-label="Average movement of the chest during one heartbeat"></canvas></div>
    <p class="note" id="murnote"></p>
   </section>
 
@@ -813,6 +823,9 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <p class="note" id="avgnote"></p>
    <canvas id="avg" aria-label="Average of the aligned heartbeats"></canvas>
    <canvas id="avgspec" aria-label="Average spectrogram of one heartbeat, 0 to 500 hertz"></canvas>
+   <div id="avgmotwrap" hidden><h4 class="motsub">Chest movement in the same heartbeat</h4>
+   <canvas id="avgmot" role="img" aria-label="Average movement of the chest during one heartbeat"></canvas></div>
+   <p class="note" id="avgmotnote" hidden></p>
    <div class="qrows" id="avgrows"></div>
   </section>
 
@@ -848,6 +861,9 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <label class="row" style="gap:8px"><input type="checkbox" id="keep" checked><span class="lbl">Save new recordings on this phone</span></label>
   <div class="past" id="past"></div>
   <div class="row" style="margin-top:12px"><button id="pastall" type="button" hidden>Delete all</button></div>
+  <h3 style="margin-top:28px">Sample recordings</h3>
+  <p class="note" id="samplemsg">For demonstration only. Real children’s heart sounds, not yours.</p>
+  <div class="past" id="samples"></div>
  </section>
  </div>
  <p class="fine">Research prototype. It does not diagnose anything.</p>
@@ -1988,6 +2004,38 @@ async function drawPast() {
   }
   drawWho();
 }
+// sample recordings (sample-*.json): real recordings from public data, for demonstration. Never saved with the user's own.
+// x: what the experts who labelled the data wrote
+const SAMPLES = [
+  ['Normal', [
+    ['normal1', 'Normal heart 1', 'mitral', 'no murmur'],
+    ['normal2', 'Normal heart 2', 'mitral', 'no murmur']]],
+  ['Murmurs', [
+    ['lasts', 'Murmur from S1 to S2', 'mitral', 'murmur all through systole, flat, grade II'],
+    ['fades', 'Murmur that fades early', 'pulmonic', 'early systolic murmur, fading, grade I'],
+    ['risefall', 'Murmur that rises and falls', 'pulmonic', 'mid-systolic murmur, rising then falling, grade III. The app\u2019s drawing can\u2019t reliably show this shape yet'],
+    ['faint', 'Faint murmur the app misses', 'mitral', 'murmur all through systole, flat, grade I'],
+    ['diastolic', 'Murmur after S2 (diastolic)', 'pulmonic', 'early diastolic murmur, fading, grade I. The app does not check for murmurs after S2']]],
+  ['AFib', [
+    ['afib', 'AFib rhythm, recreated', 'pulmonic', '']]]];
+const AFIB_NOTE = 'Recreated: a teenager\u2019s real heart sounds, moved to the uneven timing of a real AFib patient\u2019s heartbeats. It is not a recording of someone with AFib.';
+let sampleBusy = false;
+async function openSample(id, name, loc, x) {
+  if (recording || sampleBusy) return; sampleBusy = true; const m = $('samplemsg'), was = m.textContent; m.textContent = 'Opening\u2026';
+  try {
+    const f = await fetch('sample-' + id + '.json'); if (!f.ok) throw new Error('sample ' + f.status); const j = await f.json(), b = atob(j.pcm), n = b.length >> 1, y = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const v = b.charCodeAt(2 * i) | b.charCodeAt(2 * i + 1) << 8; y[i] = (v > 32767 ? v - 65536 : v) / 32768; }
+    await window.segReady; await window.murReady; await window.afReady; await new Promise(r => setTimeout(r, 60));
+    const c = buildSound(y, j.fs, 'Sample: ' + name, loc, null, null, {}); if (!c) throw new Error('not analyzed');
+    c.when = new Date(); c.sample = x ? 'Experts noted: ' + x + '.' : AFIB_NOTE; savedId = null; drawWho(); sess = null; $('sesscard').hidden = true; showSound(c); m.textContent = was;
+  } catch (e) { console.warn(e); m.textContent = navigator.onLine === false ? 'You\u2019re offline. Samples need the internet the first time.' : 'That sample could not be opened. Try again.'; setTimeout(() => { m.textContent = was; }, 5000); }
+  sampleBusy = false;
+}
+for (const [g, L] of SAMPLES) {
+  const d = document.createElement('details'); d.innerHTML = '<summary><b></b><em></em></summary>'; d.querySelector('b').textContent = g; d.querySelector('em').textContent = L.length + (L.length === 1 ? ' sample' : ' samples');
+  for (const q of L) { const el = document.createElement('div'); el.className = 'it'; el.style.setProperty('--ac', g === 'Normal' ? 'var(--good)' : 'var(--fair)'); el.innerHTML = '<button type="button" class="op"><i></i><b></b></button>'; el.querySelector('b').textContent = q[1]; el.firstChild.addEventListener('click', () => openSample(...q)); d.appendChild(el); }
+  $('samples').appendChild(d);
+}
 function pastRow(r) {
   const el = document.createElement('div'); el.className = 'it'; el.style.setProperty('--ac', ACOL[r.k]);
   el.innerHTML = '<button type="button" class="op"><i></i><b></b><em></em></button><button type="button" class="ed" aria-expanded="false">Edit</button>';
@@ -2052,7 +2100,7 @@ function render() {
   const a = cur.a, q = a.quality;
   const mot = { used: a.movedSec >= 0.5 ? ' The phone moved for about ' + Math.round(a.movedSec) + ' s; those heartbeats were left out.' : ' The phone stayed still.',
     nodata: ' This phone sent no motion readings.', denied: ' Motion sensor not allowed, so movement was not checked.', none: '' }[cur.motionState] || '';
-  $('micnote').textContent = (cur.loc === 'synthetic' ? 'Synthetic signal made by this page.' : cur.micNote || 'Recorded with one microphone.') + mot;
+  $('micnote').textContent = (cur.loc === 'synthetic' ? 'Synthetic signal made by this page.' : cur.sample ? 'Recorded with a digital stethoscope, not a phone.' : cur.micNote || 'Recorded with one microphone.') + mot;
   if (sess) $('answer').innerHTML = ''; else showAnswer($('answer'), answerFrom(factsOf(cur)));      // a guided session has its one answer above
   $('cutleg').hidden = !(a.spoken || []).length;
   $('murleg').hidden = !(a.ai && a.ai.pMur !== null && (a.ai.beats || []).some(b => b.pm >= a.ai.thMur));
@@ -2060,6 +2108,7 @@ function render() {
   $('othleg').hidden = !a.peaks.some(p => p.label !== 'S1' && p.label !== 'S2');
   for (const id of ['ov', 'det']) $(id).classList.toggle('held', !!cur.held);
   $('heldleg').hidden = !cur.held; $('heldleg').lastElementChild.textContent = cur.held ? 'Breath ' + heldTxt(cur.held) : '';
+  $('samplenote').hidden = !cur.sample; $('samplenote').innerHTML = cur.sample ? '<b>Sample, not your recording.</b> ' : ''; if (cur.sample) $('samplenote').append(cur.sample);
   $('rtitle').textContent = cur.name + (cur.loc && cur.loc !== 'synthetic' ? ' · ' + cur.loc : '') + ' · ' + a.dur.toFixed(1) + ' s';
   const rh = RHY[a.rhythm];
   const main = [
@@ -2219,16 +2268,34 @@ function renderHold() {
 function renderShape(a, st) {
   let b = null; try { b = DSP.beatShape(a); } catch (e) { console.warn(e); }
   if (a.quality.grade === 'Poor') b = null;
+  // chest movement, averaged on the same heartbeats (needs the phone's motion recorded with the sound)
+  cur.move = null; const M = cur.mot && cur.mot.edge, tk = cur.src && cur.src.talk, T = t => tk ? talkBack(tk, t) : t;
+  if (M && a.quality.grade !== 'Poor' && a.ai && a.ai.beats) try { const v = DSP.motAverage(M, a.ai.beats.map(q => ({ t1: T(q.t1), t2: T(q.t2), t3: T(q.t3) }))); if (v && v.ok) cur.move = v; } catch (e) { console.warn(e); }
+  $('murmotwrap').hidden = $('avgmotwrap').hidden = $('avgmotnote').hidden = !cur.move;
+  if (cur.move) $('avgmotnote').textContent = 'The movement felt by the phone, from ' + cur.move.n + ' heartbeats. Shaded: how much it varied. To look at only: it does not change any result.';
   cur.shape = b; const on = !!b && st.k === 'flag'; $('murcard').hidden = !on;
   const row = (l, v) => '<div class="q"><span>' + l + '</span><span>' + v + '</span></div>', d = b && Math.round(Math.abs(b.s1s2));
   $('avgrows').innerHTML = !b ? '' : row('S1 and S2 loudness', d < 3 ? 'About equal' : (b.s1s2 > 0 ? 'S1' : 'S2') + ' louder by ' + d + ' dB') +
     row('Systole (S1 to S2)', Math.round(b.sys * 1000) + ' ms') + row('Diastole (S2 to S1)', Math.round(b.dia * 1000) + ' ms');
   if (!on) return;
   $('murword').textContent = { lasts: 'Lasts from S1 to S2', fades: 'Fades before S2', mid: 'Shape unclear' }[b.k];
-  $('murnote').textContent = 'Drawn from ' + b.n + ' of this person\u2019s heartbeats. Taller means louder. The shape can\u2019t tell which valve.';
+  $('murnote').textContent = 'Drawn from ' + b.n + ' of this person\u2019s heartbeats. Taller means louder. The shape can\u2019t tell which valve.' + (cur.move ? ' The movement is only to look at.' : '');
+}
+// one average heartbeat of chest movement, on the same time scale as the murmur drawing, with S1 and S2 from the sound
+function drawMove(id) {
+  const v = cur.move; if (!v || !$(id).clientWidth) return;
+  const { g, w, h } = prep($(id)), x1 = 26, b = cur.shape, sys = b ? b.sys : v.sys, dia = b ? b.dia : sys * 1.3, k = (w - x1 - 22) / (sys + Math.min(dia, sys * 1.3)), X = j => x1 + (j * v.dt - v.pre) * k, top = 24, mid = top + (h - top - 10) / 2, H = (h - top - 14) / 2;
+  const mx = Math.max(...v.hi.map(Math.abs), ...v.lo.map(Math.abs), 1e-12), Y = q => mid - q / mx * H;
+  g.save(); g.beginPath(); g.rect(4, 0, w - 8, h); g.clip();
+  g.textAlign = 'center'; g.font = '700 13px -apple-system, system-ui, sans-serif'; g.setLineDash([3, 4]);
+  for (const [x, t] of [[x1, 'S1'], [x1 + sys * k, 'S2']]) { g.fillStyle = g.strokeStyle = colOf(t); g.fillText(t, x, 15); g.beginPath(); g.moveTo(x, top - 3); g.lineTo(x, h - 4); g.stroke(); }
+  g.setLineDash([]); const col = '#30d158';
+  g.beginPath(); v.hi.forEach((q, j) => j ? g.lineTo(X(j), Y(q)) : g.moveTo(X(j), Y(q))); for (let j = v.lo.length - 1; j >= 0; j--) g.lineTo(X(j), Y(v.lo[j])); g.fillStyle = col; g.globalAlpha = .22; g.fill(); g.globalAlpha = 1;
+  g.strokeStyle = col; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); v.avg.forEach((q, j) => j ? g.lineTo(X(j), Y(q)) : g.moveTo(X(j), Y(q))); g.stroke();
+  g.restore();
 }
 function drawMurmur() {
-  const b = cur.shape; if (!b || $('murcard').hidden) return;
+  drawMove('murmot'); drawMove('avgmot'); const b = cur.shape; if (!b || $('murcard').hidden) return;
   const { g, w, h } = prep($('murdraw')), base = h - 34, top = 30, H = base - top, bw = 12, x1 = 26, total = b.sys + Math.min(b.dia, b.sys * 1.3), k = (w - x1 - 22) / total, x2 = x1 + b.sys * k;
   const F = (n, z) => n + ' ' + z + 'px -apple-system, system-ui, sans-serif', hs = v => H * Math.max(.3, Math.min(1, v));
   const q = Math.pow(10, b.s1s2 / 20), h1 = hs(q >= 1 ? 1 : q), h2 = hs(q >= 1 ? 1 / q : 1);
@@ -2711,7 +2778,7 @@ function motStats(m) {
 function renderMotionResults() {
   const m = cur.mot.flat, secs = cur.mot.flatWin[1] - cur.mot.flatWin[0];
   const P = MPOS[cur.pos] || MPOS.sternum;
-  $('rtitle').textContent = 'Motion · ' + P.label.toLowerCase() + ' · ' + secs.toFixed(1) + ' s';
+  $('samplenote').hidden = true; $('rtitle').textContent = 'Motion · ' + P.label.toLowerCase() + ' · ' + secs.toFixed(1) + ' s';
   $('motflatwrap').querySelector('h4').textContent = 'Lying flat, phone ' + P.short;
   showAnswer($('answer'), answerFrom(factsOf(cur)));
   if (!m) { $('tiles').innerHTML = '<div class="tile"><span>Heartbeat felt</span><b>–</b><em>too few motion readings</em></div>'; return; }
@@ -3011,7 +3078,7 @@ async function sheetCanvas() {
   const icon = await loadImg('icon-192.png');
   if (icon) { g.save(); g.beginPath(); g.roundRect(M, 64, 72, 72, 16); g.clip(); g.drawImage(icon, M, 64, 72, 72); g.restore(); }
   text('Heart Phone', M + 92, 100, F(700, 34));
-  text('Heart sound recording · results sheet', M + 92, 130, F(400, 20), MUTE);
+  text(cur.sample ? 'SAMPLE for demonstration · not a patient result' : 'Heart sound recording · results sheet', M + 92, 130, F(cur.sample ? 700 : 400, 20), cur.sample ? RED : MUTE);
   text(cur.when.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }), W - M, 100, F(600, 22), INK, 'right');
   text(cur.when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }), W - M, 130, F(400, 20), MUTE, 'right');
   g.fillStyle = RED; g.fillRect(M, 160, CW, 4);
@@ -3136,7 +3203,7 @@ async function sheetCanvas() {
   g.strokeStyle = LINE; for (let ly = by + 66; ly < by + bh - 10; ly += 34) { g.beginPath(); g.moveTo(M + 18, ly); g.lineTo(W - M - 18, ly); g.stroke(); }
 
   // footer
-  sheetFooter(g, F, text, 'Recorded through a phone microphone held on the chest.');
+  sheetFooter(g, F, text, cur.sample ? 'Sample for demonstration, not a patient result.' : 'Recorded through a phone microphone held on the chest.');
   return c;
 }
 // results sheet for a Motion recording: same page, header, clinician box and footer as the sound sheet
@@ -3294,7 +3361,7 @@ function pdfFromJpegs(jpgs, title) {
 async function makeSheet() {
   const jpgs = []; for (const b of await sheetPages(0.9)) jpgs.push(new Uint8Array(await b.arrayBuffer()));
   const stamp = cur.when.getFullYear() + String(cur.when.getMonth() + 1).padStart(2, '0') + String(cur.when.getDate()).padStart(2, '0') + '-' + String(cur.when.getHours()).padStart(2, '0') + String(cur.when.getMinutes()).padStart(2, '0');
-  const filename = 'heart-phone-results-' + (sess ? 'four-sites' : cur.motionOnly ? 'motion-' + (cur.pos || 'sternum') : cur.loc) + '-' + stamp + '.pdf';
+  const filename = 'heart-phone-results-' + (sess ? 'four-sites' : cur.motionOnly ? 'motion-' + (cur.pos || 'sternum') : (cur.sample ? 'sample-' : '') + cur.loc) + '-' + stamp + '.pdf';
   return { filename, blob: pdfFromJpegs(jpgs, 'Heart Phone results ' + stamp) };
 }
 const smsg = () => cur && cur.motionOnly ? $('mmsg') : $('msg2');
@@ -3348,7 +3415,7 @@ $('save').addEventListener('click', async () => {
   if (!cur) return;
   const stamp = cur.when.getFullYear() + String(cur.when.getMonth() + 1).padStart(2, '0') + String(cur.when.getDate()).padStart(2, '0') + '-' + String(cur.when.getHours()).padStart(2, '0') + String(cur.when.getMinutes()).padStart(2, '0');
   const { data, rate } = loudPcg(); let m = 1e-9; for (const v of data) m = Math.max(m, Math.abs(v));      // as loud as it plays: peak at 90%
-  const filename = 'heart-' + cur.loc + '-' + stamp + '-filtered.wav', blob = new Blob([DSP.encodeWav(data.map(v => v * 0.9 / m), Math.round(rate))], { type: 'audio/wav' });
+  const filename = 'heart-' + (cur.sample ? 'sample-' : '') + cur.loc + '-' + stamp + '-filtered.wav', blob = new Blob([DSP.encodeWav(data.map(v => v * 0.9 / m), Math.round(rate))], { type: 'audio/wav' });
   if (dl) {
     try { await dl.save({ filename, data: blob }); say('Saved ' + filename + '.', $('msg2')); }
     catch (e) { say('The save was declined or failed.', $('msg2')); }

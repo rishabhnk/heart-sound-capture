@@ -1455,6 +1455,22 @@
     const e = P.map(p => Math.max(p - f, top * 0.003)), dB = e.map(v => 10 * Math.log10(v)), late = mean(dB.slice(7)) - mean(dB.slice(0, 4)), hi = Math.max(...e);
     return { n, sys: med(S), dia: med(D), s1s2: med(R), late, k: late >= SHAPE_LASTS ? 'lasts' : late <= SHAPE_FADES ? 'fades' : 'mid', amp: e.map(v => Math.sqrt(v / hi)) };
   }
+  // The chest's movement over one average heartbeat, lined up on S1 heard in the sound. m: DSP.mcg result, B: [{t1, t2, t3}] in the
+  // motion's clock. Shown only if two halves of the beats (odd and even) give the same picture (r). Tested in ml/shape/motion.js
+  const MAVG_R = 0.7, MAVG_N = 8, MAVG_PRE = 0.1, MAVG_DT = 0.01;
+  function motAverage(m, B) {
+    if (!m || !B || B.length < MAVG_N) return null;
+    const x = m.filt[m.best], n = x.length, rr = pctLinear(B.map(b => b.t3 - b.t1), 0.5), sys = pctLinear(B.map(b => b.t2 - b.t1), 0.5), L = Math.round((MAVG_PRE + Math.min(0.9 * rr, sys * 2.4)) / MAVG_DT), C = [];
+    for (const b of B) {
+      const a = b.t1 - MAVG_PRE, z = a + L * MAVG_DT; if (a < 0 || z * m.fs >= n - 2 || m.art.some(([p, q]) => q > a && p < z)) continue;
+      C.push(Float64Array.from({ length: L }, (_, j) => { const p = (a + j * MAVG_DT) * m.fs, i = Math.floor(p); return x[i] + (x[i + 1] - x[i]) * (p - i); }));
+    }
+    if (C.length < MAVG_N) return null;
+    const at = (S, q) => Array.from({ length: L }, (_, j) => pctLinear(S.map(c => c[j]), q)), u = at(C.filter((_, i) => i % 2), 0.5), v = at(C.filter((_, i) => !(i % 2)), 0.5);
+    const mu = mean(u), mv = mean(v); let a = 0, b = 0, c = 0; for (let j = 0; j < L; j++) { a += (u[j] - mu) * (v[j] - mv); b += (u[j] - mu) ** 2; c += (v[j] - mv) ** 2; }
+    const same = a / (Math.sqrt(b * c) || 1e-12);
+    return { n: C.length, same, ok: same >= MAVG_R, pre: MAVG_PRE, dt: MAVG_DT, sys, avg: at(C, 0.5), lo: at(C, 0.25), hi: at(C, 0.75), axis: m.names[m.best] };
+  }
   const afLevel = q => q.flag ? 2 : q.borderline ? 1 : 0;
   // AF screen, sound: runs of 6 beats re-drawn and laid end to end with a pause, so no made-up gap is counted
   function confAf(peaks, skip, shape, af, R = 100) {
@@ -1625,6 +1641,6 @@
     const longest = Math.max(...wins.map(w => w[1])) / fs, good = longest >= 14 ? clear >= o.min && agree >= 0.6 : clear >= 0.7 && agree === 1; return { rate: good ? rate : null, guess: rate, clear, agree, secs, why: good ? '' : 'unclear' };
   }
 
-  const DSP = { rhythmSound, rhythmMotion, confSound, confRhythm, confMurmur, confAf, confAfMotion, breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, holdCompare, beatShape, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { rhythmSound, rhythmMotion, confSound, confRhythm, confMurmur, confAf, confAfMotion, breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, holdCompare, beatShape, motAverage, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
