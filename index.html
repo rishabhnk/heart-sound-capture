@@ -74,7 +74,7 @@ body{padding-bottom:150px}
 .oddlast>:last-child:nth-child(odd){grid-column:1/-1}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:620px){.g2{grid-template-columns:minmax(0,1fr)}}
 .card p{margin:0;color:var(--mute)}
-#s-problem a,.fine a{color:inherit;text-underline-offset:2px}
+#s-problem a,.fine a,details.fold a{color:inherit;text-underline-offset:2px}
 .card .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--acc);font-weight:700;margin-bottom:14px}
 .big{font-weight:700;font-size:clamp(40px,6vw,56px);line-height:1;color:var(--acc);letter-spacing:-.03em;display:block;margin-bottom:8px}
 details.fold{background:var(--panel);border-radius:24px;margin-top:12px;box-shadow:0 1px 2px light-dark(rgba(0,0,0,.04),transparent)}
@@ -224,9 +224,27 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .stbl i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;background:var(--tint);color:var(--acc)}
 .stbl b{font-size:16px}.stbl em{display:block;font-style:normal;font-size:14px;color:var(--mute);line-height:1.35}
 .past{display:grid;gap:8px;margin-top:12px}
-.past article{background:var(--bg);border-radius:16px;padding:12px 14px;border-left:5px solid var(--ac,var(--mute))}
-.past b{display:block;font-size:16px}.past em{display:block;font-style:normal;font-size:14px;color:var(--mute)}
-.past .row{margin-top:8px;gap:8px}.past button,#pastall{min-height:44px;font-size:14px;padding:6px 16px}
+.past details{background:var(--bg);border-radius:16px;overflow:hidden}
+.past summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 16px}
+.past summary::-webkit-details-marker{display:none}
+.past summary b{font-size:17px;overflow-wrap:anywhere}.past summary em{margin-left:auto;text-align:right;flex:none}
+.past summary::after{content:"";flex:none;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 2px 0 4px}
+.past details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.past summary:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:16px}
+.past em{font-style:normal;font-size:13px;color:var(--mute)}
+.past .it{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center}
+.past .it>.op{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:left;background:none;border:0;border-radius:0;color:inherit;font:inherit;padding:10px 0 10px 16px;min-height:56px;white-space:normal}
+.past .op i{width:10px;height:10px;border-radius:50%;background:var(--ac,var(--mute))}.past .op b{font-size:15px;font-weight:600}.past .op em{grid-column:2}
+.past .it>.ed{background:none;border:0;color:var(--mute);font-size:14px;padding:6px 16px;min-height:44px}
+.past .it>.nm{flex-basis:100%;padding:0 16px 14px}
+.past .more{width:100%;background:none;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--mute);font-size:14px;min-height:44px}
+.nm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
+.nm input{flex:1 1 9em;min-width:0;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 14px}
+.nm button,#pastall{min-height:44px;font-size:14px;padding:6px 16px}
+#who{margin-top:16px;padding:14px 16px;background:var(--bg);border-radius:18px}#who[hidden],#who [hidden]{display:none}
+#who .nm input{background:var(--panel)}#who label{display:block;font-size:14px;color:var(--mute);margin-bottom:8px}
+#whochips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#whochips button{min-height:44px;font-size:14px;padding:6px 14px}
+#whois{display:flex;align-items:center;justify-content:space-between;gap:10px}#whois b{overflow-wrap:anywhere}#whois button{min-height:44px;font-size:14px;padding:6px 16px}
 #sesscard[hidden],#pastcard[hidden],#pastall[hidden]{display:none}
 #results{display:grid;gap:16px}
 #results[hidden]{display:none}
@@ -267,6 +285,10 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .motc{width:100%;height:120px;display:block;border-radius:12px;background:var(--well, rgba(127,127,127,.08));margin-top:6px}
 #motflat{height:110px}
 #motsum{white-space:pre-line}
+#holdcmp{border-top:1px solid var(--line);margin-top:18px;padding-top:4px}#holdcmp[hidden]{display:none}
+#holdcmp .hw{font-size:18px;font-weight:600;color:var(--ink);margin:8px 0 12px}
+#holdcmp .hr3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}#holdcmp .hr3:empty{display:none}
+#holdcmp .hr3>div{background:var(--bg);border-radius:14px;padding:10px 12px}#holdcmp .hr3 span{display:block;font-size:13px;color:var(--mute)}#holdcmp .hr3 b{font-size:17px}
 .motsub{margin:14px 0 0;font-size:14px;font-weight:600;color:var(--mute)}
 .pdfview{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column}
 .pdfview[hidden]{display:none}
@@ -301,7 +323,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .pdfview.big .pdfpage img{width:auto;max-width:none}
 .ptime b{flex:none;display:inline-block;min-width:30px;text-align:center;border-radius:8px;padding:2px 6px;color:#fff;font-size:13px;visibility:hidden}
 .ptime b.on{visibility:visible}
-#det,#spec{cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#det,#spec,#motedge{cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 #ov{cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .minor{font-size:19px;font-weight:600;margin:34px 0 12px;color:var(--ink);text-align:center}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:6px}
@@ -530,6 +552,11 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <p><b>How well it works so far.</b> It was learned from children recorded with a stethoscope (CirCor). On 242 children it never saw, it flagged 42 of the 53 with a murmur (79%) and correctly left 177 of the 189 without one unflagged (94%). It caught 84% of holosystolic murmurs and 62% of early-systolic ones. On muffled, noisy phone-like copies it caught 75%, and 72% when bumps, taps, rubbing, speech and coughs were added. It has not been tested on adults or real phone recordings, apart from one healthy adult phone recording, which it correctly did not flag.</p>
    <p><b>Abnormal (research only)</b> was learned from PhysioNet 2016 recordings labelled normal or abnormal. It scored well on stethoscope recordings it never saw (84% of abnormal found, 81% of normal cleared), but it marks almost every phone recording and synthetic example as abnormal, including a healthy adult. So it is shown for research and never used for the result. A screening flag, not a diagnosis.</p>
   </details>
+  <details class="fold"><summary>Murmur during the breath hold</summary>
+   <p>When you hold your breath, the app compares the heartbeats during the hold with those while you breathe normally. It measures S1, S2 and any extra sound between them (100 to 400 Hz), after taking away the background heard in the same beat's pause. The verdict compares the extra sound with that beat's own S1 and S2, so pressing the phone harder doesn't count as a change. It needs at least 4 clear heartbeats in the hold and 6 outside it, and a change of 3 dB or more that is unlikely to be chance.</p>
+   <p><b>How well it works so far.</b> Tested with pretend holds in real stethoscope recordings from children, made to sound like a phone. With no real change, it said "no clear change" in 46 of 46 clean recordings and 34 of 37 noisy ones. When the extra sound was made twice as strong or half as strong (6 dB), it noticed about 80% of the time in clean recordings and about 60% in noisy ones. Adults have fewer heartbeats in 8 seconds, so it may miss more. In 8 of 299 recordings with no real change (3%), an extra sound was flagged only in the pretend hold, so record again before trusting that. It has not been tested on real breath holds.</p>
+   <p><b>What a change can mean.</b> In 50 patients whose murmurs were already diagnosed, murmurs from the right side of the heart got louder breathing in and softer breathing out (100% sensitivity, 88% specificity) (<a href="https://pubmed.ncbi.nlm.nih.gov/2897627/" rel="noopener">Lembo, 1988</a>). That was a clinician listening, not a phone.</p>
+  </details>
   <details class="fold"><summary>Atrial fibrillation (AF) screen</summary>
    <p>AF makes the heartbeat <b>irregularly irregular</b>, with no two gaps between beats alike and no pattern to them. The app times each heartbeat from S1 to the next S1 and judges the gaps two ways: a <b>math rule</b> (how much each gap differs from the one before, as a share of the usual gap; AF is usually above about 11%) and a small <b>AI model</b> that weighs 25 such measures, including the <b>steady-beat share</b>: how many gaps sit close to the usual gap (high with extra beats, low in AF). Both flagging means "likely AF"; only one flagging means "possible AF: record again"; neither means no AF pattern. It also checks two things that can look like AF: the slow, smooth speeding up and slowing down with breathing (normal), and an occasional early beat followed by a pause (extra beats). Before scoring, an <b>artifact guard</b> drops any beat whose S1-to-S2 time doesn't fit the others, because a bump or noise mistaken for a heart sound breaks that timing, and a <b>shape check</b> drops beats that don't sound like the rest. Dropped beats are marked with a grey band on the heart sound trace. The AI also sees every heartbeat a second way, nothing thrown out, each one <b>weighted by how trustworthy it is</b>: how sure the heart-sound detector was, how much it sounds like the other beats and how well its timing fits. If the irregularity comes mostly from doubtful beats, the AI learns it is probably noise.</p>
    <p><b>How well it works so far.</b> It was learned from the heartbeat timing of ECG recordings (PhysioNet AF, normal-rhythm and arrhythmia databases), plus a database rich in extra beats (INCART). It was also trained on deliberately corrupted copies (fake beats, missed beats, bursts of movement) so that noise doesn't look like AF. In 13 patients with AF that it never saw, 87% of AF stretches came out "likely AF" and 9% "possible AF", so 96% were caught (97% of 30-second recordings). It cleared almost all healthy normal-rhythm stretches and 95% of hospital patients' normal rhythm. People with frequent extra beats were cleared 75% of the time; when they weren't, it was usually "possible AF" rather than "likely". It was then tested the way the phone will hear it: real heart sounds from children it never saw, re-timed to those patients' heartbeat rhythms and made to sound like a phone. There 94% of AF was caught (82% "likely"), and normal rhythm came out "likely AF" 2% and "possible AF" 4% of the time. At <b>fast rates (110–180 beats a minute) only about half of AF was caught</b>, because fast heart sounds are harder to separate. It has <b>not yet been tested on heart sounds recorded from anyone in AF</b>. It can't tell AF from other irregular rhythms, and it can miss atrial flutter, which is often regular. A flag means get an ECG; it is not a diagnosis.</p>
@@ -631,6 +658,12 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <div class="answer" id="answer" role="status"></div>
    <h2 id="rtitle">Results</h2>
    <div class="head" id="tiles"></div>
+   <div id="who" hidden>
+    <div id="whois" hidden><span>Recording of <b></b></span><button type="button">Change</button></div>
+    <div id="whoask"><label for="whoname">Whose recording is this? (optional)</label>
+     <form class="nm"><input id="whoname" type="text" maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Name"><button type="submit">Save name</button></form>
+     <div id="whochips"></div></div>
+   </div>
   </section>
 
   <section class="card">
@@ -724,7 +757,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
      <option value="r">Raw, all 6 axes</option>
     </select>
    </div>
-   <h4 class="motsub">Phone edge on the chest (during the sound recording)</h4>
+   <h4 class="motsub">During the sound recording: swipe to move through it</h4>
    <canvas id="motedge" class="motc" aria-label="Chest motion during the sound recording, following the trace above"></canvas>
    <div id="motflatwrap"><h4 class="motsub">Lying flat, phone on the breastbone</h4>
    <canvas id="motflat" class="motc" aria-label="Chest motion while lying flat, whole recording"></canvas></div>
@@ -742,6 +775,12 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <p id="aihead" class="aihead"></p>
    <div class="qrows" id="airows"></div>
    <p class="note" id="ainote"></p>
+   <div id="holdcmp" hidden>
+    <h4 class="motsub">During the breath hold <span class="pill" style="background:var(--mute);font-size:12px">experimental</span></h4>
+    <p class="hw"></p>
+    <div class="hr3"></div>
+    <p class="note"></p>
+   </div>
   </section>
 
   <section class="card" id="afcard">
@@ -1867,6 +1906,7 @@ const dbDo = async (mode, f) => { const d = await db(); return new Promise((ok, 
 const infoOf = (kind, c, S) => { const f = S ? sessFacts(S) : factsOf(c), A = answerFrom(f); return { k: A.k, head: A.head, hr: f.hr ? Math.round(f.hr) : null, what: kind === 'tour' ? 'All four sites' : kind === 'motion' ? 'Motion \u00b7 ' + (MPOS[c.pos] || MPOS.sternum).label : 'Sound \u00b7 ' + (SITE[c.loc] || c.loc), sub: kind === 'tour' ? S.sites.filter(o => o.c).length + ' of 4 sites recorded' : kind === 'sound' ? 'quality ' + c.a.quality.grade : '' }; };
 const packSrc = c => Object.assign({}, c.src, { raw: null });      // the cleaned 8 kHz sound is kept, not the full-rate original
 async function keepRec(kind, d) {
+  savedId = null; drawWho();
   if (!$('keep').checked) return;
   try {
     const when = (sess || cur).when, id = +when, info = Object.assign({ id, kind }, infoOf(kind, cur, sess));
@@ -1874,32 +1914,74 @@ async function keepRec(kind, d) {
     await dbDo('readwrite', (I, D) => { I.put(info); D.put(data); });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     const all = await dbDo('readonly', I => I.getAllKeys()); if (all.length > PAST_MAX) await dbDo('readwrite', (I, D) => { for (const k of all.slice(0, all.length - PAST_MAX)) { I.delete(k); D.delete(k); } });
+    savedId = id;
   } catch (e) { console.warn(e); say('This recording could not be saved on this phone' + (e && e.name === 'QuotaExceededError' ? ': storage is full. Delete some past recordings.' : '.') + ' Its results are still shown below.'); }
   drawPast();
 }
 async function openPast(id) {
   if (recording) return;
+  savedId = null; drawWho();
   const note = $('pastnote'), was = note.textContent; note.textContent = 'Opening\u2026'; await new Promise(r => setTimeout(r, 60));
   try {
     await window.segReady; await window.murReady; await window.afReady; const r = await dbDo('readonly', (I, D) => D.get(id)); if (!r) throw new Error('missing');
     if (r.kind === 'motion') { sess = null; $('sesscard').hidden = true; showMotion(buildMotion(r.mot)); }
     else { const S = { when: r.when, sites: r.sites.map(o => { const c = o.src ? buildCore(o.src) : null; return { loc: o.loc, why: o.why, c: c && !c.error ? c : null }; }) }; if (r.kind === 'tour') showSess(S); else { sess = null; $('sesscard').hidden = true; showSound(S.sites[0].c); } }
     // read again by today's version of the app: keep the list in step with what is shown
-    const info = Object.assign({ id, kind: r.kind }, infoOf(r.kind, cur, sess)); await dbDo('readwrite', I => { I.put(info); }); say('Showing a saved recording from ' + whenTxt(id) + '.'); drawPast();
+    const old = await dbDo('readonly', I => I.get(id)), info = Object.assign({ id, kind: r.kind }, infoOf(r.kind, cur, sess), { who: old && old.who || '' }); await dbDo('readwrite', I => { I.put(info); }); savedId = id; say('Showing a saved recording from ' + whenTxt(id) + '.'); drawPast();
   } catch (e) { console.warn(e); note.textContent = 'That recording could not be opened.'; return; }
   note.textContent = was;
 }
 const whenTxt = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+// names: typed by the user, kept only with the recording on this phone (not put on the PDF or in file names)
+let savedId = null, pastL = [];                    // savedId: the saved recording now on screen
+const pastOpen = new Set(), pastAll = new Set();   // which people are unfolded, and which show every recording
+const PAST_FEW = 5;
+const names = () => [...new Set(pastL.map(r => r.who).filter(Boolean))];
+async function setWho(id, v) {
+  v = v.replace(/\s+/g, ' ').trim().slice(0, 40); v = names().find(n => n.toLowerCase() === v.toLowerCase()) || v;     // "mom" joins "Mom"
+  try { const r = await dbDo('readonly', I => I.get(id)); if (!r) return; r.who = v; await dbDo('readwrite', I => { I.put(r); }); if (v) pastOpen.add(v); }
+  catch (e) { console.warn(e); say('The name could not be saved.'); }
+  await drawPast();
+}
+function drawWho(ask) {
+  const r = savedId && pastL.find(x => x.id === savedId), box = $('who'); box.hidden = !r; if (!r) return;
+  (sess ? $('sesscard') : $('rescard')).appendChild(box);
+  const named = !!r.who && !ask; $('whois').hidden = !named; $('whoask').hidden = named; $('whois').querySelector('b').textContent = r.who || '';
+  $('whoname').value = r.who || ''; $('whochips').innerHTML = '';
+  for (const n of names().filter(n => n !== r.who).slice(0, 6)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.addEventListener('click', () => setWho(r.id, n)); $('whochips').appendChild(b); }
+}
+$('whois').querySelector('button').addEventListener('click', () => { drawWho(true); $('whoname').focus(); });
+$('whoask').querySelector('form').addEventListener('submit', e => { e.preventDefault(); $('whoname').blur(); if (savedId) setWho(savedId, $('whoname').value); });
 async function drawPast() {
   let L; try { L = await dbDo('readonly', I => I.getAll()); } catch (e) { $('pastnote').textContent = 'This browser doesn\u2019t let the app keep recordings here.'; $('keep').disabled = true; return; }
-  L.sort((a, b) => b.id - a.id); $('past').innerHTML = ''; $('pastall').hidden = !L.length; $('pastall').textContent = 'Delete all';
-  $('pastnote').textContent = (L.length ? L.length + ' saved. ' : 'Nothing saved yet. ') + 'Recordings are kept only on this phone, for this app, up to the last ' + PAST_MAX + '. Anyone who can unlock the phone can open them. Clearing your browser data deletes them, and Safari may delete them after a week without use unless Heart Phone is on your home screen.';
-  for (const r of L) {
-    const el = document.createElement('article'); el.style.setProperty('--ac', ACOL[r.k]); el.innerHTML = '<b></b><em></em><em></em><div class="row"><button type="button">Open</button><button type="button">Delete</button></div>';
-    el.children[0].textContent = r.head; el.children[1].textContent = whenTxt(r.id); el.children[2].textContent = [r.what, r.hr ? r.hr + ' bpm' : '', r.sub].filter(Boolean).join(' \u00b7 ');
-    const [o, d] = el.querySelectorAll('button'); o.addEventListener('click', () => openPast(r.id));
-    d.addEventListener('click', async () => { if (!sure(d, 'Tap again to delete')) return; await dbDo('readwrite', (I, D) => { I.delete(r.id); D.delete(r.id); }); drawPast(); }); $('past').appendChild(el);
+  L.sort((a, b) => b.id - a.id); pastL = L; $('past').innerHTML = ''; $('pastall').hidden = !L.length; $('pastall').textContent = 'Delete all';
+  $('pastnote').textContent = L.length ? 'Only on this phone, but anyone who can unlock it can open them. The newest ' + PAST_MAX + ' are kept. Add Heart Phone to your home screen, or Safari may delete them after a week without use.' : 'Nothing saved yet.';
+  const G = new Map(); for (const r of L) { const k = r.who || ''; if (!G.has(k)) G.set(k, []); G.get(k).push(r); }
+  for (const [who, R] of G) {
+    const g = document.createElement('details'); g.innerHTML = '<summary><b></b><em></em></summary>'; g.open = G.size === 1 || pastOpen.has(who);
+    g.querySelector('b').textContent = who || 'No name'; g.querySelector('em').textContent = R.length + (R.length === 1 ? ' recording' : ' recordings');
+    g.addEventListener('toggle', () => { if (g.open) pastOpen.add(who); else pastOpen.delete(who); });
+    const all = pastAll.has(who) || R.length <= PAST_FEW + 1;
+    for (const r of all ? R : R.slice(0, PAST_FEW)) g.appendChild(pastRow(r));
+    if (!all) { const b = document.createElement('button'); b.type = 'button'; b.className = 'more'; b.textContent = 'Show all ' + R.length; b.addEventListener('click', () => { pastAll.add(who); pastOpen.add(who); drawPast(); }); g.appendChild(b); }
+    $('past').appendChild(g);
   }
+  drawWho();
+}
+function pastRow(r) {
+  const el = document.createElement('div'); el.className = 'it'; el.style.setProperty('--ac', ACOL[r.k]);
+  el.innerHTML = '<button type="button" class="op"><i></i><b></b><em></em></button><button type="button" class="ed" aria-expanded="false">Edit</button>';
+  const [o, ed] = el.children; o.querySelector('b').textContent = r.head; o.querySelector('em').textContent = [whenTxt(r.id), r.what, r.hr ? r.hr + ' bpm' : ''].filter(Boolean).join(' \u00b7 ');
+  o.addEventListener('click', () => openPast(r.id));
+  ed.addEventListener('click', () => {
+    const was = el.querySelector('.nm'); ed.textContent = was ? 'Edit' : 'Close'; ed.setAttribute('aria-expanded', was ? 'false' : 'true'); if (was) { was.remove(); return; }
+    const f = document.createElement('form'); f.className = 'nm'; f.innerHTML = '<input type="text" maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Name" aria-label="Whose recording is this?"><button type="submit">Save name</button><button type="button">Delete</button>';
+    const [inp, , d] = f.children; inp.value = r.who || '';
+    f.addEventListener('submit', e => { e.preventDefault(); setWho(r.id, inp.value); });
+    d.addEventListener('click', async () => { if (!sure(d, 'Tap again to delete')) return; await dbDo('readwrite', (I, D) => { I.delete(r.id); D.delete(r.id); }); drawPast(); });
+    el.appendChild(f);
+  });
+  return el;
 }
 // deleting takes a second tap within 4 s
 function sure(b, t) { if (b.dataset.sure) return true; const was = b.textContent; b.dataset.sure = '1'; b.textContent = t; setTimeout(() => { delete b.dataset.sure; b.textContent = was; }, 4000); return false; }
@@ -2091,9 +2173,31 @@ function aiTile(a) {
   return ['Murmur screen', '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + s.col + '">' + s.word + '</span>',
     s.why || 'experimental'];
 }
+// the murmur during the breath hold against normal breathing (DSP.holdCompare). Shown for information: never changes the result
+function holdOf(c) {
+  if (!c.held || !c.a.ai) return null;
+  if (c.hcmp === undefined) { try { c.hcmp = DSP.holdCompare(c.a, c.held.span); } catch (e) { console.warn(e); c.hcmp = null; } }
+  const h = c.hcmp; if (!h) return null;
+  const how = 'after breathing ' + c.held.kind, th = c.a.ai.thMur, few = { word: "Can't tell", note: 'Too few clear heartbeats to compare (' + h.nHold + ' during the hold, ' + h.nRest + ' while breathing).' };
+  if (c.a.quality.grade === 'Poor') return { word: "Can't tell", note: 'The recording quality is Poor.' };
+  if (h.k === 'few') return few;
+  const rows = [['S1', h.s1], ['S2', h.s2]], beats = ' Compared ' + h.nHold + ' heartbeats during the hold with ' + h.nRest + ' while breathing.';
+  if (h.k === 'none') return { word: 'No extra sound in either part', rows, note: 'Nothing was flagged between S1 and S2 during the hold ' + how + ', or while breathing normally.' + beats };
+  rows.push(['Extra sound', h.m]);
+  const right = (h.k === 'up' && c.held.kind === 'in') || (h.k === 'down' && c.held.kind === 'out');
+  const only = !c.a.ai.flagMur ? (h.pHold >= th && h.pRest < th ? ' It stood out only during the hold.' : h.pRest >= th && h.pHold < th ? ' It stood out only while breathing.' : '') + ' This does not change the result above; record again to check.' : '';
+  return { word: h.k === 'up' ? 'Extra sound got louder' : h.k === 'down' ? 'Extra sound got softer' : 'No clear change in the extra sound', rows,
+    note: (h.k === 'same' ? '' : 'This is relative to S1 and S2, while holding ' + how + '. ' + (right ? 'Murmurs from the right side of the heart often do this, but it cannot tell which valve.' : 'This is less typical of a murmur from the right side of the heart. It cannot tell which valve.')) + only + beats };
+}
+const dbTxt = v => Math.abs(v) < 1 ? 'same' : Math.abs(v) > 20 ? (v > 0 ? 'over +20 dB' : 'over \u221220 dB') : (v > 0 ? '+' : '\u2212') + Math.abs(v).toFixed(0) + ' dB';
+function renderHold() {
+  const h = holdOf(cur), el = $('holdcmp'); el.hidden = !h; if (!h) return;
+  el.querySelector('.hw').textContent = h.word; el.querySelector('.note').textContent = h.note.trim();
+  el.querySelector('.hr3').innerHTML = (h.rows || []).map(x => '<div><span>' + x[0] + '</span><b>' + dbTxt(x[1]) + '</b></div>').join('');
+}
 function renderAI(a) {
   const ai = a.ai, s = aiState(a);
-  $('aicard').hidden = !ai;
+  $('aicard').hidden = !ai; renderHold();
   if (!ai) return;
   $('aihead').innerHTML = '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + s.col + '">' + s.word + '</span>';
   const row = (label, p, th, neutral) => {
@@ -2305,7 +2409,7 @@ function scrubEnd() { if (!scrub) return; const was = scrub.was; scrub = null; i
   ov.addEventListener('pointerdown', e => { if (scrub) scrub.ovid = e.pointerId; });
   ov.addEventListener('pointermove', e => { if (scrub && e.pointerId === scrub.ovid) setPh(ovT(e)); });
   ov.addEventListener('pointerup', scrubEnd); ov.addEventListener('pointercancel', scrubEnd);
-  for (const id of ['det', 'spec']) {
+  for (const id of ['det', 'spec', 'motedge']) {     // the chest motion trace moves in step with the heart sounds
     const el = $(id);
     el.addEventListener('pointerdown', e => {
       if (!scrubStart(e)) return;
@@ -2718,7 +2822,7 @@ function summary() {
     'Heart rate: ' + (a.hr ? Math.round(a.hr) : '–') + ' bpm (autocorrelation ' + (a.hrAuto ? Math.round(a.hrAuto) : '–') + ')' + (hrFast(a) ? ' - FAST (' + FAST_HR + ' bpm or more at rest): get checked' : ''),
     'Rhythm: ' + RHY[a.rhythm] + (a.cv !== null ? ' (CV ' + (a.cv * 100).toFixed(1) + '%, RMSSD ' + Math.round(a.rmssd) + ' ms, ' + leftTxt(a.beat) + ')' : ''),
     'Heart rate variability (experimental): ' + hrvLine(soundHrv(a)),
-    'Breath hold: ' + (cur.held ? heldTxt(cur.held) : 'none'),
+    'Breath hold: ' + (cur.held ? heldTxt(cur.held) : 'none') + (h => h ? ' | ' + h.word + (h.rows ? ' (' + h.rows.map(x => x[0] + ' ' + dbTxt(x[1])).join(', ') + ')' : '') + ', experimental' : '')(holdOf(cur)),
     cur.src.talk ? 'Talking by the app cut out: ' + cur.src.talk.cuts.reduce((q, [p, z]) => q + z - p, 0).toFixed(1) + ' s' : 'Talking by the app cut out: none',
     breathLine(cur.mot && cur.mot.breath),
     'AF screen (experimental): ' + afState(a).word + (a.af && a.af.p !== null ? ' (AI score ' + Math.round(a.af.p * 100) + ', flag at ' + Math.round(a.af.th * 100) + '; beat-to-beat variation ' + Math.round(a.af.rule * 100) + '%, flag at ' + Math.round(a.af.ruleTh * 100) + '%; ' + a.af.n + ' intervals; ' + (a.af.total - a.af.kept) + ' of ' + a.af.total + ' beats left out by the artifact guard)' : ''),

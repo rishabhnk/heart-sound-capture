@@ -1405,6 +1405,35 @@
     for (let r = 0; r < R; r++) { let s = 0; for (let i = 0; i < n; i++) s += L[Math.floor(u() * n)]; const p = 1 / (1 + Math.exp(-s / n)); v.push(p); k.push(p >= ai.thMur ? 1 : 0); }
     return Object.assign({ value: ai.pMur }, confSum(v, k, ai.flagMur ? 1 : 0, R));
   }
+  // Breath hold: did the extra sound between S1 and S2 change while the breath was held? Beat by beat, held against
+  // normal breathing. Levels in dB; the extra sound is what is left of 100-400 Hz mid-systole after taking away the same
+  // beat's quiet diastole. "rel" is the extra sound against that beat's own S1 and S2, so a change in how hard the phone
+  // is pressed cancels out. Limits set on real recordings with pretend holds (ml/hold).
+  const HOLD_MIN = 4, REST_MIN = 6, HOLD_DB = 3, HOLD_Z = 2.576;
+  function holdCompare(a, span) {
+    if (!a.ai || !a.ai.beats || !span) return null;
+    const fd = a.fd, x = a.pcg, y = filtfilt(butter4('hp', 100, fd), x, fd), skip = (a.moved || []).concat(a.spoken || []);
+    const pw = (z, t0, t1) => { const i0 = Math.max(0, Math.round(t0 * fd)), i1 = Math.min(z.length, Math.round(t1 * fd)); let s = 0; for (let i = i0; i < i1; i++) s += z[i] * z[i]; return i1 > i0 ? s / (i1 - i0) : 0; };
+    const dB = v => 10 * Math.log10(v + 1e-14), H = [], R = [];
+    for (const b of a.ai.beats) {
+      if (skip.some(([p, q]) => q > b.t1 - 0.05 && p < b.t3)) continue;
+      const inH = b.t1 >= span[0] && b.t3 <= span[1] + 0.1; if (!inH && b.t3 > span[0] && b.t1 < span[1]) continue;
+      const s1 = dB(pw(x, b.t1 - 0.05, b.t1 + 0.07)), s2 = dB(pw(x, b.t2 - 0.04, b.t2 + 0.06));
+      const sy = pw(y, b.t1 + 0.09, b.t2 - 0.05), di = pw(y, b.t2 + 0.12, Math.max(b.t2 + 0.2, b.t3 - 0.08)), m = dB(Math.max(sy - di, 0.1 * sy));
+      const p = Math.max(1e-6, Math.min(1 - 1e-6, b.pm));
+      (inH ? H : R).push({ s1, s2, m, rel: m - (s1 + s2) / 2, l: Math.log(p / (1 - p)) });
+    }
+    const out = { nHold: H.length, nRest: R.length };
+    if (H.length < HOLD_MIN || R.length < REST_MIN) return Object.assign(out, { k: 'few' });
+    const med = (L, k) => pctLinear(L.map(b => b[k]), 0.5), d = k => med(H, k) - med(R, k), sc = L => 1 / (1 + Math.exp(-mean(L.map(b => b.l))));
+    // rank test (Mann-Whitney, normal approximation)
+    let U = 0; for (const h of H) for (const r of R) U += h.rel > r.rel ? 1 : h.rel === r.rel ? 0.5 : 0;
+    const nn = H.length * R.length, z = (U - nn / 2) / Math.sqrt(nn * (H.length + R.length + 1) / 12);
+    Object.assign(out, { s1: d('s1'), s2: d('s2'), m: d('m'), rel: d('rel'), z, pHold: sc(H), pRest: sc(R) });
+    const th = a.ai.thMur, seen = a.ai.flagMur || out.pHold >= th || out.pRest >= th;
+    out.k = !seen ? 'none' : Math.abs(out.rel) >= HOLD_DB && Math.abs(z) >= HOLD_Z ? out.rel > 0 ? 'up' : 'down' : 'same';
+    return out;
+  }
   const afLevel = q => q.flag ? 2 : q.borderline ? 1 : 0;
   // AF screen, sound: runs of 6 beats re-drawn and laid end to end with a pause, so no made-up gap is counted
   function confAf(peaks, skip, shape, af, R = 100) {
@@ -1575,6 +1604,6 @@
     const longest = Math.max(...wins.map(w => w[1])) / fs, good = longest >= 14 ? clear >= o.min && agree >= 0.6 : clear >= 0.7 && agree === 1; return { rate: good ? rate : null, guess: rate, clear, agree, secs, why: good ? '' : 'unclear' };
   }
 
-  const DSP = { rhythmSound, rhythmMotion, confSound, confRhythm, confMurmur, confAf, confAfMotion, breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { rhythmSound, rhythmMotion, confSound, confRhythm, confMurmur, confAf, confAfMotion, breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, holdCompare, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
