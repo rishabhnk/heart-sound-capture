@@ -2076,8 +2076,7 @@ function render() {
   ].join('');
 
   $('pos').max = Math.max(0, Math.round((a.dur - win()) * 100));
-  const from = cur.best ? cur.best.t0 : 0, first = a.peaks.find(p => p.label === 'S1' && p.t >= from);
-  cur.ph = first ? Math.max(0, first.t - 0.2) : 0;
+  cur.ph = 0;      // open at the very beginning, not playing
   $('seek').max = Math.round(a.dur * 100); $('seek').value = Math.round(cur.ph * 100);
   renderMotion(); draw(); showTime();
 }
@@ -2604,7 +2603,7 @@ function mplay(from) {
 }
 function renderMotReview() {
   const m = mrec(); $('motrev').hidden = !m; if (!m) return;
-  mstop(); cur.mph = mwin() / 2; drawMotReview(); drawMotRR();
+  mstop(); cur.mph = 0; drawMotReview(); drawMotRR();
 }
 $('mplay').addEventListener('click', () => { if (mplayer) mstop(); else mplay(cur.mph || 0); });
 $('mspd').addEventListener('change', () => { if (mplayer) mplay(cur.mph); });
