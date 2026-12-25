@@ -261,7 +261,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #ov.held{height:108px!important}#det.held{height:238px!important}
 #det{height:220px;margin-top:10px}
 #spec{height:150px;margin-top:6px}
-#avg{height:150px;margin-top:6px}#avgspec{height:130px;margin-top:6px}
+#murdraw{height:170px;margin-top:10px}#murcard .note{margin-top:10px}#murcard .hw{color:var(--ink);margin:0;font-weight:600;font-size:17px}#avgrows .q{grid-template-columns:1fr auto}#avgrows{margin-top:12px}#avg{height:150px;margin-top:6px}#avgspec{height:130px;margin-top:6px}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 button.primary{background:var(--acc);color:#fff;font-weight:600}
 .aihead{font-size:20px;font-weight:600;margin:4px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -566,6 +566,10 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
   <details class="fold"><summary>Average heartbeat</summary>
    <p>Beats are lined up on S1 and averaged, and noisy beats are left out. Averaging the waveform sharpens S1 and S2. Averaging the spectrogram's power keeps murmurs visible, since their random phase would cancel in a plain average. Look for energy above about 150 Hz between S1 and S2 (systolic) or after S2 (diastolic).</p>
   </details>
+  <details class="fold"><summary>Shape of the murmur</summary>
+   <p>When a systolic murmur is flagged, the app draws how loud it is from S1 to S2, averaged over the heartbeats. The bars are S1 and S2, and taller means louder. The murmur is scaled to its own loudest point, so its height can't be compared with S1 or S2, or between recordings.</p>
+   <p><b>How well it works so far.</b> Tested on 312 flagged recordings from children, made to sound like a phone, against experts' notes. When the app said "lasts from S1 to S2", the experts agreed 84% of the time. When it said "fades before S2", they had written early or mid-systolic about 70% of the time. It couldn't reliably tell a rising-and-falling murmur from a flat one, so it doesn't name that. It has not been tested on adults or real phone recordings, and it can't tell which valve is involved.</p>
+  </details>
   <details class="fold"><summary>Chest motion</summary>
    <p>The phone's accelerometer and gyroscope can feel each heartbeat move the chest wall (seismocardiography and gyrocardiography). Hospital studies with the phone lying flat on the breastbone found AF this way. In a Sound recording it is only recorded and shown, to see how well it works on your phone; it does not change any result yet. The top trace follows the heart sound trace. "Filtered" keeps the band in which the heartbeat showed up more clearly: 4–40 Hz (the sharp vibration of each beat) or 1–10 Hz (the whole phone rocking). Raw keeps everything.</p>
   </details>
@@ -666,6 +670,13 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
      <form class="nm"><input id="whoname" type="text" maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Name"><button type="submit">Save name</button></form>
      <div id="whochips"></div></div>
    </div>
+  </section>
+
+  <section class="card" id="murcard" hidden>
+   <h3>Shape of the murmur</h3>
+   <p class="hw" id="murword"></p>
+   <canvas id="murdraw" role="img" aria-label="Drawing of the murmur between the first and second heart sounds"></canvas>
+   <p class="note" id="murnote"></p>
   </section>
 
   <section class="card">
@@ -790,6 +801,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
    <p class="note" id="avgnote"></p>
    <canvas id="avg" aria-label="Average of the aligned heartbeats"></canvas>
    <canvas id="avgspec" aria-label="Average spectrogram of one heartbeat, 0 to 500 hertz"></canvas>
+   <div class="qrows" id="avgrows"></div>
   </section>
 
   <section class="card" id="roomsec" hidden>
@@ -2190,9 +2202,38 @@ function renderHold() {
   const h = holdOf(cur), el = $('holdcmp'); el.hidden = !h; if (!h) return;
   el.querySelector('.hw').textContent = h.word; el.querySelector('.note').textContent = h.note;
 }
+// average heartbeat: S1 against S2, length of each phase and, for a flagged murmur, how its loudness runs from S1 to S2
+// (DSP.beatShape). Describes the sound only; tested on children (ml/shape/results.txt).
+function renderShape(a, st) {
+  let b = null; try { b = DSP.beatShape(a); } catch (e) { console.warn(e); }
+  if (a.quality.grade === 'Poor') b = null;
+  cur.shape = b; const on = !!b && st.k === 'flag'; $('murcard').hidden = !on;
+  const row = (l, v) => '<div class="q"><span>' + l + '</span><span>' + v + '</span></div>', d = b && Math.round(Math.abs(b.s1s2));
+  $('avgrows').innerHTML = !b ? '' : row('S1 and S2 loudness', d < 3 ? 'About equal' : (b.s1s2 > 0 ? 'S1' : 'S2') + ' louder by ' + d + ' dB') +
+    row('Systole (S1 to S2)', Math.round(b.sys * 1000) + ' ms') + row('Diastole (S2 to S1)', Math.round(b.dia * 1000) + ' ms');
+  if (!on) return;
+  $('murword').textContent = { lasts: 'Lasts from S1 to S2', fades: 'Fades before S2', mid: 'Shape unclear' }[b.k];
+  $('murnote').textContent = 'Drawn from ' + b.n + ' of this person\u2019s heartbeats. Taller means louder. The shape can\u2019t tell which valve.';
+}
+function drawMurmur() {
+  const b = cur.shape; if (!b || $('murcard').hidden) return;
+  const { g, w, h } = prep($('murdraw')), base = h - 34, top = 30, H = base - top, bw = 12, x1 = 26, total = b.sys + Math.min(b.dia, b.sys * 1.3), k = (w - x1 - 22) / total, x2 = x1 + b.sys * k;
+  const F = (n, z) => n + ' ' + z + 'px -apple-system, system-ui, sans-serif', hs = v => H * Math.max(.3, Math.min(1, v));
+  const q = Math.pow(10, b.s1s2 / 20), h1 = hs(q >= 1 ? 1 : q), h2 = hs(q >= 1 ? 1 / q : 1);
+  // the murmur: a zigzag whose height is the measured loudness at that moment
+  const a0 = x1 + bw / 2 + 2, a1 = x2 - bw / 2 - 2, n = Math.max(8, Math.round((a1 - a0) / 9)), at = u => { const p = u * (b.amp.length - 1), i = Math.min(b.amp.length - 2, Math.floor(p)); return b.amp[i] + (b.amp[i + 1] - b.amp[i]) * (p - i); };
+  g.beginPath(); g.moveTo(a0, base);
+  for (let i = 0; i < n; i++) { const st = (a1 - a0) / n; g.lineTo(a0 + (i + .5) * st, base - Math.max(1.5, at((i + .5) / n) * H * .62)); g.lineTo(a0 + (i + 1) * st, base); }
+  g.globalAlpha = .18; g.fillStyle = css('--fair'); g.fill(); g.globalAlpha = 1; g.strokeStyle = css('--fair'); g.lineWidth = 1.8; g.lineJoin = 'round'; g.stroke();
+  g.fillStyle = css('--mute'); g.fillRect(8, base, w - 16, 1.5);
+  g.textAlign = 'center'; g.font = F(700, 13);
+  for (const [x, z, t] of [[x1, h1, 'S1'], [x2, h2, 'S2']]) { g.fillStyle = colOf(t); g.beginPath(); g.roundRect ? g.roundRect(x - bw / 2, base - z, bw, z, [4, 4, 0, 0]) : g.rect(x - bw / 2, base - z, bw, z); g.fill(); g.fillText(t, x, base - z - 8); }
+  g.font = F(400, 12); g.fillStyle = css('--mute'); g.fillText('Systole', (x1 + x2) / 2, h - 12); g.fillText('Diastole', (x2 + w - 8) / 2, h - 12); g.fillText('not checked', (x2 + w - 8) / 2, base - 10);
+  g.textAlign = 'start'; g.lineWidth = 1;
+}
 function renderAI(a) {
   const ai = a.ai, s = aiState(a);
-  $('aicard').hidden = !ai; renderHold();
+  $('aicard').hidden = !ai; renderHold(); renderShape(a, s);
   if (!ai) return;
   $('aihead').innerHTML = '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + s.col + '">' + s.word + '</span>';
   const row = (label, p, th, neutral) => {
@@ -2216,7 +2257,7 @@ function gradeShare() {
 function draw() {
   if (!cur) return;
   if (cur.motionOnly) { drawMotReview(); drawMotRR(); return; }
-  drawOverview(); drawDetail(); drawSpec(); drawRR(); drawAvg(); drawRoom(); drawMotEdge(); drawMotFlat();
+  drawOverview(); drawDetail(); drawSpec(); drawRR(); drawAvg(); drawMurmur(); drawRoom(); drawMotEdge(); drawMotFlat();
 }
 function playhead(g, x, h) {
   g.save(); g.strokeStyle = css('--ink'); g.globalAlpha = .9; g.lineWidth = 2;

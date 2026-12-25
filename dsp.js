@@ -1434,6 +1434,27 @@
     out.k = !seen ? 'none' : Math.abs(out.rel) >= HOLD_DB && Math.abs(z) >= HOLD_Z ? out.rel > 0 ? 'up' : 'down' : 'same';
     return out;
   }
+  // Average heartbeat, measured (ml/shape). Murmur-band energy (above 100 Hz) from the end of S1 to the start of S2, averaged
+  // over the beats as energy (averaging the wave itself would cancel a murmur), against each beat's own S1, S2 and quiet part.
+  const SHAPE_M = 10, SHAPE_LASTS = -4, SHAPE_FADES = -8;
+  function beatShape(a) {
+    if (!a.ai || !a.ai.beats) return null;
+    const fd = a.fd, x = a.pcg, y = filtfilt(butter4('hp', 100, fd), x, fd), skip = (a.moved || []).concat(a.spoken || []), NB = 24;
+    const pw = (z, t0, t1) => { const i0 = Math.max(0, Math.round(t0 * fd)), i1 = Math.min(z.length, Math.round(t1 * fd)); let s = 0; for (let i = i0; i < i1; i++) s += z[i] * z[i]; return i1 > i0 ? s / (i1 - i0) : 0; };
+    const C = [], F = [], R = [], S = [], D = [];
+    for (const b of a.ai.beats) {
+      if (skip.some(([p, q]) => q > b.t1 - 0.05 && p < b.t3)) continue;
+      const sy = b.t2 - b.t1, s1 = pw(x, b.t1 - 0.05, b.t1 + 0.07), s2 = pw(x, b.t2 - 0.04, b.t2 + 0.06), nrm = Math.sqrt(s1 * s2); if (!(nrm > 0) || sy < 0.15) continue;
+      const c = Array.from({ length: NB }, (_, k) => pw(y, b.t1 + sy * k / NB, b.t1 + sy * (k + 1) / NB) / nrm), u0 = 0.07 / sy, u1 = 1 - 0.05 / sy;
+      C.push(Array.from({ length: SHAPE_M }, (_, j) => { const p = Math.max(0, Math.min(NB - 1, (u0 + (u1 - u0) * j / (SHAPE_M - 1)) * NB - 0.5)), i = Math.min(NB - 2, Math.floor(p)); return c[i] + (c[i + 1] - c[i]) * (p - i); }));
+      F.push(pw(y, b.t2 + 0.12, Math.max(b.t2 + 0.2, b.t3 - 0.08)) / nrm); R.push(10 * Math.log10(s1 / s2)); S.push(sy); D.push(b.t3 - b.t2);
+    }
+    const n = C.length; if (n < 6) return null;
+    const med = L => pctLinear(L, 0.5), f = med(F), m = Math.max(1, Math.floor(n * 0.8));
+    const P = Array.from({ length: SHAPE_M }, (_, j) => mean(C.map(c => c[j]).sort((p, q) => p - q).slice(0, m))), top = Math.max(...P);      // the loudest fifth is left out: knocks
+    const e = P.map(p => Math.max(p - f, top * 0.003)), dB = e.map(v => 10 * Math.log10(v)), late = mean(dB.slice(7)) - mean(dB.slice(0, 4)), hi = Math.max(...e);
+    return { n, sys: med(S), dia: med(D), s1s2: med(R), late, k: late >= SHAPE_LASTS ? 'lasts' : late <= SHAPE_FADES ? 'fades' : 'mid', amp: e.map(v => Math.sqrt(v / hi)) };
+  }
   const afLevel = q => q.flag ? 2 : q.borderline ? 1 : 0;
   // AF screen, sound: runs of 6 beats re-drawn and laid end to end with a pause, so no made-up gap is counted
   function confAf(peaks, skip, shape, af, R = 100) {
@@ -1604,6 +1625,6 @@
     const longest = Math.max(...wins.map(w => w[1])) / fs, good = longest >= 14 ? clear >= o.min && agree >= 0.6 : clear >= 0.7 && agree === 1; return { rate: good ? rate : null, guess: rate, clear, agree, secs, why: good ? '' : 'unclear' };
   }
 
-  const DSP = { rhythmSound, rhythmMotion, confSound, confRhythm, confMurmur, confAf, confAfMotion, breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, holdCompare, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { rhythmSound, rhythmMotion, confSound, confRhythm, confMurmur, confAf, confAfMotion, breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, holdCompare, beatShape, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
