@@ -266,6 +266,55 @@
     const pMur = sig(lm / beats.length), pAbn = sig(la / beats.length);
     return { n: beats.length, nMoved: all.length - beats.length, pMur, pAbn, thMur: th.murmur, thAbn: th.abnormal, flagMur: pMur >= th.murmur, flagAbn: pAbn >= th.abnormal, beats: out };
   }
+  // ---------- picture AI: a second opinion on murmurs (ml/melcnn; picnet.json) ----------
+  // A small image network on a log-mel spectrogram (24 bands, 25-800 Hz, 8 ms steps), 4 s windows. Needs no S1/S2 marks.
+  let PIC = null;
+  function setPicModel(w) {
+    if (!w) { PIC = null; return; }
+    PIC = { head: w.head, bias: w.bias, mix: w.mix, conv: w.conv.map(c => { const r = atob8(c.w), W = new Float32Array(r.length), k = r.length / c.out; for (let i = 0; i < r.length; i++) W[i] = r[i] * c.s[Math.floor(i / k)]; return { ni: c.in, no: c.out, W, b: c.b }; }) };
+  }
+  function atob8(t) { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', m = new Uint8Array(128); for (let i = 0; i < 64; i++) m[A.charCodeAt(i)] = i; let n = t.length * 3 / 4; if (t.endsWith('==')) n -= 2; else if (t.endsWith('=')) n--; const o = new Int8Array(n); for (let i = 0, j = 0; i < t.length; i += 4) { const v = m[t.charCodeAt(i)] << 18 | m[t.charCodeAt(i + 1)] << 12 | m[t.charCodeAt(i + 2)] << 6 | m[t.charCodeAt(i + 3)]; o[j++] = v >> 16; if (j < n) o[j++] = v >> 8; if (j < n) o[j++] = v; } return o; }
+  function picMel(x) {      // x at 4 kHz; 24 rows, each scaled to its own mean and spread
+    const W = 128, H = 32, NF = 512, NB = 24, nF = Math.floor((x.length - W) / H) + 1, mel = f => 2595 * Math.log10(1 + f / 700), inv = v => 700 * (10 ** (v / 2595) - 1), e = [];
+    for (let i = 0; i < NB + 2; i++) e.push(inv(mel(25) + (mel(800) - mel(25)) * i / (NB + 1)));
+    const K1 = Math.ceil(800 / 4000 * NF), bk = [], cs = [], sn = [];
+    for (let i = 0; i < NB; i++) { const r = new Float64Array(K1 + 1); for (let k = 0; k <= K1; k++) { const f = k * 4000 / NF; r[k] = Math.max(0, Math.min((f - e[i]) / (e[i + 1] - e[i]), (e[i + 2] - f) / (e[i + 2] - e[i + 1]))); } bk.push(r); }
+    for (let k = 0; k <= K1; k++) { const c = new Float64Array(W), q = new Float64Array(W); for (let j = 0; j < W; j++) { const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * j / (W - 1)); c[j] = w * Math.cos(2 * Math.PI * k * j / NF); q[j] = w * Math.sin(2 * Math.PI * k * j / NF); } cs.push(c); sn.push(q); }
+    const M = Array.from({ length: NB }, () => new Float32Array(nF)), P = new Float64Array(K1 + 1);
+    for (let t = 0; t < nF; t++) {
+      for (let k = 0; k <= K1; k++) { const c = cs[k], q = sn[k]; let re = 0, im = 0; for (let j = 0, o = t * H; j < W; j++, o++) { re += x[o] * c[j]; im += x[o] * q[j]; } P[k] = re * re + im * im; }
+      for (let i = 0; i < NB; i++) { let v = 1e-10; const r = bk[i]; for (let k = 0; k <= K1; k++) v += r[k] * P[k]; M[i][t] = Math.log(v); }
+    }
+    for (const r of M) { let m = 0, v = 0; for (const q of r) m += q; m /= nF; for (const q of r) v += (q - m) ** 2; const sd = Math.sqrt(v / nF) + 1e-5; for (let t = 0; t < nF; t++) r[t] = (r[t] - m) / sd; }
+    return M;
+  }
+  function picConv(X, F, T, c) {      // 3 x 3, zero padding, ReLU. X: channels, each F rows of T
+    const Y = [];
+    for (let o = 0; o < c.no; o++) {
+      const y = new Float32Array(F * T).fill(c.b[o]);
+      for (let i = 0; i < c.ni; i++) { const x = X[i]; for (let d = 0; d < 3; d++) {
+        const w = (o * c.ni + i) * 9 + d * 3, a = c.W[w], b = c.W[w + 1], e = c.W[w + 2];
+        for (let f = Math.max(0, 1 - d); f < Math.min(F, F + 1 - d); f++) { const p = (f + d - 1) * T, q = f * T; y[q] += b * x[p] + e * x[p + 1]; for (let t = 1; t < T - 1; t++) y[q + t] += a * x[p + t - 1] + b * x[p + t] + e * x[p + t + 1]; y[q + T - 1] += a * x[p + T - 2] + b * x[p + T - 1]; } } }
+      for (let t = 0; t < y.length; t++) if (y[t] < 0) y[t] = 0; Y.push(y);
+    }
+    return Y;
+  }
+  // score of each 4 s window (2 s steps); windows where the phone moved are left out when others remain. hit(t0, t1): moved then?
+  function picScore(x, fs, hit) {
+    if (!PIC) return null; const x4 = fs === 4000 ? x : decimate(x, fs, 4000).x; if (x4.length < 8000) return null;
+    let M = picMel(x4), T = M[0].length, F = 24; if (T < 500) { M = M.map(r => Float32Array.from({ length: 500 }, (_, i) => r[i % T])); T = 500; }
+    let X = [new Float32Array(F * T)]; M.forEach((r, f) => X[0].set(r, f * T));
+    for (let l = 0; l < 6; l++) { X = picConv(X, F, T, PIC.conv[l]); if (l % 2) { const F2 = F >> 1, T2 = T >> 1; X = X.map(x => { const y = new Float32Array(F2 * T2); for (let f = 0; f < F2; f++) for (let t = 0; t < T2; t++) { const p = 2 * f * T + 2 * t, q = p + T; y[f * T2 + t] = Math.max(x[p], x[p + 1], x[q], x[q + 1]); } return y; }); F = F2; T = T2; } }
+    const n = X.length, all = [];
+    for (let i = 0; i + 62 <= T; i += 31) { let s = PIC.bias; for (let c = 0; c < n; c++) { let m = 0, mx = -Infinity; for (let t = i; t < i + 62; t++) { let v = 0; for (let f = 0; f < F; f++) v += X[c][f * T + t]; v /= F; m += v; if (v > mx) mx = v; } s += PIC.head[c] * m / 62 + PIC.head[n + c] * mx; } all.push([i * 0.064, (i + 62) * 0.064, s]); }
+    const ok = hit ? all.filter(w => !hit(w[0], w[1])) : all, use = ok.length ? ok : all; return use.reduce((a, w) => a + w[2], 0) / use.length;
+  }
+  // one murmur score from both AIs, on the log-odds scale (ml/melcnn/mix.py). Changes ai in place; without the picture AI the beat score stands.
+  function picJoin(ai, x, fs, hit) {
+    if (!PIC || !PIC.mix || !ai || ai.pMur === null || ai.pic !== undefined) return ai; const q = picScore(x, fs, hit); if (q === null) return ai;
+    const lo = p => { p = Math.max(1e-6, Math.min(1 - 1e-6, p)); return Math.log(p / (1 - p)); }, m = PIC.mix;
+    ai.pBeat = ai.pMur; ai.pic = q; ai.mul = m.beat; ai.off = m.pic * q + m.add; ai.pMur = 1 / (1 + Math.exp(-(m.beat * lo(ai.pBeat) + ai.off))); ai.flagMur = ai.pMur >= ai.thMur; return ai;
+  }
   // ---------- AF rhythm screen (ml/af_train.py; afnet.json) ----------
   let AF = null;
   function setAfModel(w) { AF = w; }
@@ -1402,7 +1451,7 @@
   // murmur screen: the score is the average over beats, so the beats are re-drawn
   function confMurmur(ai, R = 400) {
     if (!ai || ai.pMur === null || ai.beats.length < 5) return null; const L = ai.beats.map(b => { const p = Math.max(1e-6, Math.min(1 - 1e-6, b.pm)); return Math.log(p / (1 - p)); }), n = L.length, u = confRng(n), v = [], k = [];
-    for (let r = 0; r < R; r++) { let s = 0; for (let i = 0; i < n; i++) s += L[Math.floor(u() * n)]; const p = 1 / (1 + Math.exp(-s / n)); v.push(p); k.push(p >= ai.thMur ? 1 : 0); }
+    for (let r = 0; r < R; r++) { let s = 0; for (let i = 0; i < n; i++) s += L[Math.floor(u() * n)]; const p = 1 / (1 + Math.exp(-(s / n * (ai.mul || 1) + (ai.off || 0)))); v.push(p); k.push(p >= ai.thMur ? 1 : 0); }
     return Object.assign({ value: ai.pMur }, confSum(v, k, ai.flagMur ? 1 : 0, R));
   }
   // Breath hold: did the extra sound between S1 and S2 change while the breath was held? Beat by beat, held against
@@ -1641,6 +1690,6 @@
     const longest = Math.max(...wins.map(w => w[1])) / fs, good = longest >= 14 ? clear >= o.min && agree >= 0.6 : clear >= 0.7 && agree === 1; return { rate: good ? rate : null, guess: rate, clear, agree, secs, why: good ? '' : 'unclear' };
   }
 
-  const DSP = { rhythmSound, rhythmMotion, confSound, confRhythm, confMurmur, confAf, confAfMotion, breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, holdCompare, beatShape, motAverage, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { setPicModel, picScore, picJoin, rhythmSound, rhythmMotion, confSound, confRhythm, confMurmur, confAf, confAfMotion, breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, holdCompare, beatShape, motAverage, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
