@@ -18,6 +18,7 @@
 :root{--hold:light-dark(#0a7f99,#40c8e0);color-scheme:light dark;
  --bg:light-dark(#f5f5f7,#000);--panel:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);
  --mute:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#e3e3e8,#38383a);--acc:light-dark(#e5133a,#ff4d61);--s2:light-dark(#0071e3,#2997ff);
+ --accf:#dd1f43;--poorf:#dd1f43;--mutef:#6e6e73;--goodf:#17803a;--fairf:#a65f00;   /* fills behind white text: dark enough to read in both themes */
  --good:light-dark(#1a8f3c,#30d158);--fair:light-dark(#b86e00,#ff9f0a);--poor:light-dark(#e5133a,#ff4d61);--trace:light-dark(#1d1d1f,#f5f5f7);--pt:light-dark(#86868b,#8e8e93);
  --glass:light-dark(rgba(255,255,255,.62),rgba(40,40,44,.55));--rim:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.16));
  --shade:light-dark(rgba(0,0,0,.10),rgba(0,0,0,.5));--canvas:light-dark(#fafafc,#111113);--tint:light-dark(#fff1f3,#2a0c12)}
@@ -84,6 +85,7 @@ body{padding-bottom:150px}
 #s-problem a,.fine a,details.fold a{color:inherit;text-underline-offset:2px}
 .card .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--acc);font-weight:700;margin-bottom:14px}
 .big{font-weight:700;font-size:clamp(40px,6vw,56px);line-height:1;color:var(--acc);letter-spacing:-.03em;display:block;margin-bottom:8px}
+details.fold ul{margin:0 0 14px;padding:0 22px 0 42px}details.fold li{margin:5px 0;color:var(--mute)}
 details.fold{background:var(--panel);border-radius:24px;margin-top:12px;box-shadow:0 1px 2px light-dark(rgba(0,0,0,.04),transparent)}
 details.fold>summary{list-style:none;cursor:pointer;padding:18px clamp(20px,3vw,30px);font-size:19px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 details.fold>summary::-webkit-details-marker{display:none}
@@ -106,13 +108,13 @@ button:hover,.btn:hover{filter:brightness(.97)}
 button:focus-visible,select:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat}
-.pri,#rec{background:var(--acc);color:#fff;font-weight:600}
+.pri,#rec{background:var(--accf);color:#fff;font-weight:600}
 #rec{font-size:19px;min-height:60px;padding:12px 30px;display:inline-flex;align-items:center;gap:10px;
  background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 82%,#fff),var(--acc) 55%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px color-mix(in srgb,var(--acc) 35%,transparent)}
 #rec.on{background:linear-gradient(180deg,#48484a,#1d1d1f);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 22px var(--shade)}
 #rec i{width:14px;height:14px;border-radius:50%;background:#fff;display:inline-block}
 #rec.on i{border-radius:3px}
-#placed{display:block;width:100%;min-height:56px;margin:14px 0 0;background:var(--acc);color:#fff;font-size:18px;font-weight:600}
+#placed{display:block;width:100%;min-height:56px;margin:14px 0 0;background:var(--accf);color:#fff;font-size:18px;font-weight:600}
 #startany{display:block;width:100%;min-height:48px;margin:14px 0 0;font-size:16px}
 #placed[hidden],#startany[hidden]{display:none}
 .btn input{position:absolute;opacity:0;width:1px;height:1px}
@@ -136,7 +138,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 #locs,#mposs{display:grid;grid-template-columns:repeat(4,auto) auto;gap:8px;padding:0;border-radius:0;background:none}
 #mposs{grid-template-columns:repeat(3,auto)}
 #locs label,#mposs label{justify-content:center;text-align:center;min-height:44px;padding:0 18px;background:light-dark(#e8e8ed,#2c2c2e)}
-#locs label:has(input:checked),#mposs label:has(input:checked){background:var(--acc);color:#fff;box-shadow:none}
+#locs label:has(input:checked),#mposs label:has(input:checked){background:var(--accf);color:#fff;box-shadow:none}
 @media (max-width:700px){#locs{grid-template-columns:1fr 1fr;width:100%}#locs label:last-child{grid-column:1/-1}#mposs{width:100%}#mposs label{padding:0 8px}}
 .seg label:has(input:focus-visible){outline:3px solid color-mix(in srgb,var(--acc) 60%,transparent)}
 .lbl{color:var(--mute);font-size:14px;margin-right:4px}
@@ -170,8 +172,8 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:12px;margin-top:16px}
 .status>span{display:flex;flex-direction:column;gap:2px;color:var(--mute);font-size:13px}
 .status strong,.status .pill{font-size:16px;color:var(--ink);font-weight:600}
-.pill{display:inline-block;width:max-content;padding:2px 10px;border-radius:999px;font-weight:600;font-size:14px;color:#fff!important;background:var(--mute)}
-.pill.Good{background:var(--good)}.pill.Fair{background:var(--fair)}.pill.Poor{background:var(--poor)}
+.pill{display:inline-block;width:max-content;padding:2px 10px;border-radius:999px;font-weight:600;font-size:14px;color:#fff!important;background:var(--mutef)}
+.pill.Good{background:var(--goodf)}.pill.Fair{background:var(--fairf)}.pill.Poor{background:var(--accf)}
 .msg{padding:12px 16px;background:var(--tint);border-radius:14px;margin:14px 0 0;font-size:15px}
 .msg:empty{display:none}
 .note{color:var(--mute);font-size:14px}
@@ -194,7 +196,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .sites li{transition:background .2s,color .2s,opacity .2s,box-shadow .2s}
 .sites:has(li.sel) li:not(.sel){opacity:.5}
 .sites li.sel{background:var(--tint);color:var(--ink);box-shadow:inset 0 0 0 2px var(--acc)}
-.sites li.sel i{background:var(--acc);color:#fff}
+.sites li.sel i{background:var(--accf);color:#fff}
 .sites li.sel b{color:var(--acc)}
 .sites i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;font-style:normal;background:var(--tint);color:var(--acc)}
 .tips{margin:0;padding-left:20px;color:var(--mute)}
@@ -225,7 +227,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .answer small{display:block;margin-top:8px;font-size:13px;color:var(--mute)}
 .tour{display:flex;gap:8px;margin:18px 0 0}.tour[hidden]{display:none}
 .tour span{flex:1 1 0;text-align:center;font-size:13px;font-weight:600;color:var(--mute);padding:8px 2px;border-radius:12px;background:var(--bg)}
-.tour span.now{background:var(--acc);color:#fff}.tour span.done{color:var(--good)}.tour span.skip{color:var(--fair)}
+.tour span.now{background:var(--accf);color:#fff}.tour span.done{color:var(--good)}.tour span.skip{color:var(--fair)}
 .stbl{display:grid;gap:8px;margin-top:4px}
 .stbl button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 12px;align-items:center;text-align:left;border-radius:16px;padding:12px 14px;background:var(--bg);font-weight:400}
 .stbl button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)}
@@ -250,6 +252,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .nm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
 .nm input{flex:1 1 9em;min-width:0;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 14px}
 .nm button,#pastall{min-height:44px;font-size:14px;padding:6px 16px}
+.allnote{margin-top:14px}.allnote .phonerow{margin-top:10px;gap:10px}.allnote .phonerow[hidden]{display:none}.allnote input{flex:1;min-width:0;min-height:44px;font-size:16px}
 #who{margin-bottom:18px;padding:14px 16px;background:var(--bg);border-radius:18px}#who[hidden],#who [hidden]{display:none}
 #who .nm input{background:var(--panel)}#who label{display:block;font-size:14px;color:var(--mute);margin-bottom:8px}
 #whochips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#whochips button{min-height:44px;font-size:14px;padding:6px 14px}
@@ -270,7 +273,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #spec{height:150px;margin-top:6px}
 #murdraw{height:170px;margin-top:10px}#avgmot{height:130px;margin-top:6px}#avgmotwrap{margin-top:14px}#murcard .note{margin-top:10px}#murcard .hw{color:var(--ink);margin:0;font-weight:600;font-size:17px}#avgrows .q{grid-template-columns:1fr auto}#avgrows{margin-top:12px}#avg{height:150px;margin-top:6px}#avgspec{height:130px;margin-top:6px}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
-button.primary{background:var(--acc);color:#fff;font-weight:600}
+button.primary{background:var(--accf);color:#fff;font-weight:600}
 .aihead{font-size:20px;font-weight:600;margin:4px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .transport{display:flex;gap:12px;align-items:center;margin:12px 0 0}
 .transport.opts{flex-wrap:wrap;gap:10px;margin-top:8px}
@@ -278,7 +281,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .vnote{flex-basis:100%;grid-column:1/-1;margin:0;color:var(--mute);font-size:14px}
 .transport #seek{flex:1 1 auto;min-width:0}
 .transport .hint{font-size:13px;color:var(--mute)}
-#play{background:var(--acc);color:#fff;width:52px;height:52px;min-width:52px;border-radius:50%;padding:0;display:grid;place-items:center;flex:0 0 auto}
+#play{background:var(--accf);color:#fff;width:52px;height:52px;min-width:52px;border-radius:50%;padding:0;display:grid;place-items:center;flex:0 0 auto}
 #play svg{width:24px;height:24px}
 .transport select{min-height:44px}
 .ptime{font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:8px;white-space:nowrap;flex:0 0 auto}
@@ -289,7 +292,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 #mdet{height:200px;margin-top:10px;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 #mrr{height:130px}
 .mrv{width:100%;display:block;border-radius:12px;background:var(--canvas)}
-#mplay{background:var(--acc);color:#fff;width:52px;height:52px;min-width:52px;border-radius:50%;padding:0;display:grid;place-items:center;flex:0 0 auto}
+#mplay{background:var(--accf);color:#fff;width:52px;height:52px;min-width:52px;border-radius:50%;padding:0;display:grid;place-items:center;flex:0 0 auto}
 #mplay svg{width:24px;height:24px}
 .transport #mseek{flex:1 1 auto;min-width:0}
 .motc{width:100%;height:120px;display:block;border-radius:12px;background:var(--well, rgba(127,127,127,.08));margin-top:6px}
@@ -323,7 +326,7 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
 .placecard [data-for][hidden]{display:none}
 .placebtns{display:flex;justify-content:flex-end}
 #siterow[hidden],#posrow[hidden],#fbrow[hidden],#lenrow[hidden],#breathrow[hidden]{display:none}
-#placehow{min-height:36px;padding:6px 14px;font-size:14px}
+#placehow{min-height:44px;padding:6px 14px;font-size:14px}
 .pdfbar{display:flex;justify-content:flex-end;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
 .pdfpage{flex:1;overflow:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 16px);-webkit-overflow-scrolling:touch}
 .pdfpage img+img{margin-top:12px!important}
@@ -462,24 +465,24 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
  <div class="rechead"><h1>Information</h1></div>
  <div class="sect" id="s-checks" style="padding-top:0">
   <h2>What it checks.</h2>
-  <p class="sub">After each recording you see a few simple results, most important first. They are early, experimental checks, so treat them as a reason to see your doctor, not as a diagnosis.</p>
+  <p class="sub">These are early screening checks. A flag is a reason to see your doctor, not a diagnosis.</p>
   <div class="grid g2 oddlast">
-   <div class="card"><h3>Heart murmur</h3><p>Listens for a whooshing sound between the two heartbeat sounds. A murmur there can be a sign of a valve problem such as a narrowed aortic valve (aortic stenosis) or a leaky mitral valve (mitral regurgitation).</p></div>
-   <div class="card"><h3>Irregular heartbeat (AF)</h3><p>Checks whether your heartbeat is irregular in the way atrial fibrillation (AF) is. AF often causes no symptoms but raises the risk of stroke, and treatment lowers that risk.</p></div>
-   <div class="card"><h3>Heart rate</h3><p>Your beats per minute, counted from the heart sounds themselves. A resting rate of 120 or more is flagged "Fast: get checked", because a fast heart can be AF that is harder to spot from heart sounds.</p></div>
-   <div class="card"><h3>Heart rate variability</h3><p>How much the time between heartbeats naturally changes from beat to beat (RMSSD, SDNN, pNN50). Measured only when the rhythm is steady. Short recordings give a rough value; 3 to 5 minutes is more reliable.</p></div>
-   <div class="card"><h3>Breathing rate</h3><p>Breaths per minute, from your chest gently tipping the phone as it rises and falls. The breath hold is left out. It works best lying flat in Motion mode for a minute or more; adults at rest usually take 12 to 20 breaths a minute. Knowing it is being counted can change how you breathe.</p></div>
+   <div class="card"><h3>Heart murmur</h3><p>A whooshing sound between the two heartbeat sounds. It can be a sign of a narrowed or leaky heart valve.</p></div>
+   <div class="card"><h3>Irregular heartbeat (AF)</h3><p>Atrial fibrillation (AF) often has no symptoms but raises the risk of stroke. Treatment lowers that risk.</p></div>
+   <div class="card"><h3>Heart rate</h3><p>Beats per minute. At rest, 120 or more is flagged "Fast: get checked".</p></div>
+   <div class="card"><h3>Heart rate variability</h3><p>How much the time between beats changes. Only measured when the rhythm is steady, and best over 3 to 5 minutes.</p></div>
+   <div class="card"><h3>Breathing rate</h3><p>Breaths per minute, from your chest tipping the phone. Best in Motion mode for a minute or more. Adults at rest usually take 12 to 20.</p></div>
   </div>
  </div>
  <div class="sect" id="s-how">
   <h2>How to use it.</h2>
-  <p class="sub">Choose what to record under <b>Record</b>: <b>Sound</b> or <b>Motion</b>. Tap <b>How to place it</b> for a picture. The app talks you through each step.</p>
+  <p class="sub">Choose <b>Sound</b> or <b>Motion</b> under Record. The app talks you through each step.</p>
   <h3 class="minor">Sound: about 30 seconds</h3>
   <div class="how" style="margin-top:0">
   <div class="grid steps" style="margin-top:0">
-   <div class="card"><span class="n">1</span><h3>Rest first</h3><p><b>Rest for 5 minutes, and don't record right after exercise.</b> Find a quiet room and turn off fans and the TV. Take the phone out of its case and lie back or sit still.</p></div>
-   <div class="card"><span class="n">2</span><h3>Room check</h3><p>Tap Record and hold the phone in the air, away from your body, for 3 seconds while it measures the room.</p></div>
-   <div class="card"><span class="n">3</span><h3>On the chest</h3><p>When the app says so, press the bottom edge of the phone <b>firmly onto bare skin</b> at the site you chose, and keep pressing. The time starts once the app hears your heartbeat. Hold still until it says "done".</p></div>
+   <div class="card"><span class="n">1</span><h3>Rest first</h3><p><b>Rest for 5 minutes</b> in a quiet room. Take the phone out of its case, then lie back or sit still.</p></div>
+   <div class="card"><span class="n">2</span><h3>Room check</h3><p>Tap Record and hold the phone in the air for 3 seconds.</p></div>
+   <div class="card"><span class="n">3</span><h3>On the chest</h3><p>When told, press the bottom edge <b>firmly onto bare skin</b> and keep pressing. Hold still until it says "done".</p></div>
   </div>
   <div class="card">
    <h3 style="font-size:22px;margin-bottom:14px">Where to place it</h3>
@@ -494,120 +497,126 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
      <g class="pt" data-loc="mitral"><circle cx="176" cy="166" r="15"/><text x="176" y="171" text-anchor="middle">M</text></g>
     </svg>
    </div>
-   <p class="note" style="text-align:center">Shown as you face the person. Tap a letter, or a site below, to see what it listens to and choose it for your next Sound recording.</p>
+   <p class="note" style="text-align:center">Shown as you face the person. Tap a site to learn more and choose it.</p>
    <ul class="sites">
     <li data-loc="aortic" tabindex="0" role="button"><i>A</i><span><b>Aortic</b>2nd space right of the breastbone. Best for aortic stenosis.</span></li>
     <li data-loc="pulmonic" tabindex="0" role="button"><i>P</i><span><b>Pulmonic</b>2nd space left of the breastbone. Best for pulmonic stenosis.</span></li>
-    <li data-loc="tricuspid" tabindex="0" role="button"><i>T</i><span><b>Tricuspid</b>Just left of the lower breastbone (the person's left), beside the bone, not on it. Best for tricuspid regurgitation.</span></li>
+    <li data-loc="tricuspid" tabindex="0" role="button"><i>T</i><span><b>Tricuspid</b>Just left of the lower breastbone (the person's left), not on the bone. Best for tricuspid regurgitation.</span></li>
     <li data-loc="mitral" tabindex="0" role="button"><i>M</i><span><b>Mitral (apex)</b>5th space, below the left nipple. Best for mitral regurgitation.</span></li>
    </ul>
-   <p class="note">Not sure which one? Choose <b>All four, guided</b> under Site. The voice takes you through all four. With 30 seconds at each, allow about 6 minutes: 2 of listening, and the rest for the spoken directions, moving the phone, finding your heartbeat and the breath holds.</p>
+   <p class="note">Not sure? Choose <b>All four, guided</b>. It takes about 6 minutes.</p>
   </div>
   </div>
   <h3 class="minor">Motion: lying down</h3>
   <div class="grid" style="margin-top:0">
-   <div class="card"><span class="n">1</span><h3>Lie down</h3><p>Set Record to Motion and tap Record. Lie flat on your back. No site to choose, and the microphone isn't used.</p></div>
-   <div class="card"><span class="n">2</span><h3>Choose a position</h3><p>Lay the phone flat, screen up, lengthwise, in the Position you chose:</p>
+   <div class="card"><span class="n">1</span><h3>Lie down</h3><p>Choose Motion, tap Record, and lie flat on your back on something firm.</p></div>
+   <div class="card"><span class="n">2</span><h3>Place the phone</h3><p>Lay it flat, screen up, lengthwise:</p>
     <ul class="poslist">
-     <li><b>Breastbone</b> (default). <i>Best for</i> most people; start here. <i>Why:</i> solid bone carries each heartbeat straight to the phone, and it's where the studies tested this.</li>
-     <li><b>Upper</b> breastbone. <i>Best for</i> larger chests, when breast tissue covers the middle. <i>Why:</i> the top of the breastbone is bone above the breast tissue, so contact is firm, though the beat is a little weaker. Not yet tested in studies.</li>
-     <li><b>Slightly left</b> of the breastbone. <i>Best for</i> when the phone rocks or won't lie flat on the breastbone. <i>Why:</i> it sits right over the heart, so it may feel the beat through the ribs. Not yet tested in studies.</li>
-    </ul></div>
-   <div class="card"><span class="n">3</span><h3>Stay still</h3><p>Take your hands off. The time starts by itself once the app feels your heartbeat. Breathe gently until it says "done". Pick how long under Length; longer gives the motion check more to work with.</p></div>
+     <li><b>Breastbone</b> (default): best for most people.</li>
+     <li><b>Upper</b> breastbone: if breast tissue covers the middle.</li>
+     <li><b>Slightly left</b>: if the phone rocks on the breastbone.</li>
+    </ul><p class="note">Only the breastbone has been tested in studies.</p></div>
+   <div class="card"><span class="n">3</span><h3>Stay still</h3><p>Take your hands off and breathe gently until it says "done". Longer recordings give a better rhythm check.</p></div>
   </div>
   <div class="card" style="margin-top:32px">
    <h3 style="font-size:22px;margin-bottom:14px">Tips for a good recording</h3>
    <h4 class="tiph">Both recordings</h4>
    <ol class="tips">
-    <li><b>Rest for 5 minutes first.</b> Don't record right after exercise. A fast heart can make a harmless murmur: in one study, 52 of 160 recordings made straight after a treadmill run had one (<a href="https://github.com/yixinzh97/exertion-aware-auscultation" rel="noopener">Zhang and others</a>).</li>
-    <li><b>Length is listening time.</b> Instructions for the breath hold are added on top, so a 30-second recording takes about 50 seconds. The timer pauses while the app talks.</li>
-    <li><b>Take the case off</b> and use bare skin. A case or clothing muffles sound and dampens movement.</li>
-    <li><b>Be still and quiet.</b> Turn off fans and the TV, don't talk, and breathe gently. Movement and breathing are the biggest sources of noise.</li>
-    <li><b>Listen for the spoken steps.</b> You can't see the screen during a recording, so the app tells you what to do and says "done" when it has finished.</li>
-    <li><b>Check the traces.</b> A clear recording shows regular pairs of spikes in the sound trace, and a bump with each heartbeat in the green motion trace. You can see them live if the screen is in view, and on the results page.</li>
+    <li><b>Don't record right after exercise.</b> A fast heart can make a harmless murmur. In one study, 52 of 160 recordings made straight after a treadmill run had one (<a href="https://github.com/yixinzh97/exertion-aware-auscultation" rel="noopener">Zhang and others</a>).</li>
+    <li><b>Be still and quiet.</b> Turn off fans and the TV, and don't talk.</li>
+    <li><b>Expect it to run longer than the Length you chose.</b> The timer pauses while the app talks, so 30 seconds takes about 50.</li>
    </ol>
    <h4 class="tiph">Sound</h4>
    <ol class="tips">
-    <li><b>Press firmly on bare skin.</b> This matters most. A loose phone slides and scratches, which can hide a murmur or sound like one. Keep the same firm press the whole time.</li>
-    <li><b>Use the bottom edge.</b> That's where the mic holes are. Keep your fingers off the holes. If the beats are faint, press a little more firmly, then shift it slightly.</li>
-    <li><b>Breath hold</b> (recordings of 20 s or more): at the <b>pulmonic and tricuspid</b> sites, take a full breath <b>in</b>, then hold for 8 seconds. At the <b>aortic and mitral</b> sites, breathe all the way <b>out</b>, then hold for 8 seconds. The app warns you, counts down from three, then tells you when to breathe and when to hold. This tends to make murmurs from those valves louder. Don't strain or bear down. If you can't hold it, or feel dizzy, just keep breathing gently.</li>
-    <li><b>Try again if it's Poor.</b> In a large iPhone study, most people's first good recording came within three tries. Another site may also work better.</li>
+    <li><b>Press firmly.</b> This matters most. A loose phone slides and scratches, which can hide a murmur or sound like one.</li>
+    <li><b>Keep your fingers off the mic holes</b> on the bottom edge.</li>
+    <li><b>Hold your breath when asked</b> (8 seconds). It can make some murmurs easier to hear. Don't strain. If you feel dizzy, just breathe.</li>
+    <li><b>Try again if it's Poor.</b> Press a little more firmly, or try another site.</li>
    </ol>
    <h4 class="tiph">Motion</h4>
    <ol class="tips">
-    <li><b>Lie on something firm</b>, like a bed or the floor, flat on your back.</li>
-    <li><b>Hands off the phone.</b> Lay it flat in the position you chose and let it rest there. Holding it adds your hand's movement.</li>
-    <li><b>Let it settle.</b> The time starts only once the app feels your heartbeat; it tells you when.</li>
-    <li><b>Phone on bone, not soft tissue.</b> Lie fully flat so your chest settles to the sides, and take your bra off. If the phone bridges across your chest, ease your chest outward with your hands (not on the phone) or choose Upper.</li>
-    <li><b>Keep Live feedback on</b> (with Spoken instructions). You can't see the screen lying down, so the app tells you out loud whether it can feel your heartbeat. If it's faint early on, it asks you to adjust and starts again.</li>
+    <li><b>Hands off the phone.</b> Holding it adds your hand's movement.</li>
+    <li><b>Phone on bone, not soft tissue.</b> Take your bra off. If the phone still bridges across your chest, ease your chest outward or choose Upper.</li>
+    <li><b>Keep Live feedback on.</b> The app tells you out loud if it can't feel your heartbeat.</li>
    </ol>
    <div class="cta" style="justify-content:flex-start"><button class="pri" type="button" data-go="rec">Go to Record</button></div>
   </div>
  </div>
  <div class="sect" id="s-send">
   <h2>What you get.</h2>
-  <p class="sub">A plain answer at the top of your results, and a results sheet you can send to your doctor.</p>
+  <p class="sub">A plain answer, and a results sheet for your doctor.</p>
   <div class="grid">
-   <div class="card"><h3>A results sheet for your doctor</h3><p>A PDF with your heartbeat traced and each heart sound marked, your results, and how sure the app is of each one. A guided recording puts all four sites in one PDF.</p></div>
-   <div class="card"><h3>How to send it</h3><p>On the results page, tap <b>Share results sheet (PDF)</b>, then choose Mail, Messages or another app. To use your clinic's patient portal, tap <b>Download PDF</b> and attach the file to a message there.</p></div>
-   <div class="card"><h3>You choose who sees it</h3><p>Nothing is sent unless you share it. Your doctor can use the sheet to decide whether you need an exam or tests. Don't wait for a reply if you feel unwell: seek care.</p></div>
+   <div class="card"><h3>Results sheet</h3><p>A PDF with your heartbeat traced, your results, and how sure the app is of each one.</p></div>
+   <div class="card"><h3>Sending it</h3><p>Tap <b>Share results sheet (PDF)</b> to send it, or <b>Download PDF</b> to attach it in your patient portal. <b>Share everything</b> adds the sound and motion recordings.</p></div>
+   <div class="card"><h3>You choose who sees it</h3><p>Nothing leaves your phone unless you share it. If you feel unwell, seek care. Don't wait for a reply.</p></div>
   </div>
  </div>
  <div class="sect" id="s-works">
   <h2>How it works.</h2>
-  <p class="sub">Everything happens on your phone. Nothing is sent anywhere.</p>
+  <p class="sub">Everything happens on your phone.</p>
   <div class="grid">
-   <div class="card"><span class="big">1</span><h3>Listening</h3><p>In a Sound recording, the phone first hears the room for 3 seconds, so it knows what background noise sounds like. Then its microphone, pressed on your chest, records your heart. The phone's motion sensor records at the same time.</p></div>
-   <div class="card"><span class="big">2</span><h3>Feeling</h3><p>Each heartbeat moves your chest a tiny amount, and the motion sensor can feel it. In a Motion recording, that's all the phone uses: no microphone, just lying still with the phone on your breastbone.</p></div>
-   <div class="card"><span class="big">3</span><h3>Cleaning up</h3><p>The app removes the room noise and keeps only heart-sound pitches. The parts where the app was talking are cut out of the recording, and moments when the phone moved are left out, so they can't be mistaken for heartbeats.</p></div>
-   <div class="card"><span class="big">4</span><h3>Checking</h3><p>AI trained on thousands of heart recordings finds each heartbeat, then checks for a murmur and for an irregular, AF-like rhythm. The heartbeats the motion sensor feels are shown alongside, for testing.</p></div>
+   <div class="card"><span class="big">1</span><h3>Listening</h3><p>Sound mode records your heart through the microphone, after first hearing the room.</p></div>
+   <div class="card"><span class="big">2</span><h3>Feeling</h3><p>Motion mode feels each heartbeat move your chest. It doesn't use the microphone.</p></div>
+   <div class="card"><span class="big">3</span><h3>Cleaning up</h3><p>Room noise, the app's voice and moments when the phone moved are left out.</p></div>
+   <div class="card"><span class="big">4</span><h3>Checking</h3><p>AI trained on thousands of recordings finds each heartbeat, then checks for a murmur or an AF-like rhythm.</p></div>
   </div>
  </div>
  <div class="sect" id="s-detail">
   <h2>The checks in detail.</h2>
-  <p class="sub">For clinicians: how each check works and how well it has done so far.</p>
+  <p class="sub">For clinicians: how each check works, and how well so far.</p>
   <details class="fold"><summary>Murmur screen</summary>
-   <p>Two AIs listen, and their scores are averaged into one. The <b>beat AI</b> uses the S1 and S2 marks. It compares systole with the quiet diastole of the same beat, across 12 pitch bands from 31 to 750 Hz, and averages over the beats. The <b>picture AI</b> looks at 4-second pictures of the sound (spectrograms, 25 to 800 Hz) and doesn't need the marks. The idea came from <a href="https://github.com/arun0786-co/heart-sounds" rel="noopener">another project</a>; the code and training are our own. Diastolic murmurs are <b>not checked</b>: the training data had only 5 children with one. Shaded beats and the murmur drawing come from the beat AI.</p>
-   <p><b>How well it works so far.</b> Both learned from children recorded with a stethoscope (CirCor). In children they never heard, the app flagged 42 of 53 with a murmur (79%), and asked 7 more to record again. It flagged 11 of 189 without one (6%). On muffled, noisy phone-like copies it flagged 29 of 53 (55%), asked 12 to record again, and flagged 3 of 189 without one (2%). It has not been tested on adults or on enough real phone recordings.</p>
-   <p><b>Can't tell.</b> A murmur is flagged from a score of 82 out of 100. Scores from 50 to 81 say "Can't tell: record again", because 43 of 105 test recordings scoring there did have a murmur. Even so, 10% of clean and 30% of phone-like recordings with a murmur were wrongly "not flagged". In a four-site session, one unsure site is enough. If it comes up twice in a row, the app suggests having someone listen.</p>
-   <p><b>Poor recordings.</b> A loud murmur can itself make a recording look poor. So a Poor recording can still say "possible murmur", but only from a score of 95. Only 4 of 446 poor test recordings without a murmur scored that high, including ones with heavy rubbing, bumps and talking. Otherwise the app says it wasn't clear enough, never "not flagged".</p>
-   <p><b>Abnormal (research only)</b> was learned from PhysioNet 2016 recordings labelled normal or abnormal. It scored well on stethoscope recordings it never saw (84% of abnormal found, 81% of normal cleared), but it marks almost every phone recording and synthetic example as abnormal, including a healthy adult. So it is shown for research and never used for the result. A screening flag, not a diagnosis.</p>
+   <p><b>Method.</b> Two AIs, scores averaged. The <b>beat AI</b> compares systole with the same beat's diastole in 12 pitch bands (31 to 750 Hz). The <b>picture AI</b> reads 4-second spectrograms (25 to 800 Hz); the idea came from <a href="https://github.com/arun0786-co/heart-sounds" rel="noopener">another project</a>, the code and training are our own. Diastolic murmurs are <b>not checked</b>.</p>
+   <p><b>Results so far,</b> in children it never heard, recorded with a stethoscope (CirCor):</p>
+   <ul>
+    <li><b>Clean sound:</b> flagged 42 of 53 with a murmur (79%) and 11 of 189 without (6%). It asked 7 of the 53 to record again.</li>
+    <li><b>Phone-like sound:</b> flagged 29 of 53 (55%) and 3 of 189 (2%). It asked 12 of the 53 to record again.</li>
+    <li>Not tested on adults, or on enough real phone recordings.</li>
+   </ul>
+   <p><b>Can't tell.</b> A score of 82 of 100 flags a murmur. From 50 to 81 the app asks for another recording, because 43 of 105 test recordings there had a murmur. Even so, 10% of clean and 30% of phone-like recordings with a murmur were wrongly "not flagged".</p>
+   <p><b>Poor recordings</b> are never "not flagged". They can say "possible murmur" from a score of 95, which only 4 of 446 poor test recordings without a murmur reached.</p>
+   <p><b>Abnormal (research only)</b> marks almost every phone recording as abnormal, so it is never used for the result.</p>
   </details>
   <details class="fold"><summary>Murmur during the breath hold</summary>
-   <p>When you hold your breath, the app compares the heartbeats during the hold with those while you breathe normally. It measures the sound between S1 and S2 (100 to 400 Hz), after taking away the background heard in the same beat's pause. S1 and S2 are only used as a yardstick, so pressing the phone harder doesn't count as a change. It needs at least 4 clear heartbeats in the hold and 6 outside it, and a change of 3 dB or more that is unlikely to be chance.</p>
-   <p><b>How well it works so far.</b> Tested with pretend holds in real stethoscope recordings from children, made to sound like a phone. With no real change, it said "no clear change" in 46 of 46 clean recordings and 34 of 37 noisy ones. When the extra sound was made twice as strong or half as strong (6 dB), it noticed about 80% of the time in clean recordings and about 60% in noisy ones. Adults have fewer heartbeats in 8 seconds, so it may miss more. In 8 of 299 recordings with no real change (3%), an extra sound was flagged only in the pretend hold, so record again before trusting that. It has not been tested on real breath holds.</p>
-   <p><b>What a change can mean.</b> In 50 patients whose murmurs were already diagnosed, murmurs from the right side of the heart got louder breathing in and softer breathing out (100% sensitivity, 88% specificity). Left-sided murmurs are taught to do the opposite, so a change the other way is described as left-sided (<a href="https://pubmed.ncbi.nlm.nih.gov/2897627/" rel="noopener">Lembo, 1988</a>). That was a clinician listening, not a phone.</p>
+   <p><b>Method.</b> Compares the sound between S1 and S2 (100 to 400 Hz) during the hold with normal breathing. It needs 4 clear beats in the hold, 6 outside it, and a change of at least 3 dB that is unlikely to be chance.</p>
+   <p><b>Results so far,</b> with pretend holds in children's recordings: with no real change it said so in 46 of 46 clean and 34 of 37 noisy recordings. It noticed a 6 dB change about 80% of the time in clean sound and 60% in noisy sound. In 8 of 299 recordings (3%) it wrongly flagged extra sound only in the hold. Not tested on real breath holds.</p>
+   <p><b>What it can mean.</b> In 50 patients with known murmurs, right-sided murmurs got louder breathing in and softer breathing out (100% sensitivity, 88% specificity; <a href="https://pubmed.ncbi.nlm.nih.gov/2897627/" rel="noopener">Lembo, 1988</a>). That was a clinician listening, not a phone.</p>
   </details>
   <details class="fold"><summary>Atrial fibrillation (AF) screen</summary>
-   <p>AF makes the heartbeat <b>irregularly irregular</b>, with no two gaps between beats alike and no pattern to them. The app times each heartbeat from S1 to the next S1 and judges the gaps two ways: a <b>math rule</b> (how much each gap differs from the one before, as a share of the usual gap; AF is usually above about 11%) and a small <b>AI model</b> that weighs 25 such measures, including the <b>steady-beat share</b>: how many gaps sit close to the usual gap (high with extra beats, low in AF). Both flagging means "likely AF"; only one flagging means "possible AF: record again"; neither means no AF pattern. It also checks two things that can look like AF: the slow, smooth speeding up and slowing down with breathing (normal), and an occasional early beat followed by a pause (extra beats). Before scoring, an <b>artifact guard</b> drops any beat whose S1-to-S2 time doesn't fit the others, because a bump or noise mistaken for a heart sound breaks that timing, and a <b>shape check</b> drops beats that don't sound like the rest. Dropped beats are marked with a grey band on the heart sound trace. The AI also sees every heartbeat a second way, nothing thrown out, each one <b>weighted by how trustworthy it is</b>: how sure the heart-sound detector was, how much it sounds like the other beats and how well its timing fits. If the irregularity comes mostly from doubtful beats, the AI learns it is probably noise.</p>
-   <p><b>How well it works so far.</b> It was learned from the heartbeat timing of ECG recordings (PhysioNet AF, normal-rhythm and arrhythmia databases), plus a database rich in extra beats (INCART). It was also trained on deliberately corrupted copies (fake beats, missed beats, bursts of movement) so that noise doesn't look like AF. In 13 patients with AF that it never saw, 87% of AF stretches came out "likely AF" and 9% "possible AF", so 96% were caught (97% of 30-second recordings). It cleared almost all healthy normal-rhythm stretches and 95% of hospital patients' normal rhythm. People with frequent extra beats were cleared 75% of the time; when they weren't, it was usually "possible AF" rather than "likely". It was then tested the way the phone will hear it: real heart sounds from children it never saw, re-timed to those patients' heartbeat rhythms and made to sound like a phone. There 94% of AF was caught (82% "likely"), and normal rhythm came out "likely AF" 2% and "possible AF" 4% of the time. At <b>fast rates (110–180 beats a minute) only about half of AF was caught</b>, because fast heart sounds are harder to separate. It has <b>not yet been tested on heart sounds recorded from anyone in AF</b>. It can't tell AF from other irregular rhythms, and it can miss atrial flutter, which is often regular. A flag means get an ECG; it is not a diagnosis.</p>
-   <p><b>In Motion mode</b> a separate AI judges the rhythm. Three small models vote on 51 measures: the timing of the beats, and how strongly the chest movement repeats itself. They were trained on ECG heartbeat timing turned into simulated phone motion, so how well this works on real phones and real patients is not known yet.</p>
+   <p><b>Method.</b> Times each beat from S1 to S1 and judges the gaps two ways: a <b>math rule</b> (how much each gap differs from the last; AF is usually above about 11%) and an <b>AI model</b> using 25 measures. Both flagging means "likely AF"; one means "possible AF: record again". Beats that don't fit in timing or sound are dropped and marked grey.</p>
+   <p><b>Results so far:</b></p>
+   <ul>
+    <li><b>ECG timing,</b> 13 AF patients it never saw: 96% of AF stretches caught (87% "likely"). 95% of hospital patients' normal rhythms and 75% of rhythms with frequent extra beats were cleared.</li>
+    <li><b>Real heart sounds re-timed to AF, made phone-like:</b> 94% caught (82% "likely"). Normal rhythm came out "likely" 2% and "possible" 4% of the time.</li>
+    <li><b>Fast AF (110 to 180 a minute):</b> only about half caught.</li>
+    <li>Not tested on heart sounds from anyone in AF. It can miss atrial flutter and can't tell AF from other irregular rhythms. A flag means get an ECG.</li>
+   </ul>
+   <p><b>Motion mode</b> uses its own AI: three small models vote on 51 measures of beat timing and chest movement. It was trained on simulated motion, then checked on real phones resting on real chests (<b>MSCardio</b>, 53 people not used to adjust it). None were known to have AF: 1.5% of stretches came out "likely" and 4.7% "possible". With the same kind of recordings re-timed to AF, it caught 98% (90% "likely"). Steady rhythms with extra beats were flagged 28% of the time. Not tested on anyone in AF.</p>
   </details>
   <details class="fold"><summary>Average heartbeat</summary>
-   <p>Beats are lined up on S1 and averaged, and noisy beats are left out. Averaging the waveform sharpens S1 and S2. Averaging the spectrogram's power keeps murmurs visible, since their random phase would cancel in a plain average. Look for energy above about 150 Hz between S1 and S2 (systolic) or after S2 (diastolic).</p>
+   <p>Beats are lined up on S1 and averaged, without the noisy ones. Look for energy above about 150 Hz between S1 and S2 (systolic) or after S2 (diastolic).</p>
   </details>
   <details class="fold"><summary>Shape of the murmur</summary>
-   <p>When a systolic murmur is flagged, the app draws how loud it is from S1 to S2, averaged over the heartbeats. The bars are S1 and S2, and taller means louder. The murmur is scaled to its own loudest point, so its height can't be compared with S1 or S2, or between recordings.</p>
-   <p><b>How well it works so far.</b> Tested on 312 flagged recordings from children, made to sound like a phone, against experts' notes. When the app said "lasts from S1 to S2", the experts agreed 84% of the time. When it said "fades before S2", they had written early or mid-systolic about 70% of the time. It couldn't reliably tell a rising-and-falling murmur from a flat one, so it doesn't name that. It has not been tested on adults or real phone recordings, and it can't tell which valve is involved.</p>
-  </details>
-  <details class="fold"><summary>Sample recordings</summary>
-   <p>The samples under Past recordings are real children's heart sounds from the <a href="https://doi.org/10.13026/tshs-mw03" rel="noopener">CirCor DigiScope dataset</a> (Oliveira and others, PhysioNet), recorded with a digital stethoscope and used under the Open Data Commons Attribution License. They are cut to 20 seconds and carry no names. The AFib sample is recreated: heart sounds from the same dataset, moved to heartbeat timing from the <a href="https://doi.org/10.13026/C2MW2D" rel="noopener">MIT-BIH Atrial Fibrillation Database</a>. The app learned from the "rises and falls" recording during training, but not from the others.</p>
-  </details>
-  <details class="fold"><summary>Chest movement in one heartbeat</summary>
-   <p>If the phone's motion sensor felt your heartbeat while recording the sound, the app lines up the movement on each S1 it heard and averages the beats, so you can see the chest move alongside the heart sounds. It is only shown when two halves of the beats give the same picture. The motion sensor can't feel a murmur, which is too fast for it. The sound and motion clocks in a phone can differ by a few hundredths of a second, so the lines for S1 and S2 are approximate. It has only been tested with simulated movement, and it does not change any result.</p>
+   <p>Shows how loud a flagged murmur is from S1 to S2. Each drawing is scaled to its own loudest point, so heights can't be compared between recordings.</p>
+   <p><b>Results so far,</b> in 312 phone-like recordings from children: experts agreed with "lasts from S1 to S2" 84% of the time and "fades before S2" about 70%. It can't reliably show a rising-and-falling shape or tell which valve is involved.</p>
   </details>
   <details class="fold"><summary>Chest motion</summary>
-   <p>The phone's accelerometer and gyroscope can feel each heartbeat move the chest wall (seismocardiography and gyrocardiography). Hospital studies with the phone lying flat on the breastbone found AF this way. In a Sound recording it is only recorded and shown, to see how well it works on your phone; it does not change any result yet. The top trace follows the heart sound trace. "Filtered" keeps the band in which the heartbeat showed up more clearly: 4–40 Hz (the sharp vibration of each beat) or 1–10 Hz (the whole phone rocking). Raw keeps everything.</p>
+   <p>The motion sensor feels each heartbeat move the chest wall (seismocardiography). In Motion mode it gives the result. In a Sound recording it is only shown alongside.</p>
+   <p>"Filtered" shows either 4 to 40 Hz (the sharp vibration of each beat) or 1 to 10 Hz (the whole phone rocking). Motion results use 4 to 40 Hz whenever it is clear enough.</p>
+   <p><b>Chest movement in one heartbeat</b> averages the movement around each S1. It is only drawn when two halves of the beats agree. S1 and S2 lines are approximate, it can't show a murmur, and it has only been tested with simulated movement.</p>
   </details>
   <details class="fold"><summary>Between-sound energy</summary>
-   <p>Energy in mid-systole and mid-diastole, compared with the neighbouring heart sound. Higher values can mean a murmur, but also noise. Not validated, so don't read it as a murmur detector.</p>
+   <p>Energy in mid-systole and mid-diastole compared with the neighbouring heart sound. High values can be a murmur or noise. Not validated.</p>
   </details>
   <details class="fold"><summary>Playing and sharing a recording</summary>
-   <p>Press Play to hear the recording while a line moves across the trace and the spectrogram, so you can match each sound to what you see. To listen to a particular part, swipe the trace or the spectrogram left or right until that moment sits on the centre line (or tap the overview, or drag the slider); if it's playing, it carries on from where you let go. Half speed keeps the pitch, so murmurs sound the same, just slower. Use headphones: phone speakers can't reproduce heart-sound frequencies. The results sheet is a one-page PDF for a clinician: the best 6 seconds with S1 and S2 marked, the spectrogram, the averaged heartbeat and the numbers. It is made on this phone and only leaves it if you share it; Download PDF saves it to this device instead. The saved recording is the same filtered, amplified sound you hear, without the room check or the spoken instructions.</p>
+   <p>Swipe the trace to choose where to listen. Half speed keeps the pitch. Use headphones: phone speakers can't play heart sounds well.</p>
+   <p><b>Share everything</b> makes one file with the PDF, the filtered and original sound, the motion readings and details such as the phone model. It carries a code instead of a name. The original sound is kept for the newest 20 recordings.</p>
+  </details>
+  <details class="fold"><summary>Sample recordings</summary>
+   <p>Real children's heart sounds from the <a href="https://doi.org/10.13026/tshs-mw03" rel="noopener">CirCor DigiScope dataset</a> (Oliveira and others, PhysioNet; Open Data Commons Attribution License), cut to 20 seconds, without names. The AFib sample is recreated using timing from the <a href="https://doi.org/10.13026/C2MW2D" rel="noopener">MIT-BIH Atrial Fibrillation Database</a>. The app learned from the "rises and falls" recording, but not the others.</p>
   </details>
  </div>
- <p class="fine">Spoken instructions are available in English, Spanish and Telugu. The voices are computer-generated: English and Spanish with <a href="https://huggingface.co/hexgrad/Kokoro-82M" rel="noopener">Kokoro-82M</a> (Apache 2.0), Telugu with the <a href="https://huggingface.co/rhasspy/piper-voices" rel="noopener">Piper Padmavathi voice</a>, trained on <a href="https://huggingface.co/datasets/ai4bharat/indicvoices_r" rel="noopener">AI4Bharat IndicVoices-R</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>; speed and loudness adjusted).</p>
- <p class="fine">Research prototype for testing whether phones can capture heart sounds. It does not diagnose anything and is not a medical device. If you have chest pain, shortness of breath or fainting, seek care. Everything runs in your browser. Recordings are kept only on this device, under Past recordings, where you can delete them or turn saving off.</p>
+ <p class="fine">Computer-generated voices: English and Spanish by <a href="https://huggingface.co/hexgrad/Kokoro-82M" rel="noopener">Kokoro-82M</a> (Apache 2.0); Telugu by the <a href="https://huggingface.co/rhasspy/piper-voices" rel="noopener">Piper Padmavathi voice</a>, trained on <a href="https://huggingface.co/datasets/ai4bharat/indicvoices_r" rel="noopener">AI4Bharat IndicVoices-R</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>; speed and loudness adjusted).</p>
+ <p class="fine">Research prototype, not a medical device. It does not diagnose anything. If you have chest pain, shortness of breath or fainting, seek care. Recordings stay on this device, under Past recordings, where you can delete them or turn saving off.</p>
 </div>
 
 <!-- ============ RECORD ============ -->
@@ -743,7 +752,9 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <button id="sheetview" type="button">View PDF</button>
     <button id="sheetdl" type="button">Download PDF</button>
     <button id="save" type="button">Save filtered recording (WAV)</button>
+    <button id="shareall" type="button">Share everything</button>
    </div>
+   <div class="allnote"></div>
    <p id="msg2" class="msg" role="status"></p>
   </section>
 
@@ -765,7 +776,9 @@ button.primary{background:var(--acc);color:#fff;font-weight:600}
     <button id="msheet" type="button" class="primary">Share results sheet (PDF)</button>
     <button id="msheetview" type="button">View PDF</button>
     <button id="msheetdl" type="button">Download PDF</button>
+    <button id="mshareall" type="button">Share everything</button>
    </div>
+   <div class="allnote"></div>
    <p id="mmsg" class="msg" role="status"></p>
    <h4 class="motsub">Beat-to-beat intervals</h4>
    <canvas id="mrr" class="mrv" aria-label="Time between motion beats, beat by beat"></canvas>
@@ -970,7 +983,12 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-let chunks2 = [], stereoDiff = false, micBase = '';
+const APP_VER = '29';      // same number as CACHE in sw.js
+let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
+// what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
+const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
+if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']).then(v => { phoneInfo.model = v.model || ''; phoneInfo.system = (v.platform || '') + ' ' + (v.platformVersion || ''); }).catch(() => {});
+const phoneNow = () => Object.assign({}, phoneInfo, { model: phoneInfo.model || localStorage.getItem('hp-phone') || '' });
 let phase = 'idle', blkE = [], roomEnd = 0, roomRef = 0, placeStart = 0, placedAt = 0, heartStart = 0, placeMissed = false;
 // spoken instructions. The speaker sits next to the microphone, so the app only speaks between measurements and
 // waits for each instruction to finish before it listens again; it is silent while recording the heart.
@@ -1518,6 +1536,7 @@ async function start() {
   phase = 'intro'; blkE = []; roomEnd = roomRef = placeStart = placedAt = heartStart = 0; placeMissed = false; $('roomlvl').textContent = 'waiting…';
   flt = DSP.makeStream(DSP.bandpass(25, 400, recFs));
   const tr = stream.getAudioTracks()[0], st = tr.getSettings ? tr.getSettings() : {};
+  micSet = {}; for (const k of ['sampleRate', 'channelCount', 'echoCancellation', 'noiseSuppression', 'autoGainControl', 'latency']) if (st[k] !== undefined) micSet[k] = st[k];
   micBase = Math.round(recFs / 1000) + ' kHz' + (st.echoCancellation ? ', voice processing ON' : ', raw');
   $('mic').textContent = micBase + ', 1 channel';
   const src = ac.createMediaStreamSource(stream);
@@ -1730,13 +1749,13 @@ function stopMotionOnly(silent) {
   if (ph.startsWith('flat')) speak(flatTo ? 'Done. You can get up now.' : noHeart ? 'I couldn\u2019t feel a clear heartbeat, so I\u2019ve stopped. Check where the phone sits, and try again.' : 'Done.');
   $('startany').hidden = true;
   if (!flatTo) { say(flatNote || 'Stopped before the motion check finished. Tap Record to try again.'); coachIdle(); return; }
-  const src = { S: motion.slice(), win: [flatFrom, flatTo], hold: holdSpan, spoken: spokenSec.map(([a, b]) => [a - flatFrom - 0.3, b - flatFrom + 0.4]).filter(([a, b]) => b > 0), pos: mpos(), when: new Date() };
+  const src = { S: motion.slice(), win: [flatFrom, flatTo], hold: holdSpan, spoken: spokenSec.map(([a, b]) => [a - flatFrom - 0.3, b - flatFrom + 0.4]).filter(([a, b]) => b > 0), pos: mpos(), when: new Date(), rec: { phone: phoneNow(), app: APP_VER } };
   sess = null; $('sesscard').hidden = true; showMotion(buildMotion(src)); keepRec('motion', { mot: src });
 }
 function buildMotion(src) {
   const { S, win, hold, spoken } = src;
-  let flat = null; try { flat = DSP.mcg(S, win[0], win[1], { spoken }); } catch (e) { console.warn(e); }
-  return { motionOnly: true, when: src.when, loc: '', pos: src.pos, mot: { breath: breathOf(S, win, hold), S, edgeWin: null, flatWin: win, edge: null, flat, note: '', asked: true } };
+  let flat = null; try { flat = DSP.mcg(S, win[0], win[1], { spoken, count: true }); } catch (e) { console.warn(e); }
+  return { motionOnly: true, rec: src.rec || null, when: src.when, loc: '', pos: src.pos, mot: { breath: breathOf(S, win, hold), S, edgeWin: null, flatWin: win, edge: null, flat, note: '', asked: true } };
 }
 function showMotion(c) {
   stopPlay(); cur = c;
@@ -1788,7 +1807,7 @@ function heartArgs(from, edge, where) {
   const heart = all.map(c => Float32Array.from(c.subarray(from, edge))), room = tour && tour.room ? tour.room : all.map(c => Float32Array.from(c.subarray(Math.round(0.3 * recFs), roomEnd)));
   const mv = motionState === 'granted' ? movedSpans(from / recFs, edge / recFs) : null;
   return [heart.length > 1 ? heart : heart[0], recFs, 'Live recording', where, room.length > 1 && heart.length > 1 ? room : room[0], { x: heart[0], fs: recFs },
-    { moved: mv, motionState: mv ? 'used' : motionState === 'granted' ? 'nodata' : motionState,
+    { keep: { mic: micSet, phone: phoneNow(), app: APP_VER }, moved: mv, motionState: mv ? 'used' : motionState === 'granted' ? 'nodata' : motionState,
       spoken: spokenSpans.map(([a, b]) => [Math.max(0, (a - from) / recFs - 0.3), (b - from) / recFs + 0.4]).filter(([a, b]) => b > 0),
       held: holdFrom > from && (holdEnd || edge) - holdFrom >= 2 * recFs ? { kind: heldKind, span: [(holdFrom - from) / recFs, (Math.min(edge, holdEnd || edge) - from) / recFs] } : null,
       motion: motionState === 'granted' && motion.length ? { hold: holdSpan, S: motion.slice(), edge: [from / recFs, edge / recFs], flat: null, note: '', asked: false } : null }];
@@ -1850,8 +1869,11 @@ function cutTalk(o) {
   return { x: Array.isArray(o.x) ? x : x[0], moved: map(o.moved), spoken: joins.map(t => [Math.max(0, t - 0.25), t + 0.25]), held: H ? Object.assign({}, o.held, { span: H }) : null, talk: { cuts, moved: o.moved || [], keep } };
 }
 const talkBack = (T, t) => { for (const [a, b] of T.keep) { if (t <= b - a) return a + t; t -= b - a; } return T.keep[T.keep.length - 1][1]; };
+// the untouched sound, before anything is removed: 16 bits scaled to its own peak, with the true level kept in `peak`
+const pack16 = x => { let peak = 1e-9; for (const v of x) peak = Math.max(peak, Math.abs(v)); const y = new Int16Array(x.length); for (let i = 0; i < y.length; i++) y[i] = Math.round(x[i] / peak * 32767); return { peak, y }; };
 function buildSound(x, fs, name, where, room, raw, extra) {
   extra = extra || {};
+  const orig = extra.keep ? Object.assign({ fs, ch: (Array.isArray(x) ? x : [x]).map(pack16), room: room ? (Array.isArray(room) ? room : [room]).map(pack16) : [], spoken: extra.spoken || [], moved: extra.moved || [], held: extra.held || null }, extra.keep) : null;
   { const c = cutTalk({ x, fs, spoken: extra.spoken, moved: extra.moved, held: extra.held }); if (c) { x = c.x; raw = { x: Array.isArray(x) ? x[0] : x, fs }; extra = Object.assign({}, extra, { spoken: c.spoken, moved: c.moved, held: c.held, talk: c.talk }); } }
   raw = raw || { x: Array.isArray(x) ? x[0] : x, fs };
   // everything is analysed at ~8 kHz: heart sounds and the noise checks fit well below 4 kHz, and phones are ~5x faster
@@ -1880,7 +1902,7 @@ function buildSound(x, fs, name, where, room, raw, extra) {
       before: before.error ? '–' : before.quality.grade, after: after.error ? '–' : after.quality.grade, ancUsed };
     if (useSub) x = sub.y;
   }
-  const c = buildCore({ x, fs, raw, name, micNote, roomInfo, motionState: extra.motionState || 'none', loc: where, when: new Date(), moved: extra.moved || [], spoken: extra.spoken || [], held: extra.held || null, talk: extra.talk || null, motion: extra.motion || null });
+  const c = buildCore({ orig, x, fs, raw, name, micNote, roomInfo, motionState: extra.motionState || 'none', loc: where, when: new Date(), moved: extra.moved || [], spoken: extra.spoken || [], held: extra.held || null, talk: extra.talk || null, motion: extra.motion || null });
   if (c.error) { say(c.error); return null; } return c;
 }
 // the analysis itself, from the cleaned-up sound: also used to open a saved recording. in: what gets saved
@@ -1940,22 +1962,24 @@ function showSess(S) {
   $('s-res').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
 }
 // ---------- past recordings: kept in this browser's own storage (IndexedDB), never sent anywhere ----------
-let dbp = null; const PAST_MAX = 100;
+let dbp = null; const PAST_MAX = 100, ORIG_MAX = 20;      // the untouched sound is about 5 MB a minute, so only the newest keep it
 const db = () => dbp || (dbp = new Promise((ok, no) => { const r = indexedDB.open('heartphone', 1); r.onupgradeneeded = () => { r.result.createObjectStore('info', { keyPath: 'id' }); r.result.createObjectStore('data', { keyPath: 'id' }); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
 const dbDo = async (mode, f) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction(['info', 'data'], mode); let v; const q = f(t.objectStore('info'), t.objectStore('data')); if (q) q.onsuccess = () => { v = q.result; }; t.oncomplete = () => ok(v); t.onerror = t.onabort = () => no(t.error); }); };
 { const v = localStorage.getItem('hp-keep'); if (v !== null) $('keep').checked = v === '1'; $('keep').addEventListener('change', () => localStorage.setItem('hp-keep', $('keep').checked ? '1' : '0')); }
 const infoOf = (kind, c, S) => { const f = S ? sessFacts(S) : factsOf(c), A = answerFrom(f); return { mu: f.mu || null, k: A.k, head: A.head, hr: f.hr ? Math.round(f.hr) : null, what: kind === 'tour' ? 'All four sites' : kind === 'motion' ? 'Motion \u00b7 ' + (MPOS[c.pos] || MPOS.sternum).label : 'Sound \u00b7 ' + (SITE[c.loc] || c.loc), sub: kind === 'tour' ? S.sites.filter(o => o.c).length + ' of 4 sites recorded' : kind === 'sound' ? 'quality ' + c.a.quality.grade : '' }; };
-const packSrc = c => Object.assign({}, c.src, { raw: null });      // the cleaned 8 kHz sound is kept, not the full-rate original
+const packSrc = c => Object.assign({}, c.src, { raw: null });      // the cleaned 8 kHz sound and, in orig, the untouched one
 async function keepRec(kind, d) {
   savedId = null; drawWho(); { const mu = infoOf(kind, cur, sess).mu; if (mu) muSeen.push({ id: +(sess || cur).when, mu }); }
   if (!$('keep').checked) return;
   try {
-    const when = (sess || cur).when, id = +when, info = Object.assign({ id, kind }, infoOf(kind, cur, sess));
+    const when = (sess || cur).when, id = +when, info = Object.assign({ id, kind, orig: kind !== 'motion' }, infoOf(kind, cur, sess));
     const data = kind === 'motion' ? { id, kind, mot: d.mot } : { id, kind, when, sites: d.sites.map(o => ({ loc: o.loc, why: o.why || '', src: o.c ? packSrc(o.c) : null })) };
     await dbDo('readwrite', (I, D) => { I.put(info); D.put(data); });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     const all = await dbDo('readonly', I => I.getAllKeys()); if (all.length > PAST_MAX) await dbDo('readwrite', (I, D) => { for (const k of all.slice(0, all.length - PAST_MAX)) { I.delete(k); D.delete(k); } });
     savedId = id;
+    const old = (await dbDo('readonly', I => I.getAll())).filter(r => r.orig).sort((p, q) => q.id - p.id).slice(ORIG_MAX);
+    for (const r of old) { const v = await dbDo('readonly', (I, D) => D.get(r.id)); r.orig = false; if (v && v.sites) for (const o of v.sites) if (o.src) o.src.orig = null; await dbDo('readwrite', (I, D) => { I.put(r); if (v) D.put(v); }); }
   } catch (e) { console.warn(e); say('This recording could not be saved on this phone' + (e && e.name === 'QuotaExceededError' ? ': storage is full. Delete some past recordings.' : '.') + ' Its results are still shown below.'); }
   drawPast();
 }
@@ -1968,7 +1992,7 @@ async function openPast(id) {
     if (r.kind === 'motion') { sess = null; $('sesscard').hidden = true; showMotion(buildMotion(r.mot)); }
     else { const S = { when: r.when, sites: r.sites.map(o => { const c = o.src ? buildCore(o.src) : null; return { loc: o.loc, why: o.why, c: c && !c.error ? c : null }; }) }; if (r.kind === 'tour') showSess(S); else { sess = null; $('sesscard').hidden = true; showSound(S.sites[0].c); } }
     // read again by today's version of the app: keep the list in step with what is shown
-    const old = await dbDo('readonly', I => I.get(id)), info = Object.assign({ id, kind: r.kind }, infoOf(r.kind, cur, sess), { who: old && old.who || '' }); await dbDo('readwrite', I => { I.put(info); }); savedId = id; say('Showing a saved recording from ' + whenTxt(id) + '.'); drawPast();
+    const old = await dbDo('readonly', I => I.get(id)), info = Object.assign({ id, kind: r.kind }, infoOf(r.kind, cur, sess), { who: old && old.who || '', orig: !!(old && old.orig) }); await dbDo('readwrite', I => { I.put(info); }); savedId = id; say('Showing a saved recording from ' + whenTxt(id) + '.'); drawPast();
   } catch (e) { console.warn(e); note.textContent = 'That recording could not be opened.'; return; }
   note.textContent = was;
 }
@@ -2103,6 +2127,7 @@ const GUIDE = ['aortic', 'pulmonic', 'tricuspid', 'mitral'], SITE = { aortic: 'A
 function showAnswer(el, A) { el.style.setProperty('--ac', ACOL[A.k]); el.innerHTML = '<b></b><p></p><small></small>'; el.children[0].textContent = A.head; el.children[1].textContent = A.body; el.children[2].textContent = A.small; }
 
 const fmt = (v, d) => v === null || v === undefined || !isFinite(v) ? '–' : v.toFixed(d);
+const fill = c => String(c).replace(/--(acc|good|fair|poor|mute)\)/, '--$1f)');      // the darker shade, for behind white text
 const tilesTo = (id, T) => { $(id).innerHTML = T.map(t => '<div class="tile"><span>' + t[0] + '</span><b>' + t[1] + '</b><em>' + t[2] + '</em></div>').join(''); };
 function render() {
   const a = cur.a, q = a.quality;
@@ -2189,7 +2214,7 @@ function hrFast(a) { return !!(a.hr && a.hr >= FAST_HR && a.quality.grade !== 'P
 function hrTileHtml(a) {
   if (!a.hr) return '–';
   const n = Math.round(a.hr) + ' <small style="font-size:16px">bpm</small>';
-  return hrFast(a) ? n + ' <span class="pill" style="font-size:14px;padding:3px 10px;background:var(--fair);vertical-align:middle">Fast</span>' : n;
+  return hrFast(a) ? n + ' <span class="pill" style="font-size:14px;padding:3px 10px;background:var(--fairf);vertical-align:middle">Fast</span>' : n;
 }
 function afState(a) {
   const af = a.af;
@@ -2240,14 +2265,14 @@ function hrvTile(h, why) {
 }
 function afTile(a) {
   const s = afState(a), af = a.af;
-  return ['AF screen', '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + s.col + '">' + s.word + '</span>',
+  return ['AF screen', '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + fill(s.col) + '">' + s.word + '</span>',
     s.why || (af ? 'beat-to-beat variation ' + Math.round(af.rule * 100) + '%' : '')];
 }
 function renderAF(a) {
   const af = a.af, s = afState(a);
   $('afcard').hidden = !af;
   if (!af) return;
-  $('afhead').innerHTML = '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + s.col + '">' + s.word + '</span>';
+  $('afhead').innerHTML = '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + fill(s.col) + '">' + s.word + '</span>';
   const bar = (label, frac, flag, tick, txt) => '<div class="q"><span>' + label + '</span><div class="bar" style="position:relative"><b style="width:' + Math.max(2, Math.min(100, frac * 100)) + '%;background:' + (flag ? 'var(--fair)' : 'var(--good)') + '"></b><i title="flag level" style="position:absolute;left:' + tick * 100 + '%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></i></div><span>' + txt + '</span></div>';
   // the rule's bar runs 0-40% variation, so its tick sits at ruleTh / 0.4
   $('afrows').innerHTML = af.p === null ? '' :
@@ -2261,7 +2286,7 @@ function renderAF(a) {
 }
 function aiTile(a) {
   const s = aiState(a), ai = a.ai;
-  return ['Murmur screen', '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + s.col + '">' + s.word + '</span>',
+  return ['Murmur screen', '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + fill(s.col) + '">' + s.word + '</span>',
     s.why || (ai ? 'score ' + murScore(ai) + ' of 100, flagged from ' + Math.round(ai.thMur * 100) : '')];
 }
 // breath hold: did the sound between S1 and S2 change, against normal breathing (DSP.holdCompare)? Never changes the result.
@@ -2337,7 +2362,7 @@ function renderAI(a) {
   const ai = a.ai, s = aiState(a);
   $('aicard').hidden = !ai; renderHold(); renderShape(a, s);
   if (!ai) return;
-  $('aihead').innerHTML = '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + s.col + '">' + s.word + '</span>';
+  $('aihead').innerHTML = '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + fill(s.col) + '">' + s.word + '</span>';
   const row = (label, p, th, neutral) => {
     if (p === null) return '<div class="q"><span>' + label + '</span><div class="bar"></div><span>–</span></div>';
     return '<div class="q"><span>' + label + '</span><div class="bar" style="position:relative"><b style="width:' + Math.max(2, p * 100) + '%;background:' + (neutral ? 'var(--mute)' : p >= th ? 'var(--fair)' : p >= MUR_LO ? 'var(--mute)' : 'var(--good)') + '"></b><i title="flag level" style="position:absolute;left:' + th * 100 + '%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></i></div><span>' + (neutral ? Math.round(p * 100) : murScore(ai)) + ' / 100</span></div>';
@@ -2813,7 +2838,7 @@ function renderMotionResults() {
   const main = [
     ['Heartbeat felt', '<span class="pill ' + felt[1] + '" style="font-size:20px;padding:4px 14px">' + felt[0] + '</span>', m.seen === 'not seen' || !motOk(m) ? 'try lying still, phone flat' : 'clear enough to use'],
     ['Heart rate', m.hr && motOk(m) ? hrTileHtml({ hr: m.hr, quality: { grade: motOk(m) ? 'Good' : 'Poor' } }) : '–', fast ? FAST_HR + '+ at rest: get checked soon' : m.hr && motOk(m) ? 'beats a minute' : 'not clear enough'],
-    (() => { const st = motAfState(m); return ['AF screen', '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + st.col + '">' + st.word + '</span>', st.why || 'beat-to-beat variation ' + Math.round(m.af.rule * 100) + '%']; })()
+    (() => { const st = motAfState(m); return ['AF screen', '<span class="pill" style="font-size:18px;padding:4px 14px;background:' + fill(st.col) + '">' + st.word + '</span>', st.why || 'beat-to-beat variation ' + Math.round(m.af.rule * 100) + '%']; })()
   ], tiles = [
     ['Rhythm', rh, rhythmSub(ms.beat, ms.st.k, !motOk(m))],
     (() => { cur.hrv = ms.hrv.h; return hrvTile(ms.hrv.h, ms.hrv.why); })(),
@@ -3393,7 +3418,7 @@ async function makeSheet() {
 }
 const smsg = () => cur && cur.motionOnly ? $('mmsg') : $('msg2');
 // the Motion results use the same sheet buttons' actions
-for (const [mid, id] of [['msheet', 'sheet'], ['msheetview', 'sheetview'], ['msheetdl', 'sheetdl']]) $(mid).addEventListener('click', () => $(id).click());
+for (const [mid, id] of [['msheet', 'sheet'], ['msheetview', 'sheetview'], ['msheetdl', 'sheetdl'], ['mshareall', 'shareall']]) $(mid).addEventListener('click', () => $(id).click());
 $('sheet').addEventListener('click', async () => {
   if (!cur) return;
   say('Making the results sheet…', smsg());
@@ -3415,6 +3440,69 @@ async function savePdf(r) {
     say('Downloaded ' + r.filename + ' to this device.', smsg());
   } else say('Saving files is not available in this view.', smsg());
 }
+// ---- Share everything: the PDF, the filtered and the untouched sound, the motion readings and the details in one zip ----
+const WHATS_IN = 'Share everything: the PDF, sound, motion readings and details in one file, labeled with a code instead of a name.';
+for (const b of document.querySelectorAll('.allnote')) {
+  b.innerHTML = '<p class="note"></p><label class="row nm phonerow" hidden><span class="lbl">Phone model (optional)</span><input type="text" maxlength="40" autocomplete="off" placeholder="iPhone 15"></label>'; b.querySelector('p').textContent = WHATS_IN;
+  const i = b.querySelector('input'); i.value = localStorage.getItem('hp-phone') || ''; i.addEventListener('change', () => { localStorage.setItem('hp-phone', i.value.trim()); for (const o of document.querySelectorAll('.phonerow input')) o.value = i.value; });
+}
+setTimeout(() => { for (const r of document.querySelectorAll('.phonerow')) r.hidden = !!phoneInfo.model || !matchMedia('(pointer: coarse)').matches; }, 800);
+const CRC = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ c >>> 1 : c >>> 1; t[i] = c; } return t; })();
+function zip(files, when) {      // files: [name, Uint8Array], stored without compression
+  const out = [], dir = []; let at = 0; const time = when.getHours() << 11 | when.getMinutes() << 5 | when.getSeconds() >> 1, day = (when.getFullYear() - 1980) << 9 | (when.getMonth() + 1) << 5 | when.getDate();
+  const head = (sig, n, d, crc, extra) => { const b = new DataView(new ArrayBuffer(extra ? 46 : 30)), o = extra ? 2 : 0; b.setUint32(0, sig, true); if (extra) b.setUint16(4, 20, true); b.setUint16(4 + o, 20, true); b.setUint16(6 + o, 0x800, true); b.setUint16(10 + o, time, true); b.setUint16(12 + o, day, true); b.setUint32(14 + o, crc, true); b.setUint32(18 + o, d, true); b.setUint32(22 + o, d, true); b.setUint16(26 + o, n, true); if (extra) b.setUint32(42, at, true); return new Uint8Array(b.buffer); };
+  for (const [name, d] of files) { let c = -1; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ c >>> 8; c = ~c >>> 0; const n = new TextEncoder().encode(name); dir.push(head(0x02014b50, n.length, d.length, c, true), n); out.push(head(0x04034b50, n.length, d.length, c), n, d); at += 30 + n.length + d.length; }
+  const size = dir.reduce((q, b) => q + b.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, at, true);
+  return new Blob([...out, ...dir, e], { type: 'application/zip' });
+}
+function wav24(P, fs) {      // the untouched sound at its true level; P: one packed track for each microphone
+  const n = P[0].y.length, C = P.length, b = new Uint8Array(44 + n * C * 3), v = new DataView(b.buffer), w = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * C * 3, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, C, true); v.setUint32(24, fs, true); v.setUint32(28, fs * C * 3, true); v.setUint16(32, C * 3, true); v.setUint16(34, 24, true); w(36, 'data'); v.setUint32(40, n * C * 3, true);
+  let o = 44; for (let i = 0; i < n; i++) for (const p of P) { const q = Math.max(-8388608, Math.min(8388607, Math.round(p.y[i] / 32767 * p.peak * 8388607))); b[o++] = q & 255; b[o++] = q >> 8 & 255; b[o++] = q >> 16 & 255; } return b;
+}
+const motCsv = S => new TextEncoder().encode('seconds,acc_x,acc_y,acc_z,acc_gravity_x,acc_gravity_y,acc_gravity_z,rot_alpha,rot_beta,rot_gamma\n' + S.map(m => [m.t.toFixed(4)].concat(...[m.a, m.g, m.w].map(v => [0, 1, 2].map(k => v && v[k] != null ? +v[k].toFixed(5) : ''))).join(',')).join('\n') + '\n');
+// the same person always gets the same code on this phone; without a name, the code belongs to the recording
+function codeOf(id) {
+  const who = (pastL.find(r => r.id === savedId) || {}).who; if (!who) return 'R' + (id % 60466176).toString(36).toUpperCase().padStart(5, '0');
+  let M = {}; try { M = JSON.parse(localStorage.getItem('hp-codes') || '{}'); } catch (e) {} if (!Object.hasOwn(M, who)) { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; M[who] = 'P' + Array.from(crypto.getRandomValues(new Uint8Array(5)), v => A[v % A.length]).join(''); localStorage.setItem('hp-codes', JSON.stringify(M)); } return M[who];
+}
+async function makePackage() {
+  const id = +(sess || cur).when, when = new Date(id), code = codeOf(id), p2 = v => String(v).padStart(2, '0'), stamp = when.getFullYear() + p2(when.getMonth() + 1) + p2(when.getDate()) + '-' + p2(when.getHours()) + p2(when.getMinutes()), base = 'heart-phone-' + code + '-' + stamp;
+  const L = [['results.pdf', new Uint8Array(await (await makeSheet()).blob.arrayBuffer())]], info = { code, recorded: when.toISOString(), app: APP_VER, mode: sess ? 'four sites' : cur.motionOnly ? 'motion' : 'sound', phone: phoneNow(), parts: [] };
+  const was = cur; let lost = false;
+  try {
+    for (const c of sess ? sess.sites.filter(o => o.c).map(o => o.c) : [cur]) {
+      cur = c; const pre = sess ? c.loc + '-' : '';
+      if (c.motionOnly) { const M = c.mot, r = c.rec || {}; Object.assign(info, { app: r.app || '', phone: Object.assign({}, r.phone || info.phone, info.phone.model ? { model: info.phone.model } : {}) }); L.push(['motion.csv', motCsv(M.S)]); info.parts.push({ position: c.pos, window: M.flatWin, held: M.breath && M.breath.hold || null, results: factsOf(c), beats: M.flat ? M.flat.beats : [] }); continue; }
+      const { data, rate } = loudPcg(); let m = 1e-9; for (const v of data) m = Math.max(m, Math.abs(v));
+      L.push([pre + 'sound-filtered.wav', new Uint8Array(DSP.encodeWav(data.map(v => v * 0.9 / m), Math.round(rate)))]);
+      const o = c.src && c.src.orig, part = { site: c.loc, quality: c.a.quality, heartRate: c.a.hr, results: factsOf(c), scores: { murmur: c.a.ai ? murScore(c.a.ai) : null, af: c.a.af ? c.a.af.p : null }, motionSensor: c.motionState };
+      if (o) {
+        L.push([pre + 'sound-original.wav', wav24(o.ch, o.fs)]); if (o.room.length) L.push([pre + 'room-original.wav', wav24(o.room, o.fs)]);
+        Object.assign(part, { sampleRate: o.fs, microphone: o.mic, appTalking: o.spoken, phoneMoved: o.moved, breathHold: o.held }); info.app = o.app; info.phone = Object.assign({}, o.phone, info.phone.model ? { model: info.phone.model } : {});
+      } else lost = true;
+      if (c.src && c.src.motion) { L.push([pre + 'motion.csv', motCsv(c.src.motion.S)]); part.soundWindowInMotion = c.src.motion.edge; }
+      info.parts.push(part);
+    }
+  } finally { cur = was; }
+  L.push(['details.json', new TextEncoder().encode(JSON.stringify(info, (k, v) => typeof v === 'number' ? +v.toFixed(4) : v, 1))]);
+  return { base, L, lost, filename: base + '.zip', blob: zip(L.map(([n, d]) => [base + '/' + n, d]), when) };
+}
+let ready = null;      // made, waiting for a second tap (some phones only open the share menu straight after a tap)
+$('shareall').addEventListener('click', async () => {
+  if (!cur) return; const btns = [$('shareall'), $('mshareall')], key = sess || cur; let r = ready && ready.key === key ? ready.r : null; ready = null;
+  if (!r) { say('Packing everything\u2026', smsg()); await new Promise(q => setTimeout(q, 40)); try { r = await makePackage(); } catch (e) { console.warn(e); say('The file could not be made here.', smsg()); return; } }
+  for (const b of btns) b.textContent = 'Share everything';
+  const more = r.lost ? ' The original sound is only kept for the newest ' + ORIG_MAX + ' recordings, so it isn\u2019t in this one.' : '', can = F => { try { return !!(navigator.canShare && navigator.canShare({ files: F })); } catch (e) { return false; } };
+  // one zip where the phone's share menu takes it (iPhone); otherwise the same files side by side (Android), or a download
+  const TY = { pdf: 'application/pdf', wav: 'audio/wav', csv: 'text/csv', txt: 'text/plain' }, one = [new File([r.blob], r.filename, { type: 'application/zip' })], many = r.L.map(([n, d]) => { n = r.base + '-' + n.replace('.json', '.txt'); return new File([d], n, { type: TY[n.split('.').pop()] }); });
+  const F = can(one) ? one : many.length <= 10 && r.blob.size < 45e6 && can(many) ? many : null;
+  if (F) {
+    try { await navigator.share({ files: F, title: r.base }); say('Shared.' + more, smsg()); return; }
+    catch (e) { if (e.name === 'AbortError') { say('', smsg()); return; } if (e.name === 'NotAllowedError') { ready = { key, r }; for (const b of btns) b.textContent = 'Ready: tap to share'; say('Packed. Tap once more to share it.', smsg()); return; } }
+  }
+  await savePdf(r); if (more) say($(smsg().id).textContent + more, smsg());
+});
 // view only: show the sheet on screen (the PDF is these same page images), nothing saved or shared
 $('sheetview').addEventListener('click', async () => {
   if (!cur) return;

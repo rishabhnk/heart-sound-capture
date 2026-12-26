@@ -1235,7 +1235,13 @@
     // (1-10 Hz) in case the heartbeat mostly rocks the whole phone, as it may with only its edge on the chest.
     // The band where the heartbeat is clearer is used; the raw readings are always kept.
     const runs = [[4, Math.min(40, 0.45 * fs)], [1, Math.min(10, 0.45 * fs)]].map(([lo, hi]) => perBand(lo, hi));
-    const out = runs[0].vis >= runs[1].vis ? runs[0] : runs[1];
+    let out = runs[0].vis >= runs[1].vis ? runs[0] : runs[1];
+    // Motion results (opts.count): beats are counted again by their shape, and the 4-40 Hz band is used whenever it is good enough,
+    // because the slow band often counts body sway as beats (ml/motcount)
+    if (opts.count) {
+      for (const r of runs) { r.beats = motRecount(r, null); const d = []; for (let k = 1; k < r.beats.length; k++) { const q = r.beats[k] - r.beats[k - 1]; if (q < 2) d.push(q); } r.hr = r.seen !== 'not seen' && d.length >= 3 ? 60 / median(d) : null; }
+      out = motJudge(runs[0]).ok ? runs[0] : motJudge(runs[1]).ok ? runs[1] : out;
+    }
     out.other = runs[0] === out ? { band: runs[1].band, vis: runs[1].vis, q: runs[1].q } : { band: runs[0].band, vis: runs[0].vis, q: runs[0].q };
     return out;
 
@@ -1316,6 +1322,41 @@
   }
 
   // ---- motion AF additions (tested in ml/motion_af): beat certainty, whole-recording vote ----
+  // Count beats again by their shape (tested on real phones in ml/motcount). The recording's own typical beat (every clear axis, sharp shape at its start plus the outline of
+  // what follows, so the second bump of a beat does not pass for a beat) is slid along the recording; of the bumps
+  // already found, the set that fits best is kept. Nothing here assumes an even rhythm: the only timing rule is the shortest possible gap.
+  function motRecount(m, P) {
+    P = Object.assign({ gap: 0.33, wl: 0.45, mix: 0.7, th: 0.6, its: 3, keep: 1 }, P || {});
+    const { fs, filt, have, env, art, pk } = m, n = env.length, H = Math.round(0.12 * fs), A = Math.round(0.15 * fs), Z = Math.round(P.wl * fs), bad = new Uint8Array(n);
+    for (const [a, b] of art) for (let i = Math.max(0, Math.floor(a * fs)); i < Math.min(n, b * fs); i++) bad[i] = 1;
+    const pmax = Math.max(...pk), use = []; filt.forEach((x, c) => { if (!have[c] || pk[c] < 0.6 * pmax) return; const v = []; for (let i = 0; i < n; i += 2) if (!bad[i]) v.push(Math.abs(x[i])); const s = median(v) || 1e-9, y = new Float32Array(n); for (let i = 0; i < n; i++) y[i] = Math.max(-12, Math.min(12, x[i] / s)); use.push(y); });
+    const len = use.length * (2 * H + 1), ev = []; for (let i = 0; i < n; i += 2) if (!bad[i]) ev.push(env[i]); const em = percentile(ev, 0.5), cap = percentile(ev, 0.97), E = Float32Array.from(env, v => Math.min(v, cap) - em);
+    const snip = i => { const v = new Float64Array(len); let k = 0; for (const x of use) for (let j = -H; j <= H; j++) v[k++] = x[i + j]; return v; }, out = i => Float64Array.from({ length: A + Z + 1 }, (_, k) => E[i - A + k]);
+    const cor = (u, v) => { let a = 0, b = 0, c = 0; for (let k = 0; k < u.length; k++) { a += u[k] * v[k]; b += u[k] * u[k]; c += v[k] * v[k]; } return a / (Math.sqrt(b * c) + 1e-9); };
+    const cen = v => { const q = mean(v); return v.map(x => x - q); }, inside = i => i - Math.max(H, A) - 3 >= 0 && i + Math.max(H, Z) + 3 < n;
+    const loc = new Float32Array(n), W = Math.round(2 * fs), hop = Math.round(0.25 * fs); for (let i = 0; i < n; i += hop) { const v = []; for (let k = Math.max(0, i - W); k < Math.min(n, i + W); k += 2) if (!bad[k]) v.push(env[k]); const q = v.length ? percentile(v, 0.9) : 1; for (let k = i; k < Math.min(n, i + hop); k++) loc[k] = q || 1e-9; }
+    let B = m.beats.map(t => Math.round(t * fs)).filter(inside); if (B.length < 8) return m.beats;
+    const S0 = B.map(snip), best = (T, i, r) => { let c = -2, at = i; for (let d = -r; d <= r; d++) { const q = cor(T, snip(i + d)); if (q > c) { c = q; at = i + d; } } return [c, at]; };
+    // start from the beat that looks most like the others
+    let bi = 0, bs = -9; S0.forEach((s, k) => { const v = B.map((i, q) => q === k ? -1 : best(s, i, 2)[0]).sort((a, b) => b - a), z = mean(v.slice(0, Math.max(4, Math.floor(v.length * 0.4)))); if (z > bs) { bs = z; bi = k; } });
+    const own = P.keep ? new Set(m.beats.flatMap(t => { const q = Math.round(t * fs), o = []; for (let d = -4; d <= 4; d++) o.push(q + d); return o; })) : null;
+    let T = S0[bi], O = null, res = null; const col = [];
+    const medv = V => { const o = new Float64Array(V[0].length); for (let k = 0; k < o.length; k++) { col.length = 0; for (const v of V) col.push(v[k]); o[k] = median(col); } return o; };
+    for (let it = 0; it < P.its; it++) {
+      const g = B.map(i => best(T, i, 2)), cut = Math.max(0.2, pctLinear(g.map(x => x[0]), 0.5)), ks = g.filter(x => x[0] >= cut).map(x => x[1]).filter(inside); if (ks.length < 4) return m.beats;
+      T = medv(ks.map(snip)); O = cen(medv(ks.map(out)));
+      const score = new Float32Array(n).fill(-1); for (let i = 0; i < n; i++) if ((!own || own.has(i) || own.has(i - 1) || own.has(i + 1)) && inside(i) && !bad[i]) score[i] = ((1 - P.mix) * Math.max(0, cor(T, snip(i))) + P.mix * Math.max(0, cor(O, cen(out(i))))) * Math.min(1, 0.3 + 0.7 * Math.max(env[i], env[i - 1], env[i + 1]) / (0.7 * loc[i]));
+      const c = []; for (let i = 1; i < n - 1; i++) if ((!own || own.has(i)) && score[i] > 0.1 && score[i] >= score[i - 1] && score[i] > score[i + 1]) c.push(i);
+      if (c.length < 6) return m.beats;
+      const top = pctLinear(B.filter(i => score[i] > 0).map(i => Math.max(score[i - 1], score[i], score[i + 1])), 0.6), th = P.th * top;
+      // best set of places at least `gap` apart: sum of (score - th)
+      const R = Math.round(P.gap * fs), V = [], from = [], pre = []; let bu = -1; const cum = [];
+      let p = 0; for (let k = 0; k < c.length; k++) { while (p < k && c[k] - c[p] >= R) p++; let q = p - 1; const v = score[c[k]] - th + (q >= 0 ? cum[q][0] : 0); from.push(q >= 0 ? cum[q][1] : -1); const was = k ? cum[k - 1] : [0, -1]; cum.push(v > was[0] ? [v, k] : was); }
+      res = []; for (let k = cum[cum.length - 1][1]; k >= 0; k = from[k]) res.push(c[k]); res.reverse(); if (res.length < 6) return m.beats; B = res.filter(inside);
+      m._sc = score;
+    }
+    return res.map(i => { const s = m._sc, d = s[i - 1] - 2 * s[i] + s[i + 1]; return (i + (d < 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (s[i - 1] - s[i + 1]) / d)) : 0)) / fs; });
+  }
   // Beat certainty (idea: the "noise" class of Mehrang 2022; the sound check already weights beats). The recording's
   // own typical beat (all axes) is the template. Each beat is weighted by how much it looks like the template and how
   // strong it is; long gaps are searched for a weak beat that matches the template.
