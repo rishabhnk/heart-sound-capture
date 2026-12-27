@@ -258,7 +258,9 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .nm button,#pastall{min-height:44px;font-size:14px;padding:6px 16px}
 #sharecard #shareall{width:100%;min-height:52px;font-size:17px;margin-top:6px}.saves{margin-top:18px}.saves>div{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.saves small{color:var(--mute);font-size:13px;margin-left:8px}.saves .row{gap:8px}.saves button{font-size:15px;padding:8px 16px}#results.motonly #wavrow{display:none}
 .picks{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;margin-top:14px}.picks span{display:block;font-size:13px;color:var(--mute);margin:0 0 5px 4px}.picks select{width:100%;min-width:0;text-overflow:ellipsis}@media(min-width:700px){.picks{max-width:460px}#sharecard #shareall{width:auto;padding-left:32px;padding-right:32px}}
-#colbar{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin:0 0 16px;color:var(--ink);padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--acc) 14%,transparent);font-size:15px}#colbar[hidden]{display:none}#colcard .colrow{flex-wrap:nowrap;gap:10px;margin-top:14px;min-height:44px}.colcode{margin-top:10px}.colcode label{font-size:14px;color:var(--mute)}.colcode .row{flex-wrap:nowrap;margin:6px 0 8px}.colcode input{flex:1;min-width:0;min-height:44px;font-size:18px;font-weight:600;letter-spacing:.06em;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 14px}#colcard .colstat{margin:16px 0 0;color:var(--ink);font-weight:600}
+#colbar{margin:0 0 18px;color:var(--ink);padding:12px 14px 14px;border-radius:18px;background:color-mix(in srgb,var(--acc) 14%,transparent);font-size:15px}#colbar[hidden],body.recording #colbar{display:none}.cbh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.cbh button{margin-left:auto;font-size:14px;min-height:44px;padding:6px 14px}
+.cform{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px 10px;margin-top:10px}.cform [hidden]{display:none!important}.cform label>span,.cform fieldset legend{display:block;font-size:13px;color:var(--mute);margin:0 0 5px 4px;padding:0}.cform .need>span,.cform .need legend{color:var(--fair);font-weight:600}.cform select,.cform input:not([type=checkbox]){width:100%;box-sizing:border-box;min-width:0;min-height:44px;font-family:inherit;font-size:16px}.cform select{text-overflow:ellipsis}.cform input:not([type=checkbox]){color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 14px}.cform .wide{grid-column:1/-1}.cform fieldset{border:0;margin:0;padding:0}.cform fieldset label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}.cform .two{display:flex;gap:8px}
+#colcard .colrow{flex-wrap:nowrap;gap:10px;margin-top:14px;min-height:44px}.colcode{margin-top:10px}.colcode label{font-size:14px;color:var(--mute)}.colcode .row{flex-wrap:nowrap;margin:6px 0 8px}.colcode input{flex:1;min-width:0;min-height:44px;font-size:18px;font-weight:600;letter-spacing:.06em;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 14px}#colcard .colstat{margin:16px 0 0;color:var(--ink);font-weight:600}
 .allnote{margin-top:12px}.allnote .phonerow{margin-top:10px;gap:10px}.allnote .phonerow[hidden]{display:none}.allnote input{flex:1;min-width:0;min-height:44px;font-size:16px}
 #who{margin-bottom:18px;padding:14px 16px;background:var(--bg);border-radius:18px}#who[hidden],#who [hidden]{display:none}
 #who .nm input{background:var(--panel)}#who label{display:block;font-size:14px;color:var(--mute);margin-bottom:8px}
@@ -631,7 +633,10 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
  <div class="rechead" id="s-rec"><h1>Record</h1></div>
  <div class="rec">
  <section class="card">
-  <p id="colbar" class="colbar" hidden><b>Data collection on</b><span></span></p>
+  <div id="colbar" hidden>
+   <div class="cbh"><b>Data collection</b><span id="colwho"></span><button id="coledit" type="button">Person details</button></div>
+   <div class="cform" id="colrec"></div>
+  </div>
   <div class="ctl">
    <div class="row">
     <button id="rec" type="button"><i></i><span>Record</span></button>
@@ -891,6 +896,10 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
    <div class="colcode"><label for="colcode">Code for the person being recorded</label>
     <div class="row"><input id="colcode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="colnew" type="button">New person</button></div>
     <p class="note">Use the same code for the same person on every phone. Never use a name or birthday.</p></div>
+   <h3 id="colpt" style="margin-top:22px">About this person</h3>
+   <p class="note" id="colmiss"></p>
+   <div class="cform" id="colper"></div>
+   <button id="colgo" type="button" class="primary" style="margin-top:18px">Go to recording</button>
   </div>
   <p id="colstat" class="colstat" role="status"></p>
   <div class="past"><details id="colfold" hidden><summary><b>Waiting on this phone</b><em></em></summary><div id="collist"></div></details></div>
@@ -999,7 +1008,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '34';      // same number as CACHE in sw.js
+const APP_VER = '35';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -3574,9 +3583,9 @@ function codeOf(id) {
   const rec = pastL.find(r => r.id === savedId) || {}, who = rec.who; if (rec.code && who === rec.code) return rec.code;      // recorded in data collection mode if (!who) return 'R' + (id % 60466176).toString(36).toUpperCase().padStart(5, '0');
   let M = {}; try { M = JSON.parse(localStorage.getItem('hp-codes') || '{}'); } catch (e) {} if (!Object.hasOwn(M, who)) { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; M[who] = 'P' + Array.from(crypto.getRandomValues(new Uint8Array(5)), v => A[v % A.length]).join(''); localStorage.setItem('hp-codes', JSON.stringify(M)); } return M[who];
 }
-async function makePackage(useCode) {
+async function makePackage(useCode, entered) {
   const id = +(sess || cur).when, when = new Date(id), code = useCode || codeOf(id), p2 = v => String(v).padStart(2, '0'), stamp = when.getFullYear() + p2(when.getMonth() + 1) + p2(when.getDate()) + '-' + p2(when.getHours()) + p2(when.getMinutes()) + p2(when.getSeconds()), base = 'heart-phone-' + code + '-' + stamp + (useCode ? '-' + COL.dev : '');
-  const L = [['results.pdf', new Uint8Array(await (await makeSheet()).blob.arrayBuffer())]], info = { code, device: useCode ? COL.dev : undefined, recorded: when.toISOString(), app: APP_VER, mode: sess ? 'four sites' : cur.motionOnly ? 'motion' : 'sound', phone: phoneNow(), parts: [] };
+  const L = [['results.pdf', new Uint8Array(await (await makeSheet()).blob.arrayBuffer())]], info = { code, device: useCode ? COL.dev : undefined, entered, recorded: when.toISOString(), app: APP_VER, mode: sess ? 'four sites' : cur.motionOnly ? 'motion' : 'sound', phone: phoneNow(), parts: [] };
   const was = cur; let lost = false;
   try {
     for (const c of sess ? sess.sites.filter(o => o.c).map(o => o.c) : [cur]) {
@@ -3620,10 +3629,56 @@ let SENDER = null, colBusy = false, cdbp = null;      // SENDER: async (name, bl
 const cdb = () => cdbp || (cdbp = new Promise((ok, no) => { const q = indexedDB.open('heartphone-collect', 1); q.onupgradeneeded = () => { q.result.createObjectStore('q', { keyPath: 'name' }); }; q.onsuccess = () => ok(q.result); q.onerror = () => { cdbp = null; no(q.error); }; }));
 const cdo = async (mode, f) => { const d = await cdb(); return new Promise((ok, no) => { const t = d.transaction('q', mode), q = f(t.objectStore('q')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }); };
 const mbTxt = n => n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e6).toFixed(1) + ' MB', cleanCode = v => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+// what the collector fills in: once for each person (kept under their code), and for each recording. [key, label, choices or kind, shown when]
+const YNU = ['Yes', 'No', 'Unknown'], PER_F = [
+  ['age', 'Age range', ['Under 18', '18\u201329', '30\u201339', '40\u201349', '50\u201359', '60\u201369', '70\u201379', '80\u201389', '90 or over']], ['sex', 'Sex', ['Female', 'Male', 'Other', 'Unknown']],
+  ['heightIn', 'Height', 'height'], ['weightLb', 'Weight (lb)', 'number'],
+  ['valve', 'Known valve disease?', YNU], ['af', 'AFib history?', YNU],
+  ['echo', 'Echo?', ['Yes', 'Pending', 'No']], ['echoMonth', 'Echo month', 'month', p => p.echo === 'Yes'],
+  ['ecg', 'ECG?', ['Yes', 'Pending', 'No']], ['ecgWhen', 'Latest ECG, date and time', 'datetime-local', p => p.ecg === 'Yes'],
+  ['murmur', 'Murmur heard on exam?', ['Yes', 'No', 'Not examined']], ['murmurWhen', 'Murmur timing', ['Systolic', 'Diastolic', 'Both', 'Unsure'], p => p.murmur === 'Yes'], ['murmurGrade', 'Murmur grade', ['1', '2', '3', '4', '5', '6', 'Unsure'], p => p.murmur === 'Yes'],
+  ['device', 'Heart device or surgery?', { none: 'None', valve: 'Artificial valve', pacer: 'Pacemaker or ICD', surgery: 'Other heart surgery', unknown: 'Unknown' }]
+], REC_F = [
+  ['posture', 'Body position', ['Sitting', 'Leaning forward', 'Lying on back', 'Lying on left side', 'Standing']], ['rhythm', 'Rhythm right now', ['Normal', 'AFib', 'Extra beats', 'Other', 'Unknown']],
+  ['rhythmBy', 'How it\u2019s known', ['ECG at the same time', 'ECG the same day', 'Pulse or exam', 'Person\u2019s report'], p => !!p.rhythm && p.rhythm !== 'Unknown'], ['notes', 'Notes (optional, no names)', 'text']];
+const PEOPLE = (() => { try { return JSON.parse(localStorage.getItem('hp-people') || '{}'); } catch (e) { return {}; } })(); COL.rec = COL.rec || {};
+const person = () => Object.hasOwn(PEOPLE, COL.code) ? PEOPLE[COL.code] : {};
+const empty = v => v === undefined || v === '' || v === null || Array.isArray(v) && !v.length, missing = (F, v) => F.filter(f => f[2] !== 'text' && (!f[3] || f[3](v)) && empty(v[f[0]])).map(f => f[1].replace(/ \(.*|\?$/g, ''));
+// only the answers that apply, with anything left blank said plainly
+const answers = (F, v) => Object.fromEntries(F.filter(f => !f[3] || f[3](v)).map(f => [f[0], empty(v[f[0]]) ? f[2] === 'text' ? '' : 'not entered' : v[f[0]]]));
+function setPer(k, v) { if (!COL.code) return; const p = Object.assign({}, person()); p[k] = v; PEOPLE[COL.code] = p; try { localStorage.setItem('hp-people', JSON.stringify(PEOPLE)); } catch (e) { console.warn(e); } fillForms(); }
+function setRec(k, v) { COL.rec[k] = v; try { localStorage.setItem('hp-collect', JSON.stringify(COL)); } catch (e) { console.warn(e); } fillForms(); }
+function buildForm(box, F, set) {
+  for (const [k, label, kind] of F) {
+    let el; if (kind && typeof kind === 'object' && !Array.isArray(kind)) {
+      el = document.createElement('fieldset'); el.className = 'wide'; el.innerHTML = '<legend></legend>'; el.firstChild.textContent = label;
+      for (const [v, t] of Object.entries(kind)) { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.value = v; l.append(i, t); el.append(l);
+        i.addEventListener('change', () => { let on = [...el.querySelectorAll('input:checked')].map(x => x.value); if (i.checked) on = v === 'none' || v === 'unknown' ? [v] : on.filter(x => x !== 'none' && x !== 'unknown'); set(k, on); }); }
+    } else {
+      el = document.createElement('label'); el.innerHTML = '<span></span>'; el.firstChild.textContent = label; let i;
+      if (Array.isArray(kind)) { i = document.createElement('select'); i.append(new Option('Choose', '')); for (const o of kind) i.append(new Option(o, o)); i.addEventListener('change', () => set(k, i.value)); }
+      else if (kind === 'height') { i = document.createElement('select'); i.append(new Option('Choose', '')); for (let h = 36; h <= 84; h++) i.append(new Option(Math.floor(h / 12) + ' ft ' + h % 12 + ' in', h)); i.addEventListener('change', () => set(k, i.value ? +i.value : '')); }
+      else { i = document.createElement('input'); i.type = kind; i.autocomplete = 'off'; if (kind === 'number') { i.min = 20; i.max = 900; i.inputMode = 'numeric'; } if (kind === 'text') i.maxLength = 200; if (kind === 'text' || kind === 'datetime-local') el.className = 'wide'; i.addEventListener('change', () => { const n = +i.value; set(k, kind !== 'number' ? i.value.trim() : n >= 20 && n <= 900 ? n : ''); }); }
+      el.append(i);
+    }
+    el.dataset.k = k; box.append(el);
+  }
+}
+function fillForms() {
+  for (const [box, F, v] of [[$('colper'), PER_F, person()], [$('colrec'), REC_F, COL.rec]]) for (const f of F) {
+    const el = box.querySelector('[data-k="' + f[0] + '"]'), x = v[f[0]]; el.hidden = !!f[3] && !f[3](v); el.classList.toggle('need', f[2] !== 'text' && empty(x));
+    if (el.tagName === 'FIELDSET') for (const i of el.querySelectorAll('input')) i.checked = (x || []).includes(i.value); else { const i = el.querySelector('select,input'); if (i !== document.activeElement || i.tagName === 'SELECT') i.value = x === undefined ? '' : x; }
+  }
+  const n = missing(PER_F, person()); $('colwho').textContent = COL.code; $('coledit').textContent = n.length ? 'Person details: ' + n.length + ' left' : 'Person details'; $('colmiss').textContent = n.length ? 'Still to fill in: ' + n.join(', ').toLowerCase().replace(/afib/g, 'AFib') + '.' : 'All filled in for ' + COL.code + '.';
+}
+// a new person: nothing about the last person's rhythm carries over
+function setCode(c) { if (c !== COL.code) { delete COL.rec.rhythm; delete COL.rec.rhythmBy; delete COL.rec.notes; } COL.code = c; colSave(); }
+buildForm($('colper'), PER_F, setPer); buildForm($('colrec'), REC_F, setRec);
+$('coledit').addEventListener('click', () => $('colcard').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' })); $('colgo').addEventListener('click', () => window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }));
 function newCode() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return 'P' + Array.from(crypto.getRandomValues(new Uint8Array(5)), v => A[v % A.length]).join(''); }
 function colSave() { try { localStorage.setItem('hp-collect', JSON.stringify(COL)); } catch (e) { console.warn(e); } drawCol(); }
 async function drawCol() {
-  $('colcard').hidden = !COL.shown; $('colbar').hidden = !COL.on; $('colbar').querySelector('span').textContent = 'Code ' + COL.code; $('colon').checked = COL.on; $('colset').hidden = !COL.on; if (document.activeElement !== $('colcode')) $('colcode').value = COL.code;
+  $('colcard').hidden = !COL.shown; $('colbar').hidden = !COL.on; fillForms(); $('colon').checked = COL.on; $('colset').hidden = !COL.on; if (document.activeElement !== $('colcode')) $('colcode').value = COL.code;
   if (!COL.shown) return;
   let L; try { L = await cdo('readonly', S => S.getAll()); } catch (e) { $('colstat').textContent = 'This browser doesn\u2019t let the app keep recordings here.'; return; }
   L.sort((a, b) => b.when - a.when); const n = L.length;
@@ -3640,10 +3695,13 @@ async function collect(kind, code) {
   while (packing) await new Promise(q => setTimeout(q, 100));
   const m = $('msg'), was = m.textContent; packing = true; $('rec').disabled = true; say('Keeping a full copy for data collection\u2026');
   try {
-    const r = await makePackage(code);
-    await cdo('readwrite', S => S.add({ name: r.filename, code, when: +(sess || cur).when, what: infoOf(kind, cur, sess).what, size: r.blob.size, blob: r.blob, tries: 0 }));
+    // the phone lies flat in Motion mode, so the body position is known
+    const rec = Object.assign({}, COL.rec, kind === 'motion' ? { posture: 'Lying on back' } : {}), entered = { person: answers(PER_F, person()), recording: answers(REC_F, rec) }, left = missing(PER_F, person()).concat(missing(REC_F, rec));
+    const r = await makePackage(code, entered);
+    await cdo('readwrite', S => S.add({ name: r.filename, code, when: +(sess || cur).when, what: infoOf(kind, cur, sess).what, size: r.blob.size, blob: r.blob, entered }));
+    delete COL.rec.notes; colSave();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-    say((was ? was + ' ' : '') + 'Full copy kept for data collection (' + code + ').');
+    say((was && !was.includes('Full copy') ? was + ' ' : '') + 'Full copy kept for data collection (' + code + ').' + (left.length ? ' Not entered: ' + left.join(', ').toLowerCase().replace(/afib/g, 'AFib') + '.' : ''));
   } catch (e) { console.warn(e); say('The full copy for data collection could NOT be kept' + (e && e.name === 'QuotaExceededError' ? ': storage is full.' : '.') + ' Use Share everything below to save this recording.'); }
   finally { packing = false; $('rec').disabled = false; }
   await drawCol(); flushCol();
@@ -3656,9 +3714,9 @@ async function flushCol() {
 }
 addEventListener('online', flushCol);
 $('colon').addEventListener('change', () => { COL.on = $('colon').checked; if (!COL.dev) COL.dev = newCode().slice(1, 5); if (COL.on && !COL.code) COL.code = newCode(); colSave(); });
-$('colcode').addEventListener('input', () => { const v = cleanCode($('colcode').value); if (v !== $('colcode').value) $('colcode').value = v; COL.code = v; colSave(); });
-$('colcode').addEventListener('blur', () => { if (!COL.code) COL.code = newCode(); colSave(); });
-$('colnew').addEventListener('click', () => { COL.code = newCode(); $('colcode').value = COL.code; colSave(); });
+$('colcode').addEventListener('input', () => { const v = cleanCode($('colcode').value); if (v !== $('colcode').value) $('colcode').value = v; setCode(v); });
+$('colcode').addEventListener('blur', () => { if (!COL.code) setCode(newCode()); else colSave(); });
+$('colnew').addEventListener('click', () => { setCode(newCode()); $('colcode').value = COL.code; });
 { let n = 0, last = 0; $('coltap').addEventListener('click', () => { const t = Date.now(); n = t - last < 900 ? n + 1 : 1; last = t; if (n < 5) return; n = 0; COL.shown = !COL.shown; if (!COL.shown) COL.on = false; colSave(); if (COL.shown) $('colcard').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' }); }); }
 drawCol();
 // view only: show the sheet on screen (the PDF is these same page images), nothing saved or shared
