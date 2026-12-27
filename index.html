@@ -238,6 +238,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .stbl i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;background:var(--tint);color:var(--acc)}
 .stbl b{font-size:16px}.stbl em{display:block;font-style:normal;font-size:14px;color:var(--mute);line-height:1.35}
 #samplenote{margin:0 0 14px;padding:12px 16px;border-radius:16px;background:var(--tint);font-size:15px}
+#pastfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px 12px;min-height:48px;border-radius:14px}#pastfold>summary::-webkit-details-marker{display:none}#pastfold>summary em{margin-left:auto;font-style:normal;font-size:15px;color:var(--mute);text-align:right;flex:none}#pastfold>summary::after{content:"";flex:none;width:10px;height:10px;border:solid var(--mute);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:-5px 4px 0 2px}#pastfold[open]>summary::after{transform:rotate(225deg);margin-top:5px}#pastfold>summary:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
 .past{display:grid;gap:8px;margin-top:12px}
 .past details{background:var(--bg);border-radius:16px;overflow:hidden}
 .past summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 16px}
@@ -879,7 +880,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
   </details>
  </div>
  <section class="card sect" id="s-past" style="margin-top:16px;padding-top:clamp(20px,3vw,30px)">
-  <h2 style="font-size:clamp(26px,3.600vw,36px);text-align:left">Past recordings</h2>
+  <details id="pastfold"><summary><h2 style="font-size:clamp(26px,3.600vw,36px);text-align:left">Past recordings</h2><em id="pastcount"></em></summary>
   <p class="note" id="pastnote"></p>
   <label class="row" style="gap:8px"><input type="checkbox" id="keep" checked><span class="lbl">Save new recordings on this phone</span></label>
   <div class="past" id="past"></div>
@@ -887,6 +888,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
   <h3 style="margin-top:28px">Sample recordings</h3>
   <p class="note" id="samplemsg">For demonstration only. Real children’s heart sounds, not yours.</p>
   <div class="past" id="samples"></div>
+  </details>
  </section>
  </div>
  <section class="card sect" id="colcard" style="margin-top:16px" hidden>
@@ -1018,7 +1020,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '38';      // same number as CACHE in sw.js
+const APP_VER = '39';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -2056,7 +2058,7 @@ $('whois').querySelector('button').addEventListener('click', () => { drawWho(tru
 $('whoask').querySelector('form').addEventListener('submit', e => { e.preventDefault(); $('whoname').blur(); if (savedId) setWho(savedId, $('whoname').value); });
 async function drawPast() {
   let L; try { L = await dbDo('readonly', I => I.getAll()); } catch (e) { $('pastnote').textContent = 'This browser doesn\u2019t let the app keep recordings here.'; $('keep').disabled = true; return; }
-  L.sort((a, b) => b.id - a.id); pastL = L; $('past').innerHTML = ''; $('pastall').hidden = !L.length; $('pastall').textContent = 'Delete all';
+  L.sort((a, b) => b.id - a.id); pastL = L; $('pastcount').textContent = L.length ? L.length + ' saved' : ''; $('past').innerHTML = ''; $('pastall').hidden = !L.length; $('pastall').textContent = 'Delete all';
   $('pastnote').textContent = L.length ? 'Only on this phone, but anyone who can unlock it can open them. The newest ' + PAST_MAX + ' are kept. Add Heart Phone to your home screen, or Safari may delete them after a week without use.' : 'Nothing saved yet.';
   const G = new Map(); for (const r of L) { const k = r.who || ''; if (!G.has(k)) G.set(k, []); G.get(k).push(r); }
   for (const [who, R] of G) {
@@ -2121,6 +2123,9 @@ function pastRow(r) {
 function sure(b, t) { if (b.dataset.sure) return true; const was = b.textContent; b.dataset.sure = '1'; b.textContent = t; setTimeout(() => { delete b.dataset.sure; b.textContent = was; }, 4000); return false; }
 $('pastall').addEventListener('click', async () => { if (!sure($('pastall'), 'Tap again to delete all')) return; await dbDo('readwrite', (I, D) => { I.clear(); D.clear(); }); drawPast(); });
 setTimeout(drawPast, 0);
+// the whole panel folds away; it stays the way it was left
+try { $('pastfold').open = localStorage.getItem('hp-pastopen') === '1'; } catch (e) {}
+$('pastfold').addEventListener('toggle', () => { try { localStorage.setItem('hp-pastopen', $('pastfold').open ? '1' : '0'); } catch (e) {} });
 
 // ---------- the one plain answer at the top ----------
 // Built only from the checks below it. c: a recording (sound or motion). Worst news first; "nothing flagged" only when everything could be checked.
@@ -2699,6 +2704,7 @@ function showPage(pg, keepScroll) {
   requestAnimationFrame(() => draw());
 }
 function goSection(id, smooth = true) {
+  if (id === 's-past') $('pastfold').open = true;      // asked for by name: unfold it
   const pg = secOf[id], switching = pg !== page;
   if (switching) showPage(pg, true);
   markSub(id); history.replaceState(null, '', '#' + id.slice(2)); jumpUntil = Date.now() + 1500;   // keep the tapped tab lit while scrolling
