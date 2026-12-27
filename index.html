@@ -983,7 +983,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '29';      // same number as CACHE in sw.js
+const APP_VER = '30';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -3488,18 +3488,20 @@ async function makePackage() {
   L.push(['details.json', new TextEncoder().encode(JSON.stringify(info, (k, v) => typeof v === 'number' ? +v.toFixed(4) : v, 1))]);
   return { base, L, lost, filename: base + '.zip', blob: zip(L.map(([n, d]) => [base + '/' + n, d]), when) };
 }
-let ready = null;      // made, waiting for a second tap (some phones only open the share menu straight after a tap)
+let ready = null, packing = false;      // ready: made, waiting for a second tap (some phones only open the share menu straight after a tap)
+// Chrome and its relatives say they can share a zip, then always refuse it, so they get the separate files; inside Claude there is no share menu, so it saves
+const NOZIP = !!navigator.userAgentData || /Chrome\/|Android/.test(navigator.userAgent);
 $('shareall').addEventListener('click', async () => {
-  if (!cur) return; const btns = [$('shareall'), $('mshareall')], key = sess || cur; let r = ready && ready.key === key ? ready.r : null; ready = null;
-  if (!r) { say('Packing everything\u2026', smsg()); await new Promise(q => setTimeout(q, 40)); try { r = await makePackage(); } catch (e) { console.warn(e); say('The file could not be made here.', smsg()); return; } }
+  if (!cur || packing) return; const btns = [$('shareall'), $('mshareall')], key = sess || cur; let r = ready && ready.key === key ? ready.r : null; const again = !!r; ready = null;
+  if (!r) { packing = true; say('Packing everything\u2026', smsg()); await new Promise(q => setTimeout(q, 40)); try { r = await makePackage(); } catch (e) { console.warn(e); say('The file could not be made here.', smsg()); return; } finally { packing = false; } }
   for (const b of btns) b.textContent = 'Share everything';
   const more = r.lost ? ' The original sound is only kept for the newest ' + ORIG_MAX + ' recordings, so it isn\u2019t in this one.' : '', can = F => { try { return !!(navigator.canShare && navigator.canShare({ files: F })); } catch (e) { return false; } };
   // one zip where the phone's share menu takes it (iPhone); otherwise the same files side by side (Android), or a download
   const TY = { pdf: 'application/pdf', wav: 'audio/wav', csv: 'text/csv', txt: 'text/plain' }, one = [new File([r.blob], r.filename, { type: 'application/zip' })], many = r.L.map(([n, d]) => { n = r.base + '-' + n.replace('.json', '.txt'); return new File([d], n, { type: TY[n.split('.').pop()] }); });
-  const F = can(one) ? one : many.length <= 10 && r.blob.size < 45e6 && can(many) ? many : null;
+  const F = window.claude ? null : !NOZIP && can(one) ? one : many.length <= 10 && r.blob.size < 45e6 && can(many) ? many : null;
   if (F) {
     try { await navigator.share({ files: F, title: r.base }); say('Shared.' + more, smsg()); return; }
-    catch (e) { if (e.name === 'AbortError') { say('', smsg()); return; } if (e.name === 'NotAllowedError') { ready = { key, r }; for (const b of btns) b.textContent = 'Ready: tap to share'; say('Packed. Tap once more to share it.', smsg()); return; } }
+    catch (e) { if (e.name === 'AbortError') { say('', smsg()); return; } if (e.name === 'NotAllowedError' && !again) { ready = { key, r }; for (const b of btns) b.textContent = 'Ready: tap to share'; say('Packed. Tap once more to share it.', smsg()); return; } }
   }
   await savePdf(r); if (more) say($(smsg().id).textContent + more, smsg());
 });
