@@ -886,7 +886,6 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
  </div>
  <section class="card sect" id="colcard" style="margin-top:16px" hidden>
   <h2 style="font-size:clamp(26px,3.600vw,36px);text-align:left">Data collection</h2>
-  <p class="note">For recordings of yourself only, until Rutgers approves recording others.</p>
   <label class="row colrow"><input type="checkbox" id="colon"><span>Keep a full copy of every new recording</span></label>
   <div id="colset" hidden>
    <div class="colcode"><label for="colcode">Code for the person being recorded</label>
@@ -1000,7 +999,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '33';      // same number as CACHE in sw.js
+const APP_VER = '34';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
