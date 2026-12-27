@@ -252,7 +252,9 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .nm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
 .nm input{flex:1 1 9em;min-width:0;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 14px}
 .nm button,#pastall{min-height:44px;font-size:14px;padding:6px 16px}
-.allnote{margin-top:14px}.allnote .phonerow{margin-top:10px;gap:10px}.allnote .phonerow[hidden]{display:none}.allnote input{flex:1;min-width:0;min-height:44px;font-size:16px}
+#sharecard #shareall{width:100%;min-height:52px;font-size:17px;margin-top:6px}.saves{margin-top:18px}.saves>div{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.saves small{color:var(--mute);font-size:13px;margin-left:8px}.saves .row{gap:8px}.saves button{font-size:15px;padding:8px 16px}#results.motonly #wavrow{display:none}
+.picks{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;margin-top:14px}.picks span{display:block;font-size:13px;color:var(--mute);margin:0 0 5px 4px}.picks select{width:100%;min-width:0;text-overflow:ellipsis}@media(min-width:700px){.picks{max-width:460px}#sharecard #shareall{width:auto;padding-left:32px;padding-right:32px}}
+.allnote{margin-top:12px}.allnote .phonerow{margin-top:10px;gap:10px}.allnote .phonerow[hidden]{display:none}.allnote input{flex:1;min-width:0;min-height:44px;font-size:16px}
 #who{margin-bottom:18px;padding:14px 16px;background:var(--bg);border-radius:18px}#who[hidden],#who [hidden]{display:none}
 #who .nm input{background:var(--panel)}#who label{display:block;font-size:14px;color:var(--mute);margin-bottom:8px}
 #whochips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#whochips button{min-height:44px;font-size:14px;padding:6px 14px}
@@ -286,7 +288,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
 .transport select{min-height:44px}
 .ptime{font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:8px;white-space:nowrap;flex:0 0 auto}
 .ptime>span{flex:none}
-#results.motonly>:not(#more):not(#rescard):not(#motrev),#results.motonly #more>:not(summary):not(#motcard):not(#morelink){display:none!important}
+#results.motonly>:not(#more):not(#rescard):not(#motrev):not(#sharecard),#results.motonly #more>:not(summary):not(#motcard):not(#morelink){display:none!important}
 #results.motonly #motflatwrap{display:none}
 #mov{height:70px;cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 #mdet{height:200px;margin-top:10px;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
@@ -723,15 +725,17 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
     <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Playback position: drag to choose where to listen">
     <span class="ptime" aria-live="off"><span id="ptime">0.0 s</span><b id="pnow"></b></span>
    </div>
-   <div class="transport opts">
-    <select id="psrc" aria-label="What to listen to">
-     <option value="f">Filtered, amplified</option>
+   <div class="picks">
+    <label><span>Listen to</span><select id="psrc">
+     <option value="f">Filtered sound</option>
      <option value="r">Original sound</option>
-    </select>
-    <select id="pspd" aria-label="Playback speed">
-     <option value="1">Normal speed</option>
-     <option value="0.5">Half speed</option>
-    </select>
+    </select></label>
+    <label><span>Speed</span><select id="pspd">
+     <option value="1">Normal</option>
+     <option value="0.5">Half</option>
+    </select></label>
+   </div>
+   <div class="transport opts">
     <label id="vibrow" hidden><input type="checkbox" id="vib"> Vibrate with each beat</label>
     <span class="hint" id="vibmsg" role="status" hidden></span>
     <span class="hint">Swipe to choose where to listen. Use headphones.</span>
@@ -747,15 +751,6 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
     <span id="heldleg" hidden><i style="background:var(--hold);border-radius:2px;height:2px;width:14px;vertical-align:4px"></i><b style="font-weight:inherit"></b></span>
     <span id="othleg" hidden><i style="background:#8892aa"></i>Other sound</span>
    </div>
-   <div class="row" style="margin-top:16px">
-    <button id="sheet" type="button" class="primary">Share results sheet (PDF)</button>
-    <button id="sheetview" type="button">View PDF</button>
-    <button id="sheetdl" type="button">Download PDF</button>
-    <button id="save" type="button">Save filtered recording (WAV)</button>
-    <button id="shareall" type="button">Share everything</button>
-   </div>
-   <div class="allnote"></div>
-   <p id="msg2" class="msg" role="status"></p>
   </section>
 
   <section class="card" id="motrev" hidden>
@@ -767,19 +762,11 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
     <input id="mseek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in the motion recording">
     <span class="ptime" aria-live="off"><span id="mtime">0.0 s</span></span>
    </div>
-   <div class="transport opts">
-    <select id="mspd" aria-label="Playback speed"><option value="1">Normal speed</option><option value="0.5">Half speed</option></select>
-    <select id="mview" aria-label="Motion view"><option value="f">Filtered, clearest axis</option><option value="c">Filtered, axes combined</option><option value="r">Raw, all 6 axes</option></select>
-    <span class="hint">Swipe to move through it. Play makes a soft thump at each beat felt.</span>
+   <div class="picks">
+    <label><span>View</span><select id="mview"><option value="f">Clearest axis</option><option value="c">Axes combined</option><option value="r">Raw, all 6 axes</option></select></label>
+    <label><span>Speed</span><select id="mspd"><option value="1">Normal</option><option value="0.5">Half</option></select></label>
    </div>
-   <div class="row" style="margin-top:16px">
-    <button id="msheet" type="button" class="primary">Share results sheet (PDF)</button>
-    <button id="msheetview" type="button">View PDF</button>
-    <button id="msheetdl" type="button">Download PDF</button>
-    <button id="mshareall" type="button">Share everything</button>
-   </div>
-   <div class="allnote"></div>
-   <p id="mmsg" class="msg" role="status"></p>
+   <p class="hint" style="font-size:13px;color:var(--mute);margin:8px 0 0">Swipe to move through it. Play makes a soft thump at each beat felt.</p>
    <h4 class="motsub">Beat-to-beat intervals</h4>
    <canvas id="mrr" class="mrv" aria-label="Time between motion beats, beat by beat"></canvas>
    <p class="note" id="mrrnote"></p>
@@ -787,6 +774,17 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
     <span><i style="background:#30d158"></i>Beat felt by the motion sensor</span>
     <span><i style="background:rgba(142,142,147,.35);border-radius:2px"></i>Left out</span>
    </div>
+  </section>
+
+  <section class="card" id="sharecard">
+   <h3>Save and share</h3>
+   <button id="shareall" type="button" class="primary">Share everything</button>
+   <div class="allnote"></div>
+   <div class="saves">
+    <div><span><b>Results sheet</b><small>PDF</small></span><div class="row"><button id="sheetview" type="button" aria-label="View the PDF">View</button><button id="sheet" type="button" aria-label="Share the PDF">Share</button><button id="sheetdl" type="button" aria-label="Save the PDF">Save</button></div></div>
+    <div id="wavrow"><span><b>Filtered sound</b><small>WAV</small></span><div class="row"><button id="save" type="button" aria-label="Save the filtered sound">Save</button></div></div>
+   </div>
+   <p id="msg2" class="msg" role="status"></p>
   </section>
 
   <details class="fold" id="more"><summary>Details for clinicians</summary>
@@ -983,7 +981,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '30';      // same number as CACHE in sw.js
+const APP_VER = '31';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -2129,11 +2127,14 @@ function showAnswer(el, A) { el.style.setProperty('--ac', ACOL[A.k]); el.innerHT
 const fmt = (v, d) => v === null || v === undefined || !isFinite(v) ? '–' : v.toFixed(d);
 const fill = c => String(c).replace(/--(acc|good|fair|poor|mute)\)/, '--$1f)');      // the darker shade, for behind white text
 const tilesTo = (id, T) => { $(id).innerHTML = T.map(t => '<div class="tile"><span>' + t[0] + '</span><b>' + t[1] + '</b><em>' + t[2] + '</em></div>').join(''); };
+function micTxt(c) {
+  const mot = { used: c.a.movedSec >= 0.5 ? ' The phone moved for about ' + Math.round(c.a.movedSec) + ' s; those heartbeats were left out.' : ' The phone stayed still.',
+    nodata: ' This phone sent no motion readings.', denied: ' Motion sensor not allowed, so movement was not checked.', none: '' }[c.motionState] || '';
+  return (c.loc === 'synthetic' ? 'Synthetic signal made by this page.' : c.sample ? 'Recorded with a digital stethoscope, not a phone.' : c.micNote || 'Recorded with one microphone.') + mot;
+}
 function render() {
   const a = cur.a, q = a.quality;
-  const mot = { used: a.movedSec >= 0.5 ? ' The phone moved for about ' + Math.round(a.movedSec) + ' s; those heartbeats were left out.' : ' The phone stayed still.',
-    nodata: ' This phone sent no motion readings.', denied: ' Motion sensor not allowed, so movement was not checked.', none: '' }[cur.motionState] || '';
-  $('micnote').textContent = (cur.loc === 'synthetic' ? 'Synthetic signal made by this page.' : cur.sample ? 'Recorded with a digital stethoscope, not a phone.' : cur.micNote || 'Recorded with one microphone.') + mot;
+  $('micnote').textContent = micTxt(cur);
   if (sess) $('answer').innerHTML = ''; else showAnswer($('answer'), answerFrom(factsOf(cur)));      // a guided session has its one answer above
   $('cutleg').hidden = !(a.spoken || []).length;
   $('murleg').hidden = !(a.ai && a.ai.pMur !== null && (a.ai.beats || []).some(b => b.pm >= a.ai.thMur));
@@ -2313,30 +2314,39 @@ function renderHold() {
 }
 // average heartbeat: S1 against S2, length of each phase and, for a flagged murmur, how its loudness runs from S1 to S2
 // (DSP.beatShape). Describes the sound only; tested on children (ml/shape/results.txt).
+const shapeOf = a => { if (a.quality.grade === 'Poor') return null; try { return DSP.beatShape(a); } catch (e) { console.warn(e); return null; } };
+const shapeWord = b => ({ lasts: 'Lasts from S1 to S2', fades: 'Fades before S2', mid: 'Shape unclear' })[b.k], shapeNote = b => 'Drawn from ' + b.n + ' of this person\u2019s heartbeats. Taller means louder. The shape can\u2019t tell which valve.';
+function moveOf(c) {
+  const a = c.a, M = c.mot && c.mot.edge, tk = c.src && c.src.talk, T = t => tk ? talkBack(tk, t) : t;
+  if (M && a.quality.grade !== 'Poor' && a.ai && a.ai.beats) try { const v = DSP.motAverage(M, a.ai.beats.map(q => ({ t1: T(q.t1), t2: T(q.t2), t3: T(q.t3) }))); if (v && v.ok) return v; } catch (e) { console.warn(e); }
+  return null;
+}
+const loudTxt = b => { const d = Math.round(Math.abs(b.s1s2)); return d < 3 ? 'About equal' : (b.s1s2 > 0 ? 'S1' : 'S2') + ' louder by ' + d + ' dB'; };
 function renderShape(a, st) {
-  let b = null; try { b = DSP.beatShape(a); } catch (e) { console.warn(e); }
-  if (a.quality.grade === 'Poor') b = null;
+  const b = shapeOf(a);
   // chest movement, averaged on the same heartbeats (needs the phone's motion recorded with the sound)
-  cur.move = null; const M = cur.mot && cur.mot.edge, tk = cur.src && cur.src.talk, T = t => tk ? talkBack(tk, t) : t;
-  if (M && a.quality.grade !== 'Poor' && a.ai && a.ai.beats) try { const v = DSP.motAverage(M, a.ai.beats.map(q => ({ t1: T(q.t1), t2: T(q.t2), t3: T(q.t3) }))); if (v && v.ok) cur.move = v; } catch (e) { console.warn(e); }
+  cur.move = moveOf(cur);
   $('avgmotwrap').hidden = $('avgmotnote').hidden = !cur.move;
   if (cur.move) $('avgmotnote').textContent = 'The movement felt by the phone, from ' + cur.move.n + ' heartbeats. Shaded: how much it varied. To look at only: it does not change any result.';
   cur.shape = b; const on = !!b && st.k === 'flag'; $('murcard').hidden = !on;
-  const row = (l, v) => '<div class="q"><span>' + l + '</span><span>' + v + '</span></div>', d = b && Math.round(Math.abs(b.s1s2));
-  $('avgrows').innerHTML = !b ? '' : row('S1 and S2 loudness', d < 3 ? 'About equal' : (b.s1s2 > 0 ? 'S1' : 'S2') + ' louder by ' + d + ' dB') +
+  const row = (l, v) => '<div class="q"><span>' + l + '</span><span>' + v + '</span></div>';
+  $('avgrows').innerHTML = !b ? '' : row('S1 and S2 loudness', loudTxt(b)) +
     row('Systole (S1 to S2)', Math.round(b.sys * 1000) + ' ms') + row('Diastole (S2 to S1)', Math.round(b.dia * 1000) + ' ms');
   if (!on) return;
-  $('murword').textContent = { lasts: 'Lasts from S1 to S2', fades: 'Fades before S2', mid: 'Shape unclear' }[b.k];
-  $('murnote').textContent = 'Drawn from ' + b.n + ' of this person\u2019s heartbeats. Taller means louder. The shape can\u2019t tell which valve.';
+  $('murword').textContent = shapeWord(b);
+  $('murnote').textContent = shapeNote(b);
 }
 // one average heartbeat of chest movement, on the same time scale as the murmur drawing, with S1 and S2 from the sound
 function drawMove(id) {
   const v = cur.move; if (!v || !$(id).clientWidth) return;
-  const { g, w, h } = prep($(id)), x1 = 26, b = cur.shape, sys = b ? b.sys : v.sys, dia = b ? b.dia : sys * 1.3, k = (w - x1 - 22) / (sys + Math.min(dia, sys * 1.3)), X = j => x1 + (j * v.dt - v.pre) * k, top = 24, mid = top + (h - top - 10) / 2, H = (h - top - 14) / 2;
+  const { g, w, h } = prep($(id)); paintMove(g, w, h, v, cur.shape, { S1: colOf('S1'), S2: colOf('S2') });
+}
+function paintMove(g, w, h, v, b, C) {
+  const x1 = 26, sys = b ? b.sys : v.sys, dia = b ? b.dia : sys * 1.3, k = (w - x1 - 22) / (sys + Math.min(dia, sys * 1.3)), X = j => x1 + (j * v.dt - v.pre) * k, top = 24, mid = top + (h - top - 10) / 2, H = (h - top - 14) / 2;
   const mx = Math.max(...v.hi.map(Math.abs), ...v.lo.map(Math.abs), 1e-12), Y = q => mid - q / mx * H;
   g.save(); g.beginPath(); g.rect(4, 0, w - 8, h); g.clip();
   g.textAlign = 'center'; g.font = '700 13px -apple-system, system-ui, sans-serif'; g.setLineDash([3, 4]);
-  for (const [x, t] of [[x1, 'S1'], [x1 + sys * k, 'S2']]) { g.fillStyle = g.strokeStyle = colOf(t); g.fillText(t, x, 15); g.beginPath(); g.moveTo(x, top - 3); g.lineTo(x, h - 4); g.stroke(); }
+  for (const [x, t] of [[x1, 'S1'], [x1 + sys * k, 'S2']]) { g.fillStyle = g.strokeStyle = C[t]; g.fillText(t, x, 15); g.beginPath(); g.moveTo(x, top - 3); g.lineTo(x, h - 4); g.stroke(); }
   g.setLineDash([]); const col = '#30d158';
   g.beginPath(); v.hi.forEach((q, j) => j ? g.lineTo(X(j), Y(q)) : g.moveTo(X(j), Y(q))); for (let j = v.lo.length - 1; j >= 0; j--) g.lineTo(X(j), Y(v.lo[j])); g.fillStyle = col; g.globalAlpha = .22; g.fill(); g.globalAlpha = 1;
   g.strokeStyle = col; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); v.avg.forEach((q, j) => j ? g.lineTo(X(j), Y(q)) : g.moveTo(X(j), Y(q))); g.stroke();
@@ -2344,18 +2354,22 @@ function drawMove(id) {
 }
 function drawMurmur() {
   drawMove('avgmot'); const b = cur.shape; if (!b || $('murcard').hidden) return;
-  const { g, w, h } = prep($('murdraw')), base = h - 34, top = 30, H = base - top, bw = 12, x1 = 26, total = b.sys + Math.min(b.dia, b.sys * 1.3), k = (w - x1 - 22) / total, x2 = x1 + b.sys * k;
+  const { g, w, h } = prep($('murdraw')); paintMurmur(g, w, h, b, { S1: colOf('S1'), S2: colOf('S2'), mur: css('--fair'), mute: css('--mute') });
+}
+// the drawing itself, shared by the screen and the results sheet
+function paintMurmur(g, w, h, b, C) {
+  const base = h - 34, top = 30, H = base - top, bw = 12, x1 = 26, total = b.sys + Math.min(b.dia, b.sys * 1.3), k = (w - x1 - 22) / total, x2 = x1 + b.sys * k;
   const F = (n, z) => n + ' ' + z + 'px -apple-system, system-ui, sans-serif', hs = v => H * Math.max(.3, Math.min(1, v));
   const q = Math.pow(10, b.s1s2 / 20), h1 = hs(q >= 1 ? 1 : q), h2 = hs(q >= 1 ? 1 / q : 1);
   // the murmur: a zigzag whose height is the measured loudness at that moment
   const a0 = x1 + bw / 2 + 2, a1 = x2 - bw / 2 - 2, n = Math.max(8, Math.round((a1 - a0) / 9)), at = u => { const p = u * (b.amp.length - 1), i = Math.min(b.amp.length - 2, Math.floor(p)); return b.amp[i] + (b.amp[i + 1] - b.amp[i]) * (p - i); };
   g.beginPath(); g.moveTo(a0, base);
   for (let i = 0; i < n; i++) { const st = (a1 - a0) / n; g.lineTo(a0 + (i + .5) * st, base - Math.max(1.5, at((i + .5) / n) * H * .62)); g.lineTo(a0 + (i + 1) * st, base); }
-  g.globalAlpha = .18; g.fillStyle = css('--fair'); g.fill(); g.globalAlpha = 1; g.strokeStyle = css('--fair'); g.lineWidth = 1.8; g.lineJoin = 'round'; g.stroke();
-  g.fillStyle = css('--mute'); g.fillRect(8, base, w - 16, 1.5);
+  g.globalAlpha = .18; g.fillStyle = C.mur; g.fill(); g.globalAlpha = 1; g.strokeStyle = C.mur; g.lineWidth = 1.8; g.lineJoin = 'round'; g.stroke();
+  g.fillStyle = C.mute; g.fillRect(8, base, w - 16, 1.5);
   g.textAlign = 'center'; g.font = F(700, 13);
-  for (const [x, z, t] of [[x1, h1, 'S1'], [x2, h2, 'S2']]) { g.fillStyle = colOf(t); g.beginPath(); g.roundRect ? g.roundRect(x - bw / 2, base - z, bw, z, [4, 4, 0, 0]) : g.rect(x - bw / 2, base - z, bw, z); g.fill(); g.fillText(t, x, base - z - 8); }
-  g.font = F(400, 12); g.fillStyle = css('--mute'); g.fillText('Systole', (x1 + x2) / 2, h - 12); g.fillText('Diastole', (x2 + w - 8) / 2, h - 12); g.fillText('not checked', (x2 + w - 8) / 2, base - 10);
+  for (const [x, z, t] of [[x1, h1, 'S1'], [x2, h2, 'S2']]) { g.fillStyle = C[t]; g.beginPath(); g.roundRect ? g.roundRect(x - bw / 2, base - z, bw, z, [4, 4, 0, 0]) : g.rect(x - bw / 2, base - z, bw, z); g.fill(); g.fillText(t, x, base - z - 8); }
+  g.font = F(400, 12); g.fillStyle = C.mute; g.fillText('Systole', (x1 + x2) / 2, h - 12); g.fillText('Diastole', (x2 + w - 8) / 2, h - 12); g.fillText('not checked', (x2 + w - 8) / 2, base - 10);
   g.textAlign = 'start'; g.lineWidth = 1;
 }
 function renderAI(a) {
@@ -2533,22 +2547,27 @@ function drawAvg() {
 function bandDb(w, lo, hi) { let s = 0, n = 0; for (let k = Math.ceil(lo / w.binHz); k <= Math.floor(hi / w.binHz); k++) { s += w.p[k]; n++; } return 10 * Math.log10(s / Math.max(1, n) + 1e-20); }
 function renderRoom() {
   const r = cur.roomInfo; $('roomsec').hidden = !r; if (!r) return;
+  $('roomnote').textContent = roomTxt(r); drawRoom();
+}
+function roomTxt(r) {
   const heartGap = bandDb(r.chest, 25, 150) - bandDb(r.room, 25, 150);
-  $('roomnote').textContent = 'Room: ' + roomWord(r.level) + '. Your heart sounds were ' + Math.abs(heartGap).toFixed(0) + ' dB ' + (heartGap >= 0 ? 'louder' : 'quieter') + ' than the room.' + (r.used ? ' Room noise was removed because that made the recording clearer.' : '');
-  drawRoom();
+  return 'Room: ' + roomWord(r.level) + '. Your heart sounds were ' + Math.abs(heartGap).toFixed(0) + ' dB ' + (heartGap >= 0 ? 'louder' : 'quieter') + ' than the room.' + (r.used ? ' Room noise was removed because that made the recording clearer.' : '');
 }
 function drawRoom() {
   const r = cur.roomInfo; if (!r) return;
-  const { g, w, h } = prep($('roomc')), f0 = 20, f1 = 1000, X = f => 44 + Math.log(f / f0) / Math.log(f1 / f0) * (w - 52);
+  const { g, w, h } = prep($('roomc')); paintRoom(g, w, h, r, { line: css('--line'), mute: css('--mute'), chest: css('--acc') });
+}
+function paintRoom(g, w, h, r, C) {
+  const f0 = 20, f1 = 1000, X = f => 44 + Math.log(f / f0) / Math.log(f1 / f0) * (w - 52);
   const db = (wl, k) => 10 * Math.log10(wl.p[k] + 1e-20);
   let lo = Infinity, hi = -Infinity;
   for (const wl of [r.room, r.chest]) for (let k = Math.ceil(f0 / wl.binHz); k <= f1 / wl.binHz; k++) { const v = db(wl, k); lo = Math.min(lo, v); hi = Math.max(hi, v); }
   lo = Math.max(lo, hi - 70);
   const Y = v => 8 + (hi - v) / (hi - lo) * (h - 30);
-  g.strokeStyle = css('--line'); g.fillStyle = css('--mute'); g.font = '11px -apple-system, system-ui, sans-serif';
+  g.strokeStyle = C.line; g.fillStyle = C.mute; g.font = '11px -apple-system, system-ui, sans-serif';
   for (const f of [25, 50, 100, 200, 400, 800]) { g.beginPath(); g.moveTo(X(f), 8); g.lineTo(X(f), h - 22); g.stroke(); g.fillText(f + ' Hz', X(f) - 12, h - 6); }
   g.fillStyle = 'rgba(224,17,95,.08)'; g.fillRect(X(25), 8, X(150) - X(25), h - 30);
-  [[r.room, '#8892aa'], [r.chest, css('--acc')]].forEach(([wl, c]) => {
+  [[r.room, '#8892aa'], [r.chest, C.chest]].forEach(([wl, c]) => {
     g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); let first = true;
     for (let k = Math.ceil(f0 / wl.binHz); k <= f1 / wl.binHz; k++) { const x = X(k * wl.binHz), y = Y(Math.max(lo, db(wl, k))); first ? g.moveTo(x, y) : g.lineTo(x, y); first = false; }
     g.stroke();
@@ -3044,24 +3063,106 @@ function motionConf(m, ms, af) {
 }
 const SHEET_H = 1754;
 // page 2 heading; returns the y where its content starts
-function pageTwo(g, F, text, kind) {
-  text('Heart Phone', 80, SHEET_H + 96, F(700, 26)); text(kind + ' · confidence, notes and review', 80, SHEET_H + 126, F(400, 19), '#6e6e73');
-  text(cur.when.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) + ', ' + cur.when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }), 1160, SHEET_H + 96, F(500, 19), '#6e6e73', 'right');
-  g.fillStyle = '#e0103a'; g.fillRect(80, SHEET_H + 148, 1080, 4); return SHEET_H + 206;
+function pageHead(g, F, text, p, title) {
+  const o = (p - 1) * SHEET_H; text('Heart Phone', 80, o + 96, F(700, 26)); text(title, 80, o + 126, F(400, 19), '#6e6e73');
+  text(cur.when.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) + ', ' + cur.when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }), 1160, o + 96, F(500, 19), '#6e6e73', 'right');
+  g.fillStyle = '#e0103a'; g.fillRect(80, o + 148, 1080, 4); return o + 206;
 }
-function sheetFooter(g, F, text, how) {
-  for (const p of [1, 2]) { const b = p * SHEET_H; g.fillStyle = '#e5e5ea'; g.fillRect(80, b - 92, 1080, 1);
+// four sites: a summary page, then two pages for each site
+const sessPage = c => 2 + 2 * sess.sites.filter(o => o.c).findIndex(o => o.c === c), sessCount = () => 1 + 2 * sess.sites.filter(o => o.c).length;
+function sheetFooter(g, F, text, how, pages) {
+  for (let p = 1; p <= pages; p++) { const b = p * SHEET_H; g.fillStyle = '#e5e5ea'; g.fillRect(80, b - 92, 1080, 1);
     text('Research prototype. Not a medical device and not a diagnosis. ' + how, 80, b - 64, F(400, 14), '#6e6e73');
-    text('Made by Heart Phone · rishabhnk.github.io/heart-sound-capture', 80, b - 42, F(400, 14), '#6e6e73'); text('Page ' + (sess ? 2 + sess.sites.filter(o => o.c).findIndex(o => o.c === cur) : p) + ' of ' + (sess ? 1 + sess.sites.filter(o => o.c).length : 2), 1160, b - 42, F(400, 14), '#6e6e73', 'right'); }
+    text('Made by Heart Phone \u00b7 rishabhnk.github.io/heart-sound-capture', 80, b - 42, F(400, 14), '#6e6e73'); text('Page ' + (sess ? sessPage(cur) + p - 1 : p) + ' of ' + (sess ? sessCount() : pages), 1160, b - 42, F(400, 14), '#6e6e73', 'right'); }
+}
+// wrapped text on the sheet; returns the y of the next line
+function sheetPara(g, text, t, x, y, w, f, col, lh) { g.font = f; let l = ''; for (const wd of t.split(' ')) { if (l && g.measureText(l + wd).width > w) { text(l.trim(), x, y, f, col); y += lh; l = ''; g.font = f; } l += wd + ' '; } text(l.trim(), x, y, f, col); return y + lh; }
+// the plain answer, as at the top of the results in the app
+function sheetAnswer(g, F, text, A, y) {
+  const col = { alert: '#d70015', warn: '#c25e00', again: '#c25e00', poor: '#8e8e93', ok: '#248a3d' }[A.k], y0 = y - 28;
+  text(A.head, 108, y, F(700, 28)); y = sheetPara(g, text, A.body, 108, y + 33, 1040, F(400, 19), '#1d1d1f', 26); y = sheetPara(g, text, A.small, 108, y + 2, 1040, F(400, 15), '#6e6e73', 21);
+  g.fillStyle = col; g.fillRect(80, y0, 8, y - 12 - y0); return y + 14;
+}
+// result tiles, n to a row: [name, value, small print, color]; returns the y below them
+function sheetTiles(g, F, text, T, n, y) {
+  const tw = (1080 - (n - 1) * 14) / n;
+  T.forEach((t, i) => {
+    const x = 80 + i % n * (tw + 14), Y = y + Math.floor(i / n) * 134;
+    g.fillStyle = '#f5f5f7'; g.beginPath(); g.roundRect(x, Y, tw, 122, 14); g.fill(); text(t[0], x + 14, Y + 28, F(500, 16), '#6e6e73');
+    let z = 26; g.font = F(700, z); while (g.measureText(t[1]).width > tw - 28 && z > 15) g.font = F(700, --z);
+    text(t[1], x + 14, Y + 64, g.font, t[3] || '#1d1d1f');
+    z = 14; const lines = () => { g.font = F(400, z); const L = ['']; for (const w of String(t[2] || '').split(' ')) { if (L[L.length - 1] && g.measureText(L[L.length - 1] + w).width > tw - 26) L.push(''); L[L.length - 1] += w + ' '; } return L; };
+    let L = lines(); while (L.length > 2 && z > 11) { z--; L = lines(); } L.slice(0, 3).forEach((l, k) => text(l.trim(), x + 14, Y + 87 + k * (L.length > 2 ? 13 : 18), F(400, z), '#6e6e73'));
+  });
+  return y + Math.ceil(T.length / n) * 134;
+}
+const plain = t => String(t).replace(/<[^>]*>/g, '');
+// page 2 of a Sound recording: every number and picture the app shows under the results, and a few more
+function sheetDetails(g, F, text, y) {
+  const a = cur.a, q = a.quality, M = 80, W2 = 520, X2 = 640, RED = '#e0103a', BLUE = '#0a6cff', MUTE = '#6e6e73', INK = '#1d1d1f', LINE = '#e5e5ea', FAIR = '#c25e00';
+  const ai = a.ai, af = a.af, b = shapeOf(a), e = cur.ens, st = aiState(a), pct = v => v === null || v === undefined ? '\u2013' : Math.round(v * 100) + '%';
+  text('Average heartbeat', M, y, F(700, 20));
+  if (e) {
+    text('The ' + e.used + ' clearest of ' + e.total + ' beats, lined up on S1 and averaged. Look for energy above about 150 Hz between S1 and S2 (systolic) or after S2 (diastolic).', M, y + 25, F(400, 15), MUTE);
+    const x = e.avg, dur = x.length / e.fd, X = t => M + t / dur * 1080, top = y + 58, h = 84, mid = top + h / 2; let m = 1e-9; for (const v of x) m = Math.max(m, Math.abs(v));
+    for (let t = 0; t <= dur + 1e-9; t += 0.1) { g.fillStyle = LINE; g.fillRect(X(t), top - 4, 1, h + 8); if (Math.round(t * 10) % 2 === 0 && X(t) < 1100) text(Math.round((t - e.pre) * 1000) + ' ms', X(t) + 4, top + h + 4, F(400, 12), MUTE); }
+    g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); const per = x.length / 1080;
+    for (let px = 0; px < 1080; px++) { let lo = 0, hi = 0; for (let i = Math.floor(px * per); i < Math.max(Math.floor(px * per) + 1, Math.floor((px + 1) * per)); i++) { if (x[i] < lo) lo = x[i]; if (x[i] > hi) hi = x[i]; } g.moveTo(M + px + .5, mid - hi / m * h / 2); g.lineTo(M + px + .5, mid - lo / m * h / 2 + 1); } g.stroke();
+    for (const [l, t, c] of [['S1', e.pre, RED], ['S2', e.pre + e.sys, BLUE]]) text(l, X(t), top - 8, F(700, 15), c, 'center');
+    const sp = e.spec, off = sp.size / 2 / sp.fs, sy = top + h + 12; g.save(); g.beginPath(); g.rect(M, sy, 1080, 64); g.clip(); g.fillStyle = 'rgb(10,20,50)'; g.fillRect(M, sy, 1080, 64); g.imageSmoothingEnabled = true; g.drawImage(cur.ensImg, 0, 0, sp.cols, sp.bins, X(off), sy, sp.cols / (sp.fs / sp.hop) / dur * 1080, 64);
+    for (const f of [100, 200, 300, 400]) { const yy = sy + 64 - f / (sp.bins * sp.binHz) * 64; g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(M, yy, 6, 1); text(f + ' Hz', M + 9, yy + 4, F(400, 11), 'rgba(255,255,255,.9)'); } g.restore();
+    y = sy + 64 + 40;
+  } else { text('Not enough clearly labelled beats to average.', M, y + 28, F(400, 16), MUTE); y += 68; }
+
+  // the murmur's shape (only when one is flagged, as in the app) and the chest movement in the same heartbeat
+  const mv = moveOf(cur), pics = [];
+  if (b && st.k === 'flag') pics.push(['Shape of the murmur: ' + shapeWord(b).toLowerCase().replace(/s1/g, 'S1').replace(/s2/g, 'S2'), (w, h) => paintMurmur(g, w, h, b, { S1: RED, S2: BLUE, mur: FAIR, mute: MUTE }), shapeNote(b)]);
+  if (mv) pics.push(['Chest movement in the same heartbeat', (w, h) => paintMove(g, w, h, mv, b, { S1: RED, S2: BLUE }), 'Felt by the phone, from ' + mv.n + ' heartbeats. Shaded: how much it varied. It does not change any result.']);
+  if (pics.length) {
+    let end = y; const one = pics.length === 1;
+    pics.forEach(([t, draw, note], i) => { const x = i ? X2 : M, w = one ? 680 : W2; text(t, x, y, F(700, 20)); g.save(); g.translate(x, y + 10); g.scale(1.25, 1.25); draw(w / 1.25, 170); g.restore();
+      end = Math.max(end, one ? y + 226 : sheetPara(g, text, note, x, y + 242, W2, F(400, 15), MUTE, 21)); if (one) sheetPara(g, text, note, M + 720, y + 100, 360, F(400, 16), MUTE, 24); });
+    y = end + 22;
+  }
+
+  // two columns of numbers
+  const table = (x, y, title, rows, note) => {
+    text(title, x, y, F(700, 19)); y += 10;
+    for (const [l, v, c] of rows) { g.fillStyle = LINE; g.fillRect(x, y, W2, 1); text(l, x, y + 20, F(400, 16), MUTE); let z = 16; g.font = F(600, z); const room = W2 - 12 - (g.font = F(400, 16), g.measureText(l).width); g.font = F(600, z); while (g.measureText(v).width > room && z > 11) g.font = F(600, --z); text(v, x + W2, y + 20, g.font, c || INK, 'right'); y += 27; }
+    if (note) y = sheetPara(g, text, note, x, y + 18, W2, F(400, 14), MUTE, 19) - 8; return y + 30;
+  };
+  let L = y, R = y; const H = soundHrv(a), T = hrvTile(H.h, H.why), hok = T[1] !== '\u2013', nf = ai && ai.beats ? ai.beats.filter(k => k.pm >= ai.thMur).length : 0, br = cur.mot && cur.mot.breath, bt = breathTile(br), rs = a.beat;
+  L = table(M, L, 'Heart rate variability', hok ? [['RMSSD (beat-to-beat change)', Math.round(H.h.rmssd) + ' ms'], ['SDNN (overall spread)', Math.round(H.h.sdnn) + ' ms'], ['pNN50 (gaps over 50 ms apart)', Math.round(H.h.pnn50) + '%'], ['Steady beats used', H.h.n + '']] : [['Result', 'Not measured']], hok ? 'Rough in recordings shorter than 5 minutes.' : T[2].replace(/^not measured: /, '').replace(/^./, k => k.toUpperCase()) + '.');
+  L = table(M, L, 'Rhythm and AF screen', [['Beat-to-beat variation', a.cv === null ? '\u2013' : (a.cv * 100).toFixed(1) + '%'], ['Beat gaps used', rs.word === 'unknown' ? 'too few' : (rs.total - rs.left) + ' of ' + rs.total]].concat(af && af.p !== null ? [['AF math rule (flag from ' + Math.round(af.ruleTh * 100) + '%)', Math.round(af.rule * 100) + '%', af.ruleFlag ? FAIR : ''], ['AF pattern, AI (flag from ' + Math.round(af.th * 100) + ')', Math.round(af.p * 100) + ' / 100', af.aiFlag ? FAIR : ''], ['Heartbeats left out of the AF check', (af.total - af.kept) + ' of ' + af.total]] : [['AF screen', "Can't tell"]]), af && af.p !== null ? 'Both must reach their flag level.' : afState(a).why ? 'AF: ' + afState(a).why + '.' : '');
+  L = table(M, L, 'Murmur screen', ai && ai.pMur !== null ? [['Systolic murmur (flag from ' + Math.round(ai.thMur * 100) + ')', murScore(ai) + ' / 100', ai.flagMur ? FAIR : ''], ['Heartbeats where it stood out', nf + ' of ' + ai.n], ['Abnormal sound (research only)', ai.pAbn === null || ai.pAbn === undefined ? '\u2013' : Math.round(ai.pAbn * 100) + ' / 100'], ['Mid-systole energy (exploratory)', pct(a.murmur.sys)], ['Mid-diastole energy (exploratory)', pct(a.murmur.dia)]] : [['Result', "Can't tell"]], st.why ? st.why.replace(/^./, k => k.toUpperCase()) + '.' : '');
+  const ho = holdOf(cur); if (ho) { text('During the breath hold: ' + ho.word, M, L, F(700, 17)); L = sheetPara(g, text, ho.note, M, L + 23, W2, F(400, 14), MUTE, 19) + 16; }
+
+  R = table(X2, R, 'Timing and loudness', b ? [['Systole (S1 to S2)', Math.round(b.sys * 1000) + ' ms'], ['Diastole (S2 to S1)', Math.round(b.dia * 1000) + ' ms'], ['S1 and S2 loudness', loudTxt(b)]] : [['S1 to S2, about', Math.round(a.sys * 1000) + ' ms'], ['S1 and S2 loudness', 'too few clear beats']]);
+  R = table(X2, R, 'Breathing', [['Breathing rate', br && br.rate ? plain(bt[1]) : 'Not measured']], bt[2].replace(/^./, k => k.toUpperCase()) + '.');
+  R = table(X2, R, 'Signal quality: ' + q.grade, [['Best 6 seconds', cur.best ? cur.best.t0.toFixed(0) + '\u2013' + cur.best.t1.toFixed(0) + ' s, ' + cur.best.grade : '\u2013'], ['All 6-second stretches', gradeShare() || '\u2013'], ['Periodicity', fmt(q.periodicity, 2)], ['Sound prominence', fmt(q.prominence, 1) + '\u00d7'], ['High-frequency noise', fmt(q.noiseRatio, 2)], ['Low-band share', fmt(q.lowFrac * 100, 0) + '%'], ['Input level', fmt(q.rmsDb, 0) + ' dBFS'], ['Clipping', fmt(q.clipFrac * 100, 2) + '%']], (q.reasons.length ? q.reasons.join(' ') : 'No problems found.') + ' ' + micTxt(cur));
+  if (cur.roomInfo) { text('Room check', X2, R, F(700, 19)); R = sheetPara(g, text, roomTxt(cur.roomInfo) + ' Red: chest. Grey: room.', X2, R + 24, W2, F(400, 14), MUTE, 19); g.save(); g.translate(X2, R - 8); paintRoom(g, W2, 125, cur.roomInfo, { line: LINE, mute: MUTE, chest: RED }); g.restore(); R += 143; }
+  y = Math.max(L, R);
+
+  // the motion sensor's trace during the sound recording
+  const E = cur.mot && cur.mot.edge;
+  if (E && E.filt && E.filt[E.best]) {
+    text('Chest motion during the recording', M, y, F(700, 19)); text('green: beats found in the motion \u00b7 grey: left out', 1160, y, F(400, 14), MUTE, 'right');
+    y = sheetPara(g, text, 'Heartbeat ' + ({ clear: 'clearly visible', faint: 'faintly visible' }[E.seen] || 'not seen') + (E.hr && motOk(E) ? ', ' + Math.round(E.hr) + ' bpm (sound: ' + (a.hr ? Math.round(a.hr) : '\u2013') + ')' : '') + (E.match ? '. ' + E.match.hit + ' of ' + E.match.n + ' heart sounds had a matching movement' : '') + '. ' + motAfText(E) + '. For testing only: it does not change the result.', M, y + 23, 1080, F(400, 14), MUTE, 19);
+    const sig = E.filt[E.best], h = Math.max(24, Math.min(60, 2 * SHEET_H - 106 - y)), X = t => M + t / E.dur * 1080, per = sig.length / 1080; let mx = 1e-12; for (const v of sig) mx = Math.max(mx, Math.abs(v)); y -= 4;
+    g.fillStyle = 'rgba(142,142,147,.25)'; for (const [p, k] of E.art) g.fillRect(X(p), y, X(k) - X(p), h);
+    g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); for (let px = 0; px < 1080; px++) { let lo = 0, hi = 0; for (let i = Math.floor(px * per); i < Math.floor((px + 1) * per); i++) { if (sig[i] < lo) lo = sig[i]; if (sig[i] > hi) hi = sig[i]; } g.moveTo(M + px + .5, y + 6 + h / 2 - hi / mx * h * .42); g.lineTo(M + px + .5, y + 6 + h / 2 - lo / mx * h * .42 + 1); } g.stroke();
+    g.fillStyle = '#1f9d49'; for (const t of E.beats) { g.beginPath(); g.arc(X(t), y + 4, 2.5, 0, 7); g.fill(); } y += h + 10;
+  }
+  return y;
 }
 async function sheetPages(q) {
   const out = [];
-  if (sess) {                // guided session: a summary page, then one page for each site
-    const jpg = (c, h) => new Promise(r => { const d = document.createElement('canvas'); d.width = c.width; d.height = SHEET_H; d.getContext('2d').drawImage(c, 0, 0); d.toBlob(r, 'image/jpeg', q); });
-    out.push(await jpg(await sessCanvas())); const was = cur; try { for (const o of sess.sites) if (o.c) { cur = o.c; out.push(await jpg(await sheetCanvas())); } } finally { cur = was; } return out;
+  if (sess) {                // guided session: a summary page, then two pages for each site
+    const jpg = (c, p) => new Promise(r => { const d = document.createElement('canvas'); d.width = c.width; d.height = SHEET_H; d.getContext('2d').drawImage(c, 0, -p * SHEET_H); d.toBlob(r, 'image/jpeg', q); });
+    out.push(await jpg(await sessCanvas(), 0)); const was = cur; try { for (const o of sess.sites) if (o.c) { cur = o.c; const k = await sheetCanvas(); out.push(await jpg(k, 0), await jpg(k, 1)); } } finally { cur = was; } return out;
   }
   const c = await sheetCanvas();
-  for (let p = 0; p < 2; p++) { const d = document.createElement('canvas'); d.width = c.width; d.height = SHEET_H; d.getContext('2d').drawImage(c, 0, -p * SHEET_H); out.push(await new Promise(r => d.toBlob(r, 'image/jpeg', q))); }
+  for (let p = 0; p < c.height / SHEET_H; p++) { const d = document.createElement('canvas'); d.width = c.width; d.height = SHEET_H; d.getContext('2d').drawImage(c, 0, -p * SHEET_H); out.push(await new Promise(r => d.toBlob(r, 'image/jpeg', q))); }
   return out;
 }
 // first page of a guided session's PDF: the plain answer, all four sites side by side, and room for the clinician
@@ -3079,10 +3180,10 @@ async function sessCanvas() {
   let y = 226; text(A.head, M + 28, y, F(700, 32)); y = para(A.body, M + 28, y + 38, CW - 40, F(400, 20), INK, 29); y = para(A.small, M + 28, y + 4, CW - 40, F(400, 16), MUTE, 23); g.fillStyle = col; g.fillRect(M, 190, 8, y - 200);
   y += 44; text('Each site', M, y, F(700, 24)); y += 38;
   const X = [0, 150, 270, 390, 570, 830].map(v => M + v); ['Site', 'Quality', 'Heart rate', 'Rhythm', 'Murmur screen*', 'AF screen*'].forEach((h, i) => text(h, X[i], y, F(500, 16), MUTE)); y += 14;
-  let pg = 2; for (const o of sess.sites) {
+  for (const o of sess.sites) {
     g.fillStyle = LINE; g.fillRect(M, y, CW, 1); y += 36; text(SITE[o.loc], X[0], y, F(600, 19));
     if (!o.c) { text(o.why[0].toUpperCase() + o.why.slice(1), X[1], y, F(400, 18), MUTE); y += 48; continue; }
-    const a = o.c.a, R = soundConf(a), row = n => R.find(r => r[0].startsWith(n)), poor = a.quality.grade === 'Poor'; text('page ' + pg++, X[0], y + 25, F(400, 15), MUTE);
+    const a = o.c.a, R = soundConf(a), row = n => R.find(r => r[0].startsWith(n)), poor = a.quality.grade === 'Poor'; text('page ' + sessPage(o.c), X[0], y + 25, F(400, 15), MUTE);
     text(a.quality.grade, X[1], y, F(600, 18), GC[a.quality.grade]); text(a.hr && !poor ? Math.round(a.hr) + ' bpm' : '\u2013', X[2], y, F(400, 18));
     [['Rhythm', 3], ['Murmur', 4], ['AF', 5]].forEach(([n, i]) => { const r = row(n), t = r[1], bad = n === 'Murmur' ? ['flag', 'pflag'].includes(aiState(a).k) : n === 'AF' ? ['flag', 'border'].includes(afState(a).k) : false; text(t, X[i], y, F(bad ? 700 : 400, 18), bad ? GC.Fair : INK); text(r[2] === 'Not rated' ? 'not rated' : r[2] + ' confidence', X[i], y + 25, F(500, 15), CL[r[2]] || MUTE); });
     y += 52;
@@ -3095,7 +3196,7 @@ async function sessCanvas() {
   const by = Math.max(y + 14, H - 560), bh = H - 116 - by; g.strokeStyle = '#c7c7cc'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(M, by, CW, bh, 12); g.stroke(); text('Clinician review', M + 18, by + 30, F(600, 17), MUTE);
   g.strokeStyle = LINE; for (let ly = by + 66; ly < by + bh - 10; ly += 34) { g.beginPath(); g.moveTo(M + 18, ly); g.lineTo(W - M - 18, ly); g.stroke(); }
   g.fillStyle = LINE; g.fillRect(M, H - 92, CW, 1); text('Research prototype. Not a medical device and not a diagnosis. Recorded through a phone microphone held on the chest.', M, H - 64, F(400, 14), MUTE);
-  text('Made by Heart Phone \u00b7 rishabhnk.github.io/heart-sound-capture', M, H - 42, F(400, 14), MUTE); text('Page 1 of ' + (1 + sess.sites.filter(o => o.c).length), W - M, H - 42, F(400, 14), MUTE, 'right'); return c;
+  text('Made by Heart Phone \u00b7 rishabhnk.github.io/heart-sound-capture', M, H - 42, F(400, 14), MUTE); text('Page 1 of ' + sessCount(), W - M, H - 42, F(400, 14), MUTE, 'right'); return c;
 }
 // the table on the sheet; returns the y below it
 function drawConf(g, F, text, rows, M, CW, y, note) {
@@ -3115,15 +3216,15 @@ function drawConf(g, F, text, rows, M, CW, y, note) {
   text(line, M, y, F(400, 16), '#6e6e73'); return y + 60;
 }
 
-// ---------- results sheet (two-page PDF) ----------
+// ---------- results sheet (PDF) ----------
 function loadImg(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
 async function sheetCanvas() {
   if (cur.motionOnly) return motSheetCanvas();
-  const a = cur.a, q = a.quality, m = a.murmur, W = 1240, H = 1754, M = 80, CW = W - 2 * M;
-  const c = document.createElement('canvas'); c.width = W; c.height = 2 * H;
+  const a = cur.a, q = a.quality, W = 1240, M = 80, CW = W - 2 * M;
+  const c = document.createElement('canvas'); c.width = W; c.height = 3 * SHEET_H;
   const g = c.getContext('2d'), F = (wt, px) => wt + ' ' + px + 'px -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif';
   const INK = '#1d1d1f', MUTE = '#6e6e73', LINE = '#e5e5ea', RED = '#e0103a', BLUE = '#0a6cff', GC = { Good: '#248a3d', Fair: '#c25e00', Poor: '#d70015' };
-  g.fillStyle = '#fff'; g.fillRect(0, 0, W, 2 * H); g.textBaseline = 'alphabetic';
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, 3 * SHEET_H); g.textBaseline = 'alphabetic';
   const text = (t, x, y, f, col, align) => { g.font = f; g.fillStyle = col || INK; g.textAlign = align || 'left'; g.fillText(t, x, y); g.textAlign = 'left'; };
 
   // header
@@ -3137,27 +3238,21 @@ async function sheetCanvas() {
   const siteName = { aortic: 'Aortic area', pulmonic: 'Pulmonic area', tricuspid: 'Tricuspid area', mitral: 'Mitral area (apex)', synthetic: 'Synthetic example' }[cur.loc] || cur.loc;
   text('Site: ' + siteName + '     Length: ' + a.dur.toFixed(1) + ' s     Source: ' + cur.name + (cur.held ? '     Breath: ' + heldTxt(cur.held) : ''), M, 196, F(400, 19), MUTE);
 
-  // tiles
-  const rh = RHY[a.rhythm];
-  const pct = v => v === null ? '–' : Math.round(v * 100) + '%';
-  const tiles = [
-    ['Signal quality', q.grade, cur.best ? 'best 6 s: ' + cur.best.grade : '', GC[q.grade]],
-    ['Heart rate', a.hr ? Math.round(a.hr) + ' bpm' : '–', hrFast(a) ? 'Fast: get checked' : a.rr.length + ' beat intervals', hrFast(a) ? GC.Fair : undefined],
-    (() => { const r = soundHrv(a), ok = hrvTile(r.h, r.why)[1] !== '–';
-      return ['Rhythm', rh, (a.cv !== null ? 'var. ' + (a.cv * 100).toFixed(1) + '%' + (a.beat.left ? ', ' + a.beat.left + ' left out' : '') : '') + (ok && !a.beat.left ? ' · HRV ' + Math.round(r.h.rmssd) + ' ms' : '')]; })(),
-    ['Sounds found', a.peaks.filter(p => p.label === 'S1').length + ' S1 · ' + a.peaks.filter(p => p.label === 'S2').length + ' S2', 'S1→S2 ' + Math.round(a.sys * 1000) + ' ms'],
-    (() => { const st = aiState(a); return ['Murmur screen*', st.k === 'flag' ? 'Murmur likely' : st.k === 'ok' ? 'Not flagged' : st.word, a.ai && a.ai.pMur !== null ? 'score ' + murScore(a.ai) + ' / flag ' + Math.round(a.ai.thMur * 100) : (st.why || ''), st.k === 'flag' || st.k === 'pflag' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })(),
-    (() => { const st = afState(a); return ['AF screen*', st.short || st.word, a.af && a.af.p !== null ? 'AI ' + Math.round(a.af.p * 100) + ' · var. ' + Math.round(a.af.rule * 100) + '%' : '', st.k === 'flag' ? GC.Poor : st.k === 'border' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE]; })()
-  ];
-  const tw = (CW - 5 * 16) / 6;
-  tiles.forEach((t, i) => {
-    const x = M + i * (tw + 16), y = 222;
-    g.fillStyle = '#f5f5f7'; g.beginPath(); g.roundRect(x, y, tw, 118, 14); g.fill();
-    text(t[0], x + 16, y + 32, F(500, 17), MUTE);
-    let fz = 28; g.font = F(700, fz); while (g.measureText(t[1]).width > tw - 28 && fz > 17) g.font = F(700, --fz); let s = t[1]; while (g.measureText(s).width > tw - 28 && s.length > 4) s = s.slice(0, -2);
-    text(s, x + 16, y + 74, g.font, t[3] || INK);
-    text(t[2], x + 16, y + 102, F(400, 15), MUTE);
-  });
+  // the plain answer (a guided session has its one answer on the summary page), then the same tiles as in the app
+  let y0 = sess ? 222 : sheetAnswer(g, F, text, answerFrom(factsOf(cur)), 254);
+  const st = aiState(a), as = afState(a), H = soundHrv(a), ht = hrvTile(H.h, H.why), bt = breathTile(cur.mot && cur.mot.breath), n1 = l => a.peaks.filter(p => p.label === l).length;
+  y0 = sheetTiles(g, F, text, [
+    ['Signal quality', q.grade, q.grade === 'Good' ? 'clear recording' : q.grade === 'Fair' ? 'usable, not perfect' : 'record again somewhere quiet', GC[q.grade]],
+    ['Heart rate', a.hr ? Math.round(a.hr) + ' bpm' : '\u2013', hrFast(a) ? 'Fast: get checked soon' : a.hr ? 'from ' + a.rr.length + ' beat intervals' : 'not clear enough', hrFast(a) ? GC.Fair : undefined],
+    ['Murmur screen*', st.k === 'flag' ? 'Murmur likely' : st.k === 'ok' ? 'Not flagged' : st.word, a.ai && a.ai.pMur !== null ? 'score ' + murScore(a.ai) + ' of 100, flagged from ' + Math.round(a.ai.thMur * 100) : st.why || '', st.k === 'flag' || st.k === 'pflag' ? GC.Fair : st.k === 'ok' ? GC.Good : MUTE],
+    ['AF screen*', as.short || as.word, as.why || (a.af && a.af.p !== null ? 'AI ' + Math.round(a.af.p * 100) + ' of 100, variation ' + Math.round(a.af.rule * 100) + '%' : ''), as.k === 'flag' ? GC.Poor : as.k === 'border' ? GC.Fair : as.k === 'ok' ? GC.Good : MUTE],
+    ['Rhythm', RHY[a.rhythm], rhythmSub(a.beat, as.k, q.grade === 'Poor')],
+    ['Heart rate variability', plain(ht[1]).replace(' RMSSD', ''), ht[1] === '\u2013' ? ht[2] : 'RMSSD. SDNN ' + Math.round(H.h.sdnn) + ' ms, pNN50 ' + Math.round(H.h.pnn50) + '%'],
+    ['Breathing rate', plain(bt[1]), bt[2]],
+    ['Best 6 seconds', cur.best ? cur.best.grade : '\u2013', cur.best ? cur.best.t0.toFixed(0) + '\u2013' + cur.best.t1.toFixed(0) + ' s \u00b7 ' + gradeShare() : 'recording too short to scan', cur.best ? GC[cur.best.grade] : undefined],
+    ['Sounds found', n1('S1') + ' S1 \u00b7 ' + n1('S2') + ' S2', 'heart sounds marked in the recording'],
+    ['Systole (S1 to S2)', Math.round((shapeOf(a) || a).sys * 1000) + ' ms', 'time from S1 to S2']
+  ], 5, y0) + 30;
 
   // trace helper
   const trace = (sig, fd, t0, t1, x, y, w, h, marks, scale) => {
@@ -3192,12 +3287,12 @@ async function sheetCanvas() {
   let s0 = cur.best ? cur.best.t0 : 0; const fS1 = a.peaks.find(p => p.label === 'S1' && p.t >= s0);
   if (fS1) s0 = Math.max(0, fS1.t - 0.15); s0 = Math.min(s0, Math.max(0, a.dur - span));
   { const j = (a.spoken || []).map(([p, q]) => (p + q) / 2).find(t => t > s0 && t < s0 + span); if (j != null && j - span >= 0 && !(a.spoken || []).some(([p, q]) => (p + q) / 2 > j - span && (p + q) / 2 < j)) s0 = j - span; }
-  text('Phonocardiogram, 25–400 Hz · ' + s0.toFixed(1) + '–' + (s0 + span).toFixed(1) + ' s', M, 386, F(700, 22));
-  text('Grid: 0.2 s.  S1 red, S2 blue.', W - M, 386, F(400, 16), MUTE, 'right');
+  text('Phonocardiogram, 25–400 Hz · ' + s0.toFixed(1) + '–' + (s0 + span).toFixed(1) + ' s', M, y0, F(700, 22));
+  text('Grid: 0.2 s.  S1 red, S2 blue.', W - M, y0, F(400, 16), MUTE, 'right');
   let mx = 1e-9; for (let i = Math.floor(s0 * a.fd); i < Math.min(a.pcg.length, (s0 + span) * a.fd); i++) mx = Math.max(mx, Math.abs(a.pcg[i]));
   const marks = a.peaks.map(p => [p.label, p.t]);
   for (let r = 0; r < rows; r++) {
-    const t0 = s0 + r * rowDur, y = 402 + r * 268;
+    const t0 = s0 + r * rowDur, y = y0 + 14 + r * 262;
     trace(a.pcg, a.fd, t0, t0 + rowDur, M, y, CW, 168, marks, mx);
     spec(cur.img, cur.spec, t0, t0 + rowDur, M, y + 172, CW, 66);
     for (const [ja, jb] of a.spoken || []) { const t = (ja + jb) / 2; if (t > t0 && t < t0 + rowDur) joinLine(g, M + (t - t0) / rowDur * CW, y, 238); }
@@ -3205,7 +3300,7 @@ async function sheetCanvas() {
   }
 
   // whole recording
-  let y = 402 + rows * 268 + 18;
+  let y = y0 + 14 + rows * 262 + 20;
   text('Whole recording', M, y, F(700, 20));
   text((cur.held ? 'blue: breath held · ' : '') + ((a.spoken || []).length ? 'dashed: app\u2019s talking cut out · ' : '') + 'bars below: quality of each second (green good, orange fair, red poor)', W - M, y, F(400, 15), MUTE, 'right');
   if (cur.held) { const [t0, t1] = cur.held.span; g.fillStyle = 'rgba(48,176,199,.22)'; g.fillRect(M + t0 / a.dur * CW, y + 12, (t1 - t0) / a.dur * CW, 84); }
@@ -3214,30 +3309,23 @@ async function sheetCanvas() {
   for (const sg of cur.segs) { const cc = (sg.t0 + sg.t1) / 2; g.fillStyle = GC[sg.grade]; g.fillRect(M + (cc - 0.5) / a.dur * CW, y + 88, CW / a.dur + 1, 6); }
   g.strokeStyle = RED; g.lineWidth = 2; g.strokeRect(M + s0 / a.dur * CW, y, span / a.dur * CW, 84);
 
-  // average heartbeat
-  y += 128;
-  const e = cur.ens;
-  text('Average heartbeat', M, y, F(700, 20));
-  if (e) {
-    text(e.used + ' of ' + e.total + ' beats aligned on S1 and averaged. Look for energy above ~150 Hz between S1 and S2 (systolic) or after S2 (diastolic).', M, y + 26, F(400, 15), MUTE);
-    const dur = e.avg.length / e.fd, w2 = CW;
-    trace(e.avg, e.fd, 0, dur, M, y + 36, w2, 110, [['S1', e.pre], ['S2', e.pre + e.sys]]);
-    const sp = e.spec, colRate = sp.fs / sp.hop, off = sp.size / 2 / sp.fs;
-    g.save(); g.beginPath(); g.rect(M, y + 150, w2, 56); g.clip();
-    g.drawImage(cur.ensImg, 0, 0, sp.cols, sp.bins, M + off / dur * w2, y + 150, (sp.cols / colRate) / dur * w2, 56); g.restore();
-    y += 216;
-  } else { text('Not enough clearly labelled beats to average.', M, y + 28, F(400, 16), MUTE); y += 50; }
+  // time between beats
+  y += 128; text('Beat-to-beat intervals', M, y, F(700, 20)); text('time from each S1 to the next; a flat line is a steady rhythm', W - M, y, F(400, 15), MUTE, 'right');
+  { const rr = a.rr, top = y + 12, h = Math.min(130, SHEET_H - 140 - top);
+    if (rr.length < 2) text('Not enough consecutive S1 sounds to chart.', M, y + 30, F(400, 16), MUTE);
+    else { const lo = Math.max(0, Math.min(...rr) - .15), hi = Math.max(...rr) + .15, Y = v => top + h - (v - lo) / (hi - lo) * h, X = i => M + 60 + i / (rr.length - 1) * (CW - 70), stp = hi - lo > 0.8 ? .5 : .2;
+      for (let v = Math.ceil(lo / stp) * stp; v <= hi; v += stp) { g.fillStyle = LINE; g.fillRect(M + 56, Y(v), CW - 56, 1); text(v.toFixed(1) + ' s', M, Y(v) + 5, F(400, 14), MUTE); }
+      g.strokeStyle = RED; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); rr.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke(); g.fillStyle = RED; rr.forEach((v, i) => { g.beginPath(); g.arc(X(i), Y(v), 3, 0, 7); g.fill(); }); g.lineWidth = 1; } }
+  text(sess ? 'Every number behind these results: next page.' : 'Every number behind these results: page 2. How sure the app is of each one: page 3.', M, SHEET_H - 108, F(500, 16), MUTE);
 
-  text('How sure the app is of each result: see page ' + (sess ? 1 : 2) + '.', M, SHEET_H - 112, F(500, 17), MUTE);
-  // confidence
-  y = drawConf(g, F, text, soundConf(a), M, CW, pageTwo(g, F, text, 'Heart sound recording'), 'CI: 95% confidence interval. Re-draws repeat the check on random sets of this recording\u2019s own beats; they cannot catch an error that affects every beat, such as steady noise. Tests: S1, S2, rhythm and murmur against experts in children never used in training, half made phone-like; few had a truly irregular rhythm. AF: ECG rhythms of unseen patients. Confidence describes the app\u2019s result, not the chance that the patient has the condition.');
+  // page 2: details; page 3: confidence
+  cur.sheetEnd = sheetDetails(g, F, text, pageHead(g, F, text, 2, 'Heart sound recording \u00b7 ' + siteName + ' \u00b7 details')) - SHEET_H;
+  y = drawConf(g, F, text, soundConf(a), M, CW, pageHead(g, F, text, 3, 'Heart sound recording \u00b7 confidence, notes and review'), 'CI: 95% confidence interval. Re-draws repeat the check on random sets of this recording\u2019s own beats; they cannot catch an error that affects every beat, such as steady noise. Tests: S1, S2, rhythm and murmur against experts in children never used in training, half made phone-like; few had a truly irregular rhythm. AF: ECG rhythms of unseen patients. Confidence describes the app\u2019s result, not the chance that the patient has the condition.');
 
   // notes
   text('Notes', M, y, F(700, 24)); y += 34;
   const notes = [
     'Sounds were labelled by ' + (a.segUsed ? 'a neural network trained on 2,114 children\u2019s stethoscope recordings (CirCor DigiScope).' : 'the rule-based detector (the neural network\u2019s timing was less consistent on this recording).'),
-    'Signal issues: ' + (q.reasons.length ? q.reasons.join(' ') : 'none flagged.'),
-    'Heart rate variability (steady rhythm only; rough in short recordings): ' + hrvLine(soundHrv(a)) + '. ' + breathLine(cur.mot && cur.mot.breath) + '.',
     '* Murmur screen: two AIs, one judging each beat\u2019s systole against its diastole, one judging the spectrogram; diastolic murmurs are not checked. In unseen children it flagged 42 of 53 with a murmur and 11 of 189 without one. Not yet tested on adults or real phone recordings.',
     '* AF screen: measures how irregular the S1-to-S1 gaps are, after dropping beats whose S1-to-S2 timing does not fit. A math rule (beat-to-beat variation) and an AI model must both agree to flag; in 13 unseen AF patients 89% of AF stretches came out "likely" (7% more "possible"), and about 3% of heart-sound recordings without AF came out "likely". Not yet tested on heart sounds recorded in AF. Both are screening flags, not diagnoses: a flag means get an ECG or echo.'
   ];
@@ -3249,13 +3337,13 @@ async function sheetCanvas() {
   }
 
   // clinician box
-  const by = Math.max(y + 10, 2 * H - 620), bh = 2 * H - 110 - by;
+  const by = Math.max(y + 10, 3 * SHEET_H - 760), bh = 3 * SHEET_H - 110 - by;
   g.strokeStyle = '#c7c7cc'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(M, by, CW, bh, 12); g.stroke();
   text('Clinician review', M + 18, by + 30, F(600, 17), MUTE);
   g.strokeStyle = LINE; for (let ly = by + 66; ly < by + bh - 10; ly += 34) { g.beginPath(); g.moveTo(M + 18, ly); g.lineTo(W - M - 18, ly); g.stroke(); }
 
   // footer
-  sheetFooter(g, F, text, cur.sample ? 'Sample for demonstration, not a patient result.' : 'Recorded through a phone microphone held on the chest.');
+  sheetFooter(g, F, text, cur.sample ? 'Sample for demonstration, not a patient result.' : 'Recorded through a phone microphone held on the chest.', 3);
   return c;
 }
 // results sheet for a Motion recording: same page, header, clinician box and footer as the sound sheet
@@ -3282,26 +3370,19 @@ async function motSheetCanvas() {
 
   // tiles
   const felt = motFelt(m);
-  const fast = m.hr && m.hr >= FAST_HR && motOk(m), hok = hrvTile(ms.hrv.h, ms.hrv.why)[1] !== '–';
+  const fast = m.hr && m.hr >= FAST_HR && motOk(m);
   const afOk = af && af.p !== null && motOk(m);
-  const tiles = [
+  const ht = hrvTile(ms.hrv.h, ms.hrv.why), bt = breathTile(cur.mot.breath);
+  const y0 = sheetTiles(g, F, text, [
     ['Heartbeat felt', felt[0], 'clarity ' + m.vis.toFixed(2), GC[felt[1]]],
-    ['Heart rate', m.hr && motOk(m) ? Math.round(m.hr) + ' bpm' : '–', fast ? 'Fast: get checked' : motOk(m) ? 'from motion beats' : 'heartbeat not clear enough', fast ? GC.Fair : undefined],
-    ['Rhythm', ms.rh, (ms.cv !== null ? 'var. ' + (ms.cv * 100).toFixed(1) + '%' + (ms.beat.left ? ', ' + ms.beat.left + ' left out' : '') : '') + (hok && !ms.beat.left ? ' · HRV ' + Math.round(ms.hrv.h.rmssd) + ' ms' : '')],
+    ['Heart rate', m.hr && motOk(m) ? Math.round(m.hr) + ' bpm' : '\u2013', fast ? 'Fast: get checked soon' : motOk(m) ? 'from motion beats' : 'heartbeat not clear enough', fast ? GC.Fair : undefined],
+    ['AF screen*', ms.st.short || ms.st.word, ms.st.why || (afOk ? 'AI ' + Math.round(af.p * 100) + ' of 100, variation ' + Math.round(af.rule * 100) + '%' : ''), ms.st.k === 'flag' ? GC.Poor : ms.st.k === 'border' ? GC.Fair : ms.st.k === 'ok' ? GC.Good : MUTE],
+    ['Rhythm', ms.rh, rhythmSub(ms.beat, ms.st.k, !motOk(m))],
+    ['Heart rate variability', plain(ht[1]).replace(' RMSSD', ''), ht[1] === '\u2013' ? ht[2] : 'RMSSD. SDNN ' + Math.round(ms.hrv.h.sdnn) + ' ms, pNN50 ' + Math.round(ms.hrv.h.pnn50) + '%, ' + ms.hrv.h.n + ' beats'],
+    ['Breathing rate*', plain(bt[1]), bt[2]],
     ['Beats felt', m.beats.length + '', 'in ' + secs.toFixed(0) + ' s, ' + (m.artSec || 0).toFixed(1) + ' s left out'],
-    (() => { const b = cur.mot.breath; return ['Breathing rate*', b && b.rate ? Math.round(b.rate) + ' / min' : '–', b && b.rate ? 'usual at rest 12–20' : 'not clear enough']; })(),
-    ['AF screen*', ms.st.short || ms.st.word, afOk ? 'AI ' + Math.round(af.p * 100) + ' · var. ' + Math.round(af.rule * 100) + '%' : '',
-      ms.st.k === 'flag' ? GC.Poor : ms.st.k === 'border' ? GC.Fair : ms.st.k === 'ok' ? GC.Good : MUTE]
-  ];
-  const tw = (CW - 5 * 16) / 6;
-  tiles.forEach((t, i) => {
-    const x = M + i * (tw + 16), y = 222;
-    g.fillStyle = '#f5f5f7'; g.beginPath(); g.roundRect(x, y, tw, 118, 14); g.fill();
-    text(t[0], x + 16, y + 32, F(500, 17), MUTE);
-    let fz = 28; g.font = F(700, fz); while (g.measureText(t[1]).width > tw - 28 && fz > 17) g.font = F(700, --fz); let s = t[1]; while (g.measureText(s).width > tw - 28 && s.length > 4) s = s.slice(0, -2);
-    text(s, x + 16, y + 74, g.font, t[3] || INK);
-    text(t[2], x + 16, y + 102, F(400, 15), MUTE);
-  });
+    ['Readings', Math.round(m.fs) + ' a second', sensors]
+  ], 4, sheetAnswer(g, F, text, answerFrom(factsOf(cur)), 254)) + 30;
 
   // motion trace: clearest filtered axis, left-out stretches grey, felt beats as green dots, optional gap labels
   const sig = m.filt[m.best];
@@ -3335,17 +3416,17 @@ async function motSheetCanvas() {
     const sc = nb - 3 * lost; if (sc > bestScore) { bestScore = sc; s0 = t; }
   }
   const view = ['x', 'y', 'z', 'rotation x', 'rotation y', 'rotation z'][m.best] || '';
-  text('Chest motion, filtered (' + view + ' axis, clearest) · ' + s0.toFixed(1) + '–' + (s0 + span).toFixed(1) + ' s', M, 386, F(700, 22));
-  text('Grid: 0.2 s.  Green dots: beats felt; ms = gap since the beat before.', W - M, 386, F(400, 15), MUTE, 'right');
+  text('Chest motion, filtered (' + view + ' axis, clearest) · ' + s0.toFixed(1) + '–' + (s0 + span).toFixed(1) + ' s', M, y0, F(700, 22));
+  text('Grid: 0.2 s.  Green dots: beats felt; ms = gap since the beat before.', W - M, y0, F(400, 15), MUTE, 'right');
   let sc = 1e-12; for (let i = Math.floor(s0 * m.fs); i < Math.min(sig.length, (s0 + span) * m.fs); i++) sc = Math.max(sc, Math.abs(sig[i]));
   for (let r = 0; r < rows; r++) {
-    const t0 = s0 + r * rowDur, y = 402 + r * 232;
+    const t0 = s0 + r * rowDur, y = y0 + 16 + r * 232;
     trace(t0, t0 + rowDur, M, y, CW, 200, { grid: true, gaps: true, scale: sc });
     text(t0.toFixed(1) + ' s', M, y + 222, F(400, 14), MUTE); text((t0 + rowDur).toFixed(1) + ' s', W - M, y + 222, F(400, 14), MUTE, 'right');
   }
 
   // whole recording
-  let y = 402 + rows * 232 + 22;
+  let y = y0 + 16 + rows * 232 + 22;
   text('Whole recording', M, y, F(700, 20));
   text('grey: left out (moved, speaking, sensor gap, bump)', W - M, y, F(400, 15), MUTE, 'right');
   y += 12; trace(0, secs, M, y, CW, 90, { thin: true });
@@ -3365,9 +3446,9 @@ async function motSheetCanvas() {
     else text('Not enough consecutive beats to chart.', M + 60, top + h / 2, F(400, 16), MUTE);
     y = top + h + 36; }
 
-  text('How sure the app is of each result: see page ' + (sess ? 1 : 2) + '.', M, SHEET_H - 112, F(500, 17), MUTE);
+  cur.sheetEnd = y; text('How sure the app is of each result: page 2.', M, SHEET_H - 108, F(500, 17), MUTE);
   // confidence
-  y = drawConf(g, F, text, motionConf(m, ms, af), M, CW, pageTwo(g, F, text, 'Chest motion recording'), 'CI: 95% confidence interval. Re-draws repeat the check on random parts of this recording; they cannot catch an error that affects all of it. Tests used real heart rhythms but simulated chest movement, so expect real recordings to do worse. Confidence describes the app\u2019s result, not the chance that the patient has the condition.');
+  y = drawConf(g, F, text, motionConf(m, ms, af), M, CW, pageHead(g, F, text, 2, 'Chest motion recording \u00b7 confidence, notes and review'), 'CI: 95% confidence interval. Re-draws repeat the check on random parts of this recording; they cannot catch an error that affects all of it. Tests used real heart rhythms but simulated chest movement, so expect real recordings to do worse. Confidence describes the app\u2019s result, not the chance that the patient has the condition.');
 
   // notes
   text('Notes', M, y, F(700, 24)); y += 34;
@@ -3375,6 +3456,7 @@ async function motSheetCanvas() {
     'Seismocardiography: the phone lay flat, screen up, ' + ((MPOS[cur.pos] || MPOS.sternum).studied ? 'along the breastbone, as in the studies' : (MPOS[cur.pos]).short + ' (not the position used in the studies, which was the lower breastbone)') + ', and its motion sensor felt each heartbeat move the chest. No sound was recorded, so murmurs cannot be checked from this recording.',
     'Heart rate variability (steady rhythm only; rough in short recordings): ' + hrvLine(ms.hrv) + '.',
     breathLine(cur.mot.breath) + '.',
+    ...(afOk ? ['AF screen numbers: AI ' + Math.round(af.p * 100) + ' of 100 (flagged from ' + Math.round(af.th * 100) + '), beat-to-beat variation ' + Math.round(af.rule * 100) + '%' + (af.ruleTh ? ' (flagged from ' + Math.round(af.ruleTh * 100) + '%)' : '') + '.'] : []),
     '* AF screen: its own AI, trained on simulated motion recordings, run on the beats the motion sensor felt. Only answered when the heartbeat was felt clearly. Not yet tested on people with AF. A flag means get an ECG. Breathing rate: tested on simulated movement only.'
   ];
   for (const n of notes) {
@@ -3388,7 +3470,7 @@ async function motSheetCanvas() {
   g.strokeStyle = '#c7c7cc'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(M, by, CW, bh, 12); g.stroke();
   text('Clinician review', M + 18, by + 30, F(600, 17), MUTE);
   g.strokeStyle = LINE; for (let ly = by + 66; ly < by + bh - 10; ly += 34) { g.beginPath(); g.moveTo(M + 18, ly); g.lineTo(W - M - 18, ly); g.stroke(); }
-  sheetFooter(g, F, text, 'Recorded with the phone\u2019s motion sensor lying on the chest.');
+  sheetFooter(g, F, text, 'Recorded with the phone\u2019s motion sensor lying on the chest.', 2);
   return c;
 }
 function pdfFromJpegs(jpgs, title) {
@@ -3416,9 +3498,9 @@ async function makeSheet() {
   const filename = 'heart-phone-results-' + (sess ? 'four-sites' : cur.motionOnly ? 'motion-' + (cur.pos || 'sternum') : (cur.sample ? 'sample-' : '') + cur.loc) + '-' + stamp + '.pdf';
   return { filename, blob: pdfFromJpegs(jpgs, 'Heart Phone results ' + stamp) };
 }
-const smsg = () => cur && cur.motionOnly ? $('mmsg') : $('msg2');
+const smsg = () => $('msg2');
 // the Motion results use the same sheet buttons' actions
-for (const [mid, id] of [['msheet', 'sheet'], ['msheetview', 'sheetview'], ['msheetdl', 'sheetdl'], ['mshareall', 'shareall']]) $(mid).addEventListener('click', () => $(id).click());
+
 $('sheet').addEventListener('click', async () => {
   if (!cur) return;
   say('Making the results sheet…', smsg());
@@ -3441,7 +3523,7 @@ async function savePdf(r) {
   } else say('Saving files is not available in this view.', smsg());
 }
 // ---- Share everything: the PDF, the filtered and the untouched sound, the motion readings and the details in one zip ----
-const WHATS_IN = 'Share everything: the PDF, sound, motion readings and details in one file, labeled with a code instead of a name.';
+const WHATS_IN = 'The PDF, sound, motion readings and details together, labeled with a code instead of a name.';
 for (const b of document.querySelectorAll('.allnote')) {
   b.innerHTML = '<p class="note"></p><label class="row nm phonerow" hidden><span class="lbl">Phone model (optional)</span><input type="text" maxlength="40" autocomplete="off" placeholder="iPhone 15"></label>'; b.querySelector('p').textContent = WHATS_IN;
   const i = b.querySelector('input'); i.value = localStorage.getItem('hp-phone') || ''; i.addEventListener('change', () => { localStorage.setItem('hp-phone', i.value.trim()); for (const o of document.querySelectorAll('.phonerow input')) o.value = i.value; });
@@ -3492,7 +3574,7 @@ let ready = null, packing = false;      // ready: made, waiting for a second tap
 // Chrome and its relatives say they can share a zip, then always refuse it, so they get the separate files; inside Claude there is no share menu, so it saves
 const NOZIP = !!navigator.userAgentData || /Chrome\/|Android/.test(navigator.userAgent);
 $('shareall').addEventListener('click', async () => {
-  if (!cur || packing) return; const btns = [$('shareall'), $('mshareall')], key = sess || cur; let r = ready && ready.key === key ? ready.r : null; const again = !!r; ready = null;
+  if (!cur || packing) return; const btns = [$('shareall')], key = sess || cur; let r = ready && ready.key === key ? ready.r : null; const again = !!r; ready = null;
   if (!r) { packing = true; say('Packing everything\u2026', smsg()); await new Promise(q => setTimeout(q, 40)); try { r = await makePackage(); } catch (e) { console.warn(e); say('The file could not be made here.', smsg()); return; } finally { packing = false; } }
   for (const b of btns) b.textContent = 'Share everything';
   const more = r.lost ? ' The original sound is only kept for the newest ' + ORIG_MAX + ' recordings, so it isn\u2019t in this one.' : '', can = F => { try { return !!(navigator.canShare && navigator.canShare({ files: F })); } catch (e) { return false; } };
@@ -3515,7 +3597,7 @@ $('sheetview').addEventListener('click', async () => {
   $('pdfview').classList.remove('big'); $('pdfzoom').textContent = 'Zoom in';
   $('pdfview').hidden = false; lockPage(true); say('', smsg()); $('pdfclose').focus();
 });
-function closePdf() { $('pdfview').hidden = true; lockPage(false); (cur && cur.motionOnly ? $('msheetview') : $('sheetview')).focus({ preventScroll: true }); }
+function closePdf() { $('pdfview').hidden = true; lockPage(false); $('sheetview').focus({ preventScroll: true }); }
 $('pdfclose').addEventListener('click', closePdf);
 $('pdfzoom').addEventListener('click', () => { const big = $('pdfview').classList.toggle('big'); $('pdfzoom').textContent = big ? 'Fit to screen' : 'Zoom in'; });
 $('pdfview').addEventListener('click', e => { if (e.target === $('pdfview')) closePdf(); });
