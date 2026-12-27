@@ -907,9 +907,10 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
    <form id="colform" class="cform" autocomplete="off" novalidate>
     <label class="wide"><span>Project URL</span><input id="colurl" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://abcd.supabase.co"></label>
     <label class="wide"><span>Publishable key</span><input id="colkey" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="sb_publishable_…"></label>
-    <div class="row wide"><button type="submit" class="primary">Connect</button><button id="coloff" type="button" hidden>Disconnect</button></div>
+    <div class="row wide"><button type="submit" class="primary">Connect</button><button id="coloff" type="button" hidden>Disconnect</button><button id="collink" type="button" hidden>Share setup link</button></div>
+    <p class="note wide">Have a setup link? Paste it into either box and both fill in.</p>
    </form>
-   <p id="colsmsg" class="msg" role="status"></p>
+   <p id="colsmsg" class="msg" role="status" style="margin-top:14px"></p>
   </details>
   <div class="past"><details id="colfold" hidden><summary><b>Waiting on this phone</b><em></em></summary><div id="collist"></div></details></div>
   <p id="colmsg" class="msg" role="status"></p>
@@ -1017,7 +1018,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '37';      // same number as CACHE in sw.js
+const APP_VER = '38';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -2728,6 +2729,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 // always open at the top of Home, whatever page the address or the browser remembers (older Home Screen icons point to #rec)
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+const startHash = location.hash;   // kept for a setup link, since showing the first page replaces it
 showPage('home');
 addEventListener('load', () => { if (page === 'home' && !jumpUntil) window.scrollTo(0, 0); });
 
@@ -3713,7 +3715,7 @@ async function drawCol() {
   L.sort((a, b) => b.when - a.when); const n = L.length;
   $('colstat').textContent = !n ? 'Nothing waiting.' : n + (n === 1 ? ' recording' : ' recordings') + ' on this phone, ' + mbTxt(L.reduce((q, x) => q + x.size, 0)) + '. ' + (store() ? colBusy ? 'Uploading\u2026' : 'Waiting to upload.' : 'Storage isn\u2019t connected yet.');
   if (!n && store()) $('colstat').textContent = 'Storage connected. Everything is uploaded' + (COL.sent ? ' (' + COL.sent + ' from this phone).' : '.');
-  $('colsend').hidden = !n || !store(); $('coloff').hidden = !store(); $('colstore').querySelector('summary').textContent = store() ? 'Storage settings: connected' : 'Storage settings';
+  $('colsend').hidden = !n || !store(); $('coloff').hidden = $('collink').hidden = !store(); $('colstore').querySelector('summary').textContent = store() ? 'Storage settings: connected' : 'Storage settings';
   $('colfold').hidden = !n; $('colfold').querySelector('em').textContent = n; $('collist').innerHTML = '';
   for (const x of L) {
     const el = document.createElement('div'); el.className = 'it'; el.innerHTML = '<button type="button" class="op"><i></i><b></b><em></em></button><button type="button" class="ed">Delete</button>'; const [o, del] = el.children;
@@ -3755,6 +3757,28 @@ async function flushCol(byHand) {
 addEventListener('online', () => flushCol()); setTimeout(() => flushCol(), 4000);
 $('colsend').addEventListener('click', () => flushCol(true));
 $('colurl').value = COL.url || ''; $('colkey').value = COL.key || '';
+// a setup link carries the address and publishable key after the #, which browsers never send to the website. Opening one only fills in
+// the boxes; nothing is saved or sent until Connect is tapped.
+let viaLink = false;
+const linkOf = c => location.origin + location.pathname + '#setup=' + btoa(JSON.stringify([c.url, c.key])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function readLink(t) { const m = /#setup=([A-Za-z0-9_-]+)/.exec(t); if (!m) return null; try { const [u, k] = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))); return typeof u === 'string' && typeof k === 'string' ? { url: u, key: k } : null; } catch (e) { return null; } }
+function useLink(L) {
+  const m = $('colsmsg'), c = store(), same = c && L && c.url === L.url && c.key === L.key; viaLink = !!L;
+  if (L) { $('colurl').value = L.url; $('colkey').value = L.key; }
+  say(!L ? 'That setup link is incomplete. Copy the whole link and try again.' : same ? 'This phone is already connected.' : c ? 'This phone is connected to different storage. Tap Connect to switch to this one.' : 'Filled in. Tap Connect to finish.', m);
+}
+function openLink(hash) {
+  if (!hash.startsWith('#setup=')) return; const L = readLink(hash);
+  COL.shown = true; colSave(); showPage('rec'); $('colstore').open = true; useLink(L);
+  setTimeout(() => $('colstore').scrollIntoView({ block: 'center', behavior: 'auto' }), 300);
+}
+addEventListener('hashchange', () => openLink(location.hash));
+for (const i of [$('colurl'), $('colkey')]) i.addEventListener('input', () => { if (i.value.includes('#setup=')) { const L = readLink(i.value); if (!L) i.value = ''; useLink(L); } });
+$('collink').addEventListener('click', async () => {
+  const c = store(), m = $('colsmsg'); if (!c) return; const url = linkOf(c);
+  try { if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Heart Phone setup link', url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); say('Setup link copied. Send it only to your data collectors.', m); } catch (e) { say('Copy this link: ' + url, m); }
+});
 $('colform').addEventListener('submit', async ev => {
   ev.preventDefault(); const m = $('colsmsg'), key = $('colkey').value.trim(); let url = $('colurl').value.trim().replace(/\/+$/, '');
   if (/^[a-z0-9]{15,30}$/.test(url)) url = 'https://' + url + '.supabase.co'; try { const u = new URL(url); if (u.protocol !== 'https:' && u.hostname !== 'localhost') throw 0; url = u.origin; } catch (e) { say('That project URL doesn\u2019t look right. It should look like https://abcd.supabase.co', m); return; }
@@ -3763,7 +3787,8 @@ $('colform').addEventListener('submit', async ev => {
   if (!key.startsWith('sb_publishable_') && role !== 'anon') { say('That key doesn\u2019t look right. Copy the publishable key, which starts with sb_publishable_', m); return; }
   if (!COL.dev) COL.dev = newCode().slice(1, 5); say('Checking\u2026', m);
   try { await sbRow({ url, key }, 'people', { code: 'TEST', device: COL.dev, details: { connected: true, app: APP_VER } }); } catch (e) { console.warn(e); say('Not connected. ' + sbWhy(e), m); return; }
-  COL.url = url; COL.key = key; $('colurl').value = url; COL.dirty = COL.dirty || {}; for (const k of Object.keys(PEOPLE)) COL.dirty[k] = Date.now(); colSave(); say('Connected. Recordings on this phone will now upload by themselves.', m); flushCol();
+  COL.url = url; COL.key = key; $('colurl').value = url; COL.dirty = COL.dirty || {}; for (const k of Object.keys(PEOPLE)) COL.dirty[k] = Date.now(); colSave(); if (viaLink) { viaLink = false; COL.on = true; if (!COL.code) COL.code = newCode(); colSave(); }
+  say('Connected. Recordings on this phone will now upload by themselves.' + (COL.on ? ' Data collection is on.' : ''), m); flushCol();
 });
 $('coloff').addEventListener('click', () => { if (!sure($('coloff'), 'Tap again to disconnect')) return; delete COL.url; delete COL.key; $('colurl').value = $('colkey').value = ''; colSave(); say('Disconnected. New recordings wait on this phone.', $('colsmsg')); });
 $('colon').addEventListener('change', () => { COL.on = $('colon').checked; if (!COL.dev) COL.dev = newCode().slice(1, 5); if (COL.on && !COL.code) COL.code = newCode(); colSave(); });
@@ -3771,7 +3796,7 @@ $('colcode').addEventListener('input', () => { const v = cleanCode($('colcode').
 $('colcode').addEventListener('blur', () => { if (!COL.code) setCode(newCode()); else colSave(); });
 $('colnew').addEventListener('click', () => { setCode(newCode()); $('colcode').value = COL.code; });
 { let n = 0, last = 0; $('coltap').addEventListener('click', () => { const t = Date.now(); n = t - last < 900 ? n + 1 : 1; last = t; if (n < 5) return; n = 0; COL.shown = !COL.shown; if (!COL.shown) COL.on = false; colSave(); if (COL.shown) $('colcard').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' }); }); }
-drawCol();
+drawCol(); setTimeout(() => openLink(startHash), 0);
 // view only: show the sheet on screen (the PDF is these same page images), nothing saved or shared
 $('sheetview').addEventListener('click', async () => {
   if (!cur) return;
