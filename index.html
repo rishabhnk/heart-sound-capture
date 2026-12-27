@@ -1017,7 +1017,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '36';      // same number as CACHE in sw.js
+const APP_VER = '37';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -3665,6 +3665,7 @@ const YNU = ['Yes', 'No', 'Unknown'], PER_F = [
   ['murmur', 'Murmur heard on exam?', ['Yes', 'No', 'Not examined']], ['murmurWhen', 'Murmur timing', ['Systolic', 'Diastolic', 'Both', 'Unsure'], p => p.murmur === 'Yes'], ['murmurGrade', 'Murmur grade', ['1', '2', '3', '4', '5', '6', 'Unsure'], p => p.murmur === 'Yes'],
   ['device', 'Heart device or surgery?', { none: 'None', valve: 'Artificial valve', pacer: 'Pacemaker or ICD', surgery: 'Other heart surgery', unknown: 'Unknown' }]
 ], REC_F = [
+  ['heldBy', 'Who held the phone?', ['Clinician', 'Patient, guided by clinician', 'Patient, on their own', 'Someone else']],
   ['posture', 'Body position', ['Sitting', 'Leaning forward', 'Lying on back', 'Lying on left side', 'Standing']], ['rhythm', 'Rhythm right now', ['Normal', 'AFib', 'Extra beats', 'Other', 'Unknown']],
   ['rhythmBy', 'How it\u2019s known', ['ECG at the same time', 'ECG the same day', 'Pulse or exam', 'Person\u2019s report'], p => !!p.rhythm && p.rhythm !== 'Unknown'], ['notes', 'Notes (optional, no names)', 'text']];
 const PEOPLE = (() => { try { return JSON.parse(localStorage.getItem('hp-people') || '{}'); } catch (e) { return {}; } })(); COL.rec = COL.rec || {};
@@ -3682,6 +3683,7 @@ function buildForm(box, F, set) {
         i.addEventListener('change', () => { let on = [...el.querySelectorAll('input:checked')].map(x => x.value); if (i.checked) on = v === 'none' || v === 'unknown' ? [v] : on.filter(x => x !== 'none' && x !== 'unknown'); set(k, on); }); }
     } else {
       el = document.createElement('label'); el.innerHTML = '<span></span>'; el.firstChild.textContent = label; let i;
+      if (k === 'heldBy') el.className = 'wide';
       if (Array.isArray(kind)) { i = document.createElement('select'); i.append(new Option('Choose', '')); for (const o of kind) i.append(new Option(o, o)); i.addEventListener('change', () => set(k, i.value)); }
       else if (kind === 'height') { i = document.createElement('select'); i.append(new Option('Choose', '')); for (let h = 36; h <= 84; h++) i.append(new Option(Math.floor(h / 12) + ' ft ' + h % 12 + ' in', h)); i.addEventListener('change', () => set(k, i.value ? +i.value : '')); }
       else { i = document.createElement('input'); i.type = kind; i.autocomplete = 'off'; if (kind === 'number') { i.min = 20; i.max = 900; i.inputMode = 'numeric'; } if (kind === 'text') i.maxLength = 200; if (kind === 'text' || kind === 'datetime-local') el.className = 'wide'; i.addEventListener('change', () => { const n = +i.value; set(k, kind !== 'number' ? i.value.trim() : n >= 20 && n <= 900 ? n : ''); }); }
@@ -3697,8 +3699,8 @@ function fillForms() {
   }
   const n = missing(PER_F, person()); $('colwho').textContent = COL.code; $('coledit').textContent = n.length ? 'Person details: ' + n.length + ' left' : 'Person details'; $('colmiss').textContent = n.length ? 'Still to fill in: ' + n.join(', ').toLowerCase().replace(/afib/g, 'AFib') + '.' : 'All filled in for ' + COL.code + '.';
 }
-// a new person: nothing about the last person's rhythm carries over
-function setCode(c) { if (c !== COL.code) { delete COL.rec.rhythm; delete COL.rec.rhythmBy; delete COL.rec.notes; } COL.code = c; colSave(); }
+// a new person: who held the phone, the rhythm and the notes don't carry over from the last one
+function setCode(c) { if (c !== COL.code) { delete COL.rec.heldBy; delete COL.rec.rhythm; delete COL.rec.rhythmBy; delete COL.rec.notes; } COL.code = c; colSave(); }
 buildForm($('colper'), PER_F, setPer); buildForm($('colrec'), REC_F, setRec);
 $('coledit').addEventListener('click', () => $('colcard').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' })); $('colgo').addEventListener('click', () => window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }));
 function newCode() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return 'P' + Array.from(crypto.getRandomValues(new Uint8Array(5)), v => A[v % A.length]).join(''); }
