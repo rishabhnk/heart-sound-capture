@@ -36,6 +36,10 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetic
 nav{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));z-index:10;display:flex;flex-direction:column-reverse;align-items:center;gap:8px;padding:0 28px;pointer-events:none}
 nav{transition:opacity .25s,transform .25s,visibility .25s}
 body.recording nav{opacity:0;visibility:hidden;transform:translateY(30px)}
+/* scrolling down: the page bar slides away and the small section bar takes its place; scrolling up brings it back */
+.tabs,.subtabs{transition:transform .3s cubic-bezier(.3,.7,.2,1),opacity .2s,visibility .3s}
+body.navmin .tabs{transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden}body.navmin .subtabs{transform:translateY(var(--navh,72px))}
+@media(prefers-reduced-motion:reduce){.tabs,.subtabs{transition:none}}
 body{padding-bottom:150px}
 .tabs,.subtabs{pointer-events:auto;display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--glass);
  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
@@ -996,7 +1000,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '32';      // same number as CACHE in sw.js
+const APP_VER = '33';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -2667,7 +2671,7 @@ function markSub(id) {
   }
 }
 function showPage(pg, keepScroll) {
-  page = pg;
+  page = pg; document.body.classList.remove('navmin');
   for (const [k, P] of Object.entries(PAGES)) $(P.panel).hidden = k !== pg;
   for (const b of pageBtns) b.setAttribute('aria-current', b.dataset.page === pg ? 'true' : 'false');
   $('subbar').innerHTML = PAGES[pg].secs.map(([id, t]) => '<button type="button" data-sec="' + id + '">' + t + '</button>').join('');
@@ -2691,6 +2695,12 @@ $('moregoto').addEventListener('click', e => { e.preventDefault(); goSection('s-
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => b.dataset.go === 'rec' ? showPage('rec') : goSection(b.dataset.go)));
 // highlight the section being read
 addEventListener('scrollend', () => { jumpUntil = 0; });
+{ let from = scrollY, dir = 0, last = scrollY; const H = document.documentElement, bar = $('navbar'), min = on => { if (on) document.body.style.setProperty('--navh', bar.offsetHeight + (parseFloat(getComputedStyle(bar.parentNode).rowGap) || 0) + 'px'); document.body.classList.toggle('navmin', on); };
+  addEventListener('scroll', () => {      // the bounce at either end of the page on an iPhone doesn't count
+    if (lockY !== null) return; const y = Math.max(0, Math.min(scrollY, H.scrollHeight - innerHeight)), d = Math.sign(y - last); if (d && d !== dir) { dir = d; from = last; } last = y;
+    if (y < 40) min(false); else if (dir > 0 && y - from > 24) min(true); else if (dir < 0 && from - y > 12) min(false);
+  }, { passive: true });
+  addEventListener('keydown', e => { if (e.key === 'Tab') min(false); }); }
 addEventListener('scroll', () => {
   const secs = PAGES[page].secs; if (lockY !== null || !secs.length || Date.now() < jumpUntil) return;
   const y = innerHeight * 0.35; let cur = secs[0][0];
