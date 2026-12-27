@@ -267,6 +267,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .flow.live .flbody{display:flex;flex-direction:column}.flow.live .flbody>*{flex:none}.flow.live #livewrap{margin-block:auto}.flow.live .flbody{padding-block:6px}.flow.live #fltitle{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 @media(max-height:760px){.flow.live #beatrow{margin:6px 0 0;gap:2px}.flow.live #beatrow .beat{width:54px}.flow.live .bpm b{font-size:36px}.flow.live p.coach{margin-top:6px;padding:6px 0 4px;font-size:18px;min-height:0}.flow.live #livewrap .tips4{margin-top:6px;gap:5px}.flow.live .tips4 li{min-height:30px;padding:3px 10px;font-size:13px}.flow.live #live,.flow.live #livemot{height:118px;margin:8px 0 6px}.flow.live .flfoot button{min-height:50px}}
 .flfoot{display:flex;gap:10px;padding-top:12px;flex:none}.flfoot button{min-height:56px;font-size:18px}.flfoot #flnext{flex:1}
+#fullcard h2,.onehead{font-size:clamp(26px,3.6vw,36px);text-align:left;margin:0 0 10px}.onehead{font-size:22px!important;margin-bottom:16px!important}#fullcard p{margin:0 0 16px}#fullgo{width:100%;min-height:58px;font-size:19px}#fullcard ul{margin:8px 0 14px;padding-left:22px}#fullcard li{margin:8px 0}#fullcard details p{margin:0}.flsend{display:grid;gap:10px;margin:18px 0 12px}.flsend button{min-height:56px;font-size:18px;background:var(--panel);border:1.5px solid var(--line)}.flow .answer{background:var(--panel)}
 .colset2{margin-top:16px}.colset2 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.colset2 summary::before{content:'\203A';margin-right:10px;transition:transform .2s}.colset2[open] summary::before{transform:rotate(90deg)}#colup .colstat{margin:4px 0 0;color:var(--ink);font-weight:600}
 .allnote{margin-top:12px}.allnote .phonerow{margin-top:10px;gap:10px}.allnote .phonerow[hidden]{display:none}.allnote input{flex:1;min-width:0;min-height:44px;font-size:16px}
 #who{margin-bottom:18px;padding:14px 16px;background:var(--bg);border-radius:18px}#who[hidden],#who [hidden]{display:none}
@@ -492,7 +493,15 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
  </div>
  <div class="sect" id="s-how">
   <h2>How to use it.</h2>
-  <p class="sub">Choose <b>Sound</b> or <b>Motion</b> under Record. The app talks you through each step.</p>
+  <p class="sub">Take the comprehensive screen, or record one part with <b>Sound</b> or <b>Motion</b>. The app talks you through each step.</p>
+  <h3 class="minor">Comprehensive screen: about 15 minutes</h3>
+  <div class="grid" style="margin-top:0">
+   <div class="card"><span class="n">1</span><h3>Rest and answer</h3><p>Lie on your back for 5 minutes. Meanwhile, answer a few questions about your heart, or skip them.</p></div>
+   <div class="card"><span class="n">2</span><h3>Heart sounds</h3><p>20 seconds at each of the four spots. Checks for a murmur, an AFib rhythm and your heart rate.</p></div>
+   <div class="card"><span class="n">3</span><h3>Chest motion</h3><p>60 seconds with the phone flat on your breastbone. Checks your rhythm again, and your breathing rate.</p></div>
+   <div class="card"><span class="n">4</span><h3>Your results</h3><p>One plain answer. View, download or send the PDF and recordings. Also saved under Past recordings.</p></div>
+  </div>
+  <p class="note">It can’t find blocked arteries, heart failure, high blood pressure or murmurs after the second heart sound. A clear result can’t rule out heart disease.</p>
   <h3 class="minor">Sound: about 30 seconds</h3>
   <div class="how" style="margin-top:0">
   <div class="grid steps" style="margin-top:0">
@@ -520,7 +529,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
     <li data-loc="tricuspid" tabindex="0" role="button"><i>T</i><span><b>Tricuspid</b>Just left of the lower breastbone (the person's left), not on the bone. Best for tricuspid regurgitation.</span></li>
     <li data-loc="mitral" tabindex="0" role="button"><i>M</i><span><b>Mitral (apex)</b>5th space, below the left nipple. Best for mitral regurgitation.</span></li>
    </ul>
-   <p class="note">Not sure? Choose <b>All four, guided</b>. It takes about 6 minutes.</p>
+   <p class="note">Not sure? The <b>comprehensive screen</b> covers all four.</p>
   </div>
   </div>
   <h3 class="minor">Motion: lying down</h3>
@@ -639,7 +648,22 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
 <div id="p-rec" class="panel" data-page="rec" hidden>
  <div class="rechead" id="s-rec"><h1>Record</h1></div>
  <div class="rec">
+ <section class="card" id="fullcard">
+  <h2>Comprehensive screen</h2>
+  <p>All the checks in one go. The app walks you through each step, then you can view, download or send your results. About 15 minutes.</p>
+  <button id="fullgo" type="button" class="primary">Walk me through it</button>
+  <details class="colset2" id="fullwhat"><summary>What’s in it?</summary>
+   <ul>
+    <li><b>A few questions</b> (optional): age, sex, height, weight, heart history and past heart tests.</li>
+    <li><b>Heart sounds,</b> 20 seconds at each of the four listening spots: checks for a murmur, an AFib rhythm and your heart rate.</li>
+    <li><b>Chest motion,</b> 60 seconds lying down: a second check of your rhythm, plus heart rate variability and breathing rate.</li>
+    <li><b>Your results:</b> one plain answer, a PDF for your doctor, and the recordings.</li>
+   </ul>
+   <p class="note">It doesn’t check for everything. It can’t find blocked arteries, heart failure, high blood pressure or murmurs after the second heart sound. A clear result can’t rule out heart disease.</p>
+  </details>
+ </section>
  <section class="card">
+  <h2 class="onehead">Or record one part</h2>
   <div class="ctl">
    <div class="row">
     <button id="rec" type="button"><i></i><span>Record</span></button>
@@ -666,7 +690,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
     <label><input type="radio" name="loc" id="loc-pulmonic" value="pulmonic">Pulmonic</label>
     <label><input type="radio" name="loc" id="loc-tricuspid" value="tricuspid">Tricuspid</label>
     <label><input type="radio" name="loc" id="loc-mitral" value="mitral" checked>Mitral</label>
-    <label><input type="radio" name="loc" id="loc-all" value="all">All four, guided</label>
+    <label style="display:none"><input type="radio" name="loc" id="loc-all" value="all">All four</label>
    </div>
   </div>
   <div class="row" id="posrow" style="margin-top:14px" hidden><span class="lbl">Position</span>
@@ -706,7 +730,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
  <section class="card" id="sesscard" hidden>
   <div class="answer" id="sanswer" role="status"></div>
   <h2 id="stitle">All four sites</h2>
-  <p class="note">Tap a site to see its full results below.</p>
+  <p class="note" id="snote">Tap a site to see its full results below.</p>
   <div class="stbl" id="stbl"></div>
  </section>
  <div id="results" hidden>
@@ -905,7 +929,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
 <div id="flow" class="flow" hidden role="dialog" aria-modal="true" aria-labelledby="fltitle">
  <div class="flhead"><b id="flstep"></b><button id="flset" type="button">Settings</button><button id="flx" type="button">Exit</button></div>
  <div class="flbar" aria-hidden="true"><i id="flbar"></i></div>
- <div class="flbody" id="flbody"></div>
+ <div class="flbody" id="flbody" tabindex="-1"></div>
  <div class="flbody" id="colup" hidden>
   <h2>Settings</h2>
   <p id="colstat" class="colstat" role="status"></p>
@@ -1023,7 +1047,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '42';      // same number as CACHE in sw.js
+const APP_VER = '43';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1153,7 +1177,7 @@ function showPlacement(site) {
   document.querySelectorAll('#placepop .psite').forEach(g => { g.classList.toggle('on', !!one && g.dataset.loc === site); g.classList.toggle('off', !!one && g.dataset.loc !== site); });
   const all = m === 'sound' && (site === 'all' || (!one && loc() === 'all'));
   $('placewhere').textContent = one ? 'Where: ' + one[0] : all ? 'In order: A, P, T, M' : 'Where: one of 4 sites';
-  $('placeall').hidden = !all; if (all) { const D = +$('dur').value; $('placeall').innerHTML = '<b>All four, guided.</b> The voice walks you through the aortic, pulmonic, tricuspid and mitral sites, one after the other. It records <b>' + lenWords(D) + ' at each site</b>, so allow about ' + Math.ceil((4 * D + (breathOn() ? 250 : 165)) / 60) + ' minutes in total, including the spoken directions and moving the phone. Move the phone only when it tells you to.'; }
+  $('placeall').hidden = !all; if (all) { const D = +$('dur').value; $('placeall').innerHTML = '<b>All four, one after the other.</b> The voice walks you through the aortic, pulmonic, tricuspid and mitral sites. It records <b>' + lenWords(D) + ' at each site</b>, so allow about ' + Math.ceil((4 * D + (breathOn() ? 250 : 165)) / 60) + ' minutes in total, including the spoken directions and moving the phone. Move the phone only when it tells you to.'; }
   $('placepick').innerHTML = all ? '<b>A</b> then <b>P</b>: high on the chest, right then left of the breastbone. <b>T</b>: just left of the lower breastbone (your left side), beside the bone, not on it. <b>M</b>: just below the left nipple.' : one ? '<b>' + one[0] + '</b>: ' + one[1] + ', shown in red.' : PLACE_PICK;
   { const k = one ? site : loc(), i = 'take a full breath <b>in</b>', o = 'breathe all the way <b>out</b>';      // the breath hold for this site
     $('placebreath').hidden = !breathOn(); $('placebreath').innerHTML = '<b>Breath hold:</b> when asked, ' + (all ? o + ' at A and M, or ' + i + ' at P and T,' : (HOLD_IN[k] ? i : o) + ',') + ' then hold for 8 seconds. Don\u2019t strain. If you feel dizzy, breathe normally.'; }
@@ -1845,12 +1869,12 @@ function buildMotion(src) {
   const stops = src.paused || []; if (flat) flat.paused = stops;
   return { motionOnly: true, rec: src.rec || null, when: src.when, loc: '', pos: src.pos, mot: { spoken: spoken || [], paused: stops, breath: breathOf(S, win, hold, stops), S, edgeWin: null, flatWin: win, edge: null, flat, note: '', asked: true } };
 }
-function showMotion(c) {
+function showMotion(c, keepScroll) {
   stopPlay(); cur = c;
   $('results').classList.add('motonly'); $('results').hidden = $('s-res').hidden = false;
   renderMotion(); renderMotionResults(); renderMotReview();
   $('coach').textContent = 'Done. Results are below.';
-  $('s-res').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  if (!keepScroll) $('s-res').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 function stop(silent) {
   if (motionOnly) return stopMotionOnly(silent);
@@ -2041,14 +2065,19 @@ async function finishTour1(segs, early) {
 }
 const siteAns = c => { const f = factsOf(c), a = c.a; return f.pmur ? 'Possible murmur, poor recording' : f.poor ? 'Not clear enough' : [aiState(a).k === 'flag' ? 'Murmur likely' : aiState(a).k === 'ok' ? 'No murmur flagged' : 'Murmur: can\u2019t tell', afState(a).short || 'AF: can\u2019t tell', a.hr ? Math.round(a.hr) + ' bpm' : ''].filter(Boolean).join(' \u00b7 '); };
 function showSess(S) {
+  $('stitle').textContent = S.full ? 'Comprehensive screen' : 'All four sites'; $('snote').textContent = 'Tap a ' + (S.full ? 'part' : 'site') + ' to see its full results below.';
   sess = S; showAnswer($('sanswer'), answerFrom(sessFacts(S))); $('sesscard').hidden = false; $('stbl').innerHTML = '';
   for (const o of S.sites) {
     const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i>' + SITE[o.loc][0] + '</i><span><b>' + SITE[o.loc] + (o.c ? ' <span class="pill ' + o.c.a.quality.grade + '">' + o.c.a.quality.grade + '</span>' : '') + '</b><em></em></span>';
     b.querySelector('em').textContent = o.c ? siteAns(o.c) : o.why[0].toUpperCase() + o.why.slice(1); b.disabled = !o.c; b.dataset.loc = o.loc;
     b.addEventListener('click', () => { if (packing) return; pick(o); $('results').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' }); }); $('stbl').appendChild(b);
   }
-  const pick = o => { for (const b of $('stbl').children) b.setAttribute('aria-pressed', b.dataset.loc === o.loc ? 'true' : 'false'); showSound(o.c, true); };
-  pick(S.sites.find(o => o.c && factsOf(o.c).murmur) || S.sites.find(o => o.c && factsOf(o.c).pmur) || S.sites.find(o => o.c && factsOf(o.c).mid) || S.sites.find(o => o.c && o.c.a.quality.grade !== 'Poor') || S.sites.find(o => o.c));
+  if (S.full) {
+    const b = document.createElement('button'), m = S.motion; b.type = 'button'; b.dataset.loc = 'motion'; b.disabled = !m; b.innerHTML = '<i>\u2194</i><span><b>Chest motion</b><em></em></span>'; b.querySelector('em').textContent = !m ? 'Not recorded' : factsOf(m).poor ? 'Heartbeat not felt clearly' : [motAfState(m.mot.flat).short || 'AF: can\u2019t tell', m.mot.flat.hr ? Math.round(m.mot.flat.hr) + ' bpm' : ''].filter(Boolean).join(' \u00b7 ');
+    b.addEventListener('click', () => { if (packing) return; pick({ loc: 'motion', c: m }); $('results').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' }); }); $('stbl').appendChild(b);
+  }
+  const pick = o => { for (const b of $('stbl').children) b.setAttribute('aria-pressed', b.dataset.loc === o.loc ? 'true' : 'false'); if (o.c.motionOnly) showMotion(o.c, true); else showSound(o.c, true); };
+  pick(S.sites.find(o => o.c && factsOf(o.c).murmur) || S.sites.find(o => o.c && factsOf(o.c).pmur) || S.sites.find(o => o.c && factsOf(o.c).mid) || S.sites.find(o => o.c && o.c.a.quality.grade !== 'Poor') || S.sites.find(o => o.c) || { loc: 'motion', c: S.motion });
   $('s-res').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
 }
 // ---------- past recordings: kept in this browser's own storage (IndexedDB), never sent anywhere ----------
@@ -2056,10 +2085,11 @@ let dbp = null; const PAST_MAX = 100, ORIG_MAX = 20;      // the untouched sound
 const db = () => dbp || (dbp = new Promise((ok, no) => { const r = indexedDB.open('heartphone', 1); r.onupgradeneeded = () => { r.result.createObjectStore('info', { keyPath: 'id' }); r.result.createObjectStore('data', { keyPath: 'id' }); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
 const dbDo = async (mode, f) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction(['info', 'data'], mode); let v; const q = f(t.objectStore('info'), t.objectStore('data')); if (q) q.onsuccess = () => { v = q.result; }; t.oncomplete = () => ok(v); t.onerror = t.onabort = () => no(t.error); }); };
 { const v = localStorage.getItem('hp-keep'); if (v !== null) $('keep').checked = v === '1'; $('keep').addEventListener('change', () => localStorage.setItem('hp-keep', $('keep').checked ? '1' : '0')); }
-const infoOf = (kind, c, S) => { const f = S ? sessFacts(S) : factsOf(c), A = answerFrom(f); return { mu: f.mu || null, k: A.k, head: A.head, hr: f.hr ? Math.round(f.hr) : null, what: kind === 'tour' ? 'All four sites' : kind === 'motion' ? 'Motion \u00b7 ' + (MPOS[c.pos] || MPOS.sternum).label : 'Sound \u00b7 ' + (SITE[c.loc] || c.loc), sub: kind === 'tour' ? S.sites.filter(o => o.c).length + ' of 4 sites recorded' : kind === 'sound' ? 'quality ' + c.a.quality.grade : '' }; };
+const infoOf = (kind, c, S) => { const f = S ? sessFacts(S) : factsOf(c), A = answerFrom(f); return { mu: f.mu || null, k: A.k, head: A.head, hr: f.hr ? Math.round(f.hr) : null, what: kind === 'full' ? 'Comprehensive screen' : kind === 'tour' ? 'All four sites' : kind === 'motion' ? 'Motion \u00b7 ' + (MPOS[c.pos] || MPOS.sternum).label : 'Sound \u00b7 ' + (SITE[c.loc] || c.loc), sub: kind === 'tour' || kind === 'full' ? S.sites.filter(o => o.c).length + ' of 4 sites recorded' : kind === 'sound' ? 'quality ' + c.a.quality.grade : '' }; };
 const packSrc = c => Object.assign({}, c.src, { raw: null });      // the cleaned 8 kHz sound and, in orig, the untouched one
 let working = 0;      // recordings still being analysed or saved
 async function keepRec(kind, d) {
+  if (FL.self && FL.wait) { working++; try { FL.got = await keepScreen(kind, d); } catch (e) { console.warn(e); } finally { working--; } return; }
   const code = COL.on ? COL.code : '', got = { kind, sites: (d.sites || []).map(o => ({ loc: o.loc, g: o.c ? o.c.a.quality.grade : null })), felt: kind === 'motion' && !!(cur.mot.flat && motOk(cur.mot.flat)), kept: false };
   working++; try { await keepRec1(kind, d, code); if (code) got.kept = await collect(kind, code); if (FL.wait) FL.got = got; } finally { working--; }
 }
@@ -2067,8 +2097,8 @@ async function keepRec1(kind, d, code) {
   savedId = null; drawWho(); { const mu = infoOf(kind, cur, sess).mu; if (mu) muSeen.push({ id: +(sess || cur).when, mu }); }
   if (!$('keep').checked) return;
   try {
-    const when = (sess || cur).when, id = +when, info = Object.assign({ id, kind, orig: kind !== 'motion' }, infoOf(kind, cur, sess), code ? { who: code, code } : {});
-    const data = kind === 'motion' ? { id, kind, mot: d.mot } : { id, kind, when, sites: d.sites.map(o => ({ loc: o.loc, why: o.why || '', src: o.c ? packSrc(o.c) : null })) };
+    const when = (sess || cur).when, id = +when, info = Object.assign({ id, kind, orig: kind !== 'motion' }, infoOf(kind, cur, sess), code ? { who: code, code } : {}, kind === 'full' ? { who: d.who, entered: d.entered } : {});
+    const data = kind === 'motion' ? { id, kind, mot: d.mot } : { id, kind, when, sites: d.sites.map(o => ({ loc: o.loc, why: o.why || '', src: o.c ? packSrc(o.c) : null })), mot: d.mot || null };
     await dbDo('readwrite', (I, D) => { I.put(info); D.put(data); });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     const all = await dbDo('readonly', I => I.getAllKeys()); if (all.length > PAST_MAX) await dbDo('readwrite', (I, D) => { for (const k of all.slice(0, all.length - PAST_MAX)) { I.delete(k); D.delete(k); } });
@@ -2084,10 +2114,11 @@ async function openPast(id) {
   const note = $('pastnote'), was = note.textContent; note.textContent = 'Opening\u2026'; await new Promise(r => setTimeout(r, 60));
   try {
     await window.segReady; await window.murReady; await window.afReady; const r = await dbDo('readonly', (I, D) => D.get(id)); if (!r) throw new Error('missing');
+    const old = await dbDo('readonly', I => I.get(id));
     if (r.kind === 'motion') { sess = null; $('sesscard').hidden = true; showMotion(buildMotion(r.mot)); }
-    else { const S = { when: r.when, sites: r.sites.map(o => { const c = o.src ? buildCore(o.src) : null; return { loc: o.loc, why: o.why, c: c && !c.error ? c : null }; }) }; if (r.kind === 'tour') showSess(S); else { sess = null; $('sesscard').hidden = true; showSound(S.sites[0].c); } }
+    else { const S = { when: r.when, sites: r.sites.map(o => { const c = o.src ? buildCore(o.src) : null; return { loc: o.loc, why: o.why, c: c && !c.error ? c : null }; }) }; if (r.kind === 'full') Object.assign(S, { full: true, motion: r.mot ? buildMotion(r.mot) : null, entered: old && old.entered || null }); if (r.kind !== 'sound') showSess(S); else { sess = null; $('sesscard').hidden = true; showSound(S.sites[0].c); } }
     // read again by today's version of the app: keep the list in step with what is shown
-    const old = await dbDo('readonly', I => I.get(id)), info = Object.assign({ id, kind: r.kind }, infoOf(r.kind, cur, sess), { who: old && old.who || '', orig: !!(old && old.orig) }, old && old.code ? { code: old.code } : {}); await dbDo('readwrite', I => { I.put(info); }); savedId = id; say('Showing a saved recording from ' + whenTxt(id) + '.'); drawPast();
+    const info = Object.assign({ id, kind: r.kind }, infoOf(r.kind, cur, sess), { who: old && old.who || '', orig: !!(old && old.orig) }, old && old.code ? { code: old.code } : {}, old && old.entered ? { entered: old.entered } : {}); await dbDo('readwrite', I => { I.put(info); }); savedId = id; say('Showing a saved recording from ' + whenTxt(id) + '.'); drawPast();
   } catch (e) { console.warn(e); note.textContent = 'That recording could not be opened.'; return; }
   note.textContent = was;
 }
@@ -2212,6 +2243,14 @@ function factsOf(c) {
 }
 // four sites, one heart. Murmur: flagged at any site; else can't tell if any site was too close to call (ml/unsure). AF: at half the sites or more; fewer means check again (tested in ml/foursite).
 function sessFacts(ss) {
+  const s = ss.sites.some(o => o.c) ? siteFacts(ss) : null, m = ss.motion ? factsOf(ss.motion) : null;
+  if (!m || m.poor) return s || { poor: true, motion: true, missing: [] };
+  if (!s || s.poor && !s.pmur) return Object.assign({}, m, { motion: false, mu: 'unclear', missing: ['for a murmur'].concat(m.missing) });
+  // a comprehensive screen: the more worrying of the two AF checks counts, so neither can hide the other. Uneven beats in the motion alone don't, once the sounds could judge the rhythm
+  const b = s.poor ? { murmur: true, unsure: true, mu: 'flag', where: s.where, af: 'unclear', rhythm: 'unclear', hr: null, fast: false, missing: ['every site for a murmur'] } : s, W = { flag: 3, border: 2, ok: 1 };
+  return Object.assign({}, b, { af: (W[m.af] || 0) > (W[b.af] || 0) ? m.af : b.af, rhythm: b.af === 'unclear' ? m.rhythm : b.rhythm, hr: m.fast && !b.fast || !b.hr ? m.hr : b.hr, fast: b.fast || m.fast, missing: m.missing.length ? b.missing : b.missing.filter(x => x !== 'your rhythm') });
+}
+function siteFacts(ss) {
   const every = ss.sites.filter(s => s.c).map(s => [s.loc, factsOf(s.c)]), sites = L => L.map(x => SITE[x[0]].toLowerCase()).join(', ') + (L.length ? L.length > 1 ? ' sites' : ' site' : '');
   const F = every.filter(x => !x[1].poor), pm = every.filter(x => x[1].pmur), n = F.length; if (!n) return pm.length ? { poor: true, pmur: true, mu: 'flag', where: sites(pm), missing: [] } : { poor: true, missing: [] };
   const sure = F.filter(x => x[1].murmur), mu = sure.length ? sure : pm, md = mu.length ? [] : F.filter(x => x[1].mid), J = F.filter(x => ['flag', 'border', 'ok'].includes(x[1].af)), fl = J.filter(x => x[1].af === 'flag').length, bo = J.filter(x => x[1].af === 'border').length;
@@ -2976,7 +3015,7 @@ function renderMotionResults() {
   const P = MPOS[cur.pos] || MPOS.sternum;
   $('samplenote').hidden = true; $('rtitle').textContent = 'Motion · ' + P.label.toLowerCase() + ' · ' + secs.toFixed(1) + ' s';
   $('motflatwrap').querySelector('h4').textContent = 'Lying flat, phone ' + P.short;
-  showAnswer($('answer'), answerFrom(factsOf(cur)));
+  if (sess) $('answer').innerHTML = ''; else showAnswer($('answer'), answerFrom(factsOf(cur)));
   if (!m) { $('tiles').innerHTML = '<div class="tile"><span>Heartbeat felt</span><b>–</b><em>too few motion readings</em></div>'; return; }
   const ms = motStats(m), { rh } = ms;
   const felt = motFelt(m);
@@ -3196,7 +3235,8 @@ function pageHead(g, F, text, p, title) {
   g.fillStyle = '#e0103a'; g.fillRect(80, o + 148, 1080, 4); return o + 206;
 }
 // four sites: a summary page, then two pages for each site
-const sessPage = c => 2 + 2 * sess.sites.filter(o => o.c).findIndex(o => o.c === c), sessCount = () => 1 + 2 * sess.sites.filter(o => o.c).length;
+// (a comprehensive screen also has two for the chest motion, if a heartbeat could be looked for in it)
+const sessParts = () => sess.sites.filter(o => o.c).map(o => o.c).concat(sess.motion || []), sheetParts = () => sessParts().filter(c => !c.motionOnly || c.mot.flat), sessPage = c => 2 + 2 * sheetParts().indexOf(c), sessCount = () => 1 + 2 * sheetParts().length;
 function sheetFooter(g, F, text, how, pages) {
   for (let p = 1; p <= pages; p++) { const b = p * SHEET_H; g.fillStyle = '#e5e5ea'; g.fillRect(80, b - 92, 1080, 1);
     text('Research prototype. Not a medical device and not a diagnosis. ' + how, 80, b - 64, F(400, 14), '#6e6e73');
@@ -3286,7 +3326,7 @@ async function sheetPages(q) {
   const out = [];
   if (sess) {                // guided session: a summary page, then two pages for each site
     const jpg = (c, p) => new Promise(r => { const d = document.createElement('canvas'); d.width = c.width; d.height = SHEET_H; d.getContext('2d').drawImage(c, 0, -p * SHEET_H); d.toBlob(r, 'image/jpeg', q); });
-    out.push(await jpg(await sessCanvas(), 0)); const was = cur; try { for (const o of sess.sites) if (o.c) { cur = o.c; const k = await sheetCanvas(); out.push(await jpg(k, 0), await jpg(k, 1)); } } finally { cur = was; } return out;
+    out.push(await jpg(await sessCanvas(), 0)); const was = cur; try { for (const c of sheetParts()) { cur = c; const k = await sheetCanvas(); out.push(await jpg(k, 0), await jpg(k, 1)); } } finally { cur = was; } return out;
   }
   const c = await sheetCanvas();
   for (let p = 0; p < c.height / SHEET_H; p++) { const d = document.createElement('canvas'); d.width = c.width; d.height = SHEET_H; d.getContext('2d').drawImage(c, 0, -p * SHEET_H); out.push(await new Promise(r => d.toBlob(r, 'image/jpeg', q))); }
@@ -3300,12 +3340,12 @@ async function sessCanvas() {
   const text = (t, x, y, f, col, align) => { g.font = f; g.fillStyle = col || INK; g.textAlign = align || 'left'; g.fillText(t, x, y); g.textAlign = 'left'; };
   const para = (t, x, y, w, f, col, lh) => { g.font = f; let l = ''; for (const wd of t.split(' ')) { if (l && g.measureText(l + wd).width > w) { text(l.trim(), x, y, f, col); y += lh; l = ''; g.font = f; } l += wd + ' '; } text(l.trim(), x, y, f, col); return y + lh; };
   const icon = await loadImg('icon-192.png'); if (icon) { g.save(); g.beginPath(); g.roundRect(M, 64, 72, 72, 16); g.clip(); g.drawImage(icon, M, 64, 72, 72); g.restore(); }
-  text('Heart Phone', M + 92, 100, F(700, 34)); text('All four sites \u00b7 results sheet', M + 92, 130, F(400, 20), MUTE);
+  text('Heart Phone', M + 92, 100, F(700, 34)); text((sess.full ? 'Comprehensive screen' : 'All four sites') + ' \u00b7 results sheet', M + 92, 130, F(400, 20), MUTE);
   text(sess.when.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }), W - M, 100, F(600, 22), INK, 'right'); text(sess.when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }), W - M, 130, F(400, 20), MUTE, 'right');
   g.fillStyle = '#e0103a'; g.fillRect(M, 160, CW, 4);
   const A = answerFrom(sessFacts(sess)), col = { alert: GC.Poor, warn: GC.Fair, again: GC.Fair, poor: '#8e8e93', ok: GC.Good }[A.k];
   let y = 226; text(A.head, M + 28, y, F(700, 32)); y = para(A.body, M + 28, y + 38, CW - 40, F(400, 20), INK, 29); y = para(A.small, M + 28, y + 4, CW - 40, F(400, 16), MUTE, 23); g.fillStyle = col; g.fillRect(M, 190, 8, y - 200);
-  y += 44; text('Each site', M, y, F(700, 24)); y += 38;
+  y += 44; text(sess.full ? 'Each part' : 'Each site', M, y, F(700, 24)); y += 38;
   const X = [0, 150, 270, 390, 570, 830].map(v => M + v); ['Site', 'Quality', 'Heart rate', 'Rhythm', 'Murmur screen*', 'AF screen*'].forEach((h, i) => text(h, X[i], y, F(500, 16), MUTE)); y += 14;
   for (const o of sess.sites) {
     g.fillStyle = LINE; g.fillRect(M, y, CW, 1); y += 36; text(SITE[o.loc], X[0], y, F(600, 19));
@@ -3315,10 +3355,17 @@ async function sessCanvas() {
     [['Rhythm', 3], ['Murmur', 4], ['AF', 5]].forEach(([n, i]) => { const r = row(n), t = r[1], bad = n === 'Murmur' ? ['flag', 'pflag'].includes(aiState(a).k) : n === 'AF' ? ['flag', 'border'].includes(afState(a).k) : false; text(t, X[i], y, F(bad ? 700 : 400, 18), bad ? GC.Fair : INK); text(r[2] === 'Not rated' ? 'not rated' : r[2] + ' confidence', X[i], y + 25, F(500, 15), CL[r[2]] || MUTE); });
     y += 52;
   }
+  if (sess.full) {
+    const c = sess.motion, m = c && c.mot.flat, bad = !m || !motOk(m); g.fillStyle = LINE; g.fillRect(M, y, CW, 1); y += 36; text('Chest motion', X[0], y, F(600, 19));
+    if (!c || !m) { text(c ? 'Heartbeat not felt' : 'Not recorded', X[1], y, F(400, 18), MUTE); y += 48; }
+    else { const R = motionConf(m, motStats(m), motAf(m)), felt = motFelt(m), st = motAfState(m); text('page ' + sessPage(c), X[0], y + 25, F(400, 15), MUTE); text(felt[0], X[1], y, F(600, 18), GC[felt[1]]); text(m.hr && !bad ? Math.round(m.hr) + ' bpm' : '\u2013', X[2], y, F(400, 18)); text('Not checked', X[4], y, F(400, 18), MUTE);
+      for (const [n, i] of [['Rhythm', 3], ['AF', 5]]) { const r = R.find(r => r[0].startsWith(n)); if (!r) continue; const hot = n === 'AF' && ['flag', 'border'].includes(st.k); text(r[1], X[i], y, F(hot ? 700 : 400, 18), hot ? GC.Fair : INK); text(r[2] === 'Not rated' ? 'not rated' : r[2] + ' confidence', X[i], y + 25, F(500, 15), CL[r[2]] || MUTE); } y += 52; }
+    const e = sess.entered || {}, L = meWords(e); g.fillStyle = LINE; g.fillRect(M, y, CW, 1); y += 46; text('Answers given', M, y, F(700, 24)); y += 34; y = para(L.length ? L.join('  \u00b7  ') : 'No questions were answered.', M, y, CW, F(400, 17), INK, 24) + 4;
+  }
   g.fillStyle = LINE; g.fillRect(M, y, CW, 1); y += 46; text('Notes', M, y, F(700, 24)); y += 34;
   for (const n of ['Confidence describes the app\u2019s result, not the chance that the patient has the condition. It comes from repeating each check on random sets of the recording\u2019s own beats, and from how often such results were right in tests.',
     '* Murmur: flagged overall if any site is flagged; otherwise can\u2019t tell if any site is too close to call. In 284 test sets from children without a murmur, 96% were not flagged; of 81 with one, 67% were caught (at three or four sites each, half made to sound like a phone; some children counted twice). Diastolic murmurs are not checked.',
-    '* AF: likely overall if at least half the sites say so; fewer means record again. Not yet tested on heart sounds recorded in AF.',
+    '* AF: likely overall if at least half the sites say so; fewer means record again.' + (sess.full ? ' The chest motion check also counts: the more worrying of the two is used.' : '') + ' Not yet tested on heart sounds recorded in AF.',
     'Not yet tested on adults or on real phone recordings. A flag means get an ECG or an echocardiogram.']) y = para(n, M, y, CW, F(400, 17), INK, 24) + 10;
   const by = Math.max(y + 14, H - 560), bh = H - 116 - by; g.strokeStyle = '#c7c7cc'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(M, by, CW, bh, 12); g.stroke(); text('Clinician review', M + 18, by + 30, F(600, 17), MUTE);
   g.strokeStyle = LINE; for (let ly = by + 66; ly < by + bh - 10; ly += 34) { g.beginPath(); g.moveTo(M + 18, ly); g.lineTo(W - M - 18, ly); g.stroke(); }
@@ -3512,7 +3559,7 @@ async function motSheetCanvas() {
     ['Breathing rate*', plain(bt[1]), bt[2]],
     ['Beats felt', m.beats.length + '', 'in ' + secs.toFixed(0) + ' s, ' + (m.artSec || 0).toFixed(1) + ' s left out'],
     ['Readings', Math.round(m.fs) + ' a second', sensors]
-  ], 4, sheetAnswer(g, F, text, answerFrom(factsOf(cur)), 254)) + 30;
+  ], 4, sess ? 222 : sheetAnswer(g, F, text, answerFrom(factsOf(cur)), 254)) + 30;
 
   // motion trace: clearest filtered axis, left-out stretches grey, felt beats as green dots, optional gap labels
   const sig = m.filt[m.best];
@@ -3578,7 +3625,7 @@ async function motSheetCanvas() {
     else text('Not enough consecutive beats to chart.', M + 60, top + h / 2, F(400, 16), MUTE);
     y = top + h + 36; }
 
-  cur.sheetEnd = y; text('How sure the app is of each result: page 2.', M, SHEET_H - 108, F(500, 17), MUTE);
+  cur.sheetEnd = y; text(sess ? 'How sure the app is of each result: next page.' : 'How sure the app is of each result: page 2.', M, SHEET_H - 108, F(500, 17), MUTE);
   // confidence
   y = drawConf(g, F, text, motionConf(m, ms, af), M, CW, pageHead(g, F, text, 2, 'Chest motion recording \u00b7 confidence, notes and review'), 'CI: 95% confidence interval. Re-draws repeat the check on random parts of this recording; they cannot catch an error that affects all of it. Tests used real heart rhythms but simulated chest movement, so expect real recordings to do worse. Confidence describes the app\u2019s result, not the chance that the patient has the condition.');
 
@@ -3626,10 +3673,10 @@ function pdfFromJpegs(jpgs, title) {
   return new Blob(parts, { type: 'application/pdf' });
 }
 async function makeSheet() {
-  const jpgs = []; for (const b of await sheetPages(0.9)) jpgs.push(new Uint8Array(await b.arrayBuffer()));
+  const jpgs = [], pages = await sheetPages(0.9); for (const b of pages) jpgs.push(new Uint8Array(await b.arrayBuffer()));
   const stamp = cur.when.getFullYear() + String(cur.when.getMonth() + 1).padStart(2, '0') + String(cur.when.getDate()).padStart(2, '0') + '-' + String(cur.when.getHours()).padStart(2, '0') + String(cur.when.getMinutes()).padStart(2, '0');
-  const filename = 'heart-phone-results-' + (sess ? 'four-sites' : cur.motionOnly ? 'motion-' + (cur.pos || 'sternum') : (cur.sample ? 'sample-' : '') + cur.loc) + '-' + stamp + '.pdf';
-  return { filename, blob: pdfFromJpegs(jpgs, 'Heart Phone results ' + stamp) };
+  const filename = 'heart-phone-results-' + (sess ? sess.full ? 'comprehensive' : 'four-sites' : cur.motionOnly ? 'motion-' + (cur.pos || 'sternum') : (cur.sample ? 'sample-' : '') + cur.loc) + '-' + stamp + '.pdf';
+  return { filename, pages, blob: pdfFromJpegs(jpgs, 'Heart Phone results ' + stamp) };
 }
 const smsg = () => $('msg2');
 // the Motion results use the same sheet buttons' actions
@@ -3645,15 +3692,15 @@ $('sheet').addEventListener('click', async () => {
   }
   await savePdf(r);
 });
-async function savePdf(r) {
+async function savePdf(r, m = smsg()) {
   if (dl) {
-    try { await dl.save({ filename: r.filename, data: r.blob }); say('Saved ' + r.filename + '.', smsg()); }
-    catch (e) { say('The save was declined or failed.', smsg()); }
+    try { await dl.save({ filename: r.filename, data: r.blob }); say('Saved ' + r.filename + '.', m); }
+    catch (e) { say('The save was declined or failed.', m); }
   } else if (!window.claude) {
     const el = document.createElement('a'); el.href = URL.createObjectURL(r.blob); el.download = r.filename;
     document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(el.href), 4000);
-    say('Downloaded ' + r.filename + ' to this device.', smsg());
-  } else say('Saving files is not available in this view.', smsg());
+    say('Downloaded ' + r.filename + ' to this device.', m);
+  } else say('Saving files is not available in this view.', m);
 }
 // ---- Share everything: the PDF, the filtered and the untouched sound, the motion readings and the details in one zip ----
 const WHATS_IN = 'The PDF, sound, motion readings and details together, labeled with a code instead of a name.';
@@ -3678,15 +3725,17 @@ function wav24(P, fs) {      // the untouched sound at its true level; P: one pa
 const motCsv = S => new TextEncoder().encode('seconds,acc_x,acc_y,acc_z,acc_gravity_x,acc_gravity_y,acc_gravity_z,rot_alpha,rot_beta,rot_gamma\n' + S.map(m => [m.t.toFixed(4)].concat(...[m.a, m.g, m.w].map(v => [0, 1, 2].map(k => v && v[k] != null ? +v[k].toFixed(5) : ''))).join(',')).join('\n') + '\n');
 // the same person always gets the same code on this phone; without a name, the code belongs to the recording
 function codeOf(id) {
-  const rec = pastL.find(r => r.id === savedId) || {}, who = rec.who; if (rec.code && who === rec.code) return rec.code;      // recorded in data collection mode if (!who) return 'R' + (id % 60466176).toString(36).toUpperCase().padStart(5, '0');
+  const rec = pastL.find(r => r.id === savedId) || {}, who = rec.who; if (rec.code && who === rec.code) return rec.code;      // recorded in data collection mode
+  if (!who) return 'R' + (id % 60466176).toString(36).toUpperCase().padStart(5, '0');
   let M = {}; try { M = JSON.parse(localStorage.getItem('hp-codes') || '{}'); } catch (e) {} if (!Object.hasOwn(M, who)) { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; M[who] = 'P' + Array.from(crypto.getRandomValues(new Uint8Array(5)), v => A[v % A.length]).join(''); localStorage.setItem('hp-codes', JSON.stringify(M)); } return M[who];
 }
 async function makePackage(useCode, entered) {
   const id = +(sess || cur).when, when = new Date(id), code = useCode || codeOf(id), p2 = v => String(v).padStart(2, '0'), stamp = when.getFullYear() + p2(when.getMonth() + 1) + p2(when.getDate()) + '-' + p2(when.getHours()) + p2(when.getMinutes()) + p2(when.getSeconds()), base = 'heart-phone-' + code + '-' + stamp + (useCode ? '-' + COL.dev : '');
-  const L = [['results.pdf', new Uint8Array(await (await makeSheet()).blob.arrayBuffer())]], info = { code, device: useCode ? COL.dev : undefined, entered, recorded: when.toISOString(), app: APP_VER, mode: sess ? 'four sites' : cur.motionOnly ? 'motion' : 'sound', phone: phoneNow(), parts: [] };
+  const sheet = await makeSheet(); entered = entered || sess && sess.entered || undefined;
+  const L = [['results.pdf', new Uint8Array(await sheet.blob.arrayBuffer())]], info = { code, device: useCode ? COL.dev : undefined, entered, recorded: when.toISOString(), app: APP_VER, mode: sess ? sess.full ? 'comprehensive' : 'four sites' : cur.motionOnly ? 'motion' : 'sound', phone: phoneNow(), parts: [] };
   const was = cur; let lost = false;
   try {
-    for (const c of sess ? sess.sites.filter(o => o.c).map(o => o.c) : [cur]) {
+    for (const c of sess ? sessParts() : [cur]) {
       cur = c; const pre = sess ? c.loc + '-' : '';
       if (c.motionOnly) { const M = c.mot, r = c.rec || {}; Object.assign(info, { app: r.app || '', phone: Object.assign({}, r.phone || info.phone, info.phone.model ? { model: info.phone.model } : {}) }); L.push(['motion.csv', motCsv(M.S)]); info.parts.push({ position: c.pos, pauses: r.pauses || 0, pausedAt: M.paused || [], appTalking: M.spoken || [], window: M.flatWin, held: M.breath && M.breath.hold || null, results: factsOf(c), beats: M.flat ? M.flat.beats : [] }); continue; }
       const { data, rate } = loudPcg(); let m = 1e-9; for (const v of data) m = Math.max(m, Math.abs(v));
@@ -3701,24 +3750,40 @@ async function makePackage(useCode, entered) {
     }
   } finally { cur = was; }
   L.push(['details.json', new TextEncoder().encode(JSON.stringify(info, (k, v) => typeof v === 'number' ? +v.toFixed(4) : v, 1))]);
-  return { base, L, lost, info, filename: base + '.zip', blob: zip(L.map(([n, d]) => [base + '/' + n, d]), when) };
+  return { base, L, lost, info, pages: sheet.pages, filename: base + '.zip', blob: zip(L.map(([n, d]) => [base + '/' + n, d]), when) };
 }
 let ready = null, packing = false;      // ready: made, waiting for a second tap (some phones only open the share menu straight after a tap)
 // Chrome and its relatives say they can share a zip, then always refuse it, so they get the separate files; inside Claude there is no share menu, so it saves
 const NOZIP = !!navigator.userAgentData || /Chrome\/|Android/.test(navigator.userAgent);
+// Android shares at most 10 files at once. A longer set is joined by kind: the same sound for each site in one file, in the order named, and the motion readings with a column for the site
+function fewer(r) {
+  if (r.L.length <= 10) return r.L; const kept = [], G = new Map();
+  for (const [n, d] of r.L) { const m = /^(aortic|pulmonic|tricuspid|mitral)-(sound-filtered\.wav|room-original\.wav|motion\.csv)$/.exec(n); if (!m) kept.push([n, d]); else { if (!G.has(m[2])) G.set(m[2], []); G.get(m[2]).push([m[1], d]); } }
+  for (const [n, X] of G) {
+    const [stem, ext] = n.split('.'), name = stem + '-' + X.map(x => SITE[x[0]][0]).join('-') + '.' + ext;
+    if (ext === 'csv') { const T = X.map(([l, d]) => new TextDecoder().decode(d).trimEnd().split('\n').map((q, i) => (i ? l : 'site') + ',' + q)); kept.push(['sites-' + name, new TextEncoder().encode(T.map((q, i) => (i ? q.slice(1) : q).join('\n')).join('\n') + '\n')]); continue; }
+    if (X.some(([, d]) => d.subarray(20, 36).some((v, i) => v !== X[0][1][20 + i]))) { for (const [l, d] of X) kept.push([l + '-' + n, d]); continue; }      // different formats can't be joined
+    const D = X.map(x => x[1].subarray(44)), len = D.reduce((q, d) => q + d.length, 0), out = new Uint8Array(44 + len), v = new DataView(out.buffer); out.set(X[0][1].subarray(0, 44)); v.setUint32(4, 36 + len, true); v.setUint32(40, len, true); let at = 44; for (const d of D) { out.set(d, at); at += d.length; } kept.push([name, out]);
+  }
+  return kept;
+}
+// opens the phone's share menu, or saves where there is none; true: packed, but the phone wants one more tap
+async function sharePack(r, m, again) {
+  const more = r.lost ? ' The original sound is only kept for the newest ' + ORIG_MAX + ' recordings, so it isn\u2019t in this one.' : '', can = F => { try { return !!(navigator.canShare && navigator.canShare({ files: F })); } catch (e) { return false; } };
+  // one zip where the phone's share menu takes it (iPhone); otherwise the same files side by side (Android), or a download
+  const TY = { pdf: 'application/pdf', wav: 'audio/wav', csv: 'text/csv', txt: 'text/plain' }, one = [new File([r.blob], r.filename, { type: 'application/zip' })], many = fewer(r).map(([n, d]) => { n = r.base + '-' + n.replace('.json', '.txt'); return new File([d], n, { type: TY[n.split('.').pop()] }); });
+  const F = window.claude ? null : !NOZIP && can(one) ? one : many.length <= 10 && r.blob.size < 45e6 && can(many) ? many : null;
+  if (F) {
+    try { await navigator.share({ files: F, title: r.base }); say('Shared.' + more, m); return false; }
+    catch (e) { if (e.name === 'AbortError') { say('', m); return false; } if (e.name === 'NotAllowedError' && !again) { say('Packed. Tap once more to share it.', m); return true; } }
+  }
+  await savePdf(r, m); if (more) say(m.textContent + more, m); return false;
+}
 $('shareall').addEventListener('click', async () => {
   if (!cur || packing) return; const btns = [$('shareall')], key = sess || cur; let r = ready && ready.key === key ? ready.r : null; const again = !!r; ready = null;
   if (!r) { packing = true; say('Packing everything\u2026', smsg()); await new Promise(q => setTimeout(q, 40)); try { r = await makePackage(); } catch (e) { console.warn(e); say('The file could not be made here.', smsg()); return; } finally { packing = false; } }
   for (const b of btns) b.textContent = 'Share everything';
-  const more = r.lost ? ' The original sound is only kept for the newest ' + ORIG_MAX + ' recordings, so it isn\u2019t in this one.' : '', can = F => { try { return !!(navigator.canShare && navigator.canShare({ files: F })); } catch (e) { return false; } };
-  // one zip where the phone's share menu takes it (iPhone); otherwise the same files side by side (Android), or a download
-  const TY = { pdf: 'application/pdf', wav: 'audio/wav', csv: 'text/csv', txt: 'text/plain' }, one = [new File([r.blob], r.filename, { type: 'application/zip' })], many = r.L.map(([n, d]) => { n = r.base + '-' + n.replace('.json', '.txt'); return new File([d], n, { type: TY[n.split('.').pop()] }); });
-  const F = window.claude ? null : !NOZIP && can(one) ? one : many.length <= 10 && r.blob.size < 45e6 && can(many) ? many : null;
-  if (F) {
-    try { await navigator.share({ files: F, title: r.base }); say('Shared.' + more, smsg()); return; }
-    catch (e) { if (e.name === 'AbortError') { say('', smsg()); return; } if (e.name === 'NotAllowedError' && !again) { ready = { key, r }; for (const b of btns) b.textContent = 'Ready: tap to share'; say('Packed. Tap once more to share it.', smsg()); return; } }
-  }
-  await savePdf(r); if (more) say($(smsg().id).textContent + more, smsg());
+  if (await sharePack(r, smsg(), again)) { ready = { key, r }; for (const b of btns) b.textContent = 'Ready: tap to share'; }
 });
 // ---- data collection mode (hidden: tap the last line of the Record page five times; it opens as a set of screens of its own). Every new recording is packed in full
 // (the same zip as Share everything) under the person's code and waits here, in its own database, until it is safely stored.
@@ -3856,8 +3921,8 @@ $('coloff').addEventListener('click', () => { if (!sure($('coloff'), 'Tap again 
 // Everyone gets the same set, so recordings can be compared: lying on the back, all four sites (20 s each, same order), then 60 s of chest motion; no breath hold.
 // The collector sees only whether each recording is clear, never the murmur or AFib result, so it can't sway them or worry the person.
 const PLAN = { site: 20, motion: 60, posture: 'Lying on back' }, FL_STEPS = ['code', 'about', 'body', 'history', 'tests', 'device', 'today', 'sound', 'soundok', 'motion', 'motionok', 'done'];
-const field = k => PER_F.find(f => f[0] === k) || REC_F.find(f => f[0] === k);
-const flGood = g => g === 'Good' || g === 'Fair', flBad = () => GUIDE.filter(l => !flGood((COL.flow.sites[l] || {}).g));
+const flF = () => FL.self ? FL.me : COL.flow, field = k => FL.self ? ME_F.find(f => f[0] === k) : PER_F.find(f => f[0] === k) || REC_F.find(f => f[0] === k);
+const flGood = g => g === 'Good' || g === 'Fair', flBad = () => GUIDE.filter(l => !flGood((flF().sites[l] || {}).g));
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 // the standard settings, for as long as the guide is open; the phone's own settings come back afterwards
 function flSet(m, site) {
@@ -3871,7 +3936,7 @@ function flUnset() {
   setLoc(w.loc); syncTour(); $('dur').value = w.dur; $('voice').checked = w.voice; $('breath').checked = w.breath; $('pops').checked = w.pops; if (w.posture) COL.rec.posture = w.posture; else delete COL.rec.posture; coachIdle();
 }
 function flOpen(fresh) {
-  if (recording || working || packing) return; COL.on = true; if (!COL.dev) COL.dev = newCode().slice(1, 5); if (fresh || !COL.flow || COL.flow.step === 'done') {
+  if (recording || working || packing) return; FL.self = false; $('flset').hidden = false; $('flnext').classList.add('primary'); COL.on = true; if (!COL.dev) COL.dev = newCode().slice(1, 5); if (fresh || !COL.flow || COL.flow.step === 'done') {
     setCode(newCode()); COL.flow = { id: COL.code + '-' + Date.now().toString(36).toUpperCase(), code: COL.code, step: 'code', sites: {}, felt: null, tries: {} }; }
   else if (COL.code !== COL.flow.code) setCode(COL.flow.code);
   FL.note = ''; $('flow').hidden = false; lockPage(true); flVoice('en'); flSettings(false); drawCol();
@@ -3889,11 +3954,11 @@ function flSettings(on) {
 }
 // one question as big buttons (or the phone's own picker for height, weight and dates)
 function flAsk(k, per) {
-  const [, label, kind, when] = field(k), set = per ? setPer : setRec, get = () => (per ? person() : COL.rec), q = mk('div', 'flq'); q.append(mk('span', '', label)); q.setAttribute('role', 'group'); q.setAttribute('aria-label', label); let draw;
+  const [, label, kind, when] = field(k), set = FL.self ? (k, v) => { FL.me.a[k] = v; } : per ? setPer : setRec, get = FL.self ? () => FL.me.a : () => (per ? person() : COL.rec), q = mk('div', 'flq'); q.append(mk('span', '', label)); q.setAttribute('role', 'group'); q.setAttribute('aria-label', label); let draw;
   if (kind && typeof kind === 'object') {
-    const multi = !Array.isArray(kind), box = mk('div', 'chips'), L = multi ? Object.entries(kind) : kind.map(v => [v, v]), sug = k === 'heldBy' && COL.lastHeld;
+    const multi = !Array.isArray(kind), box = mk('div', 'chips'), L = multi ? Object.entries(kind) : kind.map(v => [v, v]), sug = !FL.self && k === 'heldBy' && COL.lastHeld;
     for (const [v, t] of L) { const b = mk('button', '', t); b.type = 'button'; b.dataset.v = v; box.append(b); b.addEventListener('click', () => {
-      if (!multi) { set(k, get()[k] === v ? '' : v); if (k === 'heldBy') { COL.lastHeld = v; colKeep(); } }
+      if (!multi) { set(k, get()[k] === v ? '' : v); if (k === 'heldBy' && !FL.self) { COL.lastHeld = v; colKeep(); } }
       else { let on = (get()[k] || []).slice(); on = on.includes(v) ? on.filter(x => x !== v) : v === 'none' || v === 'unknown' ? [v] : on.filter(x => x !== 'none' && x !== 'unknown').concat(v); set(k, on); } flDraw(); }); }
     q.append(box); if (sug) { const n = mk('p', 'note', 'Last time: ' + sug + '. Tap to confirm.'); n.style.margin = '8px 0 0'; q.append(n); q._n = n; }
     draw = () => { const v = get()[k]; for (const b of box.children) { b.setAttribute('aria-pressed', multi ? (v || []).includes(b.dataset.v) : v === b.dataset.v); b.classList.toggle('sug', !!sug && empty(v) && b.dataset.v === sug); } if (q._n) q._n.hidden = !empty(v); };
@@ -3911,11 +3976,12 @@ const flTips = k => { const u = LV.querySelector('.' + k).cloneNode(true); u.cla
 const flList = L => { const u = mk('ul'); for (const t of L) u.append(mk('li', '', t)); return u; };
 function flRow(name, text, ok, act) { const d = mk('div', 'flrow'); d.append(mk('b', '', name)); const v = mk('span', ok === null ? '' : ok ? 'ok' : 'no', text); d.append(v); if (act) { const b = mk('button', '', act[0]); b.type = 'button'; b.addEventListener('click', act[1]); d.append(b); } return d; }
 function flGo(step) {
+  if (FL.self) return meGo(step);
   clearInterval(FL.poll); const F = COL.flow, B = $('flbody'); F.step = step; colKeep(); B.replaceChildren(); B.scrollTop = 0; flLeft = null;
   const at = FL_STEPS.indexOf(step), h = mk('h2'); h.id = 'fltitle'; h.tabIndex = -1; B.append(h); $('flbar').style.width = Math.round(at / (FL_STEPS.length - 1) * 100) + '%';
   $('flstep').textContent = F.code + ' \u00b7 ' + (at < 7 ? 'Questions' : at < 9 ? 'Heart sounds' : at < 11 ? 'Motion' : 'Done'); $('flback').hidden = step === 'code' || step === 'done'; $('flback').textContent = 'Back'; $('flback').disabled = $('flx').disabled = $('flset').disabled = $('flnext').disabled = false; $('flnext').hidden = false; $('flnext').textContent = 'Next';
   const to = (n, b) => { $('flnext').onclick = () => flGo(n); $('flback').onclick = () => flGo(b || FL_STEPS[at - 1]); }, ask = (...L) => { const V = () => L.filter(k => k !== 'notes' && (!field(k)[3] || field(k)[3](PER_F.includes(field(k)) ? person() : COL.rec)) && empty((PER_F.includes(field(k)) ? person() : COL.rec)[k])).length; for (const k of L) B.append(flAsk(k, PER_F.includes(field(k)))); flLeft = V; flDraw(); };
-  if (step !== 'code' && step !== 'done') queueMicrotask(() => B.append(flNew()));      // after the page's own content
+  if (step !== 'code' && step !== 'done') queueMicrotask(() => { if (h.isConnected) B.append(flNew()); });      // after the page's own content
   const tell = () => { if (FL.note) { const p = mk('p', 'msg', FL.note); p.setAttribute('role', 'status'); B.append(p); FL.note = ''; } };
   if (step === 'code') {
     h.textContent = 'Next person'; B.append(mk('p', '', 'Ask them to lie on their back now, so they can rest while you answer the questions.'), mk('div', 'flcode', F.code), flNew(), mk('p', '', 'Write this code next to their name in your private list.'));
@@ -3954,15 +4020,97 @@ function flGo(step) {
 const flVoice = l => window.voiceReady.then(() => { if (VLANG !== l) return pickVoice(l, false, true); });
 function flHow(site) { const b = mk('button', '', 'Show me where'); b.type = 'button'; b.addEventListener('click', () => showPlacement(site)); $('flbody').append(b); }
 const flOne = l => { flSet('sound', l); return flRun(SITE[l], 'soundok', l); };
+// ---------- comprehensive screen: the same steps and standard settings, for the person themselves ----------
+// Everything goes into one saved recording, updated after each part, so nothing is lost if they stop early. Answers stay in this browser with it.
+const ME_STEPS = ['intro', 'about', 'body', 'history', 'tests', 'today', 'sound', 'soundok', 'motion', 'motionok', 'done'], ME_YNU = ['Yes', 'No', 'Not sure'];
+// [key, question, choices or kind, shown when, name on the PDF]
+const ME_F = [
+  ['age', 'Age', PER_F[0][2], null, 'Age'], ['sex', 'Sex', ['Female', 'Male', 'Other'], null, 'Sex'], ['heightIn', 'Height', 'height', null, 'Height'], ['weightLb', 'Weight (lb)', 'number', null, 'Weight'],
+  ['valve', 'Have you been told you have heart valve disease?', ME_YNU, null, 'Known valve disease'], ['af', 'Have you ever had AFib?', ME_YNU, null, 'AFib history'], ['murmurTold', 'Has a doctor or nurse ever heard a murmur?', ME_YNU, null, 'Told of a murmur'],
+  ['device', 'Any heart device or surgery?', { none: 'None', valve: 'Artificial valve', pacer: 'Pacemaker or ICD', surgery: 'Other heart surgery', unknown: 'Not sure' }, null, 'Heart device or surgery'],
+  ['echo', 'Have you had a heart ultrasound (echo)?', ME_YNU, null, 'Echo'], ['echoMonth', 'About when?', 'month', p => p.echo === 'Yes', 'Echo month'], ['ecg', 'Have you had an ECG?', ME_YNU, null, 'ECG'], ['ecgWhen', 'About when was the latest one?', 'date', p => p.ecg === 'Yes', 'Latest ECG'],
+  ['heldBy', 'Who will hold the phone?', ['Me', 'Someone else'], null, 'Phone held by'], ['notes', 'Anything your doctor should know? (optional, no names)', 'text', null, 'Notes']], ME_REC = ['heldBy', 'notes'];
+function meWords(e) {
+  const v = Object.assign({}, e.person, e.recording), say1 = (k, x) => k === 'heightIn' ? Math.floor(x / 12) + ' ft ' + x % 12 + ' in' : k === 'weightLb' ? x + ' lb' : k === 'echoMonth' ? new Date(x + '-15').toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : k === 'ecgWhen' ? new Date(x + 'T12:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : Array.isArray(x) ? x.map(d => field2(k)[2][d]).join(', ') : String(x);
+  return ME_F.filter(f => !empty(v[f[0]]) && v[f[0]] !== 'not entered').map(f => f[4] + ': ' + say1(f[0], v[f[0]]));
+}
+const field2 = k => ME_F.find(f => f[0] === k);
+const meEntered = () => ({ person: answers(ME_F.filter(f => !ME_REC.includes(f[0])), FL.me.a), recording: Object.assign(answers(ME_F.filter(f => ME_REC.includes(f[0])), FL.me.a), { posture: PLAN.posture, plan: 'comprehensive 1' }) });
+function meOpen(fresh) {
+  if (recording || working || packing || COL.on) return; if (fresh || !FL.me) { FL.me = { step: 'intro', sites: {}, felt: null, tries: {}, a: {}, name: '' }; FL.sc = FL.pack = null; }
+  FL.self = true; FL.note = ''; $('flset').hidden = true; $('colup').hidden = true; $('flbody').hidden = false; $('flow').hidden = false; lockPage(true); meGo(FL.me.step);
+}
+// before anything is recorded, the answers wait for the next time it is opened; afterwards the screen ends here and its results are shown
+async function meExit() {
+  if (FL.sc && FL.me.step !== 'done' && !sure($('flx'), 'Tap again to stop')) return;
+  while (packing) { $('flnext').disabled = $('flx').disabled = true; $('flnext').textContent = 'One moment\u2026'; await new Promise(q => setTimeout(q, 100)); }
+  const S = FL.sc; $('flow').hidden = true; $('flnext').classList.add('primary'); flUnset(); FL.self = false; FL.pack = null; if (S || FL.me.step === 'done') FL.me = FL.sc = null; lockPage(false);
+  if (S) { showSess(S); drawWho(); say(''); setTimeout(() => $('s-res').scrollIntoView({ behavior: 'instant', block: 'start' }), 60); }
+}
+// a new part goes in; a second try only replaces the first if it's better
+async function keepScreen(kind, d) {
+  const S = FL.sc = FL.sc || { full: true, when: new Date(+(sess || cur).when), sites: GUIDE.map(l => ({ loc: l, c: null, why: 'not recorded' })), motion: null }, Q = { Good: 2, Fair: 1, Poor: 0 }, felt = kind === 'motion' && !!(cur.mot.flat && motOk(cur.mot.flat));
+  const got = { kind, sites: (d.sites || []).map(o => ({ loc: o.loc, g: o.c ? o.c.a.quality.grade : null })), felt, kept: true };
+  for (const o of d.sites || []) { const t = S.sites.find(x => x.loc === o.loc); if (o.c && !(t.c && Q[t.c.a.quality.grade] >= Q[o.c.a.quality.grade])) { t.c = o.c; t.why = ''; o.c.when = o.c.src.when = S.when; } else if (!t.c && o.why) t.why = o.why; }
+  if (kind === 'motion' && (!S.motion || felt || !(S.motion.mot.flat && motOk(S.motion.mot.flat)))) { S.motion = cur; S.mot = d.mot; }
+  await meSave(); return got;
+}
+async function meSave() { const S = FL.sc; S.entered = meEntered(); showSess(S); await keepRec1('full', { sites: S.sites, mot: S.mot, who: FL.me.name, entered: S.entered }, ''); }
+function meGo(step) {
+  const F = FL.me, B = $('flbody'), at = ME_STEPS.indexOf(step), h = mk('h2'), nx = $('flnext'), bk = $('flback'); F.step = step; B.replaceChildren(h); B.scrollTop = 0; flLeft = null; h.id = 'fltitle'; h.tabIndex = -1; $('flbar').style.width = Math.round(at / (ME_STEPS.length - 1) * 100) + '%';
+  nx.classList.toggle('primary', step !== 'done'); $('flstep').textContent = 'Comprehensive screen'; bk.hidden = step === 'intro' || step === 'done'; bk.textContent = 'Back'; bk.disabled = $('flx').disabled = nx.disabled = nx.hidden = false; nx.textContent = 'Next';
+  const p = (t, c) => { const e = mk('p', c || '', t); B.append(e); return e; }, to = (n, b) => { nx.onclick = () => meGo(n); bk.onclick = () => meGo(b || ME_STEPS[at - 1]); }, ask = (...L) => { for (const k of L) B.append(flAsk(k)); flDraw(); }, tell = () => { if (FL.note) { p(FL.note, 'msg').setAttribute('role', 'status'); FL.note = ''; } };
+  if (step === 'intro') {
+    h.textContent = 'Comprehensive screen'; p('Lie on your back now, so you rest while you answer the questions. You need a quiet room and a bare chest.');
+    B.append(flList(['A few questions. You can skip any of them.', 'Heart sounds: four spots, 20 seconds each.', 'Chest motion: 60 seconds with the phone lying on your chest.', 'Your results, to view, download or send.']), mk('p', '', 'It takes about 15 minutes, and the app tells you what to do out loud.'));
+    const q = mk('div', 'flq'), i = mk('input'), c = mk('div', 'chips'); i.type = 'text'; i.maxLength = 40; i.autocomplete = 'off'; i.setAttribute('autocapitalize', 'words'); i.value = F.name; i.setAttribute('aria-label', 'Who is this for? Optional'); q.append(mk('span', '', 'Who is this for? (optional)'), i, c); c.style.marginTop = '10px'; B.append(q);
+    for (const n of names().slice(0, 6)) { const b = mk('button', '', n); b.type = 'button'; b.addEventListener('click', () => { i.value = n; }); c.append(b); } p('The name stays on this phone. It isn\u2019t in the files you send.', 'note');
+    nx.onclick = () => { const v = i.value.replace(/\s+/g, ' ').trim(), n = names().find(x => x.toLowerCase() === v.toLowerCase()) || v;
+      if (n !== F.name) { F.a = {}; const r = n && pastL.find(x => x.who === n && x.entered); if (r) { for (const [k, x] of Object.entries(r.entered.person)) if (x !== 'not entered') F.a[k] = x; FL.note = 'Filled in from last time. Please check that it\u2019s still right.'; } } F.name = n; meGo('about'); };
+  } else if (step === 'about') { h.textContent = 'About you'; tell(); ask('age', 'sex'); to('body');
+  } else if (step === 'body') { h.textContent = 'Height and weight'; ask('heightIn', 'weightLb'); to('history');
+  } else if (step === 'history') { h.textContent = 'Your heart history'; ask('valve', 'af', 'murmurTold', 'device'); to('tests');
+  } else if (step === 'tests') { h.textContent = 'Your heart tests'; ask('echo', 'echoMonth', 'ecg', 'ecgWhen'); to('today');
+  } else if (step === 'today') { h.textContent = 'Before you record'; ask('heldBy', 'notes'); to('sound');
+  } else if (step === 'sound') {
+    h.textContent = 'Record your heart sounds'; tell(); B.append(flList(['Lie on your back. You\u2019ve rested for 5 minutes.', 'Your chest is bare, with any bra off.', 'The phone is out of its case.', 'The room is quiet, and nobody talks.']), flTips('sndtips'), mk('p', '', 'Turn the sound up. The app says where to put the phone: four spots, 20 seconds each. It takes about 5 minutes.'));
+    flSet('sound', 'all'); flHow('all'); to('soundok'); nx.textContent = 'Start recording'; nx.onclick = () => flRun('Four sites', 'soundok');
+  } else if (step === 'soundok') {
+    const bad = flBad(); h.textContent = bad.length === 4 ? 'No clear recording yet' : bad.length ? 'Some spots need another try' : 'All four spots are clear'; tell();
+    for (const l of GUIDE) { const g = (F.sites[l] || {}).g; B.append(flRow(SITE[l], g === 'Good' ? 'Clear' : g === 'Fair' ? 'Clear enough' : g === 'Poor' ? 'Too noisy' : 'Not recorded', flGood(g), flGood(g) ? null : ['Try again', () => flOne(l)])); }
+    if (bad.length) { p('Check the phone is on bare skin and the room is quiet. After two tries, it\u2019s fine to move on.', 'note'); B.append(flTips('sndtips')); }
+    bk.onclick = () => meGo('sound'); nx.textContent = bad.length ? 'Move on' : 'Next: motion'; nx.onclick = () => meGo('motion');
+  } else if (step === 'motion') {
+    h.textContent = 'Record your chest motion'; tell(); B.append(flList(['Stay on your back.', 'Lay the phone on the middle of your breastbone, screen up. The back of the phone should touch bare skin all along, with no gap. Then let go.']), flTips('mottips'), mk('p', '', 'The app starts by itself once it feels your heartbeat, then records for 60 seconds.'));
+    flSet('motion'); flHow(); bk.onclick = () => meGo('soundok'); nx.textContent = 'Start recording'; nx.onclick = () => flRun('Motion', 'motionok'); const b = mk('button', 'flnew', 'Skip this part'); b.type = 'button'; b.addEventListener('click', () => meGo('done')); B.append(b);
+  } else if (step === 'motionok') {
+    h.textContent = F.felt ? 'The motion recording is clear' : 'Your heartbeat wasn\u2019t felt clearly'; tell(); p(F.felt ? 'You can get up now.' : 'Check that the back of the phone lies flat on bare skin with no gap, and nobody touches it. After two tries, it\u2019s fine to move on.');
+    if (!F.felt) { const b = mk('button', '', 'Try again'); b.type = 'button'; b.addEventListener('click', () => meGo('motion')); B.append(b); } bk.onclick = () => meGo('motion'); nx.textContent = 'See my results'; nx.onclick = () => meGo('done');
+  } else meDone(h, p);
+  h.focus({ preventScroll: true });
+}
+async function meDone(h, p) {
+  const F = FL.me, S = FL.sc, B = $('flbody'), nx = $('flnext'); nx.textContent = 'Finish'; nx.onclick = meExit; h.textContent = 'Your results';
+  if (!S) { p('Nothing was recorded, so there are no results.'); return; }
+  const A = mk('div', 'answer'), box = mk('div', 'flsend'), m = p('Getting your files ready\u2026', 'msg'), bs = ['View results', 'Download results', 'Send results'].map(t => { const b = mk('button', '', t); b.type = 'button'; b.disabled = true; box.append(b); return b; }), [v, d, s] = bs; m.setAttribute('role', 'status'); s.className = 'primary';
+  showAnswer(A, answerFrom(sessFacts(S))); const ok = 4 - flBad().length, kept = p('', 'note'); B.append(A, flRow('Heart sounds', ok + ' of 4 spots clear', ok === 4), flRow('Chest motion', F.felt ? 'Clear' : S.motion ? 'Not clear' : 'Not recorded', !!F.felt), box, m, kept);
+  packing = true; let r = null, again = false;
+  try { await meSave(); showAnswer(A, answerFrom(sessFacts(S))); kept.textContent = 'Download and Send include the PDF, sound and motion recordings, and your answers, labeled with a code instead of a name. ' + (savedId ? 'Also saved on this phone: see Past recordings at the bottom of the Record page.' : 'Not saved on this phone, so download or send it now.'); await new Promise(q => setTimeout(q, 60)); r = FL.pack = await makePackage(); }
+  catch (e) { console.warn(e); } finally { packing = false; }
+  if (!r) { m.textContent = 'The files could not be made here. Tap Finish to see your results.'; return; }
+  m.textContent = ''; for (const b of bs) b.disabled = false; v.onclick = () => openPages(r.pages); d.onclick = () => savePdf(r, m);
+  s.onclick = async () => { s.disabled = true; again = await sharePack(r, m, again); s.disabled = false; s.textContent = again ? 'Ready: tap to send' : 'Send results'; };
+}
+$('fullgo').addEventListener('click', () => meOpen(false));
 // one recording, on a screen of the guide: the app's own live view moves in here for as long as it lasts
 const LV = $('livewrap'), lvHome = LV.nextElementSibling;
 function flLive(on, what) {
-  FL.live = on; $('flow').classList.toggle('live', on); $('flx').hidden = $('flset').hidden = on; if (!on) { lvHome.before(LV); return; }
-  const h = mk('h2', '', what === 'Four sites' ? 'Heart sounds' : what === 'Motion' ? 'Chest motion' : what); h.id = 'fltitle'; h.tabIndex = -1; $('flstep').textContent = COL.flow.code + ' \u00b7 ' + h.textContent; $('flbody').replaceChildren(h, LV); $('flbody').scrollTop = 0;
+  FL.live = on; $('flow').classList.toggle('live', on); $('flx').hidden = on; $('flset').hidden = on || FL.self; if (!on) { lvHome.before(LV); return; }
+  const h = mk('h2', '', what === 'Four sites' ? 'Heart sounds' : what === 'Motion' ? 'Chest motion' : what); h.id = 'fltitle'; h.tabIndex = -1; $('flstep').textContent = (FL.self ? 'Comprehensive screen' : COL.flow.code) + ' \u00b7 ' + h.textContent; $('flbody').replaceChildren(h, LV); $('flbody').scrollTop = 0;
   $('flback').hidden = false; $('flback').onclick = () => { if (recording) stop(); }; $('flnext').onclick = () => { if (paused) resumeRec(); else pauseRec(); }; pauseUi();
 }
 async function flRun(what, next, site) {
-  const F = COL.flow; F.tries[what] = FL.n = (F.tries[what] || 0) + 1; colKeep(); FL.what = what; FL.got = null; FL.wait = true; flLive(true, what);
+  const F = flF(); F.tries[what] = FL.n = (F.tries[what] || 0) + 1; colKeep(); FL.what = what; FL.got = null; FL.wait = true; flLive(true, what);
   try {
     await begin(); while (recording) await new Promise(q => setTimeout(q, 200));
     flLive(false); $('flbody').replaceChildren(mk('h2', '', 'Checking the recording\u2026'), mk('p', '', 'This takes a few seconds. Keep the app open.')); $('flback').textContent = 'Back'; $('flnext').textContent = 'Next'; $('flback').disabled = $('flx').disabled = $('flset').disabled = $('flnext').disabled = true;
@@ -3974,8 +4122,8 @@ async function flRun(what, next, site) {
   const rank = { Good: 2, Fair: 1, Poor: 0 }; if (g.kept) for (const o of g.sites) if (o.g && !(rank[(F.sites[o.loc] || {}).g] >= rank[o.g])) F.sites[o.loc] = { g: o.g }; if (g.kept && g.kind === 'motion') F.felt = F.felt || g.felt;
   if (!g.kept) FL.note = 'This recording could NOT be kept for data collection. Free up space on the phone, then record again.'; colKeep(); flGo(next === 'motionok' && !g.kept ? 'motion' : next);
 }
-$('flset').addEventListener('click', () => flSettings(true)); $('flx').addEventListener('click', flClose);
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('flow').hidden && $('placepop').hidden && !$('flx').disabled && !FL.live) flClose(); });
+$('flset').addEventListener('click', () => flSettings(true)); $('flx').addEventListener('click', () => FL.self ? meExit() : flClose());
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('flow').hidden && $('placepop').hidden && $('pdfview').hidden && !$('flx').disabled && !FL.live) $('flx').click(); });
 
 drawCol(); if (COL.on) flOpen(false); setTimeout(() => openLink(startHash), 0);      // a phone left in data collection opens in it
 // view only: show the sheet on screen (the PDF is these same page images), nothing saved or shared
@@ -3983,12 +4131,15 @@ $('sheetview').addEventListener('click', async () => {
   if (!cur) return;
   say('Making the results sheet…', smsg());
   let P; try { P = await sheetPages(0.92); } catch (e) { say('The results sheet could not be made here.', smsg()); return; }
+  say('', smsg()); openPages(P);
+});
+function openPages(P) {
   for (const i of $('pdfpages').children) URL.revokeObjectURL(i.src); $('pdfpages').innerHTML = '';
   P.forEach((blob, i) => { const img = new Image(); img.alt = 'Results sheet, page ' + (i + 1); img.src = URL.createObjectURL(blob); $('pdfpages').appendChild(img); });
   $('pdfview').classList.remove('big'); $('pdfzoom').textContent = 'Zoom in';
-  $('pdfview').hidden = false; lockPage(true); say('', smsg()); $('pdfclose').focus();
-});
-function closePdf() { $('pdfview').hidden = true; lockPage(false); $('sheetview').focus({ preventScroll: true }); }
+  $('pdfview').hidden = false; lockPage(true); $('pdfclose').focus();
+}
+function closePdf() { $('pdfview').hidden = true; if ($('flow').hidden) { lockPage(false); $('sheetview').focus({ preventScroll: true }); } else $('flbody').focus({ preventScroll: true }); }
 $('pdfclose').addEventListener('click', closePdf);
 $('pdfzoom').addEventListener('click', () => { const big = $('pdfview').classList.toggle('big'); $('pdfzoom').textContent = big ? 'Fit to screen' : 'Zoom in'; });
 $('pdfview').addEventListener('click', e => { if (e.target === $('pdfview')) closePdf(); });
