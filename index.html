@@ -267,6 +267,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .flow.live .flbody{display:flex;flex-direction:column}.flow.live .flbody>*{flex:none}.flow.live #livewrap{margin-block:auto}.flow.live .flbody{padding-block:6px}.flow.live #fltitle{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 @media(max-height:760px){.flow.live #beatrow{margin:6px 0 0;gap:2px}.flow.live #beatrow .beat{width:54px}.flow.live .bpm b{font-size:36px}.flow.live p.coach{margin-top:6px;padding:6px 0 4px;font-size:18px;min-height:0}.flow.live #livewrap .tips4{margin-top:6px;gap:5px}.flow.live .tips4 li{min-height:30px;padding:3px 10px;font-size:13px}.flow.live #live,.flow.live #livemot{height:118px;margin:8px 0 6px}.flow.live .flfoot button{min-height:50px}}
 .flfoot{display:flex;gap:10px;padding-top:12px;flex:none}.flfoot button{min-height:56px;font-size:18px}.flfoot #flnext{flex:1}
+.pconly,.pc .phoneonly{display:none!important}.pc .pconly{display:block!important}#pccard h2{font-size:clamp(26px,3.6vw,36px);text-align:left;margin:0 0 10px}#pccard ol{margin:0 0 20px;padding-left:24px}#pccard li{margin:8px 0}#pccard .cta{justify-content:flex-start;margin:0 0 18px}#pccard .cta a{text-decoration:none}
 #fullcard h2,.onehead{font-size:clamp(26px,3.6vw,36px);text-align:left;margin:0 0 10px}.onehead{font-size:22px!important;margin-bottom:16px!important}#fullcard p{margin:0 0 16px}#fullgo{width:100%;min-height:58px;font-size:19px}#fullcard ul{margin:8px 0 14px;padding-left:22px}#fullcard li{margin:8px 0}#fullcard details p{margin:0}.flsend{display:grid;gap:10px;margin:18px 0 12px}.flsend button{min-height:56px;font-size:18px;background:var(--panel);border:1.5px solid var(--line)}.flow .answer{background:var(--panel)}
 .colset2{margin-top:16px}.colset2 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.colset2 summary::before{content:'\203A';margin-right:10px;transition:transform .2s}.colset2[open] summary::before{transform:rotate(90deg)}#colup .colstat{margin:4px 0 0;color:var(--ink);font-weight:600}
 .allnote{margin-top:12px}.allnote .phonerow{margin-top:10px;gap:10px}.allnote .phonerow[hidden]{display:none}.allnote input{flex:1;min-width:0;min-height:44px;font-size:16px}
@@ -366,6 +367,10 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
 </style>
 </head>
 <body>
+<script>
+// a computer can't be held to the chest: there the app shows results instead of recording (add ?phone to the address to see the phone version)
+if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) && !(/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.body.classList.add('pc');
+</script>
 <div class="glow" aria-hidden="true"></div>
 <nav aria-label="Pages">
  <div class="tabs" id="navbar">
@@ -416,7 +421,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
    <text x="142" y="242" fill="#f5f5f7" font-family="-apple-system,system-ui,sans-serif" font-size="26" font-weight="700">63<tspan font-size="14" fill="#a1a1a6" font-weight="600"> bpm</tspan></text>
    <rect x="60" y="40" width="440" height="120" rx="38" fill="url(#gl)" opacity=".08"/>
   </svg>
-  <div class="cta"><button class="pri" type="button" data-go="s-how">How to use it</button><button type="button" data-go="rec">Start recording</button></div>
+  <div class="cta"><button class="pri" type="button" data-go="s-how">How to use it</button><button type="button" data-go="rec" class="phoneonly">Start recording</button><button type="button" data-go="rec" class="pconly">See my results</button></div>
  </div>
 
  <div class="sect" id="s-problem">
@@ -450,6 +455,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
  <div class="sect" id="s-get">
   <h2>Put it on your phone.</h2>
   <p class="sub">Add Heart Phone to your home screen. It then opens full screen like an app, with its own icon. Nothing to download from an app store.</p>
+  <p class="sub pconly">First, open <b>tinyurl.com/heartphone-screen</b> on your phone.</p>
   <div class="card getcard">
    <div id="getinstall" hidden><button class="pri" type="button" id="installbtn">Add to home screen</button></div>
    <p id="getdone" hidden><b>Already on your home screen.</b> You're using the app version now.</p>
@@ -564,7 +570,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
     <li><b>Phone on bone, not soft tissue.</b> Take your bra off. If the phone still bridges across your chest, ease your chest outward or choose Upper.</li>
     <li><b>Keep Live feedback on.</b> The app tells you out loud if it can't feel your heartbeat.</li>
    </ol>
-   <div class="cta" style="justify-content:flex-start"><button class="pri" type="button" data-go="rec">Go to Record</button></div>
+   <div class="cta" style="justify-content:flex-start"><button class="pri phoneonly" type="button" data-go="rec">Go to Record</button></div>
   </div>
  </div>
  <div class="sect" id="s-send">
@@ -648,7 +654,17 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
 <div id="p-rec" class="panel" data-page="rec" hidden>
  <div class="rechead" id="s-rec"><h1>Record</h1></div>
  <div class="rec">
- <section class="card" id="fullcard">
+ <section class="card pconly" id="pccard">
+  <h2>See your results on this computer</h2>
+  <ol>
+   <li>On your phone, tap <b>Send results</b>, or <b>Share everything</b> for a single recording.</li>
+   <li>Get the files to this computer: email them to yourself, or use AirDrop or a cable.</li>
+   <li>Open them here to see the results, listen to the heart sounds and read the PDF.</li>
+  </ol>
+  <div class="cta"><button class="pri" type="button" id="pcopen">Open my results</button></div>
+  <p class="note">Your files stay on this computer. Nothing is uploaded. Recording needs a phone: open <b>tinyurl.com/heartphone-screen</b> on yours.</p>
+ </section>
+ <section class="card phoneonly" id="fullcard">
   <h2>Comprehensive screen</h2>
   <p>All the checks in one go. The app walks you through each step, then you can view, download or send your results. About 15 minutes.</p>
   <button id="fullgo" type="button" class="primary">Walk me through it</button>
@@ -662,7 +678,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
    <p class="note">It doesn’t check for everything. It can’t find blocked arteries, heart failure, high blood pressure or murmurs after the second heart sound. A clear result can’t rule out heart disease.</p>
   </details>
  </section>
- <section class="card">
+ <section class="card phoneonly">
   <h2 class="onehead">Or record one part</h2>
   <div class="ctl">
    <div class="row">
@@ -913,7 +929,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
  <section class="card sect" id="s-past" style="margin-top:16px;padding-top:clamp(20px,3vw,30px)">
   <details id="pastfold"><summary><h2 style="font-size:clamp(26px,3.600vw,36px);text-align:left">Past recordings</h2><em id="pastcount"></em></summary>
   <p class="note" id="pastnote"></p>
-  <label class="row" style="gap:8px"><input type="checkbox" id="keep" checked><span class="lbl">Save new recordings on this phone</span></label>
+  <label class="row phoneonly" style="gap:8px"><input type="checkbox" id="keep" checked><span class="lbl">Save new recordings on this phone</span></label>
   <div class="past" id="past"></div>
   <div class="row" style="margin-top:12px"><button id="pastall" type="button" hidden>Delete all</button></div>
   <h3 style="margin-top:28px">Sample recordings</h3>
@@ -1047,7 +1063,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '43';      // same number as CACHE in sw.js
+const APP_VER = '44';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -2145,7 +2161,7 @@ $('whois').querySelector('button').addEventListener('click', () => { drawWho(tru
 $('whoask').querySelector('form').addEventListener('submit', e => { e.preventDefault(); $('whoname').blur(); if (savedId) setWho(savedId, $('whoname').value); });
 async function drawPast() {
   let L; try { L = await dbDo('readonly', I => I.getAll()); } catch (e) { $('pastnote').textContent = 'This browser doesn\u2019t let the app keep recordings here.'; $('keep').disabled = true; return; }
-  L.sort((a, b) => b.id - a.id); pastL = L; $('pastcount').textContent = L.length ? L.length + ' saved' : ''; $('past').innerHTML = ''; $('pastall').hidden = !L.length; $('pastall').textContent = 'Delete all';
+  L.sort((a, b) => b.id - a.id); pastL = L; if (PC) { const no = !L.length; $('pastfold').querySelector('h2').textContent = no ? 'Sample results' : 'Past recordings'; $('pastnote').hidden = $('past').hidden = no; $('samples').previousElementSibling.previousElementSibling.hidden = no; } $('pastcount').textContent = L.length ? L.length + ' saved' : ''; $('past').innerHTML = ''; $('pastall').hidden = !L.length; $('pastall').textContent = 'Delete all';
   $('pastnote').textContent = L.length ? 'Only on this phone, but anyone who can unlock it can open them. The newest ' + PAST_MAX + ' are kept. Add Heart Phone to your home screen, or Safari may delete them after a week without use.' : 'Nothing saved yet.';
   const G = new Map(); for (const r of L) { const k = r.who || ''; if (!G.has(k)) G.set(k, []); G.get(k).push(r); }
   for (const [who, R] of G) {
@@ -2234,6 +2250,7 @@ function answerFrom(f) {     // f: { poor, af, murmur, fast, rhythm, missing[], 
   return A('ok', 'Nothing flagged', f.motion ? 'No AF pattern was found. Motion can\u2019t check for murmurs.' : 'No systolic murmur and no AF pattern were found.', 'This can\u2019t rule out heart disease. If you have symptoms, see your doctor.');
 }
 function factsOf(c) {
+  if (c.given) return c.given;      // the results page for computers: already worked out on the phone
   if (c.motionOnly) { const m = c.mot.flat; if (!m || !motOk(m)) return { poor: true, motion: true, missing: [] };
     const st = motAfState(m), b = motStats(m).beat; return { motion: true, af: st.k, rhythm: b.word, hr: m.hr, fast: !!(m.hr && m.hr >= FAST_HR), missing: st.k === 'unclear' || st.k === 'none' || b.word === 'unclear' || b.word === 'unknown' ? ['your rhythm'] : [] }; }
   const a = c.a; if (a.quality.grade === 'Poor') return aiState(a).k === 'pflag' ? { poor: true, pmur: true, mu: 'flag', missing: [] } : { poor: true, missing: [] };
@@ -2789,10 +2806,11 @@ const ro = new ResizeObserver(() => draw()); ro.observe(document.body);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => requestAnimationFrame(() => draw()));   // the phone switched between light and dark
 
 // ---------- navigation: three pages, and section links for the page you're on ----------
+const PC = document.body.classList.contains('pc');
 const PAGES = {
   home: { panel: 'p-about', secs: [['s-top', 'Purpose'], ['s-why', 'Why it might work'], ['s-get', 'Get the app']] },
   info: { panel: 'p-info', secs: [['s-checks', 'What it checks'], ['s-how', 'How to use'], ['s-send', 'What you get'], ['s-works', 'How it works'], ['s-detail', 'In detail']] },
-  rec: { panel: 'p-rec', secs: [['s-rec', 'New recording'], ['s-past', 'Past recordings']] }
+  rec: { panel: 'p-rec', secs: [['s-rec', PC ? 'My results' : 'New recording'], ['s-past', PC ? 'Samples' : 'Past recordings']] }
 };
 const pageBtns = [...document.querySelectorAll('#navbar button')];
 let page = 'home', jumpUntil = 0;
@@ -2846,6 +2864,9 @@ addEventListener('scroll', () => {
 // always open at the top of Home, whatever page the address or the browser remembers (older Home Screen icons point to #rec)
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const startHash = location.hash;   // kept for a setup link, since showing the first page replaces it
+if (PC) {
+  $('t-rec').lastChild.textContent = 'My results'; $('t-rec').querySelector('svg').innerHTML = '<path d="M3 12h4l3-8 4 16 3-8h4" stroke-linejoin="round"/>'; $('s-rec').firstElementChild.textContent = 'My results';
+}
 showPage('home');
 addEventListener('load', () => { if (page === 'home' && !jumpUntil) window.scrollTo(0, 0); });
 
@@ -3757,14 +3778,16 @@ let ready = null, packing = false;      // ready: made, waiting for a second tap
 const NOZIP = !!navigator.userAgentData || /Chrome\/|Android/.test(navigator.userAgent);
 // Android shares at most 10 files at once. A longer set is joined by kind: the same sound for each site in one file, in the order named, and the motion readings with a column for the site
 function fewer(r) {
-  if (r.L.length <= 10) return r.L; const kept = [], G = new Map();
+  if (r.L.length <= 10) return r.L; const kept = [], G = new Map(), joined = {};
   for (const [n, d] of r.L) { const m = /^(aortic|pulmonic|tricuspid|mitral)-(sound-filtered\.wav|room-original\.wav|motion\.csv)$/.exec(n); if (!m) kept.push([n, d]); else { if (!G.has(m[2])) G.set(m[2], []); G.get(m[2]).push([m[1], d]); } }
   for (const [n, X] of G) {
     const [stem, ext] = n.split('.'), name = stem + '-' + X.map(x => SITE[x[0]][0]).join('-') + '.' + ext;
     if (ext === 'csv') { const T = X.map(([l, d]) => new TextDecoder().decode(d).trimEnd().split('\n').map((q, i) => (i ? l : 'site') + ',' + q)); kept.push(['sites-' + name, new TextEncoder().encode(T.map((q, i) => (i ? q.slice(1) : q).join('\n')).join('\n') + '\n')]); continue; }
     if (X.some(([, d]) => d.subarray(20, 36).some((v, i) => v !== X[0][1][20 + i]))) { for (const [l, d] of X) kept.push([l + '-' + n, d]); continue; }      // different formats can't be joined
-    const D = X.map(x => x[1].subarray(44)), len = D.reduce((q, d) => q + d.length, 0), out = new Uint8Array(44 + len), v = new DataView(out.buffer); out.set(X[0][1].subarray(0, 44)); v.setUint32(4, 36 + len, true); v.setUint32(40, len, true); let at = 44; for (const d of D) { out.set(d, at); at += d.length; } kept.push([name, out]);
+    const D = X.map(x => x[1].subarray(44)), len = D.reduce((q, d) => q + d.length, 0), out = new Uint8Array(44 + len), v = new DataView(out.buffer); out.set(X[0][1].subarray(0, 44)); v.setUint32(4, 36 + len, true); v.setUint32(40, len, true); let at = 44; for (const d of D) { out.set(d, at); at += d.length; } kept.push([name, out]); joined[name] = X.map(([l, d]) => [l, d.length - 44]);
   }
+  // how long each piece is, so the results page can take them apart again
+  const D = kept.find(x => x[0] === 'details.json'); if (D) D[1] = new TextEncoder().encode(JSON.stringify(Object.assign(JSON.parse(new TextDecoder().decode(D[1])), { joined }), null, 1));
   return kept;
 }
 // opens the phone's share menu, or saves where there is none; true: packed, but the phone wants one more tap
@@ -4101,7 +4124,7 @@ async function meDone(h, p) {
   m.textContent = ''; for (const b of bs) b.disabled = false; v.onclick = () => openPages(r.pages); d.onclick = () => savePdf(r, m);
   s.onclick = async () => { s.disabled = true; again = await sharePack(r, m, again); s.disabled = false; s.textContent = again ? 'Ready: tap to send' : 'Send results'; };
 }
-$('fullgo').addEventListener('click', () => meOpen(false));
+$('fullgo').addEventListener('click', () => meOpen(false)); $('pcopen').addEventListener('click', () => { location.href = 'view.html'; });
 // one recording, on a screen of the guide: the app's own live view moves in here for as long as it lasts
 const LV = $('livewrap'), lvHome = LV.nextElementSibling;
 function flLive(on, what) {
