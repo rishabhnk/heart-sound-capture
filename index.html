@@ -261,6 +261,11 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .picks{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;margin-top:14px}.picks span{display:block;font-size:13px;color:var(--mute);margin:0 0 5px 4px}.picks select{width:100%;min-width:0;text-overflow:ellipsis}@media(min-width:700px){.picks{max-width:460px}#sharecard #shareall{width:auto;padding-left:32px;padding-right:32px}}
 #colbar{margin:0 0 18px;color:var(--ink);padding:12px 14px 14px;border-radius:18px;background:color-mix(in srgb,var(--acc) 14%,transparent);font-size:15px}#colbar[hidden],body.recording #colbar{display:none}.cbh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.cbh button{margin-left:auto;font-size:14px;min-height:44px;padding:6px 14px}
 .cform{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px 10px;margin-top:10px}.cform [hidden]{display:none!important}.cform label>span,.cform fieldset legend{display:block;font-size:13px;color:var(--mute);margin:0 0 5px 4px;padding:0}.cform .need>span,.cform .need legend{color:var(--fair);font-weight:600}.cform select,.cform input:not([type=checkbox]){width:100%;box-sizing:border-box;min-width:0;min-height:44px;font-family:inherit;font-size:16px}.cform select{text-overflow:ellipsis}.cform input:not([type=checkbox]){color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 14px}.cform .wide{grid-column:1/-1}.cform fieldset{border:0;margin:0;padding:0}.cform fieldset label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}.cform .two{display:flex;gap:8px}
+#colcard,#colperfold,#colbar{scroll-margin-top:18px}#colperfold{margin-top:22px}#colperfold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}#colperfold>summary::-webkit-details-marker{display:none}#colperfold>summary::before{content:'\203A';font-size:22px;transition:transform .2s}#colperfold[open]>summary::before{transform:rotate(90deg)}#colbar:not([hidden])+.ctl>.row:first-child,#colbar:not([hidden])+.ctl #rec{width:100%;justify-content:center}.flgo{margin:14px 0 22px}.flgo .note{margin-top:10px}.flgo button{min-height:54px;font-size:18px}.flgo button+button{margin-left:8px;font-size:16px}
+.flow{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 14px)}.flow[hidden],.flow [hidden]{display:none!important}.flow>*{width:100%;max-width:560px;margin-inline:auto}.flhead{display:flex;align-items:center;gap:12px;min-height:44px}.flhead b{font-size:15px;color:var(--mute);font-weight:600}.flhead button{margin-left:auto}.flbar{height:5px;border-radius:9px;background:var(--line);margin-block:8px 0;overflow:hidden;flex:none}.flbar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .3s}
+.flbody{flex:1;overflow-y:auto;padding:22px 2px;overscroll-behavior:contain}.flbody h2{font-size:30px;text-align:left;margin-bottom:12px}.flbody h2:focus{outline:none}.flbody p{margin:0 0 12px}.flbody ul{margin:0 0 16px;padding-left:22px}.flbody li{margin:9px 0}.flq{margin:0 0 24px}.flq>span{display:block;font-weight:600;margin-bottom:9px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:50px;padding:10px 18px;background:var(--panel);border:1.5px solid var(--line)}.chips button[aria-pressed=true]{background:var(--accf);border-color:var(--accf);color:#fff;font-weight:600}.chips button.sug{border-style:dashed;border-color:var(--acc)}
+.flq select,.flq input,#flcode{width:100%;box-sizing:border-box;min-height:52px;font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:10px 16px}.flcode{font-size:44px;font-weight:700;letter-spacing:.08em;text-align:center;background:var(--panel);border-radius:22px;padding:20px 8px;margin:4px 0 14px}.flrow{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;border-top:1px solid var(--line)}.flrow:first-of-type{border-top:0}.flrow>span{margin-left:auto;text-align:right}.flrow .ok{color:var(--good);font-weight:600}.flrow .no{color:var(--fair);font-weight:600}
+.flfoot{display:flex;gap:10px;padding-top:12px;flex:none}.flfoot button{min-height:56px;font-size:18px}.flfoot #flnext{flex:1}
 .colset2{margin-top:16px}.colset2 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.colset2 summary::before{content:'\203A';margin-right:10px;transition:transform .2s}.colset2[open] summary::before{transform:rotate(90deg)}#colcard .colrow{flex-wrap:nowrap;gap:10px;margin-top:14px;min-height:44px}.colcode{margin-top:10px}.colcode label{font-size:14px;color:var(--mute)}.colcode .row{flex-wrap:nowrap;margin:6px 0 8px}.colcode input{flex:1;min-width:0;min-height:44px;font-size:18px;font-weight:600;letter-spacing:.06em;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 14px}#colcard .colstat{margin:16px 0 0;color:var(--ink);font-weight:600}
 .allnote{margin-top:12px}.allnote .phonerow{margin-top:10px;gap:10px}.allnote .phonerow[hidden]{display:none}.allnote input{flex:1;min-width:0;min-height:44px;font-size:16px}
 #who{margin-bottom:18px;padding:14px 16px;background:var(--bg);border-radius:18px}#who[hidden],#who [hidden]{display:none}
@@ -632,6 +637,22 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
 <!-- ============ RECORD ============ -->
 <div id="p-rec" class="panel" data-page="rec" hidden>
  <div class="rechead" id="s-rec"><h1>Record</h1></div>
+ <section class="card sect" id="colcard" style="margin-bottom:16px" hidden>
+  <h2 style="font-size:clamp(26px,3.600vw,36px);text-align:left">Data collection</h2>
+  <label class="row colrow"><input type="checkbox" id="colon"><span>Keep a full copy of every new recording</span></label>
+  <div id="colset" hidden>
+   <div class="flgo"><button id="flgo" type="button" class="primary">Start next person</button><button id="flnew" type="button" hidden>New person instead</button>
+    <p class="note">Guides you through the questions and the standard recordings, one step at a time.</p></div>
+   <div class="colcode"><label for="colcode">Code for the person being recorded</label>
+    <div class="row"><input id="colcode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="colnew" type="button">New person</button></div>
+    <p class="note">Use the same code for the same person on every phone. Never use a name or birthday.</p></div>
+   <details id="colperfold" open><summary><h3 id="colpt">About this person</h3></summary>
+    <p class="note" id="colmiss"></p>
+    <div class="cform" id="colper"></div>
+    <button id="colgo" type="button" class="primary" style="margin-top:18px">Go to recording</button>
+   </details>
+  </div>
+ </section>
  <div class="rec">
  <section class="card">
   <div id="colbar" hidden>
@@ -891,18 +912,8 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
   </details>
  </section>
  </div>
- <section class="card sect" id="colcard" style="margin-top:16px" hidden>
-  <h2 style="font-size:clamp(26px,3.600vw,36px);text-align:left">Data collection</h2>
-  <label class="row colrow"><input type="checkbox" id="colon"><span>Keep a full copy of every new recording</span></label>
-  <div id="colset" hidden>
-   <div class="colcode"><label for="colcode">Code for the person being recorded</label>
-    <div class="row"><input id="colcode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="colnew" type="button">New person</button></div>
-    <p class="note">Use the same code for the same person on every phone. Never use a name or birthday.</p></div>
-   <h3 id="colpt" style="margin-top:22px">About this person</h3>
-   <p class="note" id="colmiss"></p>
-   <div class="cform" id="colper"></div>
-   <button id="colgo" type="button" class="primary" style="margin-top:18px">Go to recording</button>
-  </div>
+ <section class="card sect" id="colup" style="margin-top:16px" hidden>
+  <h2 style="font-size:clamp(26px,3.600vw,36px);text-align:left">Uploads</h2>
   <p id="colstat" class="colstat" role="status"></p>
   <button id="colsend" type="button" style="margin-top:10px" hidden>Upload now</button>
   <details class="colset2" id="colstore"><summary>Storage settings</summary>
@@ -921,6 +932,12 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
 </div>
 </main>
 
+<div id="flow" class="flow" hidden role="dialog" aria-modal="true" aria-labelledby="fltitle">
+ <div class="flhead"><b id="flstep"></b><button id="flx" type="button">Close</button></div>
+ <div class="flbar" aria-hidden="true"><i id="flbar"></i></div>
+ <div class="flbody" id="flbody"></div>
+ <div class="flfoot"><button id="flback" type="button">Back</button><button id="flnext" type="button" class="primary">Next</button></div>
+</div>
 <div id="placepop" class="placepop" hidden role="dialog" aria-modal="true" aria-labelledby="placetitle">
  <div class="placecard">
   <h3 id="placetitle">How to place the phone</h3>
@@ -1020,7 +1037,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '39';      // same number as CACHE in sw.js
+const APP_VER = '40';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1139,7 +1156,7 @@ const SITE_TIPS = {
   pulmonic: ['To find it: go straight across from the aortic site to the left side of the breastbone.', 'Press on the gap between two ribs, right beside the breastbone.', 'If breast tissue is in the way, ease it down and outward so the phone rests on the ribs.'],
   tricuspid: ['To find it: from the pulmonic site, slide down <b>your left side</b> of the breastbone until you are near its lower end.', 'Press in the gap between two ribs, right beside the bone, not on it. Going too low puts the phone on your stomach.', 'Take your bra off, and ease your left breast outward so the phone rests on the ribs.'],
   mitral: ['To find it: feel for the spot where your heartbeat taps against your chest, and press there.', 'If breast tissue is in the way, lift it and press just underneath.', 'If the heartbeat is faint, lie down and roll partly onto your left side. This brings the heart closer to the chest wall.'],
-  all: ['Take your bra off before you start, so you can reach all four sites.', 'Press on the gaps between the ribs, right beside the breastbone for the first three sites.', 'If breast tissue is in the way, ease it aside or lift it, so the phone presses on the chest wall.', 'Sit in the same position for all four sites.'] };
+  all: ['Take your bra off before you start, so you can reach all four sites.', 'Press on the gaps between the ribs, right beside the breastbone for the first three sites.', 'If breast tissue is in the way, ease it aside or lift it, so the phone presses on the chest wall.', 'Stay in the same position for all four sites.'] };
 const PLACE_PICK = $('placepick').innerHTML;
 function showPlacement(site) {
   const m = mode(), one = typeof site === 'string' && PLACE_NAMES[site];
@@ -1166,7 +1183,7 @@ function showPlacement(site) {
   placeBack = document.activeElement; $('placepop').hidden = false; lockPage(true); $('placeok').focus({ preventScroll: true });
   $('placepop').scrollTop = document.querySelector('.placecard').scrollTop = 0;      // start at the picture
 }
-function hidePlacement() { if ($('placepop').hidden) return; $('placepop').hidden = true; lockPage(false); if (placeBack && placeBack.focus) placeBack.focus({ preventScroll: true }); }
+function hidePlacement() { if ($('placepop').hidden) return; $('placepop').hidden = true; if ($('flow').hidden) lockPage(false); if (placeBack && placeBack.focus) placeBack.focus({ preventScroll: true }); }
 $('placehow').addEventListener('click', () => showPlacement());
 // opens by itself only while "Pop-up instructions" is ticked (on by default); "How to place it" always opens it
 const autoPlacement = site => { if ($('pops').checked) showPlacement(site); };
@@ -1865,11 +1882,8 @@ async function keepAwake(on) {
   }
 }
 document.addEventListener('visibilitychange', () => { if (wantAwake && document.visibilityState === 'visible') keepAwake(true); });
-$('rec').addEventListener('click', () => {
-  if (recording) { stop(); return; }
-  unlockVoice(); const p = start(); keepAwake(true);
-  p.finally(() => { if (!recording) { keepAwake(false); recScreen(false); } });
-});
+function begin() { unlockVoice(); const p = start(); keepAwake(true); return p.finally(() => { if (!recording) { keepAwake(false); recScreen(false); } }); }
+$('rec').addEventListener('click', () => { if (recording) stop(); else begin(); });
 $('placed').addEventListener('click', () => { if (recording && (phase === 'place' || phase === 'move')) { if (speaking) quiet(); placed(false); } });
 addEventListener('error', e => say('Something went wrong: ' + e.message + '. Please tell Claude this message.'));
 
@@ -1882,14 +1896,13 @@ async function load(x, fs, name, where, room, raw, extra) {
   say((prev ? prev + ' ' : '') + 'Analyzing… this can take a few seconds on a phone.');
   $('coach').textContent = 'Analyzing…';
   await new Promise(r => setTimeout(r, 60));
-  await window.segReady; await window.murReady; await window.afReady;
-  try {
+  working++; try { await window.segReady; await window.murReady; await window.afReady;
     const c = buildSound(x, fs, name, where, room, raw, extra); if (c) { sess = null; $('sesscard').hidden = true; showSound(c); keepRec('sound', { sites: [{ loc: where, c }] }); say(prev); $('coach').textContent = 'Done. Results are below.'; }
     else $('coach').textContent = '';
   } catch (err) {
     $('coach').textContent = '';
     say('Analysis failed: ' + (err && err.message || err) + '. Please tell Claude this message.');
-  }
+  } finally { working--; }
 }
 // The stretches where the app was talking are cut out and the rest is joined up, so they are never heard, drawn or measured.
 // Every join is remembered in spoken as a sliver of time: the beat and the gap that run across it are not real, so nothing counts them.
@@ -1974,7 +1987,8 @@ function showSound(c, keepScroll) {
 // ---------- guided session results ----------
 const COL = Object.assign({ shown: false, on: false, code: '' }, (() => { try { return JSON.parse(localStorage.getItem('hp-collect') || '{}'); } catch (e) { return {}; } })());      // data collection mode
 let sess = null;      // { when, sites: [{ loc, c } | { loc, c: null, why }] }
-async function finishTour(segs, early) {
+async function finishTour(segs, early) { working++; try { await finishTour1(segs, early); } finally { working--; } }
+async function finishTour1(segs, early) {
   $('coach').textContent = 'Analyzing\u2026'; await window.segReady; await window.murReady; await window.afReady;
   const out = [], todo = segs.length;
   for (const g of segs) {
@@ -2006,7 +2020,11 @@ const dbDo = async (mode, f) => { const d = await db(); return new Promise((ok, 
 { const v = localStorage.getItem('hp-keep'); if (v !== null) $('keep').checked = v === '1'; $('keep').addEventListener('change', () => localStorage.setItem('hp-keep', $('keep').checked ? '1' : '0')); }
 const infoOf = (kind, c, S) => { const f = S ? sessFacts(S) : factsOf(c), A = answerFrom(f); return { mu: f.mu || null, k: A.k, head: A.head, hr: f.hr ? Math.round(f.hr) : null, what: kind === 'tour' ? 'All four sites' : kind === 'motion' ? 'Motion \u00b7 ' + (MPOS[c.pos] || MPOS.sternum).label : 'Sound \u00b7 ' + (SITE[c.loc] || c.loc), sub: kind === 'tour' ? S.sites.filter(o => o.c).length + ' of 4 sites recorded' : kind === 'sound' ? 'quality ' + c.a.quality.grade : '' }; };
 const packSrc = c => Object.assign({}, c.src, { raw: null });      // the cleaned 8 kHz sound and, in orig, the untouched one
-async function keepRec(kind, d) { const code = COL.on ? COL.code : ''; await keepRec1(kind, d, code); if (code) await collect(kind, code); }
+let working = 0;      // recordings still being analysed or saved
+async function keepRec(kind, d) {
+  const code = COL.on ? COL.code : '', got = { kind, sites: (d.sites || []).map(o => ({ loc: o.loc, g: o.c ? o.c.a.quality.grade : null })), felt: kind === 'motion' && !!(cur.mot.flat && motOk(cur.mot.flat)), kept: false };
+  working++; try { await keepRec1(kind, d, code); if (code) got.kept = await collect(kind, code); if (FL.wait) FL.got = got; } finally { working--; }
+}
 async function keepRec1(kind, d, code) {
   savedId = null; drawWho(); { const mu = infoOf(kind, cur, sess).mu; if (mu) muSeen.push({ id: +(sess || cur).when, mu }); }
   if (!$('keep').checked) return;
@@ -3708,14 +3726,15 @@ function fillForms() {
   const n = missing(PER_F, person()); $('colwho').textContent = COL.code; $('coledit').textContent = n.length ? 'Person details: ' + n.length + ' left' : 'Person details'; $('colmiss').textContent = n.length ? 'Still to fill in: ' + n.join(', ').toLowerCase().replace(/afib/g, 'AFib') + '.' : 'All filled in for ' + COL.code + '.';
 }
 // a new person: who held the phone, the rhythm and the notes don't carry over from the last one
-function setCode(c) { if (c !== COL.code) { delete COL.rec.heldBy; delete COL.rec.rhythm; delete COL.rec.rhythmBy; delete COL.rec.notes; } COL.code = c; colSave(); }
+function setCode(c) { if (c !== COL.code) { delete COL.rec.heldBy; delete COL.rec.rhythm; delete COL.rec.rhythmBy; delete COL.rec.notes; } COL.code = c; $('colperfold').open = missing(PER_F, person()).length > 0; colSave(); }
 buildForm($('colper'), PER_F, setPer); buildForm($('colrec'), REC_F, setRec);
-$('coledit').addEventListener('click', () => $('colcard').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' })); $('colgo').addEventListener('click', () => window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }));
+const goTo = (id, block) => $(id).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: block || 'start' });
+$('coledit').addEventListener('click', () => { $('colperfold').open = true; goTo('colperfold'); }); $('colgo').addEventListener('click', () => goTo('colbar'));
 function newCode() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return 'P' + Array.from(crypto.getRandomValues(new Uint8Array(5)), v => A[v % A.length]).join(''); }
 const colKeep = () => { try { localStorage.setItem('hp-collect', JSON.stringify(COL)); } catch (e) { console.warn(e); } };
 function colSave() { colKeep(); drawCol(); }
 async function drawCol() {
-  $('colcard').hidden = !COL.shown; $('colbar').hidden = !COL.on; fillForms(); $('colon').checked = COL.on; $('colset').hidden = !COL.on; if (document.activeElement !== $('colcode')) $('colcode').value = COL.code;
+  $('colcard').hidden = $('colup').hidden = !COL.shown; $('colbar').hidden = !COL.on; fillForms(); $('colon').checked = COL.on; $('colset').hidden = !COL.on; { const go = COL.flow && COL.flow.step !== 'done'; $('flgo').textContent = go ? 'Continue with ' + COL.flow.code : 'Start next person'; $('flnew').hidden = !go; } if (document.activeElement !== $('colcode')) $('colcode').value = COL.code;
   if (!COL.shown) return;
   let L; try { L = await cdo('readonly', S => S.getAll()); } catch (e) { $('colstat').textContent = 'This browser doesn\u2019t let the app keep recordings here.'; return; }
   L.sort((a, b) => b.when - a.when); const n = L.length;
@@ -3732,18 +3751,19 @@ async function drawCol() {
 }
 async function collect(kind, code) {
   while (packing) await new Promise(q => setTimeout(q, 100));
-  const m = $('msg'), was = m.textContent; packing = true; $('rec').disabled = true; say('Keeping a full copy for data collection\u2026');
+  let kept = false; const m = $('msg'), was = m.textContent; packing = true; $('rec').disabled = true; say('Keeping a full copy for data collection\u2026');
   try {
     // the phone lies flat in Motion mode, so the body position is known
     const rec = Object.assign({}, COL.rec, kind === 'motion' ? { posture: 'Lying on back' } : {}), entered = { person: answers(PER_F, person()), recording: answers(REC_F, rec) }, left = missing(PER_F, person()).concat(missing(REC_F, rec));
+    if (FL.wait) Object.assign(entered.recording, { plan: 'standard 1', session: COL.flow.id, step: FL.what, attempt: FL.n });
     const r = await makePackage(code, entered);
     await cdo('readwrite', S => S.add({ name: r.filename, code, when: +(sess || cur).when, what: infoOf(kind, cur, sess).what, size: r.blob.size, blob: r.blob, entered, info: JSON.parse(JSON.stringify(r.info)) }));
-    delete COL.rec.notes; colSave();
+    kept = true; COL.lastCode = code; delete COL.rec.notes; colSave();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     say((was && !was.includes('Full copy') ? was + ' ' : '') + 'Full copy kept for data collection (' + code + ').' + (left.length ? ' Not entered: ' + left.join(', ').toLowerCase().replace(/afib/g, 'AFib') + '.' : ''));
   } catch (e) { console.warn(e); say('The full copy for data collection could NOT be kept' + (e && e.name === 'QuotaExceededError' ? ': storage is full.' : '.') + ' Use Share everything below to save this recording.'); }
   finally { packing = false; $('rec').disabled = false; }
-  await drawCol(); flushCol();
+  await drawCol(); flushCol(); return kept;
 }
 // send what is waiting, oldest first; a copy leaves this list only after the storage confirmed both the file and its row.
 // One that is refused stays here and doesn't hold up the others; with no connection, everything waits.
@@ -3801,7 +3821,112 @@ $('colon').addEventListener('change', () => { COL.on = $('colon').checked; if (!
 $('colcode').addEventListener('input', () => { const v = cleanCode($('colcode').value); if (v !== $('colcode').value) $('colcode').value = v; setCode(v); });
 $('colcode').addEventListener('blur', () => { if (!COL.code) setCode(newCode()); else colSave(); });
 $('colnew').addEventListener('click', () => { setCode(newCode()); $('colcode').value = COL.code; });
-{ let n = 0, last = 0; $('coltap').addEventListener('click', () => { const t = Date.now(); n = t - last < 900 ? n + 1 : 1; last = t; if (n < 5) return; n = 0; COL.shown = !COL.shown; if (!COL.shown) COL.on = false; colSave(); if (COL.shown) $('colcard').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' }); }); }
+{ let n = 0, last = 0; $('coltap').addEventListener('click', () => { const t = Date.now(); n = t - last < 900 ? n + 1 : 1; last = t; if (n < 5) return; n = 0; COL.shown = !COL.shown; if (!COL.shown) COL.on = false; colSave(); if (COL.shown) goTo('colcard'); }); }
+// ---------- guided "next person" flow (data collection) ----------
+// Everyone gets the same set, so recordings can be compared: lying on the back, all four sites (20 s each, same order), then 60 s of chest motion; no breath hold.
+// The collector sees only whether each recording is clear, never the murmur or AFib result, so it can't sway them or worry the person.
+const PLAN = { site: 20, motion: 60, posture: 'Lying on back' }, FL_STEPS = ['code', 'about', 'body', 'history', 'tests', 'device', 'today', 'sound', 'soundok', 'motion', 'motionok', 'done'];
+const FL = { wait: false, got: null, what: '', n: 1, was: null, poll: 0, note: '' }, field = k => PER_F.find(f => f[0] === k) || REC_F.find(f => f[0] === k);
+const flGood = g => g === 'Good' || g === 'Fair', flBad = () => GUIDE.filter(l => !flGood((COL.flow.sites[l] || {}).g));
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+// the standard settings, for as long as the guide is open; the phone's own settings come back afterwards
+function flSet(m, site) {
+  if (!FL.was) FL.was = { mode: mode(), loc: loc(), dur: $('dur').value, voice: $('voice').checked, breath: $('breath').checked, pops: $('pops').checked, pos: mpos(), posture: COL.rec.posture };
+  $('pops').checked = false; if ($('mode').value !== m) { $('mode').value = m; $('mode').dispatchEvent(new Event('change')); }
+  if (m === 'sound') { setLoc(site); syncTour(); } else flPos('sternum'); $('voice').checked = true; $('breath').checked = false; $('dur').value = String(m === 'motion' ? PLAN.motion : PLAN.site); COL.rec.posture = PLAN.posture; coachIdle();
+}
+const flPos = v => { document.querySelector('input[name=mpos][value=' + v + ']').checked = true; showPosWhy(); };
+function flUnset() {
+  const w = FL.was; if (!w) return; FL.was = null; flPos(w.pos); if ($('mode').value !== w.mode) { $('mode').value = w.mode; $('mode').dispatchEvent(new Event('change')); }
+  setLoc(w.loc); syncTour(); $('dur').value = w.dur; $('voice').checked = w.voice; $('breath').checked = w.breath; $('pops').checked = w.pops; if (w.posture) COL.rec.posture = w.posture; else delete COL.rec.posture; coachIdle();
+}
+function flOpen(fresh) {
+  if (recording || packing) return; if (fresh || !COL.flow || COL.flow.step === 'done') {
+    // the code above is used if nothing was recorded under it yet, so answers already typed in aren't lost
+    if (fresh || !COL.code || (COL.flow && COL.flow.code === COL.code) || (COL.lastCode ? COL.lastCode === COL.code : COL.sent)) setCode(newCode()); $('colcode').value = COL.code; COL.flow = { id: COL.code + '-' + Date.now().toString(36).toUpperCase(), code: COL.code, step: 'code', sites: {}, felt: null, tries: {} }; }
+  else if (COL.code !== COL.flow.code) { setCode(COL.flow.code); $('colcode').value = COL.code; }
+  FL.note = ''; $('flow').hidden = false; lockPage(true); flGo(COL.flow.step);
+}
+function flClose() { clearInterval(FL.poll); $('flow').hidden = true; lockPage(false); flUnset(); colSave(); $('flgo').focus({ preventScroll: true }); }
+// one question as big buttons (or the phone's own picker for height, weight and dates)
+function flAsk(k, per) {
+  const [, label, kind, when] = field(k), set = per ? setPer : setRec, get = () => (per ? person() : COL.rec), q = mk('div', 'flq'); q.append(mk('span', '', label)); q.setAttribute('role', 'group'); q.setAttribute('aria-label', label); let draw;
+  if (kind && typeof kind === 'object') {
+    const multi = !Array.isArray(kind), box = mk('div', 'chips'), L = multi ? Object.entries(kind) : kind.map(v => [v, v]), sug = k === 'heldBy' && COL.lastHeld;
+    for (const [v, t] of L) { const b = mk('button', '', t); b.type = 'button'; b.dataset.v = v; box.append(b); b.addEventListener('click', () => {
+      if (!multi) { set(k, get()[k] === v ? '' : v); if (k === 'heldBy') { COL.lastHeld = v; colKeep(); } }
+      else { let on = (get()[k] || []).slice(); on = on.includes(v) ? on.filter(x => x !== v) : v === 'none' || v === 'unknown' ? [v] : on.filter(x => x !== 'none' && x !== 'unknown').concat(v); set(k, on); } flDraw(); }); }
+    q.append(box); if (sug) { const n = mk('p', 'note', 'Last time: ' + sug + '. Tap to confirm.'); n.style.margin = '8px 0 0'; q.append(n); q._n = n; }
+    draw = () => { const v = get()[k]; for (const b of box.children) { b.setAttribute('aria-pressed', multi ? (v || []).includes(b.dataset.v) : v === b.dataset.v); b.classList.toggle('sug', !!sug && empty(v) && b.dataset.v === sug); } if (q._n) q._n.hidden = !empty(v); };
+  } else {
+    let i; if (kind === 'height') { i = mk('select'); i.append(new Option('Choose', '')); for (let h = 36; h <= 84; h++) i.append(new Option(Math.floor(h / 12) + ' ft ' + h % 12 + ' in', h)); i.addEventListener('change', () => { set(k, i.value ? +i.value : ''); flDraw(); }); }
+    else { i = mk('input'); i.type = kind; i.autocomplete = 'off'; if (kind === 'number') i.inputMode = 'numeric'; if (kind === 'text') i.maxLength = 200; i.addEventListener('change', () => { const n = +i.value; set(k, kind !== 'number' ? i.value.trim() : n >= 20 && n <= 900 ? n : ''); if (kind === 'number') i.value = get()[k] ?? ''; flDraw(); }); }
+    i.setAttribute('aria-label', label); q.append(i); i.value = get()[k] ?? ''; draw = () => {};
+  }
+  q._draw = () => { q.hidden = !!when && !when(get()); draw(); }; return q;
+}
+let flLeft = null;      // the questions still blank on this screen
+function flDraw() { for (const q of $('flbody').querySelectorAll('.flq')) if (q._draw) q._draw(); if (flLeft) { const n = flLeft(); $('flnext').textContent = n ? 'Next (' + n + ' blank)' : 'Next'; } }
+const flList = L => { const u = mk('ul'); for (const t of L) u.append(mk('li', '', t)); return u; };
+function flRow(name, text, ok, act) { const d = mk('div', 'flrow'); d.append(mk('b', '', name)); const v = mk('span', ok === null ? '' : ok ? 'ok' : 'no', text); d.append(v); if (act) { const b = mk('button', '', act[0]); b.type = 'button'; b.addEventListener('click', act[1]); d.append(b); } return d; }
+function flGo(step) {
+  clearInterval(FL.poll); const F = COL.flow, B = $('flbody'); F.step = step; colKeep(); B.replaceChildren(); B.scrollTop = 0; flLeft = null;
+  const at = FL_STEPS.indexOf(step), h = mk('h2'); h.id = 'fltitle'; h.tabIndex = -1; B.append(h); $('flbar').style.width = Math.round(at / (FL_STEPS.length - 1) * 100) + '%';
+  $('flstep').textContent = F.code + ' \u00b7 ' + (at < 7 ? 'Questions' : at < 9 ? 'Heart sounds' : at < 11 ? 'Motion' : 'Done'); $('flback').hidden = step === 'code' || step === 'done'; $('flback').disabled = $('flx').disabled = $('flnext').disabled = false; $('flnext').hidden = false; $('flnext').textContent = 'Next';
+  const to = (n, b) => { $('flnext').onclick = () => flGo(n); $('flback').onclick = () => flGo(b || FL_STEPS[at - 1]); }, ask = (...L) => { const V = () => L.filter(k => k !== 'notes' && (!field(k)[3] || field(k)[3](PER_F.includes(field(k)) ? person() : COL.rec)) && empty((PER_F.includes(field(k)) ? person() : COL.rec)[k])).length; for (const k of L) B.append(flAsk(k, PER_F.includes(field(k)))); flLeft = V; flDraw(); };
+  const tell = () => { if (FL.note) { const p = mk('p', 'msg', FL.note); p.setAttribute('role', 'status'); B.append(p); FL.note = ''; } };
+  if (step === 'code') {
+    h.textContent = 'Next person'; B.append(mk('p', '', 'Ask them to lie on their back now, so they can rest while you answer the questions.'), mk('div', 'flcode', F.code), mk('p', '', 'Write this code next to their name in your private list.'));
+    const q = mk('div', 'flq'), i = mk('input'); q.style.marginTop = '28px'; q.append(mk('span', '', 'Recorded them before? Enter their code'), i); i.id = 'flcode'; i.maxLength = 12; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'characters'); i.setAttribute('aria-label', 'Code of someone recorded before'); B.append(q);
+    i.addEventListener('input', () => { i.value = cleanCode(i.value); }); $('flnext').onclick = () => { const v = i.value; if (v && v !== F.code) { F.code = v; F.id = v + '-' + Date.now().toString(36).toUpperCase(); setCode(v); $('colcode').value = v; FL.note = Object.hasOwn(PEOPLE, v) ? '' : 'This phone has no answers for ' + v + ' yet, so please fill them in.'; } flGo(missing(PER_F, person()).length ? 'about' : 'today'); };
+  } else if (step === 'about') { h.textContent = 'About them'; tell(); ask('age', 'sex'); to('body');
+  } else if (step === 'body') { h.textContent = 'Height and weight'; ask('heightIn', 'weightLb'); to('history');
+  } else if (step === 'history') { h.textContent = 'Heart history'; ask('valve', 'af', 'murmur', 'murmurWhen', 'murmurGrade'); to('tests');
+  } else if (step === 'tests') { h.textContent = 'Heart tests'; ask('echo', 'echoMonth', 'ecg', 'ecgWhen'); to('device');
+  } else if (step === 'device') { h.textContent = 'Heart device or surgery'; ask('device'); to('today');
+  } else if (step === 'today') { h.textContent = 'Right now'; ask('heldBy', 'rhythm', 'rhythmBy', 'notes'); to(FL.fill ? 'done' : 'sound', missing(PER_F, person()).length ? 'device' : 'code');
+  } else if (step === 'sound') {
+    h.textContent = 'Record the heart sounds'; tell(); B.append(flList(['They are lying on their back and have rested for 5 minutes.', 'Their chest is bare, with any bra off.', 'The phone is out of its case.', 'The room is quiet, and nobody talks.']), mk('p', '', 'The app says where to put the phone: four sites, 20 seconds each. Press the bottom edge firmly on bare skin. It takes about 5 minutes.'));
+    flSet('sound', 'all'); flHow('all'); to('soundok'); $('flnext').textContent = 'Start recording'; $('flnext').onclick = () => flRun('Four sites', 'soundok');
+  } else if (step === 'soundok') {
+    const bad = flBad(); h.textContent = bad.length === 4 ? 'No clear recording yet' : bad.length ? 'Some sites need another try' : 'All four sites are clear'; tell();
+    for (const l of GUIDE) { const g = (F.sites[l] || {}).g; B.append(flRow(SITE[l], g === 'Good' ? 'Clear' : g === 'Fair' ? 'Clear enough' : g === 'Poor' ? 'Too noisy' : 'Not recorded', flGood(g), flGood(g) ? null : ['Try again', () => flOne(l)])); }
+    if (bad.length) B.append(mk('p', 'note', 'Press more firmly, check it\u2019s on bare skin, and keep the room quiet. After two tries, it\u2019s fine to move on.'));
+    $('flback').onclick = () => flGo('sound'); $('flnext').textContent = bad.length ? 'Move on' : 'Next: motion'; $('flnext').onclick = () => flGo('motion');
+  } else if (step === 'motion') {
+    h.textContent = 'Record the chest motion'; tell(); B.append(flList(['They stay on their back and breathe gently.', 'Lay the phone flat on the middle of the breastbone, screen up.', 'Let go of the phone, and nobody touches it.']), mk('p', '', 'The app starts by itself once it feels the heartbeat, then records for 60 seconds.'));
+    flSet('motion'); flHow(); $('flback').onclick = () => flGo('soundok'); $('flnext').textContent = 'Start recording'; $('flnext').onclick = () => flRun('Motion', 'motionok');
+  } else if (step === 'motionok') {
+    h.textContent = F.felt ? 'The motion recording is clear' : 'The heartbeat wasn\u2019t felt clearly'; tell(); if (!F.felt) B.append(mk('p', '', 'Check that the phone lies flat on the bone and isn\u2019t touched. After two tries, it\u2019s fine to move on.')); else B.append(mk('p', '', 'They can get up now.'));
+    if (!F.felt) { const b = mk('button', '', 'Try again'); b.type = 'button'; b.addEventListener('click', () => flGo('motion')); B.append(b); } $('flback').onclick = () => flGo('motion'); $('flnext').textContent = 'Finish'; $('flnext').onclick = () => flGo('done');
+  } else {
+    FL.fill = false; const bad = flBad().length, left = missing(PER_F, person()).concat(missing(REC_F, COL.rec)); h.textContent = F.code + ' is done'; tell();
+    B.append(flRow('Heart sounds', (4 - bad) + ' of 4 sites clear', !bad, bad ? ['Record', () => flGo('soundok')] : null), flRow('Motion', F.felt ? 'Clear' : F.felt === null ? 'Not recorded' : 'Not clear', !!F.felt, F.felt ? null : ['Record', () => flGo('motion')]), flRow('Questions', left.length ? left.length + ' blank' : 'All answered', !left.length, left.length ? ['Fill in', () => { FL.fill = true; flGo(missing(PER_F, person()).length ? 'about' : 'today'); }] : null));
+    const up = flRow('Upload', 'Checking\u2026', null); B.append(up); const chk = async () => { let n = 0; try { n = (await cdo('readonly', S => S.getAll())).filter(x => x.code === F.code).length; } catch (e) {} const ans = !n && !!(COL.dirty || {})[F.code] && !!COL.lastCode; if (ans) n = 1; const v = up.querySelector('span'), any = Object.keys(F.tries).length; v.className = !any ? '' : n ? 'no' : 'ok'; v.textContent = !any ? 'Nothing recorded' : !n ? 'Uploaded' : !store() ? 'Saved on this phone. Storage isn\u2019t connected' : colBusy ? 'Uploading\u2026' : 'Saved on this phone. Uploads when online'; if (n && store() && !colBusy && navigator.onLine !== false && ++FL.beat % 8 === 0) flushCol(); }; FL.beat = 0; chk(); flushCol(); FL.poll = setInterval(chk, 1500);
+    if (left.length) B.append(mk('p', 'note', 'Answers about the person that you add now are uploaded too. Answers about the recording can\u2019t be added to recordings already made.'));
+    $('flnext').textContent = 'Next person'; $('flnext').onclick = () => flOpen(true);
+  }
+  h.focus({ preventScroll: true });
+}
+function flHow(site) { const b = mk('button', '', 'Show me where'); b.type = 'button'; b.addEventListener('click', () => showPlacement(site)); $('flbody').append(b); }
+const flOne = l => { flSet('sound', l); return flRun(SITE[l], 'soundok', l); };
+// one recording: the guide steps aside for the app's own recording screen, then comes back with how it went
+async function flRun(what, next, site) {
+  const F = COL.flow; F.tries[what] = FL.n = (F.tries[what] || 0) + 1; colKeep(); FL.what = what; FL.got = null; FL.wait = true; $('flow').hidden = true; lockPage(false);
+  try {
+    await begin(); while (recording) await new Promise(q => setTimeout(q, 200));
+    $('flow').hidden = false; lockPage(true); const B = $('flbody'); B.replaceChildren(mk('h2', '', 'Checking the recording\u2026'), mk('p', '', 'This takes a few seconds. Keep the app open.')); $('flback').disabled = $('flx').disabled = $('flnext').disabled = true;
+    do await new Promise(q => setTimeout(q, 200)); while (working);
+  } catch (e) { console.warn(e); }
+  const g = FL.got; FL.wait = false; $('flow').hidden = false; lockPage(true);
+  if (!g) { F.tries[what]--; if (!F.tries[what]) delete F.tries[what]; FL.note = $('msg').textContent.replace(/tap Record again/gi, 'start again').replace(/Tap Record/g, 'Start again') || 'Nothing was recorded. Please try again.'; flGo(what === 'Motion' ? 'motion' : site ? 'soundok' : 'sound'); return; }
+  // a second try only counts if it's better
+  const rank = { Good: 2, Fair: 1, Poor: 0 }; if (g.kept) for (const o of g.sites) if (o.g && !(rank[(F.sites[o.loc] || {}).g] >= rank[o.g])) F.sites[o.loc] = { g: o.g }; if (g.kept && g.kind === 'motion') F.felt = F.felt || g.felt;
+  if (!g.kept) FL.note = 'This recording could NOT be kept for data collection. Free up space on the phone, then record again.'; colKeep(); flGo(next === 'motionok' && !g.kept ? 'motion' : next);
+}
+$('flgo').addEventListener('click', () => flOpen(false)); $('flnew').addEventListener('click', () => { if (sure($('flnew'), 'Tap again to start new')) flOpen(true); }); $('flx').addEventListener('click', flClose);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('flow').hidden && $('placepop').hidden && !$('flx').disabled) flClose(); });
+
 drawCol(); setTimeout(() => openLink(startHash), 0);
 // view only: show the sheet on screen (the PDF is these same page images), nothing saved or shared
 $('sheetview').addEventListener('click', async () => {
