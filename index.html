@@ -168,7 +168,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 #livewrap.motmode #live,#livewrap.motmode .meter,#livewrap.motmode .status>span:not(:first-child):not(.motonly){display:none}
 #livewrap:not(.motmode) .status>.motonly{display:none}
 #livewrap.motmode .livelbl{margin-top:14px}
-.card p.coach{margin:28px 0 0;font-size:clamp(19px,2.4vw,22px);font-weight:600;line-height:1.3;color:var(--acc);min-height:28px;letter-spacing:-.015em}
+.card p.coach,.flow p.coach{margin:28px 0 0;font-size:clamp(19px,2.4vw,22px);font-weight:600;line-height:1.3;color:var(--acc);min-height:28px;letter-spacing:-.015em}
 /* while recording, the instruction stays pinned at the top of the screen (below the notch), whatever the scroll position */
 #livewrap.rec-on p.coach{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;margin-top:14px;padding:14px 0 10px;min-height:calc(2.6em + 24px);background:var(--panel)}
 .meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
@@ -259,14 +259,12 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .nm button,#pastall{min-height:44px;font-size:14px;padding:6px 16px}
 #sharecard #shareall{width:100%;min-height:52px;font-size:17px;margin-top:6px}.saves{margin-top:18px}.saves>div{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.saves small{color:var(--mute);font-size:13px;margin-left:8px}.saves .row{gap:8px}.saves button{font-size:15px;padding:8px 16px}#results.motonly #wavrow{display:none}
 .picks{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;margin-top:14px}.picks span{display:block;font-size:13px;color:var(--mute);margin:0 0 5px 4px}.picks select{width:100%;min-width:0;text-overflow:ellipsis}@media(min-width:700px){.picks{max-width:460px}#sharecard #shareall{width:auto;padding-left:32px;padding-right:32px}}
-#colbar{margin:0 0 18px;color:var(--ink);padding:12px 14px 14px;border-radius:18px;background:color-mix(in srgb,var(--acc) 14%,transparent);font-size:15px}#colbar[hidden],body.recording #colbar{display:none}.cbh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.cbh button{margin-left:auto;font-size:14px;min-height:44px;padding:6px 14px}
 .cform{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px 10px;margin-top:10px}.cform [hidden]{display:none!important}.cform label>span,.cform fieldset legend{display:block;font-size:13px;color:var(--mute);margin:0 0 5px 4px;padding:0}.cform .need>span,.cform .need legend{color:var(--fair);font-weight:600}.cform select,.cform input:not([type=checkbox]){width:100%;box-sizing:border-box;min-width:0;min-height:44px;font-family:inherit;font-size:16px}.cform select{text-overflow:ellipsis}.cform input:not([type=checkbox]){color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 14px}.cform .wide{grid-column:1/-1}.cform fieldset{border:0;margin:0;padding:0}.cform fieldset label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}.cform .two{display:flex;gap:8px}
-#colcard,#colperfold,#colbar{scroll-margin-top:18px}#colperfold{margin-top:22px}#colperfold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}#colperfold>summary::-webkit-details-marker{display:none}#colperfold>summary::before{content:'\203A';font-size:22px;transition:transform .2s}#colperfold[open]>summary::before{transform:rotate(90deg)}#colbar:not([hidden])+.ctl>.row:first-child,#colbar:not([hidden])+.ctl #rec{width:100%;justify-content:center}.flgo{margin:14px 0 22px}.flgo .note{margin-top:10px}.flgo button{min-height:54px;font-size:18px}.flgo button+button{margin-left:8px;font-size:16px}
-.flow{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 14px)}.flow[hidden],.flow [hidden]{display:none!important}.flow>*{width:100%;max-width:560px;margin-inline:auto}.flhead{display:flex;align-items:center;gap:12px;min-height:44px}.flhead b{font-size:15px;color:var(--mute);font-weight:600}.flhead button{margin-left:auto}.flbar{height:5px;border-radius:9px;background:var(--line);margin-block:8px 0;overflow:hidden;flex:none}.flbar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .3s}
+.flow{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 14px)}.flow[hidden],.flow [hidden]{display:none!important}.flow>*{width:100%;max-width:560px;margin-inline:auto}.flhead{display:flex;align-items:center;gap:12px;min-height:44px}.flhead b{font-size:15px;color:var(--mute);font-weight:600}.flhead b{flex:1;min-width:0}.flhead button{padding:8px 16px;font-size:15px}.tips4{display:grid;grid-template-columns:1fr 1fr;gap:6px;list-style:none;margin:12px 0 4px;padding:0}.flow .flbody .tips4{padding:0;margin:0 0 16px}.flow .flbody .tips4 li{margin:0}.tips4 li{display:flex;align-items:center;gap:7px;min-height:38px;padding:5px 12px;border-radius:12px;font-size:14.5px;font-weight:600;line-height:1.2;background:color-mix(in srgb,var(--acc) 10%,transparent)}.tips4 .wide{grid-column:1/-1;background:var(--accf);color:#fff}.tips4 .wide::before{color:#fff!important}.tips4 li::before{content:"\2713";color:var(--acc)}#livewrap:not(.rec-on) .tips4,#livewrap.motmode .sndtips,#livewrap:not(.motmode) .mottips{display:none}.flow #livewrap .tips4{margin:10px 0 0}#recbtns{display:flex;gap:10px;margin:14px 0 4px}#recbtns[hidden]{display:none}#recbtns button{flex:1;min-height:52px;font-size:17px}#pause.on,#flnext.on{background:var(--accf);color:#fff;font-weight:600}.flow #livewrap .status>span:has(#mic,#roomlvl,#lhr),.flow #livewrap:not(.motmode) .livelbl,.flow #livewrap:not(.motmode) #livemot,.flow #recbtns{display:none}.flow #livewrap.rec-on p.coach{background:var(--bg);margin-top:4px;color:var(--acc)}.flow #livewrap canvas{background:var(--panel)}.flow.live #flback{background:var(--panel)}.flbar{height:5px;border-radius:9px;background:var(--line);margin-block:8px 0;overflow:hidden;flex:none}.flbar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .3s}
 .flbody{flex:1;overflow-y:auto;padding:22px 2px;overscroll-behavior:contain}.flbody h2{font-size:30px;text-align:left;margin-bottom:12px}.flbody h2:focus{outline:none}.flbody p{margin:0 0 12px}.flbody ul{margin:0 0 16px;padding-left:22px}.flbody li{margin:9px 0}.flq{margin:0 0 24px}.flq>span{display:block;font-weight:600;margin-bottom:9px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:50px;padding:10px 18px;background:var(--panel);border:1.5px solid var(--line)}.chips button[aria-pressed=true]{background:var(--accf);border-color:var(--accf);color:#fff;font-weight:600}.chips button.sug{border-style:dashed;border-color:var(--acc)}
 .flq select,.flq input,#flcode{width:100%;box-sizing:border-box;min-height:52px;font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:10px 16px}.flcode{font-size:44px;font-weight:700;letter-spacing:.08em;text-align:center;background:var(--panel);border-radius:22px;padding:20px 8px;margin:4px 0 14px}.flrow{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;border-top:1px solid var(--line)}.flrow:first-of-type{border-top:0}.flrow>span{margin-left:auto;text-align:right}.flrow .ok{color:var(--good);font-weight:600}.flrow .no{color:var(--fair);font-weight:600}
 .flfoot{display:flex;gap:10px;padding-top:12px;flex:none}.flfoot button{min-height:56px;font-size:18px}.flfoot #flnext{flex:1}
-.colset2{margin-top:16px}.colset2 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.colset2 summary::before{content:'\203A';margin-right:10px;transition:transform .2s}.colset2[open] summary::before{transform:rotate(90deg)}#colcard .colrow{flex-wrap:nowrap;gap:10px;margin-top:14px;min-height:44px}.colcode{margin-top:10px}.colcode label{font-size:14px;color:var(--mute)}.colcode .row{flex-wrap:nowrap;margin:6px 0 8px}.colcode input{flex:1;min-width:0;min-height:44px;font-size:18px;font-weight:600;letter-spacing:.06em;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 14px}#colcard .colstat{margin:16px 0 0;color:var(--ink);font-weight:600}
+.colset2{margin-top:16px}.colset2 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.colset2 summary::before{content:'\203A';margin-right:10px;transition:transform .2s}.colset2[open] summary::before{transform:rotate(90deg)}#colup .colstat{margin:4px 0 0;color:var(--ink);font-weight:600}
 .allnote{margin-top:12px}.allnote .phonerow{margin-top:10px;gap:10px}.allnote .phonerow[hidden]{display:none}.allnote input{flex:1;min-width:0;min-height:44px;font-size:16px}
 #who{margin-bottom:18px;padding:14px 16px;background:var(--bg);border-radius:18px}#who[hidden],#who [hidden]{display:none}
 #who .nm input{background:var(--panel)}#who label{display:block;font-size:14px;color:var(--mute);margin-bottom:8px}
@@ -637,28 +635,8 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
 <!-- ============ RECORD ============ -->
 <div id="p-rec" class="panel" data-page="rec" hidden>
  <div class="rechead" id="s-rec"><h1>Record</h1></div>
- <section class="card sect" id="colcard" style="margin-bottom:16px" hidden>
-  <h2 style="font-size:clamp(26px,3.600vw,36px);text-align:left">Data collection</h2>
-  <label class="row colrow"><input type="checkbox" id="colon"><span>Keep a full copy of every new recording</span></label>
-  <div id="colset" hidden>
-   <div class="flgo"><button id="flgo" type="button" class="primary">Start next person</button><button id="flnew" type="button" hidden>New person instead</button>
-    <p class="note">Guides you through the questions and the standard recordings, one step at a time.</p></div>
-   <div class="colcode"><label for="colcode">Code for the person being recorded</label>
-    <div class="row"><input id="colcode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="colnew" type="button">New person</button></div>
-    <p class="note">Use the same code for the same person on every phone. Never use a name or birthday.</p></div>
-   <details id="colperfold" open><summary><h3 id="colpt">About this person</h3></summary>
-    <p class="note" id="colmiss"></p>
-    <div class="cform" id="colper"></div>
-    <button id="colgo" type="button" class="primary" style="margin-top:18px">Go to recording</button>
-   </details>
-  </div>
- </section>
  <div class="rec">
  <section class="card">
-  <div id="colbar" hidden>
-   <div class="cbh"><b>Data collection</b><span id="colwho"></span><button id="coledit" type="button">Person details</button></div>
-   <div class="cform" id="colrec"></div>
-  </div>
   <div class="ctl">
    <div class="row">
     <button id="rec" type="button"><i></i><span>Record</span></button>
@@ -700,6 +678,9 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
   <div class="tour" id="tourbar" hidden aria-label="Progress through the four sites"></div>
   <p id="coach" class="coach" aria-live="polite">Rest for 5 minutes first. Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it firmly on your bare chest and stay still until it says "done".</p>
   <div id="beatrow" hidden><div class="beatline"><i class="beat" id="beat"><em class="halo"></em><svg viewBox="0 0 100 94" aria-hidden="true"><use href="#hheart"/></svg></i><div class="bpm" aria-label="Heart rate, average of the last 5 beats"><b id="bpm">–</b><small>bpm, last 5 beats</small></div></div><span id="beatmsg"></span></div>
+  <ul class="tips4 sndtips" aria-label="While recording"><li>Press firmly</li><li>Between the ribs</li><li>Keep the phone still</li><li>Breathe gently</li></ul>
+  <ul class="tips4 mottips" aria-label="While recording"><li class="wide">Back of the phone flat on bare skin, no gap</li><li>Lying flat</li><li>Hands off the phone</li><li>Stay still</li><li>Breathe gently</li></ul>
+  <div id="recbtns" hidden><button id="pause" type="button">Pause</button><button id="stop2" type="button">Stop</button></div>
   <button id="placed" type="button" hidden>It's on my chest</button>
   <button id="startany" type="button" hidden>Start anyway</button>
   <canvas id="live" aria-label="Live filtered microphone signal"></canvas>
@@ -779,7 +760,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
     <span id="murleg" hidden><i style="background:rgba(255,159,10,.5);border-radius:2px"></i>Extra sound between S1 and S2</span>
     <span id="dropleg" hidden><i style="background:rgba(142,142,147,.35);border-radius:2px"></i>Beat left out</span>
     <span id="movleg" hidden><i style="background:rgba(10,132,255,.4);border-radius:2px"></i>Phone moved</span>
-    <span id="cutleg" hidden><i style="background:none;border-left:2px dashed rgb(175,82,222);border-radius:0;width:2px"></i>App's talking cut out</span>
+    <span id="cutleg" hidden><i style="background:none;border-left:2px dashed rgb(175,82,222);border-radius:0;width:2px"></i>App's talking or a pause cut out</span>
     <span><i style="background:linear-gradient(90deg,var(--good) 34%,var(--fair) 34% 67%,var(--poor) 67%);border-radius:2px;width:22px;height:5px;vertical-align:3px"></i>Signal quality each second: good, fair, poor</span>
     <span id="heldleg" hidden><i style="background:var(--hold);border-radius:2px;height:2px;width:14px;vertical-align:4px"></i><b style="font-weight:inherit"></b></span>
     <span id="othleg" hidden><i style="background:#8892aa"></i>Other sound</span>
@@ -912,8 +893,16 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
   </details>
  </section>
  </div>
- <section class="card sect" id="colup" style="margin-top:16px" hidden>
-  <h2 style="font-size:clamp(26px,3.600vw,36px);text-align:left">Uploads</h2>
+ <p class="fine" id="coltap">Research prototype. It does not diagnose anything.</p>
+</div>
+</main>
+
+<div id="flow" class="flow" hidden role="dialog" aria-modal="true" aria-labelledby="fltitle">
+ <div class="flhead"><b id="flstep"></b><button id="flset" type="button">Settings</button><button id="flx" type="button">Exit</button></div>
+ <div class="flbar" aria-hidden="true"><i id="flbar"></i></div>
+ <div class="flbody" id="flbody"></div>
+ <div class="flbody" id="colup" hidden>
+  <h2>Settings</h2>
   <p id="colstat" class="colstat" role="status"></p>
   <button id="colsend" type="button" style="margin-top:10px" hidden>Upload now</button>
   <details class="colset2" id="colstore"><summary>Storage settings</summary>
@@ -927,15 +916,8 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
   </details>
   <div class="past"><details id="colfold" hidden><summary><b>Waiting on this phone</b><em></em></summary><div id="collist"></div></details></div>
   <p id="colmsg" class="msg" role="status"></p>
- </section>
- <p class="fine" id="coltap">Research prototype. It does not diagnose anything.</p>
-</div>
-</main>
-
-<div id="flow" class="flow" hidden role="dialog" aria-modal="true" aria-labelledby="fltitle">
- <div class="flhead"><b id="flstep"></b><button id="flx" type="button">Close</button></div>
- <div class="flbar" aria-hidden="true"><i id="flbar"></i></div>
- <div class="flbody" id="flbody"></div>
+  <button id="flnew" type="button" style="margin-top:22px">Start over with a new person</button>
+ </div>
  <div class="flfoot"><button id="flback" type="button">Back</button><button id="flnext" type="button" class="primary">Next</button></div>
 </div>
 <div id="placepop" class="placepop" hidden role="dialog" aria-modal="true" aria-labelledby="placetitle">
@@ -1007,7 +989,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
    </svg>
    <ul>
     <li><b>Rest for 5 minutes first</b>, lying flat on your back.</li>
-    <li id="mposhow">Lay the phone flat, <b>screen up</b>, lengthwise along your breastbone, with its <b>bottom edge at the lower end</b> of the breastbone. Bare skin or a thin shirt.</li>
+    <li id="mposhow">Lay the phone flat, <b>screen up</b>, lengthwise along your breastbone, with its <b>bottom edge at the lower end</b> of the breastbone. <b>The back of the phone must touch bare skin, with no gap.</b></li>
     <li>Take your hands off. Stay still and breathe gently for the length you chose.</li>
    </ul>
    <div id="mpostips" class="mpostips"></div>
@@ -1037,7 +1019,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '40';      // same number as CACHE in sw.js
+const APP_VER = '41';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1048,6 +1030,10 @@ let phase = 'idle', blkE = [], roomEnd = 0, roomRef = 0, placeStart = 0, placedA
 // waits for each instruction to finish before it listens again; it is silent while recording the heart.
 let CLIPS = null, VLANG = localStorage.getItem('hp-vlang') || 'en'; window.voiceReady.then(v => { if (v) { CLIPS = v; return; } if (VLANG !== 'en') pickVoice('en', true); });
 let speaking = false, speakDoneAt = 0, introDoneT = 0, speechId = 0;
+// Pause: nothing is recorded meanwhile and the clocks stand still. If the timed part had begun, resumeAt remembers where the good part ends
+// (1 s before the tap, since reaching for the phone moves it); after Resume the heartbeat has to be found again, and everything from there to
+// that moment is left out, like the app's own words, and added back to the length.
+let paused = null, resumeAt = null, pauses = 0;
 // breath hold during the heart recording: "Breathe out and hold" ... 8 s ... "Breathe normally". The seconds the app is
 // speaking are left out of the analysis (spokenSpans, in samples).
 let hold = 0, holdEnd = 0, heldKind = 'out', holdFrom = 0, spokenSpans = [], holdSpan = null;   // holdSpan: breath hold incl. its spoken cues, left out of the breathing rate
@@ -1094,21 +1080,21 @@ const MPOS = {
   sternum: { label: 'Breastbone', short: 'on the breastbone', studied: true, tf: '',
     best: 'most people. Start here.',
     why: 'Solid bone carries each heartbeat straight to the phone, and it\u2019s where the studies tested this.',
-    tips: ['Lie fully flat so your chest settles to the sides.', 'Bra off; bare skin or a thin shirt.'],
+    tips: ['Lie fully flat so your chest settles to the sides.', 'Take your bra off, so the back of the phone lies on bare skin with no gap.'],
     say: 'on the lower part of your breastbone',
     how: 'lengthwise along your breastbone, with its <b>bottom edge at the lower end</b> of the breastbone',
     cap: ['bottom edge at the lower', 'end of the breastbone'] },
   upper: { label: 'Upper breastbone', short: 'on the upper breastbone', studied: false, tf: 'translate(0,-28)',
     best: 'larger chests, when breast tissue covers the middle of the chest.',
     why: 'The top of the breastbone is bone above the breast tissue, so contact is firm; the beat is a little weaker there. Not yet tested in studies.',
-    tips: ['Head flat and relaxed; don\u2019t talk or swallow.', 'Bare skin or a thin shirt.'],
+    tips: ['Head flat and relaxed; don\u2019t talk or swallow.', 'Bare skin, with no gap under the phone.'],
     say: 'on the upper part of your breastbone, just below your collarbones',
     how: 'lengthwise along the <b>upper part of your breastbone</b>, with its <b>top edge just below the notch</b> at the base of your neck',
     cap: ['top edge just below the', 'notch at the base of the neck'] },
   left: { label: 'Slightly left', short: 'just left of the breastbone', studied: false, tf: 'translate(31,6)',
     best: 'when the phone rocks or won\u2019t lie flat on the breastbone.',
     why: 'It sits right over the heart, so it may feel the beat through the ribs. Not yet tested in studies.',
-    tips: ['Ease your left breast outward so the phone rests on the ribs.', 'Bra off; bare skin or a thin shirt.'],
+    tips: ['Ease your left breast outward so the phone rests on the ribs.', 'Take your bra off, so the back of the phone lies on bare skin with no gap.'],
     say: 'just to the left of your breastbone, over your heart',
     how: 'lengthwise <b>just to the left of your breastbone</b> (your left), over your heart, with its bottom edge level with the lower end of the breastbone',
     cap: ['just left of the breastbone,', 'over the heart'] }
@@ -1178,7 +1164,7 @@ function showPlacement(site) {
     document.querySelectorAll('#placepop .mghost').forEach(g => { g.style.display = g.dataset.pos === k ? 'none' : ''; });
     $('mpostitle').textContent = 'Where: ' + P.label;
     $('mposcap1').textContent = P.cap[0]; $('mposcap2').textContent = P.cap[1];
-    $('mposhow').innerHTML = 'Lay the phone flat, <b>screen up</b>, ' + P.how + '.<span class="why">' + posBestWhy(P) + '</span>';
+    $('mposhow').innerHTML = 'Lay the phone flat, <b>screen up</b>, ' + P.how + '. <b>The back of the phone must touch bare skin, with no gap.</b><span class="why">' + posBestWhy(P) + '</span>';
     $('mpostips').innerHTML = '<b>Tips for this position:</b><ul>' + P.tips.map(t => '<li>' + t + '</li>').join('') + '<li><b>Listen for the app:</b> it tells you if it can feel your heartbeat. If it says faint, ease your chest to the sides with your hands (not on the phone), or try another position.</li></ul>'; }
   placeBack = document.activeElement; $('placepop').hidden = false; lockPage(true); $('placeok').focus({ preventScroll: true });
   $('placepop').scrollTop = document.querySelector('.placecard').scrollTop = 0;      // start at the picture
@@ -1194,7 +1180,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') hidePlacement(); });
 // the chosen length starts here, after the words are spoken so they are not in the recording
 function startFlat(words) {
   phase = 'flatfound'; $('startany').hidden = true; findHits = 0;
-  speak(words, () => { setTimeout(() => { if (phase === 'flatfound') { phase = 'flat'; spokenSec = []; clarFaint = 0; flatFrom = clarAt = (performance.now() - recStart) / 1000; } }, voiceOn() ? 500 : 0); });
+  speak(words, () => { setTimeout(() => { if (phase === 'flatfound') { phase = 'flat'; if (resumeAt !== null) { const s1 = clarAt = (performance.now() - recStart) / 1000; spokenSec.push([resumeAt, s1]); FLAT_SEC += s1 - resumeAt + CUE_PAD; resumeAt = null; return; } spokenSec = []; clarFaint = 0; flatFrom = clarAt = (performance.now() - recStart) / 1000; } }, voiceOn() ? 500 : 0); });
 }
 function flatStep() {
   if (phase === 'flatwait') {
@@ -1213,7 +1199,7 @@ function flatStep() {
     if (findHits >= 3) { feltSaid = true; startFlat('Good. I can feel your heartbeat. Stay still, and breathe gently.'); return; }
     if (now - findFrom < FIND_SEC || findHits) return;
     findTry++; findHits = 0;
-    if (findTry >= FIND_TRIES) { noHeart = true; flatNote = 'No clear heartbeat was felt, so the recording did not start. Check the picture under "How to place it", or try another Position, then tap Record again.'; stop(); return; }
+    if (findTry >= FIND_TRIES) { if (resumeAt !== null) { startFlat('Recording now. Stay still, and breathe gently.'); return; } noHeart = true; flatNote = 'No clear heartbeat was felt, so the recording did not start. Check the picture under "How to place it", or try another Position, then tap Record again.'; stop(); return; }
     $('startany').hidden = false;
     if (findTry === 1) {
       const tip = 'or switch Position to ' + Object.keys(MPOS).filter(k => k !== mpos()).map(k => MPOS[k].label).join(' or ') + '.';
@@ -1237,7 +1223,7 @@ function flatStep() {
     }
     // breath hold, as in the sound recording: halfway through, 8 s; the spoken cues are left out of the analysis
     if (motionOnly && breathOn()) {
-      if (hold === 0 && t >= holdAt(FLAT_SEC)) {
+      if (hold === 0 && heardSec() >= holdAt(+$('dur').value)) {
         hold = 1; const s0 = cueAt = now; holdSpan = [now, Infinity];
         askHold('out', null, () => { const s1 = (performance.now() - recStart) / 1000; spokenSec.push([s0, s1]); FLAT_SEC += s1 - s0 + CUE_PAD;      // the script's time is given back
           hold = 2; holdFromT = s1; });
@@ -1302,13 +1288,13 @@ function voiceNote(failed) {
   $('vlangnote').textContent = failed ? 'That voice could not be loaded, so the instructions stay in ' + { en: 'English', es: 'Spanish', te: 'Telugu' }[VLANG] + '. Check your connection and choose it again.' : w || ''; $('vlangnote').hidden = !$('vlangnote').textContent || !$('voice').checked;
 }
 let vpick = 0;
-function pickVoice(l, failed) {
+function pickVoice(l, failed, now) {      // now: only for the moment, the person's own choice stays saved
   const id = ++vpick; $('vlang').value = l;
   return fetch(voiceFile(l)).then(r => r.ok ? r.json() : null).then(v => v && v.clips).catch(() => null).then(c => {
     if (id !== vpick) return;
     if (!c) { voiceNote(true); return; }      // keep the voice we have
     hush(); for (const k in vurl) { URL.revokeObjectURL(vurl[k]); delete vurl[k]; }
-    CLIPS = c; VLANG = l; if (!failed) localStorage.setItem('hp-vlang', l); voiceNote(failed); if (!recording) coachIdle();
+    CLIPS = c; VLANG = l; if (!failed && !now) localStorage.setItem('hp-vlang', l); voiceNote(failed); if (!recording) coachIdle();
   });
 }
 $('vlang').addEventListener('change', () => pickVoice($('vlang').value)); $('voice').addEventListener('change', () => voiceNote());
@@ -1389,7 +1375,7 @@ function drawTour() {
 function tourNext(ok) {
   const l = GUIDE[tour.i]; tour.segs.push(ok ? { loc: l, args: heartArgs(heartStart, total, l) } : { loc: l, why: 'no clear heartbeat heard' });
   tour.i++; if (tour.i >= GUIDE.length) { drawTour(); phase = 'tourend'; stop(); return; }
-  chunks = []; chunks2 = []; blkE = []; total = 0; recStart = performance.now(); motion = []; speakDoneAt = 0; heartStart = placedAt = placeStart = 0; maxSamples = Infinity; placeMissed = false;
+  pauses = 0; chunks = []; chunks2 = []; blkE = []; total = 0; recStart = performance.now(); motion = []; speakDoneAt = 0; heartStart = placedAt = placeStart = 0; maxSamples = Infinity; placeMissed = false;
   findReset(); hold = 0; holdFrom = 0; holdEnd = 0; spokenSpans = []; holdSpan = null; pulse = DSP.makePulse(); liveSkip = 0; $('bpm').textContent = '\u2013'; $('beatmsg').textContent = 'Not listening for your heartbeat yet';
   phase = 'move'; tour.moveAt = Infinity; tour.moved = false; drawTour();
   speak((ok ? 'Good. That site is done. ' : 'I couldn\u2019t hear a clear heartbeat there, so let\u2019s move on. ') + TOUR_SAY[GUIDE[tour.i]], () => { if (tour) tour.moveAt = performance.now(); });
@@ -1445,7 +1431,7 @@ let motion = [], motionState = 'off';
 // Every reading is kept (accelerometer with and without gravity, gyroscope) for the chest-motion card and the
 // motion CSV: the heartbeat itself shows up in them (seismo- and gyrocardiography).
 function onMotion(e) {
-  if (!recording) return;
+  if (!recording || paused) return;
   const a = e.acceleration, g = e.accelerationIncludingGravity, r = e.rotationRate;
   const now = performance.now(), ts = Math.abs(e.timeStamp - now) < 1000 ? e.timeStamp : now;   // sensor time when usable
   const w = r && r.alpha !== null ? [r.alpha, r.beta, r.gamma] : null;
@@ -1533,7 +1519,7 @@ function movedSpans(from, to) {
 let motionOnly = false, flatTimer = 0;
 function lenWords(sec) { return sec >= 120 ? sec / 60 + ' minutes' : sec + ' seconds'; }
 async function startMotionOnly() {
-  FLAT_SEC = +$('dur').value || 30; spokenSec = []; holdFromT = 0; holdSpan = null;
+  paused = resumeAt = null; pauses = 0; FLAT_SEC = +$('dur').value || 30; spokenSec = []; holdFromT = 0; holdSpan = null;
   const ask = askMotion();                         // iOS: must be asked straight from the tap
   say('');
   motion = []; liveMotionReset(); chunks = []; disp = []; total = 0;
@@ -1546,13 +1532,14 @@ async function startMotionOnly() {
   speak(RESTED + 'Lie down on your back, and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Then stay still.', () => { flatAsked = performance.now(); });
   $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
   $('mic').textContent = 'not used (motion only)'; $('lq').className = 'pill'; $('lq').textContent = '–'; $('lhr').textContent = '–'; $('roomlvl').textContent = '–';
-  flatTimer = setInterval(() => { if (recording) flatStep(); }, 50);
+  flatTimer = setInterval(() => { if (recording && !paused) flatStep(); }, 50); pauseUi();
   raf = requestAnimationFrame(drawLive);
 }
 // while recording: the instruction is pinned and the navigation bar is out of the way
-function recScreen(on) { $('livewrap').classList.toggle('rec-on', on); document.body.classList.toggle('recording', on); }
+function recScreen(on) { if (!on) $('recbtns').hidden = true; $('livewrap').classList.toggle('rec-on', on); document.body.classList.toggle('recording', on); }
 // put the instructions and the live trace(s) in the middle of the screen: sound and motion alike
 function centreLive() {
+  if (FL.live) return;      // already a screen of its own
   const el = $('livewrap'), r = el.getBoundingClientRect(), navH = document.body.classList.contains('recording') ? 0 : (document.querySelector('nav') || { offsetHeight: 0 }).offsetHeight;
   // centred if it all fits; if not, the instruction at the top must show, so the bottom is what runs off the screen
   const top = parseFloat(getComputedStyle($('coach')).top) || 0;
@@ -1608,7 +1595,7 @@ async function start() {
   src.connect(node); node.connect(sink);
   motion = []; liveMotionReset(); motionState = await motionAsk;
   if (motionState === 'granted') addEventListener('devicemotion', onMotion);
-  recording = true; recStart = performance.now();
+  paused = resumeAt = null; pauses = 0; recording = true; recStart = performance.now(); pauseUi();
   $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
   $('lq').className = 'pill'; $('lq').textContent = 'listening'; $('lhr').textContent = '–';
   pulse = DSP.makePulse(); pulseFlt = DSP.makeStream(DSP.bandpass(25, 150, recFs)); liveSkip = 0;
@@ -1619,7 +1606,7 @@ async function start() {
 
 let total = 0;
 function push(cs) {
-  if (!recording) return;
+  if (!recording || paused) return;
   if (phase === 'intro') {                      // the first instruction is still being spoken: don't record it
     if (speaking || performance.now() < introDoneT + 400) return;
     phase = 'room'; recStart = performance.now(); motion = []; $('roomlvl').textContent = 'measuring…';
@@ -1641,7 +1628,7 @@ function push(cs) {
   stepPhase();
   dispRate = recFs / 128;
   if (disp.length > 2 * dispRate * 6) disp.splice(0, disp.length - 2 * dispRate * 6);
-  if (total >= maxSamples && hold !== 1 && hold !== 3) { if (tour) tourNext(true); else stop(); }
+  if (total >= maxSamples && resumeAt === null && hold !== 1 && hold !== 3) { if (tour) tourNext(true); else stop(); }
 }
 
 // room (phone in the air) -> place (waiting for chest contact) -> settle (1 s of handling noise) -> heart
@@ -1665,12 +1652,16 @@ function stepPhase() {
   } else if (phase === 'settle' && total - placedAt >= recFs && !speaking && total - speakDoneAt >= 0.5 * recFs) {
     phase = 'find'; findFrom = total; findHits = 0;
   } else if (phase === 'found' && !speaking && total - speakDoneAt >= 0.5 * recFs) {
-    phase = 'heart'; heartStart = total; maxSamples = heartStart + Math.round(+$('dur').value * recFs);
+    phase = 'heart';
+    if (resumeAt !== null) {      // what came in while finding the heartbeat again is dropped, sound and motion alike, so a pause doesn't make the file bigger
+      const R = Math.round(resumeAt), gone = total - R; chunks = [joined().slice(0, R)]; if (chunks2.length) chunks2 = [joined(0, chunks2).slice(0, R)];
+      motion = motion.filter(m => m.t < R / recFs); recStart += gone / recFs * 1000; total = speakDoneAt = R; spokenSpans.push([R, R]); maxSamples += Math.round(CUE_PAD * recFs); resumeAt = null; pulse = DSP.makePulse();
+    }
+    else { heartStart = total; maxSamples = heartStart + Math.round(+$('dur').value * recFs); }
   } else if (phase === 'heart' && breathOn()) {
-    const t = (total - heartStart) / recFs;
-    if (hold === 0 && t >= holdAt(+$('dur').value)) {
+    if (hold === 0 && heardSec() >= holdAt(+$('dur').value)) {
       hold = 1; const s0 = cueAt = total; holdSpan = [total / recFs, Infinity];
-      heldKind = holdKind(); const before = tour && tour.held; if (tour) tour.held = heldKind;
+      heldKind = holdKind(); const before = tour && tour.held; if (tour) { tour.heldWas = before; tour.held = heldKind; }
       askHold(heldKind, before, () => { spokenSpans.push([s0, total]); maxSamples += total - s0 + Math.round(CUE_PAD * recFs); hold = 2;      // the script's time is given back
         holdFrom = total; });
     } else if (hold === 2 && total - holdFrom >= HOLD_SEC * recFs) {
@@ -1679,6 +1670,37 @@ function stepPhase() {
     }
   }
 }
+function pauseRec() {
+  if (!recording || paused) return; const ph = phase, now = (performance.now() - recStart) / 1000, flat = ph === 'flat';
+  if (ph === 'heart' || flat) {
+    resumeAt = flat ? Math.max(flatFrom, now - 1) : Math.max(heartStart, total - recFs); pauses++;
+    if (hold === 1 || hold === 2) {      // a breath hold that was interrupted is left out and asked for again
+      resumeAt = Math.min(resumeAt, hold === 1 ? cueAt : flat ? holdFromT : holdFrom); holdRun++; hold = 0; holdFrom = holdEnd = 0; holdSpan = null; if (tour) tour.held = tour.heldWas;
+    }
+  }
+  paused = { at: performance.now(), ph }; phase = 'paused'; quiet(); $('startany').hidden = true; $('bpm').textContent = '\u2013'; $('beatmsg').textContent = 'Paused'; pauseUi();
+}
+function resumeRec() {
+  if (!recording || !paused) return; const { at, ph } = paused; paused = null; recStart += performance.now() - at; pauseUi();
+  if (motionOnly) {
+    phase = 'flatwait'; findReset(); repoMsg = ''; flatAsked = performance.now() + 1e9;
+    speak('Lie down on your back, and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Then stay still.', () => { flatAsked = performance.now(); }); return;
+  }
+  if (ac && ac.state !== 'running') ac.resume().catch(() => {});
+  $('beatmsg').textContent = 'Not listening for your heartbeat yet';
+  if (ph === 'intro' || ph === 'room') {
+    phase = 'intro'; introDoneT = Infinity; chunks = []; chunks2 = []; blkE = []; total = 0; $('roomlvl').textContent = 'waiting\u2026';
+    speak('Hold the phone in the air, away from your body, and stay quiet.', () => { introDoneT = performance.now(); });
+  } else if (ph === 'place') { phase = 'place'; placeStart = total; speak(tour ? TOUR_SAY.aortic : ONE_SAY[loc()] || 'Now press the bottom edge of the phone firmly onto your bare chest.');
+  } else if (ph === 'move') { phase = 'move'; tour.moveAt = Infinity; tour.moved = false; speak(TOUR_SAY[GUIDE[tour.i]], () => { if (tour) tour.moveAt = performance.now(); });
+  } else { const was = placeMissed; findReset(); pulse = DSP.makePulse(); placed(true); placeMissed = was; }
+}
+// the same two buttons in both modes: under the instruction on the Record page, at the bottom of the screen in data collection
+function pauseUi() {
+  const b = paused ? 'Resume' : 'Pause'; $('recbtns').hidden = !recording; $('pause').textContent = b; $('pause').classList.toggle('on', !!paused);
+  if (FL.live) { $('flback').textContent = 'Stop'; $('flnext').textContent = b; $('flback').disabled = $('flnext').disabled = !recording; }
+}
+$('pause').addEventListener('click', () => { if (paused) resumeRec(); else pauseRec(); }); $('stop2').addEventListener('click', () => { if (recording) stop(); });
 function placed(missed) {
   phase = 'settle'; placedAt = total; placeMissed = missed; $('placed').hidden = true;
   speak((missed ? 'Keep the phone pressed firmly on your bare chest, and hold still' : 'Got it. Keep pressing firmly, and hold still') + ' while I listen for your heartbeat.');
@@ -1686,7 +1708,7 @@ function placed(missed) {
 // the chosen length starts after these words, so they are not in the recording
 function startHeart(words) {
   phase = 'found'; $('startany').hidden = true;
-  if (tour && tour.i > 0) speak(words + ' Stay still, and breathe gently.');      // the full explanation was given at the first site
+  if (resumeAt !== null || tour && tour.i > 0) speak(words + ' Stay still, and breathe gently.');      // the full explanation was given at the first site
   else speak(words + ' Hold still, ' + (breathOn() ? 'breathe gently, and I will tell you when to hold your breath.' : 'and breathe gently until you hear: done.'));
 }
 // is there a heartbeat yet? once a second on the last 5 s
@@ -1701,7 +1723,7 @@ function findHeart() {
   if (findHits >= 2) { $('beatmsg').textContent = 'Flashes when it hears a heartbeat'; startHeart('I can hear your heartbeat.'); return; }
   if (sec < FIND_SEC || findHits) return;
   findTry++;
-  if (findTry >= FIND_TRIES) { if (tour) { tourNext(false); return; } noHeart = true; stop(); return; }
+  if (findTry >= FIND_TRIES) { if (resumeAt !== null) { startHeart('Recording now.'); return; } if (tour) { tourNext(false); return; } noHeart = true; stop(); return; }
   $('startany').hidden = false; $('beatmsg').textContent = "Can't hear a clear heartbeat yet";
   const again = () => { findFrom = total + Math.round(0.5 * recFs); findHits = 0; };
   findFrom = total; speak(findTry === 1 ? 'I can\u2019t hear your heartbeat yet. Press a little more firmly, then hold still.' : 'I still can\u2019t hear it. Move the phone slightly, press firmly, and hold still.', again);
@@ -1765,6 +1787,7 @@ function drawLive() {
   g.stroke();
   const D = +$('dur').value, t = phase === 'heart' ? (total - heartStart) / recFs : 0, h0 = Math.min(3, D * 0.2), h1 = Math.min(h0 + 10, D - 1);
   $('coach').textContent =
+    phase === 'paused' ? 'Paused. Make any change you need, then tap Resume.' :
     phase === 'intro' ? 'Step 1: hold the phone in the air, away from your body, and stay quiet.' :
     phase === 'room' ? 'Step 1: hold the phone in the air and stay quiet (' + Math.ceil(ROOM_SEC - total / recFs) + ')' :
     phase === 'place' ? 'Step 2: press the bottom edge firmly onto your bare chest' + (speaking ? '.' : '. Continuing in ' + Math.max(0, Math.ceil(5 - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".') :
@@ -1787,13 +1810,15 @@ function drawLive() {
   $('placed').hidden = phase !== 'place' && phase !== 'move';
   if (tour && (phase === 'place' || phase === 'move')) $('coach').textContent = 'Site ' + (tour.i + 1) + ' of 4, ' + SITE[GUIDE[tour.i]] + ': ' + TOUR_TXT[GUIDE[tour.i]] + '. Press the bottom edge firmly on bare skin.';
   else if (tour && phase !== 'intro' && phase !== 'room') $('coach').textContent = SITE[GUIDE[tour.i]] + ' (' + (tour.i + 1) + ' of 4). ' + $('coach').textContent.replace(/^Step 3: h/, 'H');
-  $('tm').textContent = phase === 'flat' ? heardSec().toFixed(1) + ' s / ' + (+$('dur').value) + ' s' : phase === 'find' || phase === 'flatfind' ? 'starts with heartbeat' : phase === 'found' || phase === 'flatfound' ? 'starting' : phase.startsWith('flat') ? 'motion check' : phase === 'heart' ? heardSec().toFixed(1) + ' s / ' + D + ' s' : phase === 'intro' ? 'starting' : phase === 'move' ? 'move the phone' : 'calibrating';
+  $('tm').textContent = phase === 'paused' ? 'paused' : phase === 'flat' ? heardSec().toFixed(1) + ' s / ' + (+$('dur').value) + ' s' : phase === 'find' || phase === 'flatfind' ? 'starts with heartbeat' : phase === 'found' || phase === 'flatfound' ? 'starting' : phase.startsWith('flat') ? 'motion check' : phase === 'heart' ? heardSec().toFixed(1) + ' s / ' + D + ' s' : phase === 'intro' ? 'starting' : phase === 'move' ? 'move the phone' : 'calibrating';
   const last = chunks[chunks.length - 1];
   if (last) { let p = 0; for (const v of last) p = Math.max(p, Math.abs(v)); const db = 20 * Math.log10(p + 1e-9); const b = $('lvl'); b.style.width = Math.max(0, Math.min(100, (db + 70) / 70 * 100)) + '%'; b.style.background = p > .98 ? css('--poor') : css('--good'); }
   raf = requestAnimationFrame(drawLive);
 }
 
 function stopMotionOnly(silent) {
+  if (flatTo === null && resumeAt !== null && resumeAt - flatFrom >= 10) flatTo = resumeAt;      // stopped while paused: keep the part before it
+  if (paused) phase = paused.ph; paused = resumeAt = null;
   motionOnly = false; recording = false; keepAwake(false); recScreen(false); clearInterval(flatTimer); cancelAnimationFrame(raf);
   removeEventListener('devicemotion', onMotion);
   $('rec').classList.remove('on'); $('rec').querySelector('span').textContent = 'Record'; $('mode').disabled = false; $('placehow').disabled = false; posLock(false);
@@ -1803,7 +1828,7 @@ function stopMotionOnly(silent) {
   if (ph.startsWith('flat')) speak(flatTo ? 'Done. You can get up now.' : noHeart ? 'I couldn\u2019t feel a clear heartbeat, so I\u2019ve stopped. Check where the phone sits, and try again.' : 'Done.');
   $('startany').hidden = true;
   if (!flatTo) { say(flatNote || 'Stopped before the motion check finished. Tap Record to try again.'); coachIdle(); return; }
-  const src = { S: motion.slice(), win: [flatFrom, flatTo], hold: holdSpan, spoken: spokenSec.map(([a, b]) => [a - flatFrom - 0.3, b - flatFrom + 0.4]).filter(([a, b]) => b > 0), pos: mpos(), when: new Date(), rec: { phone: phoneNow(), app: APP_VER } };
+  const src = { S: motion.slice(), win: [flatFrom, flatTo], hold: holdSpan, spoken: spokenSec.map(([a, b]) => [a - flatFrom - 0.3, b - flatFrom + 0.4]).filter(([a, b]) => b > 0), pos: mpos(), when: new Date(), rec: { phone: phoneNow(), app: APP_VER, pauses } };
   sess = null; $('sesscard').hidden = true; showMotion(buildMotion(src)); keepRec('motion', { mot: src });
 }
 function buildMotion(src) {
@@ -1820,6 +1845,8 @@ function showMotion(c) {
 }
 function stop(silent) {
   if (motionOnly) return stopMotionOnly(silent);
+  if (resumeAt !== null) { total = resumeAt; phase = 'heart'; } else if (paused) phase = paused.ph;      // stopped while paused: keep the part before it
+  paused = resumeAt = null;
   const was = recording; recording = false; keepAwake(false); recScreen(false);
   removeEventListener('devicemotion', onMotion);
   clearInterval(liveTimer); cancelAnimationFrame(raf); $('beatrow').hidden = true; pulse = null;
@@ -1861,7 +1888,7 @@ function heartArgs(from, edge, where) {
   const heart = all.map(c => Float32Array.from(c.subarray(from, edge))), room = tour && tour.room ? tour.room : all.map(c => Float32Array.from(c.subarray(Math.round(0.3 * recFs), roomEnd)));
   const mv = motionState === 'granted' ? movedSpans(from / recFs, edge / recFs) : null;
   return [heart.length > 1 ? heart : heart[0], recFs, 'Live recording', where, room.length > 1 && heart.length > 1 ? room : room[0], { x: heart[0], fs: recFs },
-    { keep: { mic: micSet, phone: phoneNow(), app: APP_VER }, moved: mv, motionState: mv ? 'used' : motionState === 'granted' ? 'nodata' : motionState,
+    { keep: { mic: micSet, phone: phoneNow(), app: APP_VER, pauses }, moved: mv, motionState: mv ? 'used' : motionState === 'granted' ? 'nodata' : motionState,
       spoken: spokenSpans.map(([a, b]) => [Math.max(0, (a - from) / recFs - 0.3), (b - from) / recFs + 0.4]).filter(([a, b]) => b > 0),
       held: holdFrom > from && (holdEnd || edge) - holdFrom >= 2 * recFs ? { kind: heldKind, span: [(holdFrom - from) / recFs, (Math.min(edge, holdEnd || edge) - from) / recFs] } : null,
       motion: motionState === 'granted' && motion.length ? { hold: holdSpan, S: motion.slice(), edge: [from / recFs, edge / recFs], flat: null, note: '', asked: false } : null }];
@@ -1985,7 +2012,8 @@ function showSound(c, keepScroll) {
 }
 
 // ---------- guided session results ----------
-const COL = Object.assign({ shown: false, on: false, code: '' }, (() => { try { return JSON.parse(localStorage.getItem('hp-collect') || '{}'); } catch (e) { return {}; } })());      // data collection mode
+const FL = { wait: false, live: false, got: null, what: '', n: 1, was: null, poll: 0, note: '' };
+const COL = Object.assign({ on: false, code: '' }, (() => { try { return JSON.parse(localStorage.getItem('hp-collect') || '{}'); } catch (e) { return {}; } })());      // data collection mode
 let sess = null;      // { when, sites: [{ loc, c } | { loc, c: null, why }] }
 async function finishTour(segs, early) { working++; try { await finishTour1(segs, early); } finally { working--; } }
 async function finishTour1(segs, early) {
@@ -3372,7 +3400,7 @@ async function sheetCanvas() {
   // whole recording
   let y = y0 + 14 + rows * 262 + 20;
   text('Whole recording', M, y, F(700, 20));
-  text((cur.held ? 'blue: breath held · ' : '') + ((a.spoken || []).length ? 'dashed: app\u2019s talking cut out · ' : '') + 'bars below: quality of each second (green good, orange fair, red poor)', W - M, y, F(400, 15), MUTE, 'right');
+  text((cur.held ? 'blue: breath held · ' : '') + ((a.spoken || []).length ? 'dashed: app\u2019s talking or a pause cut out · ' : '') + 'bars below: quality of each second (green good, orange fair, red poor)', W - M, y, F(400, 15), MUTE, 'right');
   if (cur.held) { const [t0, t1] = cur.held.span; g.fillStyle = 'rgba(48,176,199,.22)'; g.fillRect(M + t0 / a.dur * CW, y + 12, (t1 - t0) / a.dur * CW, 84); }
   y += 12; trace(a.pcg, a.fd, 0, a.dur, M, y, CW, 84, marks.filter(k => k[0] === 'S1' || k[0] === 'S2').map(k => [k[0], k[1], 1]));
   for (const [ja, jb] of a.spoken || []) joinLine(g, M + (ja + jb) / 2 / a.dur * CW, y, 84);
@@ -3625,13 +3653,13 @@ async function makePackage(useCode, entered) {
   try {
     for (const c of sess ? sess.sites.filter(o => o.c).map(o => o.c) : [cur]) {
       cur = c; const pre = sess ? c.loc + '-' : '';
-      if (c.motionOnly) { const M = c.mot, r = c.rec || {}; Object.assign(info, { app: r.app || '', phone: Object.assign({}, r.phone || info.phone, info.phone.model ? { model: info.phone.model } : {}) }); L.push(['motion.csv', motCsv(M.S)]); info.parts.push({ position: c.pos, window: M.flatWin, held: M.breath && M.breath.hold || null, results: factsOf(c), beats: M.flat ? M.flat.beats : [] }); continue; }
+      if (c.motionOnly) { const M = c.mot, r = c.rec || {}; Object.assign(info, { app: r.app || '', phone: Object.assign({}, r.phone || info.phone, info.phone.model ? { model: info.phone.model } : {}) }); L.push(['motion.csv', motCsv(M.S)]); info.parts.push({ position: c.pos, pauses: r.pauses || 0, window: M.flatWin, held: M.breath && M.breath.hold || null, results: factsOf(c), beats: M.flat ? M.flat.beats : [] }); continue; }
       const { data, rate } = loudPcg(); let m = 1e-9; for (const v of data) m = Math.max(m, Math.abs(v));
       L.push([pre + 'sound-filtered.wav', new Uint8Array(DSP.encodeWav(data.map(v => v * 0.9 / m), Math.round(rate)))]);
       const o = c.src && c.src.orig, part = { site: c.loc, quality: c.a.quality, heartRate: c.a.hr, results: factsOf(c), scores: { murmur: c.a.ai ? murScore(c.a.ai) : null, af: c.a.af ? c.a.af.p : null }, motionSensor: c.motionState };
       if (o) {
         L.push([pre + 'sound-original.wav', wav24(o.ch, o.fs)]); if (o.room.length) L.push([pre + 'room-original.wav', wav24(o.room, o.fs)]);
-        Object.assign(part, { sampleRate: o.fs, microphone: o.mic, appTalking: o.spoken, phoneMoved: o.moved, breathHold: o.held }); info.app = o.app; info.phone = Object.assign({}, o.phone, info.phone.model ? { model: info.phone.model } : {});
+        Object.assign(part, { sampleRate: o.fs, microphone: o.mic, appTalking: o.spoken, phoneMoved: o.moved, breathHold: o.held, pauses: o.pauses || 0 }); info.app = o.app; info.phone = Object.assign({}, o.phone, info.phone.model ? { model: info.phone.model } : {});
       } else lost = true;
       if (c.src && c.src.motion) { L.push([pre + 'motion.csv', motCsv(c.src.motion.S)]); part.soundWindowInMotion = c.src.motion.edge; }
       info.parts.push(part);
@@ -3657,7 +3685,7 @@ $('shareall').addEventListener('click', async () => {
   }
   await savePdf(r); if (more) say($(smsg().id).textContent + more, smsg());
 });
-// ---- data collection mode (hidden: tap the last line of the Record page five times). Every new recording is packed in full
+// ---- data collection mode (hidden: tap the last line of the Record page five times; it opens as a set of screens of its own). Every new recording is packed in full
 // (the same zip as Share everything) under the person's code and waits here, in its own database, until it is safely stored.
 // It is sent only to the storage account typed in under Storage settings on this phone (research/supabase-setup.sql): phones
 // can add there, but not read, change or delete. The address and key are kept on this phone, never in the app's code.
@@ -3699,43 +3727,15 @@ const person = () => Object.hasOwn(PEOPLE, COL.code) ? PEOPLE[COL.code] : {};
 const empty = v => v === undefined || v === '' || v === null || Array.isArray(v) && !v.length, missing = (F, v) => F.filter(f => f[2] !== 'text' && (!f[3] || f[3](v)) && empty(v[f[0]])).map(f => f[1].replace(/ \(.*|\?$/g, ''));
 // only the answers that apply, with anything left blank said plainly
 const answers = (F, v) => Object.fromEntries(F.filter(f => !f[3] || f[3](v)).map(f => [f[0], empty(v[f[0]]) ? f[2] === 'text' ? '' : 'not entered' : v[f[0]]]));
-function setPer(k, v) { if (!COL.code) return; const p = Object.assign({}, person()); p[k] = v; PEOPLE[COL.code] = p; try { localStorage.setItem('hp-people', JSON.stringify(PEOPLE)); } catch (e) { console.warn(e); } COL.dirty = COL.dirty || {}; COL.dirty[COL.code] = Date.now(); colKeep(); fillForms(); }
-function setRec(k, v) { COL.rec[k] = v; colKeep(); fillForms(); }
-function buildForm(box, F, set) {
-  for (const [k, label, kind] of F) {
-    let el; if (kind && typeof kind === 'object' && !Array.isArray(kind)) {
-      el = document.createElement('fieldset'); el.className = 'wide'; el.innerHTML = '<legend></legend>'; el.firstChild.textContent = label;
-      for (const [v, t] of Object.entries(kind)) { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.value = v; l.append(i, t); el.append(l);
-        i.addEventListener('change', () => { let on = [...el.querySelectorAll('input:checked')].map(x => x.value); if (i.checked) on = v === 'none' || v === 'unknown' ? [v] : on.filter(x => x !== 'none' && x !== 'unknown'); set(k, on); }); }
-    } else {
-      el = document.createElement('label'); el.innerHTML = '<span></span>'; el.firstChild.textContent = label; let i;
-      if (k === 'heldBy') el.className = 'wide';
-      if (Array.isArray(kind)) { i = document.createElement('select'); i.append(new Option('Choose', '')); for (const o of kind) i.append(new Option(o, o)); i.addEventListener('change', () => set(k, i.value)); }
-      else if (kind === 'height') { i = document.createElement('select'); i.append(new Option('Choose', '')); for (let h = 36; h <= 84; h++) i.append(new Option(Math.floor(h / 12) + ' ft ' + h % 12 + ' in', h)); i.addEventListener('change', () => set(k, i.value ? +i.value : '')); }
-      else { i = document.createElement('input'); i.type = kind; i.autocomplete = 'off'; if (kind === 'number') { i.min = 20; i.max = 900; i.inputMode = 'numeric'; } if (kind === 'text') i.maxLength = 200; if (kind === 'text' || kind === 'datetime-local') el.className = 'wide'; i.addEventListener('change', () => { const n = +i.value; set(k, kind !== 'number' ? i.value.trim() : n >= 20 && n <= 900 ? n : ''); }); }
-      el.append(i);
-    }
-    el.dataset.k = k; box.append(el);
-  }
-}
-function fillForms() {
-  for (const [box, F, v] of [[$('colper'), PER_F, person()], [$('colrec'), REC_F, COL.rec]]) for (const f of F) {
-    const el = box.querySelector('[data-k="' + f[0] + '"]'), x = v[f[0]]; el.hidden = !!f[3] && !f[3](v); el.classList.toggle('need', f[2] !== 'text' && empty(x));
-    if (el.tagName === 'FIELDSET') for (const i of el.querySelectorAll('input')) i.checked = (x || []).includes(i.value); else { const i = el.querySelector('select,input'); if (i !== document.activeElement || i.tagName === 'SELECT') i.value = x === undefined ? '' : x; }
-  }
-  const n = missing(PER_F, person()); $('colwho').textContent = COL.code; $('coledit').textContent = n.length ? 'Person details: ' + n.length + ' left' : 'Person details'; $('colmiss').textContent = n.length ? 'Still to fill in: ' + n.join(', ').toLowerCase().replace(/afib/g, 'AFib') + '.' : 'All filled in for ' + COL.code + '.';
-}
+function setPer(k, v) { if (!COL.code) return; const p = Object.assign({}, person()); p[k] = v; PEOPLE[COL.code] = p; try { localStorage.setItem('hp-people', JSON.stringify(PEOPLE)); } catch (e) { console.warn(e); } COL.dirty = COL.dirty || {}; COL.dirty[COL.code] = Date.now(); colKeep(); }
+function setRec(k, v) { COL.rec[k] = v; colKeep(); }
 // a new person: who held the phone, the rhythm and the notes don't carry over from the last one
-function setCode(c) { if (c !== COL.code) { delete COL.rec.heldBy; delete COL.rec.rhythm; delete COL.rec.rhythmBy; delete COL.rec.notes; } COL.code = c; $('colperfold').open = missing(PER_F, person()).length > 0; colSave(); }
-buildForm($('colper'), PER_F, setPer); buildForm($('colrec'), REC_F, setRec);
-const goTo = (id, block) => $(id).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: block || 'start' });
-$('coledit').addEventListener('click', () => { $('colperfold').open = true; goTo('colperfold'); }); $('colgo').addEventListener('click', () => goTo('colbar'));
+function setCode(c) { if (c !== COL.code) { delete COL.rec.heldBy; delete COL.rec.rhythm; delete COL.rec.rhythmBy; delete COL.rec.notes; } COL.code = c; colSave(); }
 function newCode() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return 'P' + Array.from(crypto.getRandomValues(new Uint8Array(5)), v => A[v % A.length]).join(''); }
 const colKeep = () => { try { localStorage.setItem('hp-collect', JSON.stringify(COL)); } catch (e) { console.warn(e); } };
 function colSave() { colKeep(); drawCol(); }
 async function drawCol() {
-  $('colcard').hidden = $('colup').hidden = !COL.shown; $('colbar').hidden = !COL.on; fillForms(); $('colon').checked = COL.on; $('colset').hidden = !COL.on; { const go = COL.flow && COL.flow.step !== 'done'; $('flgo').textContent = go ? 'Continue with ' + COL.flow.code : 'Start next person'; $('flnew').hidden = !go; } if (document.activeElement !== $('colcode')) $('colcode').value = COL.code;
-  if (!COL.shown) return;
+  if (!COL.on) return;
   let L; try { L = await cdo('readonly', S => S.getAll()); } catch (e) { $('colstat').textContent = 'This browser doesn\u2019t let the app keep recordings here.'; return; }
   L.sort((a, b) => b.when - a.when); const n = L.length;
   $('colstat').textContent = !n ? 'Nothing waiting.' : n + (n === 1 ? ' recording' : ' recordings') + ' on this phone, ' + mbTxt(L.reduce((q, x) => q + x.size, 0)) + '. ' + (store() ? colBusy ? 'Uploading\u2026' : 'Waiting to upload.' : 'Storage isn\u2019t connected yet.');
@@ -3795,8 +3795,7 @@ function useLink(L) {
 }
 function openLink(hash) {
   if (!hash.startsWith('#setup=')) return; const L = readLink(hash);
-  COL.shown = true; colSave(); showPage('rec'); $('colstore').open = true; useLink(L);
-  setTimeout(() => $('colstore').scrollIntoView({ block: 'center', behavior: 'auto' }), 300);
+  if (recording || working) return; flOpen(false); flSettings(true); $('colstore').open = true; useLink(L); history.replaceState(null, '', '#' + page);
 }
 addEventListener('hashchange', () => openLink(location.hash));
 for (const i of [$('colurl'), $('colkey')]) i.addEventListener('input', () => { if (i.value.includes('#setup=')) { const L = readLink(i.value); if (!L) i.value = ''; useLink(L); } });
@@ -3813,26 +3812,22 @@ $('colform').addEventListener('submit', async ev => {
   if (!key.startsWith('sb_publishable_') && role !== 'anon') { say('That key doesn\u2019t look right. Copy the publishable key, which starts with sb_publishable_', m); return; }
   if (!COL.dev) COL.dev = newCode().slice(1, 5); say('Checking\u2026', m);
   try { await sbRow({ url, key }, 'people', { code: 'TEST', device: COL.dev, details: { connected: true, app: APP_VER } }); } catch (e) { console.warn(e); say('Not connected. ' + sbWhy(e), m); return; }
-  COL.url = url; COL.key = key; $('colurl').value = url; COL.dirty = COL.dirty || {}; for (const k of Object.keys(PEOPLE)) COL.dirty[k] = Date.now(); colSave(); if (viaLink) { viaLink = false; COL.on = true; if (!COL.code) COL.code = newCode(); colSave(); }
-  say('Connected. Recordings on this phone will now upload by themselves.' + (COL.on ? ' Data collection is on.' : ''), m); flushCol();
+  COL.url = url; COL.key = key; $('colurl').value = url; COL.dirty = COL.dirty || {}; for (const k of Object.keys(PEOPLE)) COL.dirty[k] = Date.now(); colSave(); viaLink = false;
+  say('Connected. Recordings on this phone will now upload by themselves.', m); flushCol();
 });
 $('coloff').addEventListener('click', () => { if (!sure($('coloff'), 'Tap again to disconnect')) return; delete COL.url; delete COL.key; $('colurl').value = $('colkey').value = ''; colSave(); say('Disconnected. New recordings wait on this phone.', $('colsmsg')); });
-$('colon').addEventListener('change', () => { COL.on = $('colon').checked; if (!COL.dev) COL.dev = newCode().slice(1, 5); if (COL.on && !COL.code) COL.code = newCode(); colSave(); });
-$('colcode').addEventListener('input', () => { const v = cleanCode($('colcode').value); if (v !== $('colcode').value) $('colcode').value = v; setCode(v); });
-$('colcode').addEventListener('blur', () => { if (!COL.code) setCode(newCode()); else colSave(); });
-$('colnew').addEventListener('click', () => { setCode(newCode()); $('colcode').value = COL.code; });
-{ let n = 0, last = 0; $('coltap').addEventListener('click', () => { const t = Date.now(); n = t - last < 900 ? n + 1 : 1; last = t; if (n < 5) return; n = 0; COL.shown = !COL.shown; if (!COL.shown) COL.on = false; colSave(); if (COL.shown) goTo('colcard'); }); }
+{ let n = 0, last = 0; $('coltap').addEventListener('click', () => { const t = Date.now(); n = t - last < 900 ? n + 1 : 1; last = t; if (n < 5) return; n = 0; flOpen(false); }); }
 // ---------- guided "next person" flow (data collection) ----------
 // Everyone gets the same set, so recordings can be compared: lying on the back, all four sites (20 s each, same order), then 60 s of chest motion; no breath hold.
 // The collector sees only whether each recording is clear, never the murmur or AFib result, so it can't sway them or worry the person.
 const PLAN = { site: 20, motion: 60, posture: 'Lying on back' }, FL_STEPS = ['code', 'about', 'body', 'history', 'tests', 'device', 'today', 'sound', 'soundok', 'motion', 'motionok', 'done'];
-const FL = { wait: false, got: null, what: '', n: 1, was: null, poll: 0, note: '' }, field = k => PER_F.find(f => f[0] === k) || REC_F.find(f => f[0] === k);
+const field = k => PER_F.find(f => f[0] === k) || REC_F.find(f => f[0] === k);
 const flGood = g => g === 'Good' || g === 'Fair', flBad = () => GUIDE.filter(l => !flGood((COL.flow.sites[l] || {}).g));
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 // the standard settings, for as long as the guide is open; the phone's own settings come back afterwards
 function flSet(m, site) {
   if (!FL.was) FL.was = { mode: mode(), loc: loc(), dur: $('dur').value, voice: $('voice').checked, breath: $('breath').checked, pops: $('pops').checked, pos: mpos(), posture: COL.rec.posture };
-  $('pops').checked = false; if ($('mode').value !== m) { $('mode').value = m; $('mode').dispatchEvent(new Event('change')); }
+  $('pops').checked = false; if ($('mode').value !== m) { $('mode').value = m; $('mode').dispatchEvent(new Event('change')); localStorage.setItem('hp-mode', FL.was.mode); }
   if (m === 'sound') { setLoc(site); syncTour(); } else flPos('sternum'); $('voice').checked = true; $('breath').checked = false; $('dur').value = String(m === 'motion' ? PLAN.motion : PLAN.site); COL.rec.posture = PLAN.posture; coachIdle();
 }
 const flPos = v => { document.querySelector('input[name=mpos][value=' + v + ']').checked = true; showPosWhy(); };
@@ -3841,13 +3836,17 @@ function flUnset() {
   setLoc(w.loc); syncTour(); $('dur').value = w.dur; $('voice').checked = w.voice; $('breath').checked = w.breath; $('pops').checked = w.pops; if (w.posture) COL.rec.posture = w.posture; else delete COL.rec.posture; coachIdle();
 }
 function flOpen(fresh) {
-  if (recording || packing) return; if (fresh || !COL.flow || COL.flow.step === 'done') {
-    // the code above is used if nothing was recorded under it yet, so answers already typed in aren't lost
-    if (fresh || !COL.code || (COL.flow && COL.flow.code === COL.code) || (COL.lastCode ? COL.lastCode === COL.code : COL.sent)) setCode(newCode()); $('colcode').value = COL.code; COL.flow = { id: COL.code + '-' + Date.now().toString(36).toUpperCase(), code: COL.code, step: 'code', sites: {}, felt: null, tries: {} }; }
-  else if (COL.code !== COL.flow.code) { setCode(COL.flow.code); $('colcode').value = COL.code; }
-  FL.note = ''; $('flow').hidden = false; lockPage(true); flGo(COL.flow.step);
+  if (recording || working || packing) return; COL.on = true; if (!COL.dev) COL.dev = newCode().slice(1, 5); if (fresh || !COL.flow || COL.flow.step === 'done') {
+    setCode(newCode()); COL.flow = { id: COL.code + '-' + Date.now().toString(36).toUpperCase(), code: COL.code, step: 'code', sites: {}, felt: null, tries: {} }; }
+  else if (COL.code !== COL.flow.code) setCode(COL.flow.code);
+  FL.note = ''; $('flow').hidden = false; lockPage(true); flVoice('en'); flSettings(false); drawCol();
 }
-function flClose() { clearInterval(FL.poll); $('flow').hidden = true; lockPage(false); flUnset(); colSave(); $('flgo').focus({ preventScroll: true }); }
+function flClose() { clearInterval(FL.poll); $('flow').hidden = true; lockPage(false); flUnset(); COL.on = false; colSave(); flVoice(localStorage.getItem('hp-vlang') || 'en'); }
+// uploads, storage and starting over: a screen beside the steps
+function flSettings(on) {
+  $('flbody').hidden = on; $('colup').hidden = !on; $('flset').hidden = on; if (!on) { flGo(COL.flow.step); return; }
+  clearInterval(FL.poll); drawCol(); $('colup').scrollTop = 0; $('flstep').textContent = ''; $('flback').hidden = true; $('flnext').hidden = $('flnext').disabled = false; $('flnext').textContent = 'Done'; $('flnext').onclick = () => flSettings(false);
+}
 // one question as big buttons (or the phone's own picker for height, weight and dates)
 function flAsk(k, per) {
   const [, label, kind, when] = field(k), set = per ? setPer : setRec, get = () => (per ? person() : COL.rec), q = mk('div', 'flq'); q.append(mk('span', '', label)); q.setAttribute('role', 'group'); q.setAttribute('aria-label', label); let draw;
@@ -3867,18 +3866,20 @@ function flAsk(k, per) {
 }
 let flLeft = null;      // the questions still blank on this screen
 function flDraw() { for (const q of $('flbody').querySelectorAll('.flq')) if (q._draw) q._draw(); if (flLeft) { const n = flLeft(); $('flnext').textContent = n ? 'Next (' + n + ' blank)' : 'Next'; } }
+// the reminders that matter most, the same ones as on the recording screen
+const flTips = k => { const u = LV.querySelector('.' + k).cloneNode(true); u.className = 'tips4'; return u; };
 const flList = L => { const u = mk('ul'); for (const t of L) u.append(mk('li', '', t)); return u; };
 function flRow(name, text, ok, act) { const d = mk('div', 'flrow'); d.append(mk('b', '', name)); const v = mk('span', ok === null ? '' : ok ? 'ok' : 'no', text); d.append(v); if (act) { const b = mk('button', '', act[0]); b.type = 'button'; b.addEventListener('click', act[1]); d.append(b); } return d; }
 function flGo(step) {
   clearInterval(FL.poll); const F = COL.flow, B = $('flbody'); F.step = step; colKeep(); B.replaceChildren(); B.scrollTop = 0; flLeft = null;
   const at = FL_STEPS.indexOf(step), h = mk('h2'); h.id = 'fltitle'; h.tabIndex = -1; B.append(h); $('flbar').style.width = Math.round(at / (FL_STEPS.length - 1) * 100) + '%';
-  $('flstep').textContent = F.code + ' \u00b7 ' + (at < 7 ? 'Questions' : at < 9 ? 'Heart sounds' : at < 11 ? 'Motion' : 'Done'); $('flback').hidden = step === 'code' || step === 'done'; $('flback').disabled = $('flx').disabled = $('flnext').disabled = false; $('flnext').hidden = false; $('flnext').textContent = 'Next';
+  $('flstep').textContent = F.code + ' \u00b7 ' + (at < 7 ? 'Questions' : at < 9 ? 'Heart sounds' : at < 11 ? 'Motion' : 'Done'); $('flback').hidden = step === 'code' || step === 'done'; $('flback').textContent = 'Back'; $('flback').disabled = $('flx').disabled = $('flset').disabled = $('flnext').disabled = false; $('flnext').hidden = false; $('flnext').textContent = 'Next';
   const to = (n, b) => { $('flnext').onclick = () => flGo(n); $('flback').onclick = () => flGo(b || FL_STEPS[at - 1]); }, ask = (...L) => { const V = () => L.filter(k => k !== 'notes' && (!field(k)[3] || field(k)[3](PER_F.includes(field(k)) ? person() : COL.rec)) && empty((PER_F.includes(field(k)) ? person() : COL.rec)[k])).length; for (const k of L) B.append(flAsk(k, PER_F.includes(field(k)))); flLeft = V; flDraw(); };
   const tell = () => { if (FL.note) { const p = mk('p', 'msg', FL.note); p.setAttribute('role', 'status'); B.append(p); FL.note = ''; } };
   if (step === 'code') {
     h.textContent = 'Next person'; B.append(mk('p', '', 'Ask them to lie on their back now, so they can rest while you answer the questions.'), mk('div', 'flcode', F.code), mk('p', '', 'Write this code next to their name in your private list.'));
     const q = mk('div', 'flq'), i = mk('input'); q.style.marginTop = '28px'; q.append(mk('span', '', 'Recorded them before? Enter their code'), i); i.id = 'flcode'; i.maxLength = 12; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'characters'); i.setAttribute('aria-label', 'Code of someone recorded before'); B.append(q);
-    i.addEventListener('input', () => { i.value = cleanCode(i.value); }); $('flnext').onclick = () => { const v = i.value; if (v && v !== F.code) { F.code = v; F.id = v + '-' + Date.now().toString(36).toUpperCase(); setCode(v); $('colcode').value = v; FL.note = Object.hasOwn(PEOPLE, v) ? '' : 'This phone has no answers for ' + v + ' yet, so please fill them in.'; } flGo(missing(PER_F, person()).length ? 'about' : 'today'); };
+    i.addEventListener('input', () => { i.value = cleanCode(i.value); }); $('flnext').onclick = () => { const v = i.value; if (v && v !== F.code) { F.code = v; F.id = v + '-' + Date.now().toString(36).toUpperCase(); setCode(v); FL.note = Object.hasOwn(PEOPLE, v) ? '' : 'This phone has no answers for ' + v + ' yet, so please fill them in.'; } flGo(missing(PER_F, person()).length ? 'about' : 'today'); };
   } else if (step === 'about') { h.textContent = 'About them'; tell(); ask('age', 'sex'); to('body');
   } else if (step === 'body') { h.textContent = 'Height and weight'; ask('heightIn', 'weightLb'); to('history');
   } else if (step === 'history') { h.textContent = 'Heart history'; ask('valve', 'af', 'murmur', 'murmurWhen', 'murmurGrade'); to('tests');
@@ -3886,18 +3887,18 @@ function flGo(step) {
   } else if (step === 'device') { h.textContent = 'Heart device or surgery'; ask('device'); to('today');
   } else if (step === 'today') { h.textContent = 'Right now'; ask('heldBy', 'rhythm', 'rhythmBy', 'notes'); to(FL.fill ? 'done' : 'sound', missing(PER_F, person()).length ? 'device' : 'code');
   } else if (step === 'sound') {
-    h.textContent = 'Record the heart sounds'; tell(); B.append(flList(['They are lying on their back and have rested for 5 minutes.', 'Their chest is bare, with any bra off.', 'The phone is out of its case.', 'The room is quiet, and nobody talks.']), mk('p', '', 'The app says where to put the phone: four sites, 20 seconds each. Press the bottom edge firmly on bare skin. It takes about 5 minutes.'));
+    h.textContent = 'Record the heart sounds'; tell(); B.append(flList(['They are lying on their back and have rested for 5 minutes.', 'Their chest is bare, with any bra off.', 'The phone is out of its case.', 'The room is quiet, and nobody talks.']), flTips('sndtips'), mk('p', '', 'The app says where to put the phone: four sites, 20 seconds each. It takes about 5 minutes.'));
     flSet('sound', 'all'); flHow('all'); to('soundok'); $('flnext').textContent = 'Start recording'; $('flnext').onclick = () => flRun('Four sites', 'soundok');
   } else if (step === 'soundok') {
     const bad = flBad(); h.textContent = bad.length === 4 ? 'No clear recording yet' : bad.length ? 'Some sites need another try' : 'All four sites are clear'; tell();
     for (const l of GUIDE) { const g = (F.sites[l] || {}).g; B.append(flRow(SITE[l], g === 'Good' ? 'Clear' : g === 'Fair' ? 'Clear enough' : g === 'Poor' ? 'Too noisy' : 'Not recorded', flGood(g), flGood(g) ? null : ['Try again', () => flOne(l)])); }
-    if (bad.length) B.append(mk('p', 'note', 'Press more firmly, check it\u2019s on bare skin, and keep the room quiet. After two tries, it\u2019s fine to move on.'));
+    if (bad.length) B.append(mk('p', 'note', 'Check it\u2019s on bare skin and the room is quiet. After two tries, it\u2019s fine to move on.'), flTips('sndtips'));
     $('flback').onclick = () => flGo('sound'); $('flnext').textContent = bad.length ? 'Move on' : 'Next: motion'; $('flnext').onclick = () => flGo('motion');
   } else if (step === 'motion') {
-    h.textContent = 'Record the chest motion'; tell(); B.append(flList(['They stay on their back and breathe gently.', 'Lay the phone flat on the middle of the breastbone, screen up.', 'Let go of the phone, and nobody touches it.']), mk('p', '', 'The app starts by itself once it feels the heartbeat, then records for 60 seconds.'));
+    h.textContent = 'Record the chest motion'; tell(); B.append(flList(['They stay on their back.', 'Lay the phone on the middle of the breastbone, screen up. The back of the phone should touch bare skin all along, with no gap. Then let go.']), flTips('mottips'), mk('p', '', 'The app starts by itself once it feels the heartbeat, then records for 60 seconds.'));
     flSet('motion'); flHow(); $('flback').onclick = () => flGo('soundok'); $('flnext').textContent = 'Start recording'; $('flnext').onclick = () => flRun('Motion', 'motionok');
   } else if (step === 'motionok') {
-    h.textContent = F.felt ? 'The motion recording is clear' : 'The heartbeat wasn\u2019t felt clearly'; tell(); if (!F.felt) B.append(mk('p', '', 'Check that the phone lies flat on the bone and isn\u2019t touched. After two tries, it\u2019s fine to move on.')); else B.append(mk('p', '', 'They can get up now.'));
+    h.textContent = F.felt ? 'The motion recording is clear' : 'The heartbeat wasn\u2019t felt clearly'; tell(); if (!F.felt) B.append(mk('p', '', 'Check that the back of the phone lies flat on bare skin with no gap, and nobody touches it. After two tries, it\u2019s fine to move on.')); else B.append(mk('p', '', 'They can get up now.'));
     if (!F.felt) { const b = mk('button', '', 'Try again'); b.type = 'button'; b.addEventListener('click', () => flGo('motion')); B.append(b); } $('flback').onclick = () => flGo('motion'); $('flnext').textContent = 'Finish'; $('flnext').onclick = () => flGo('done');
   } else {
     FL.fill = false; const bad = flBad().length, left = missing(PER_F, person()).concat(missing(REC_F, COL.rec)); h.textContent = F.code + ' is done'; tell();
@@ -3908,26 +3909,34 @@ function flGo(step) {
   }
   h.focus({ preventScroll: true });
 }
+// always English here; the phone's own language comes back on Exit
+const flVoice = l => window.voiceReady.then(() => { if (VLANG !== l) return pickVoice(l, false, true); });
 function flHow(site) { const b = mk('button', '', 'Show me where'); b.type = 'button'; b.addEventListener('click', () => showPlacement(site)); $('flbody').append(b); }
 const flOne = l => { flSet('sound', l); return flRun(SITE[l], 'soundok', l); };
-// one recording: the guide steps aside for the app's own recording screen, then comes back with how it went
+// one recording, on a screen of the guide: the app's own live view moves in here for as long as it lasts
+const LV = $('livewrap'), lvHome = LV.nextElementSibling;
+function flLive(on, what) {
+  FL.live = on; $('flow').classList.toggle('live', on); $('flx').hidden = $('flset').hidden = on; if (!on) { lvHome.before(LV); return; }
+  const h = mk('h2', '', what === 'Four sites' ? 'Heart sounds' : what === 'Motion' ? 'Chest motion' : what); h.id = 'fltitle'; h.tabIndex = -1; $('flbody').replaceChildren(h, LV); $('flbody').scrollTop = 0;
+  $('flback').hidden = false; $('flback').onclick = () => { if (recording) stop(); }; $('flnext').onclick = () => { if (paused) resumeRec(); else pauseRec(); }; pauseUi();
+}
 async function flRun(what, next, site) {
-  const F = COL.flow; F.tries[what] = FL.n = (F.tries[what] || 0) + 1; colKeep(); FL.what = what; FL.got = null; FL.wait = true; $('flow').hidden = true; lockPage(false);
+  const F = COL.flow; F.tries[what] = FL.n = (F.tries[what] || 0) + 1; colKeep(); FL.what = what; FL.got = null; FL.wait = true; flLive(true, what);
   try {
     await begin(); while (recording) await new Promise(q => setTimeout(q, 200));
-    $('flow').hidden = false; lockPage(true); const B = $('flbody'); B.replaceChildren(mk('h2', '', 'Checking the recording\u2026'), mk('p', '', 'This takes a few seconds. Keep the app open.')); $('flback').disabled = $('flx').disabled = $('flnext').disabled = true;
+    flLive(false); $('flbody').replaceChildren(mk('h2', '', 'Checking the recording\u2026'), mk('p', '', 'This takes a few seconds. Keep the app open.')); $('flback').textContent = 'Back'; $('flnext').textContent = 'Next'; $('flback').disabled = $('flx').disabled = $('flset').disabled = $('flnext').disabled = true;
     do await new Promise(q => setTimeout(q, 200)); while (working);
   } catch (e) { console.warn(e); }
-  const g = FL.got; FL.wait = false; $('flow').hidden = false; lockPage(true);
+  const g = FL.got; FL.wait = false; if (FL.live) flLive(false);
   if (!g) { F.tries[what]--; if (!F.tries[what]) delete F.tries[what]; FL.note = $('msg').textContent.replace(/tap Record again/gi, 'start again').replace(/Tap Record/g, 'Start again') || 'Nothing was recorded. Please try again.'; flGo(what === 'Motion' ? 'motion' : site ? 'soundok' : 'sound'); return; }
   // a second try only counts if it's better
   const rank = { Good: 2, Fair: 1, Poor: 0 }; if (g.kept) for (const o of g.sites) if (o.g && !(rank[(F.sites[o.loc] || {}).g] >= rank[o.g])) F.sites[o.loc] = { g: o.g }; if (g.kept && g.kind === 'motion') F.felt = F.felt || g.felt;
   if (!g.kept) FL.note = 'This recording could NOT be kept for data collection. Free up space on the phone, then record again.'; colKeep(); flGo(next === 'motionok' && !g.kept ? 'motion' : next);
 }
-$('flgo').addEventListener('click', () => flOpen(false)); $('flnew').addEventListener('click', () => { if (sure($('flnew'), 'Tap again to start new')) flOpen(true); }); $('flx').addEventListener('click', flClose);
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('flow').hidden && $('placepop').hidden && !$('flx').disabled) flClose(); });
+$('flnew').addEventListener('click', () => { if (sure($('flnew'), 'Tap again for a new person')) flOpen(true); }); $('flset').addEventListener('click', () => flSettings(true)); $('flx').addEventListener('click', flClose);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('flow').hidden && $('placepop').hidden && !$('flx').disabled && !FL.live) flClose(); });
 
-drawCol(); setTimeout(() => openLink(startHash), 0);
+drawCol(); if (COL.on) flOpen(false); setTimeout(() => openLink(startHash), 0);      // a phone left in data collection opens in it
 // view only: show the sheet on screen (the PDF is these same page images), nothing saved or shared
 $('sheetview').addEventListener('click', async () => {
   if (!cur) return;
