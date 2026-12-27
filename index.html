@@ -260,7 +260,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .picks{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;margin-top:14px}.picks span{display:block;font-size:13px;color:var(--mute);margin:0 0 5px 4px}.picks select{width:100%;min-width:0;text-overflow:ellipsis}@media(min-width:700px){.picks{max-width:460px}#sharecard #shareall{width:auto;padding-left:32px;padding-right:32px}}
 #colbar{margin:0 0 18px;color:var(--ink);padding:12px 14px 14px;border-radius:18px;background:color-mix(in srgb,var(--acc) 14%,transparent);font-size:15px}#colbar[hidden],body.recording #colbar{display:none}.cbh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.cbh button{margin-left:auto;font-size:14px;min-height:44px;padding:6px 14px}
 .cform{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px 10px;margin-top:10px}.cform [hidden]{display:none!important}.cform label>span,.cform fieldset legend{display:block;font-size:13px;color:var(--mute);margin:0 0 5px 4px;padding:0}.cform .need>span,.cform .need legend{color:var(--fair);font-weight:600}.cform select,.cform input:not([type=checkbox]){width:100%;box-sizing:border-box;min-width:0;min-height:44px;font-family:inherit;font-size:16px}.cform select{text-overflow:ellipsis}.cform input:not([type=checkbox]){color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 14px}.cform .wide{grid-column:1/-1}.cform fieldset{border:0;margin:0;padding:0}.cform fieldset label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}.cform .two{display:flex;gap:8px}
-#colcard .colrow{flex-wrap:nowrap;gap:10px;margin-top:14px;min-height:44px}.colcode{margin-top:10px}.colcode label{font-size:14px;color:var(--mute)}.colcode .row{flex-wrap:nowrap;margin:6px 0 8px}.colcode input{flex:1;min-width:0;min-height:44px;font-size:18px;font-weight:600;letter-spacing:.06em;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 14px}#colcard .colstat{margin:16px 0 0;color:var(--ink);font-weight:600}
+.colset2{margin-top:16px}.colset2 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.colset2 summary::before{content:'\203A';margin-right:10px;transition:transform .2s}.colset2[open] summary::before{transform:rotate(90deg)}#colcard .colrow{flex-wrap:nowrap;gap:10px;margin-top:14px;min-height:44px}.colcode{margin-top:10px}.colcode label{font-size:14px;color:var(--mute)}.colcode .row{flex-wrap:nowrap;margin:6px 0 8px}.colcode input{flex:1;min-width:0;min-height:44px;font-size:18px;font-weight:600;letter-spacing:.06em;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 14px}#colcard .colstat{margin:16px 0 0;color:var(--ink);font-weight:600}
 .allnote{margin-top:12px}.allnote .phonerow{margin-top:10px;gap:10px}.allnote .phonerow[hidden]{display:none}.allnote input{flex:1;min-width:0;min-height:44px;font-size:16px}
 #who{margin-bottom:18px;padding:14px 16px;background:var(--bg);border-radius:18px}#who[hidden],#who [hidden]{display:none}
 #who .nm input{background:var(--panel)}#who label{display:block;font-size:14px;color:var(--mute);margin-bottom:8px}
@@ -902,6 +902,15 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
    <button id="colgo" type="button" class="primary" style="margin-top:18px">Go to recording</button>
   </div>
   <p id="colstat" class="colstat" role="status"></p>
+  <button id="colsend" type="button" style="margin-top:10px" hidden>Upload now</button>
+  <details class="colset2" id="colstore"><summary>Storage settings</summary>
+   <form id="colform" class="cform" autocomplete="off" novalidate>
+    <label class="wide"><span>Project URL</span><input id="colurl" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://abcd.supabase.co"></label>
+    <label class="wide"><span>Publishable key</span><input id="colkey" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="sb_publishable_…"></label>
+    <div class="row wide"><button type="submit" class="primary">Connect</button><button id="coloff" type="button" hidden>Disconnect</button></div>
+   </form>
+   <p id="colsmsg" class="msg" role="status"></p>
+  </details>
   <div class="past"><details id="colfold" hidden><summary><b>Waiting on this phone</b><em></em></summary><div id="collist"></div></details></div>
   <p id="colmsg" class="msg" role="status"></p>
  </section>
@@ -1008,7 +1017,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '35';      // same number as CACHE in sw.js
+const APP_VER = '36';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -3603,7 +3612,7 @@ async function makePackage(useCode, entered) {
     }
   } finally { cur = was; }
   L.push(['details.json', new TextEncoder().encode(JSON.stringify(info, (k, v) => typeof v === 'number' ? +v.toFixed(4) : v, 1))]);
-  return { base, L, lost, filename: base + '.zip', blob: zip(L.map(([n, d]) => [base + '/' + n, d]), when) };
+  return { base, L, lost, info, filename: base + '.zip', blob: zip(L.map(([n, d]) => [base + '/' + n, d]), when) };
 }
 let ready = null, packing = false;      // ready: made, waiting for a second tap (some phones only open the share menu straight after a tap)
 // Chrome and its relatives say they can share a zip, then always refuse it, so they get the separate files; inside Claude there is no share menu, so it saves
@@ -3624,8 +3633,25 @@ $('shareall').addEventListener('click', async () => {
 });
 // ---- data collection mode (hidden: tap the last line of the Record page five times). Every new recording is packed in full
 // (the same zip as Share everything) under the person's code and waits here, in its own database, until it is safely stored.
-// Nothing is sent anywhere: SENDER stays null until a private storage account is set up.
-let SENDER = null, colBusy = false, cdbp = null;      // SENDER: async (name, blob, info) => {}, throws when the file was not stored
+// It is sent only to the storage account typed in under Storage settings on this phone (research/supabase-setup.sql): phones
+// can add there, but not read, change or delete. The address and key are kept on this phone, never in the app's code.
+let colBusy = false, cdbp = null;
+const store = () => COL.url && COL.key ? COL : null;
+// a request to the storage account; ok also when the same thing is already there (an earlier try got through but its answer didn't)
+async function sbPost(c, path, body, type, extra) {
+  const head = Object.assign({ apikey: c.key, 'Content-Type': type }, extra), go = h => fetch(c.url + path, { method: 'POST', headers: h, body });
+  if (!c.key.startsWith('sb_')) head.Authorization = 'Bearer ' + c.key;
+  let q = await go(head), t = q.ok ? '' : await q.text().catch(() => '');
+  if (!q.ok && !head.Authorization && /authorization/i.test(t)) { q = await go(Object.assign({ Authorization: 'Bearer ' + c.key }, head)); t = q.ok ? '' : await q.text().catch(() => ''); }
+  if (q.ok || q.status === 409 || /already exists|"23505"/i.test(t)) return;
+  const e = new Error(q.status + ' ' + t.slice(0, 200)); e.status = q.status; throw e;
+}
+const sbRow = (c, table, row) => sbPost(c, '/rest/v1/' + table, JSON.stringify(row), 'application/json', { Prefer: 'return=minimal' });
+const sbWhy = e => !e.status ? (navigator.onLine === false ? 'No internet.' : 'Couldn\u2019t reach the storage. Check the internet and the project URL. A free project also pauses after a week without use.') : /row-level|permission denied/i.test(e.message) ? 'The storage refused it. Run the setup again in Supabase.' : e.status === 401 || e.status === 403 ? 'The key wasn\u2019t accepted. Check the publishable key.' : e.status === 404 || /not found|PGRST205/i.test(e.message) ? 'The setup hasn\u2019t been run in Supabase yet.' : e.status === 413 || /maximum allowed size/i.test(e.message) ? 'Too big for the storage. Save a copy from the list instead.' : 'The storage answered with error ' + e.status + '.';
+async function sendRec(c, x) {
+  await sbPost(c, '/storage/v1/object/recordings/' + x.code + '/' + x.name, x.blob, 'application/zip', { 'x-upsert': 'false' });
+  const i = x.info || {}, y = x.entered || {}; await sbRow(c, 'recordings', { name: x.name, code: x.code, device: i.device || '', recorded_at: new Date(x.when).toISOString(), kind: x.what, app: i.app || '', size: x.size, person: y.person || null, entered: y.recording || null, results: { mode: i.mode, phone: i.phone, parts: i.parts } });
+}
 const cdb = () => cdbp || (cdbp = new Promise((ok, no) => { const q = indexedDB.open('heartphone-collect', 1); q.onupgradeneeded = () => { q.result.createObjectStore('q', { keyPath: 'name' }); }; q.onsuccess = () => ok(q.result); q.onerror = () => { cdbp = null; no(q.error); }; }));
 const cdo = async (mode, f) => { const d = await cdb(); return new Promise((ok, no) => { const t = d.transaction('q', mode), q = f(t.objectStore('q')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }); };
 const mbTxt = n => n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e6).toFixed(1) + ' MB', cleanCode = v => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
@@ -3646,8 +3672,8 @@ const person = () => Object.hasOwn(PEOPLE, COL.code) ? PEOPLE[COL.code] : {};
 const empty = v => v === undefined || v === '' || v === null || Array.isArray(v) && !v.length, missing = (F, v) => F.filter(f => f[2] !== 'text' && (!f[3] || f[3](v)) && empty(v[f[0]])).map(f => f[1].replace(/ \(.*|\?$/g, ''));
 // only the answers that apply, with anything left blank said plainly
 const answers = (F, v) => Object.fromEntries(F.filter(f => !f[3] || f[3](v)).map(f => [f[0], empty(v[f[0]]) ? f[2] === 'text' ? '' : 'not entered' : v[f[0]]]));
-function setPer(k, v) { if (!COL.code) return; const p = Object.assign({}, person()); p[k] = v; PEOPLE[COL.code] = p; try { localStorage.setItem('hp-people', JSON.stringify(PEOPLE)); } catch (e) { console.warn(e); } fillForms(); }
-function setRec(k, v) { COL.rec[k] = v; try { localStorage.setItem('hp-collect', JSON.stringify(COL)); } catch (e) { console.warn(e); } fillForms(); }
+function setPer(k, v) { if (!COL.code) return; const p = Object.assign({}, person()); p[k] = v; PEOPLE[COL.code] = p; try { localStorage.setItem('hp-people', JSON.stringify(PEOPLE)); } catch (e) { console.warn(e); } COL.dirty = COL.dirty || {}; COL.dirty[COL.code] = Date.now(); colKeep(); fillForms(); }
+function setRec(k, v) { COL.rec[k] = v; colKeep(); fillForms(); }
 function buildForm(box, F, set) {
   for (const [k, label, kind] of F) {
     let el; if (kind && typeof kind === 'object' && !Array.isArray(kind)) {
@@ -3676,13 +3702,16 @@ function setCode(c) { if (c !== COL.code) { delete COL.rec.rhythm; delete COL.re
 buildForm($('colper'), PER_F, setPer); buildForm($('colrec'), REC_F, setRec);
 $('coledit').addEventListener('click', () => $('colcard').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' })); $('colgo').addEventListener('click', () => window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }));
 function newCode() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return 'P' + Array.from(crypto.getRandomValues(new Uint8Array(5)), v => A[v % A.length]).join(''); }
-function colSave() { try { localStorage.setItem('hp-collect', JSON.stringify(COL)); } catch (e) { console.warn(e); } drawCol(); }
+const colKeep = () => { try { localStorage.setItem('hp-collect', JSON.stringify(COL)); } catch (e) { console.warn(e); } };
+function colSave() { colKeep(); drawCol(); }
 async function drawCol() {
   $('colcard').hidden = !COL.shown; $('colbar').hidden = !COL.on; fillForms(); $('colon').checked = COL.on; $('colset').hidden = !COL.on; if (document.activeElement !== $('colcode')) $('colcode').value = COL.code;
   if (!COL.shown) return;
   let L; try { L = await cdo('readonly', S => S.getAll()); } catch (e) { $('colstat').textContent = 'This browser doesn\u2019t let the app keep recordings here.'; return; }
   L.sort((a, b) => b.when - a.when); const n = L.length;
-  $('colstat').textContent = !n ? 'Nothing waiting.' : n + (n === 1 ? ' recording' : ' recordings') + ' on this phone, ' + mbTxt(L.reduce((q, x) => q + x.size, 0)) + '. ' + (SENDER ? 'Waiting to be stored.' : 'Storage isn\u2019t connected yet.');
+  $('colstat').textContent = !n ? 'Nothing waiting.' : n + (n === 1 ? ' recording' : ' recordings') + ' on this phone, ' + mbTxt(L.reduce((q, x) => q + x.size, 0)) + '. ' + (store() ? colBusy ? 'Uploading\u2026' : 'Waiting to upload.' : 'Storage isn\u2019t connected yet.');
+  if (!n && store()) $('colstat').textContent = 'Storage connected. Everything is uploaded' + (COL.sent ? ' (' + COL.sent + ' from this phone).' : '.');
+  $('colsend').hidden = !n || !store(); $('coloff').hidden = !store(); $('colstore').querySelector('summary').textContent = store() ? 'Storage settings: connected' : 'Storage settings';
   $('colfold').hidden = !n; $('colfold').querySelector('em').textContent = n; $('collist').innerHTML = '';
   for (const x of L) {
     const el = document.createElement('div'); el.className = 'it'; el.innerHTML = '<button type="button" class="op"><i></i><b></b><em></em></button><button type="button" class="ed">Delete</button>'; const [o, del] = el.children;
@@ -3698,7 +3727,7 @@ async function collect(kind, code) {
     // the phone lies flat in Motion mode, so the body position is known
     const rec = Object.assign({}, COL.rec, kind === 'motion' ? { posture: 'Lying on back' } : {}), entered = { person: answers(PER_F, person()), recording: answers(REC_F, rec) }, left = missing(PER_F, person()).concat(missing(REC_F, rec));
     const r = await makePackage(code, entered);
-    await cdo('readwrite', S => S.add({ name: r.filename, code, when: +(sess || cur).when, what: infoOf(kind, cur, sess).what, size: r.blob.size, blob: r.blob, entered }));
+    await cdo('readwrite', S => S.add({ name: r.filename, code, when: +(sess || cur).when, what: infoOf(kind, cur, sess).what, size: r.blob.size, blob: r.blob, entered, info: JSON.parse(JSON.stringify(r.info)) }));
     delete COL.rec.notes; colSave();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     say((was && !was.includes('Full copy') ? was + ' ' : '') + 'Full copy kept for data collection (' + code + ').' + (left.length ? ' Not entered: ' + left.join(', ').toLowerCase().replace(/afib/g, 'AFib') + '.' : ''));
@@ -3706,13 +3735,35 @@ async function collect(kind, code) {
   finally { packing = false; $('rec').disabled = false; }
   await drawCol(); flushCol();
 }
-// store what is waiting, oldest first; a copy leaves the phone's list only after it was stored
-async function flushCol() {
-  if (!SENDER || colBusy || navigator.onLine === false) return; colBusy = true;
-  try { for (const name of (await cdo('readonly', S => S.getAll())).sort((a, b) => a.when - b.when).map(x => x.name)) { const x = await cdo('readonly', S => S.get(name)); if (!x) continue; await SENDER(x.name, x.blob, x); await cdo('readwrite', S => S.delete(name)); await drawCol(); } }
-  catch (e) { console.warn(e); say('Not stored yet. It will try again when there\u2019s internet.', $('colmsg')); } finally { colBusy = false; }
+// send what is waiting, oldest first; a copy leaves this list only after the storage confirmed both the file and its row.
+// One that is refused stays here and doesn't hold up the others; with no connection, everything waits.
+async function flushCol(byHand) {
+  const c = store(); if (!c || colBusy) return; if (navigator.onLine === false) { if (byHand) say('No internet. It will upload when you\u2019re back online.', $('colmsg')); return; }
+  colBusy = true; let why = ''; if (byHand) say('', $('colmsg')); await drawCol();
+  try {
+    for (const code of Object.keys(COL.dirty || {})) { const at = COL.dirty[code]; await sbRow(c, 'people', { code, device: COL.dev || '', details: answers(PER_F, PEOPLE[code] || {}) }); if (COL.dirty[code] === at) { delete COL.dirty[code]; colKeep(); } }
+    for (const { name } of (await cdo('readonly', S => S.getAll())).sort((a, b) => a.when - b.when)) {
+      const x = await cdo('readonly', S => S.get(name)); if (!x) continue;
+      try { await sendRec(c, x); } catch (e) { if (!e.status || e.status === 401 || e.status >= 500) throw e; console.warn(e); why = sbWhy(e); continue; }
+      await cdo('readwrite', S => S.delete(name)); COL.sent = (COL.sent || 0) + 1; colKeep(); await drawCol();
+    }
+  } catch (e) { console.warn(e); why = sbWhy(e); }
+  colBusy = false; if (why) say('Not uploaded yet: ' + why, $('colmsg')); else if (byHand) say('Uploaded.', $('colmsg')); await drawCol();
 }
-addEventListener('online', flushCol);
+addEventListener('online', () => flushCol()); setTimeout(() => flushCol(), 4000);
+$('colsend').addEventListener('click', () => flushCol(true));
+$('colurl').value = COL.url || ''; $('colkey').value = COL.key || '';
+$('colform').addEventListener('submit', async ev => {
+  ev.preventDefault(); const m = $('colsmsg'), key = $('colkey').value.trim(); let url = $('colurl').value.trim().replace(/\/+$/, '');
+  if (/^[a-z0-9]{15,30}$/.test(url)) url = 'https://' + url + '.supabase.co'; try { const u = new URL(url); if (u.protocol !== 'https:' && u.hostname !== 'localhost') throw 0; url = u.origin; } catch (e) { say('That project URL doesn\u2019t look right. It should look like https://abcd.supabase.co', m); return; }
+  let role = ''; try { role = JSON.parse(atob(key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role; } catch (e) {}
+  if (key.startsWith('sb_secret_') || role === 'service_role') { $('colkey').value = ''; say('That\u2019s the secret key, which can read and delete everything. Use the publishable key instead. Nothing was saved.', m); return; }
+  if (!key.startsWith('sb_publishable_') && role !== 'anon') { say('That key doesn\u2019t look right. Copy the publishable key, which starts with sb_publishable_', m); return; }
+  if (!COL.dev) COL.dev = newCode().slice(1, 5); say('Checking\u2026', m);
+  try { await sbRow({ url, key }, 'people', { code: 'TEST', device: COL.dev, details: { connected: true, app: APP_VER } }); } catch (e) { console.warn(e); say('Not connected. ' + sbWhy(e), m); return; }
+  COL.url = url; COL.key = key; $('colurl').value = url; COL.dirty = COL.dirty || {}; for (const k of Object.keys(PEOPLE)) COL.dirty[k] = Date.now(); colSave(); say('Connected. Recordings on this phone will now upload by themselves.', m); flushCol();
+});
+$('coloff').addEventListener('click', () => { if (!sure($('coloff'), 'Tap again to disconnect')) return; delete COL.url; delete COL.key; $('colurl').value = $('colkey').value = ''; colSave(); say('Disconnected. New recordings wait on this phone.', $('colsmsg')); });
 $('colon').addEventListener('change', () => { COL.on = $('colon').checked; if (!COL.dev) COL.dev = newCode().slice(1, 5); if (COL.on && !COL.code) COL.code = newCode(); colSave(); });
 $('colcode').addEventListener('input', () => { const v = cleanCode($('colcode').value); if (v !== $('colcode').value) $('colcode').value = v; setCode(v); });
 $('colcode').addEventListener('blur', () => { if (!COL.code) setCode(newCode()); else colSave(); });
