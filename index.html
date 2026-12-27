@@ -263,6 +263,9 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .flow{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 14px)}.flow[hidden],.flow [hidden]{display:none!important}.flow>*{width:100%;max-width:560px;margin-inline:auto}.flhead{display:flex;align-items:center;gap:12px;min-height:44px}.flhead b{font-size:15px;color:var(--mute);font-weight:600}.flhead b{flex:1;min-width:0}.flhead button{padding:8px 16px;font-size:15px}.tips4{display:grid;grid-template-columns:1fr 1fr;gap:6px;list-style:none;margin:12px 0 4px;padding:0}.flow .flbody .tips4{padding:0;margin:0 0 16px}.flow .flbody .tips4 li{margin:0}.tips4 li{display:flex;align-items:center;gap:7px;min-height:38px;padding:5px 12px;border-radius:12px;font-size:14.5px;font-weight:600;line-height:1.2;background:color-mix(in srgb,var(--acc) 10%,transparent)}.tips4 .wide{grid-column:1/-1;background:var(--accf);color:#fff}.tips4 .wide::before{color:#fff!important}.tips4 li::before{content:"\2713";color:var(--acc)}#livewrap:not(.rec-on) .tips4,#livewrap.motmode .sndtips,#livewrap:not(.motmode) .mottips{display:none}.flow #livewrap .tips4{margin:10px 0 0}#recbtns{display:flex;gap:10px;margin:14px 0 4px}#recbtns[hidden]{display:none}#recbtns button{flex:1;min-height:52px;font-size:17px}#pause.on,#flnext.on{background:var(--accf);color:#fff;font-weight:600}.flow #livewrap .status>span:has(#mic,#roomlvl,#lhr),.flow #livewrap:not(.motmode) .livelbl,.flow #livewrap:not(.motmode) #livemot,.flow #recbtns{display:none}.flow #livewrap.rec-on p.coach{background:var(--bg);margin-top:4px;color:var(--acc)}.flow #livewrap canvas{background:var(--panel)}.flow.live #flback{background:var(--panel)}.flbar{height:5px;border-radius:9px;background:var(--line);margin-block:8px 0;overflow:hidden;flex:none}.flbar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .3s}
 .flbody{flex:1;overflow-y:auto;padding:22px 2px;overscroll-behavior:contain}.flbody h2{font-size:30px;text-align:left;margin-bottom:12px}.flbody h2:focus{outline:none}.flbody p{margin:0 0 12px}.flbody ul{margin:0 0 16px;padding-left:22px}.flbody li{margin:9px 0}.flq{margin:0 0 24px}.flq>span{display:block;font-weight:600;margin-bottom:9px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:50px;padding:10px 18px;background:var(--panel);border:1.5px solid var(--line)}.chips button[aria-pressed=true]{background:var(--accf);border-color:var(--accf);color:#fff;font-weight:600}.chips button.sug{border-style:dashed;border-color:var(--acc)}
 .flq select,.flq input,#flcode{width:100%;box-sizing:border-box;min-height:52px;font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:10px 16px}.flcode{font-size:44px;font-weight:700;letter-spacing:.08em;text-align:center;background:var(--panel);border-radius:22px;padding:20px 8px;margin:4px 0 14px}.flrow{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;border-top:1px solid var(--line)}.flrow:first-of-type{border-top:0}.flrow>span{margin-left:auto;text-align:right}.flrow .ok{color:var(--good);font-weight:600}.flrow .no{color:var(--fair);font-weight:600}
+.flbody .flnew{display:block;margin:26px 0 0;background:none;color:var(--mute);padding-inline:2px;font-size:15px;text-decoration:underline;text-underline-offset:3px}.flcode+.flnew{width:100%;margin:0 0 18px;background:var(--panel);border:1.5px solid var(--line);color:var(--ink);font-size:17px;min-height:52px;text-decoration:none}
+.flow.live .flbody{display:flex;flex-direction:column}.flow.live .flbody>*{flex:none}.flow.live #livewrap{margin-block:auto}.flow.live .flbody{padding-block:6px}.flow.live #fltitle{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+@media(max-height:760px){.flow.live #beatrow{margin:6px 0 0;gap:2px}.flow.live #beatrow .beat{width:54px}.flow.live .bpm b{font-size:36px}.flow.live p.coach{margin-top:6px;padding:6px 0 4px;font-size:18px;min-height:0}.flow.live #livewrap .tips4{margin-top:6px;gap:5px}.flow.live .tips4 li{min-height:30px;padding:3px 10px;font-size:13px}.flow.live #live,.flow.live #livemot{height:118px;margin:8px 0 6px}.flow.live .flfoot button{min-height:50px}}
 .flfoot{display:flex;gap:10px;padding-top:12px;flex:none}.flfoot button{min-height:56px;font-size:18px}.flfoot #flnext{flex:1}
 .colset2{margin-top:16px}.colset2 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.colset2 summary::before{content:'\203A';margin-right:10px;transition:transform .2s}.colset2[open] summary::before{transform:rotate(90deg)}#colup .colstat{margin:4px 0 0;color:var(--ink);font-weight:600}
 .allnote{margin-top:12px}.allnote .phonerow{margin-top:10px;gap:10px}.allnote .phonerow[hidden]{display:none}.allnote input{flex:1;min-width:0;min-height:44px;font-size:16px}
@@ -732,6 +735,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
    <canvas id="ov" aria-label="Whole recording overview. Tap to move the detail window."></canvas>
    <canvas id="det" aria-label="Detail view of the filtered heart sound signal"></canvas>
    <canvas id="spec" aria-label="Spectrogram, 0 to 500 hertz"></canvas>
+   <p class="note" id="pausenote" hidden></p>
    <input id="pos" type="range" min="0" max="1000" value="0" aria-label="Detail window position" hidden>
    <div class="transport">
     <i class="beat" id="pbeat" hidden><em class="halo"></em><svg viewBox="0 0 100 94" aria-hidden="true"><use href="#hheart"/></svg></i>
@@ -771,6 +775,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
    <h3>Chest motion recording</h3>
    <canvas id="mov" class="mrv" aria-label="Whole motion recording. Tap to jump there."></canvas>
    <canvas id="mdet" class="mrv" aria-label="Detail of the chest motion; swipe left or right"></canvas>
+   <p class="note" id="mpausenote" hidden></p>
    <div class="transport">
     <button id="mplay" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
     <input id="mseek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in the motion recording">
@@ -916,7 +921,6 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
   </details>
   <div class="past"><details id="colfold" hidden><summary><b>Waiting on this phone</b><em></em></summary><div id="collist"></div></details></div>
   <p id="colmsg" class="msg" role="status"></p>
-  <button id="flnew" type="button" style="margin-top:22px">Start over with a new person</button>
  </div>
  <div class="flfoot"><button id="flback" type="button">Back</button><button id="flnext" type="button" class="primary">Next</button></div>
 </div>
@@ -1019,7 +1023,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '41';      // same number as CACHE in sw.js
+const APP_VER = '42';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1033,7 +1037,7 @@ let speaking = false, speakDoneAt = 0, introDoneT = 0, speechId = 0;
 // Pause: nothing is recorded meanwhile and the clocks stand still. If the timed part had begun, resumeAt remembers where the good part ends
 // (1 s before the tap, since reaching for the phone moves it); after Resume the heartbeat has to be found again, and everything from there to
 // that moment is left out, like the app's own words, and added back to the length.
-let paused = null, resumeAt = null, pauses = 0;
+let paused = null, resumeAt = null, pauses = 0, pausedAt = [];      // pausedAt: where the pauses were, to mark them in the results (sound: the sample, Motion: from-to in seconds)
 // breath hold during the heart recording: "Breathe out and hold" ... 8 s ... "Breathe normally". The seconds the app is
 // speaking are left out of the analysis (spokenSpans, in samples).
 let hold = 0, holdEnd = 0, heldKind = 'out', holdFrom = 0, spokenSpans = [], holdSpan = null;   // holdSpan: breath hold incl. its spoken cues, left out of the breathing rate
@@ -1180,7 +1184,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') hidePlacement(); });
 // the chosen length starts here, after the words are spoken so they are not in the recording
 function startFlat(words) {
   phase = 'flatfound'; $('startany').hidden = true; findHits = 0;
-  speak(words, () => { setTimeout(() => { if (phase === 'flatfound') { phase = 'flat'; if (resumeAt !== null) { const s1 = clarAt = (performance.now() - recStart) / 1000; spokenSec.push([resumeAt, s1]); FLAT_SEC += s1 - resumeAt + CUE_PAD; resumeAt = null; return; } spokenSec = []; clarFaint = 0; flatFrom = clarAt = (performance.now() - recStart) / 1000; } }, voiceOn() ? 500 : 0); });
+  speak(words, () => { setTimeout(() => { if (phase === 'flatfound') { phase = 'flat'; if (resumeAt !== null) { const s1 = clarAt = (performance.now() - recStart) / 1000; spokenSec.push([resumeAt, s1]); pausedAt.push([resumeAt, s1]); FLAT_SEC += s1 - resumeAt + CUE_PAD; resumeAt = null; return; } spokenSec = []; clarFaint = 0; flatFrom = clarAt = (performance.now() - recStart) / 1000; } }, voiceOn() ? 500 : 0); });
 }
 function flatStep() {
   if (phase === 'flatwait') {
@@ -1205,7 +1209,7 @@ function flatStep() {
       const tip = 'or switch Position to ' + Object.keys(MPOS).filter(k => k !== mpos()).map(k => MPOS[k].label).join(' or ') + '.';
       repoMsg = 'The heartbeat is faint: the phone may not be resting on the bone. Ease your chest to the sides so the phone sits flat on the bone, ' + tip + ' The time starts once your heartbeat is felt.';
       phase = 'flatwait'; $('lclar').textContent = '–'; $('lclar').className = 'pill'; flatAsked = performance.now() + 1e9;
-      speak('The heartbeat is faint. The phone may not be touching the bone. Gently ease your chest to the sides so the phone lies flat on the bone, then stay still.', () => { flatAsked = performance.now() + (voiceOn() ? 1500 : 8000); });   // time to read it and move
+      speak('The heartbeat is faint. The phone may not be touching the bone. ' + SKIN + 'Gently ease your chest to the sides so the phone lies flat on the bone, then stay still.', () => { flatAsked = performance.now() + (voiceOn() ? 1500 : 8000); });   // time to read it and move
     } else speak('Your heartbeat is still faint. Stay as still as you can.', () => { findFrom = (performance.now() - recStart) / 1000 + 0.3; });
   } else if (phase === 'flat') {
     const now = (performance.now() - recStart) / 1000, t = now - flatFrom;
@@ -1270,6 +1274,7 @@ const heldTxt = h => h ? 'held after breathing ' + h.kind + ', ' + h.span[0].toF
 const HOLD_SEC = 8, breathOn = () => $('breath').checked && +$('dur').value >= 20;
 const holdAt = D => Math.max(8, D / 2 - 5);
 { const v = localStorage.getItem('hp-breath'); if (v !== null) $('breath').checked = v === '1'; $('breath').addEventListener('change', () => localStorage.setItem('hp-breath', $('breath').checked ? '1' : '0')); }
+const SKIN = 'Make sure the back of the phone touches your bare skin, with no gap. ';
 const REST = 'Rest for 5 minutes first. ', RESTED = 'Before you start, make sure you\u2019ve rested for five minutes. ';
 function coachIdle() {
   if ($('mode').value === 'motion') { $('coach').textContent = REST + 'Tap Record, then lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Stay still for ' + lenWords(+$('dur').value || 30) + (breathOn() ? ', and hold your breath for 8 seconds when asked,' : '') + (voiceOn() ? ' until it says "done".' : ' until it stops by itself.'); return; }
@@ -1375,7 +1380,7 @@ function drawTour() {
 function tourNext(ok) {
   const l = GUIDE[tour.i]; tour.segs.push(ok ? { loc: l, args: heartArgs(heartStart, total, l) } : { loc: l, why: 'no clear heartbeat heard' });
   tour.i++; if (tour.i >= GUIDE.length) { drawTour(); phase = 'tourend'; stop(); return; }
-  pauses = 0; chunks = []; chunks2 = []; blkE = []; total = 0; recStart = performance.now(); motion = []; speakDoneAt = 0; heartStart = placedAt = placeStart = 0; maxSamples = Infinity; placeMissed = false;
+  pauses = 0; pausedAt = []; chunks = []; chunks2 = []; blkE = []; total = 0; recStart = performance.now(); motion = []; speakDoneAt = 0; heartStart = placedAt = placeStart = 0; maxSamples = Infinity; placeMissed = false;
   findReset(); hold = 0; holdFrom = 0; holdEnd = 0; spokenSpans = []; holdSpan = null; pulse = DSP.makePulse(); liveSkip = 0; $('bpm').textContent = '\u2013'; $('beatmsg').textContent = 'Not listening for your heartbeat yet';
   phase = 'move'; tour.moveAt = Infinity; tour.moved = false; drawTour();
   speak((ok ? 'Good. That site is done. ' : 'I couldn\u2019t hear a clear heartbeat there, so let\u2019s move on. ') + TOUR_SAY[GUIDE[tour.i]], () => { if (tour) tour.moveAt = performance.now(); });
@@ -1519,7 +1524,7 @@ function movedSpans(from, to) {
 let motionOnly = false, flatTimer = 0;
 function lenWords(sec) { return sec >= 120 ? sec / 60 + ' minutes' : sec + ' seconds'; }
 async function startMotionOnly() {
-  paused = resumeAt = null; pauses = 0; FLAT_SEC = +$('dur').value || 30; spokenSec = []; holdFromT = 0; holdSpan = null;
+  paused = resumeAt = null; pauses = 0; pausedAt = []; FLAT_SEC = +$('dur').value || 30; spokenSec = []; holdFromT = 0; holdSpan = null;
   const ask = askMotion();                         // iOS: must be asked straight from the tap
   say('');
   motion = []; liveMotionReset(); chunks = []; disp = []; total = 0;
@@ -1529,7 +1534,7 @@ async function startMotionOnly() {
   edgeEnd = 0; flatFrom = flatTo = null; flatNote = ''; hold = 0; phase = 'flatwait'; flatAsked = performance.now() + 1e9;
   findReset(); clarAt = 0; clarFaint = 0; repoMsg = ''; feltSaid = false; lostSaid = false; $('lclar').textContent = '–'; $('lclar').className = 'pill';
   recording = true; recStart = performance.now();
-  speak(RESTED + 'Lie down on your back, and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Then stay still.', () => { flatAsked = performance.now(); });
+  speak(RESTED + 'Lie down on your back, and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. ' + SKIN + 'Then stay still.', () => { flatAsked = performance.now(); });
   $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
   $('mic').textContent = 'not used (motion only)'; $('lq').className = 'pill'; $('lq').textContent = '–'; $('lhr').textContent = '–'; $('roomlvl').textContent = '–';
   flatTimer = setInterval(() => { if (recording && !paused) flatStep(); }, 50); pauseUi();
@@ -1539,7 +1544,10 @@ async function startMotionOnly() {
 function recScreen(on) { if (!on) $('recbtns').hidden = true; $('livewrap').classList.toggle('rec-on', on); document.body.classList.toggle('recording', on); }
 // put the instructions and the live trace(s) in the middle of the screen: sound and motion alike
 function centreLive() {
-  if (FL.live) return;      // already a screen of its own
+  if (FL.live) {      // the guide's own screen: the same, inside the part between its header and buttons
+    const B = $('flbody'), b = B.getBoundingClientRect(), r = $('livewrap').getBoundingClientRect();
+    B.scrollTo({ top: Math.max(0, B.scrollTop + Math.min(r.top + r.height / 2 - (b.top + b.height / 2), r.top - b.top)), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return;
+  }
   const el = $('livewrap'), r = el.getBoundingClientRect(), navH = document.body.classList.contains('recording') ? 0 : (document.querySelector('nav') || { offsetHeight: 0 }).offsetHeight;
   // centred if it all fits; if not, the instruction at the top must show, so the bottom is what runs off the screen
   const top = parseFloat(getComputedStyle($('coach')).top) || 0;
@@ -1595,7 +1603,7 @@ async function start() {
   src.connect(node); node.connect(sink);
   motion = []; liveMotionReset(); motionState = await motionAsk;
   if (motionState === 'granted') addEventListener('devicemotion', onMotion);
-  paused = resumeAt = null; pauses = 0; recording = true; recStart = performance.now(); pauseUi();
+  paused = resumeAt = null; pauses = 0; pausedAt = []; recording = true; recStart = performance.now(); pauseUi();
   $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
   $('lq').className = 'pill'; $('lq').textContent = 'listening'; $('lhr').textContent = '–';
   pulse = DSP.makePulse(); pulseFlt = DSP.makeStream(DSP.bandpass(25, 150, recFs)); liveSkip = 0;
@@ -1655,7 +1663,7 @@ function stepPhase() {
     phase = 'heart';
     if (resumeAt !== null) {      // what came in while finding the heartbeat again is dropped, sound and motion alike, so a pause doesn't make the file bigger
       const R = Math.round(resumeAt), gone = total - R; chunks = [joined().slice(0, R)]; if (chunks2.length) chunks2 = [joined(0, chunks2).slice(0, R)];
-      motion = motion.filter(m => m.t < R / recFs); recStart += gone / recFs * 1000; total = speakDoneAt = R; spokenSpans.push([R, R]); maxSamples += Math.round(CUE_PAD * recFs); resumeAt = null; pulse = DSP.makePulse();
+      motion = motion.filter(m => m.t < R / recFs); recStart += gone / recFs * 1000; total = speakDoneAt = R; spokenSpans.push([R, R]); pausedAt.push(R); maxSamples += Math.round(CUE_PAD * recFs); resumeAt = null; pulse = DSP.makePulse();
     }
     else { heartStart = total; maxSamples = heartStart + Math.round(+$('dur').value * recFs); }
   } else if (phase === 'heart' && breathOn()) {
@@ -1684,7 +1692,7 @@ function resumeRec() {
   if (!recording || !paused) return; const { at, ph } = paused; paused = null; recStart += performance.now() - at; pauseUi();
   if (motionOnly) {
     phase = 'flatwait'; findReset(); repoMsg = ''; flatAsked = performance.now() + 1e9;
-    speak('Lie down on your back, and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Then stay still.', () => { flatAsked = performance.now(); }); return;
+    speak('Lie down on your back, and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. ' + SKIN + 'Then stay still.', () => { flatAsked = performance.now(); }); return;
   }
   if (ac && ac.state !== 'running') ac.resume().catch(() => {});
   $('beatmsg').textContent = 'Not listening for your heartbeat yet';
@@ -1795,7 +1803,7 @@ function drawLive() {
     phase === 'find' ? (findTry === 0 ? 'Hold still. Listening for your heartbeat. The time starts when it is heard.' : findTry === 1 ? 'No clear heartbeat yet. Press a little more firmly, then hold still.' : 'Still no clear heartbeat. Move the phone slightly, press firmly, and hold still.') :
     phase === 'found' || phase === 'flatfound' ? 'Starting now. Hold still…' :
     phase === 'flatfind' ? (findTry < 2 ? 'Stay still. Feeling for your heartbeat. The time starts when it is felt.' : 'Your heartbeat is still faint. Stay as still as you can.') :
-    phase === 'flatwait' ? (repoMsg || 'Motion check: lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '.') :
+    phase === 'flatwait' ? (repoMsg || 'Motion check: lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. The back of the phone must touch bare skin, with no gap.') :
     phase === 'flatsettle' ? 'Got it. Stay still…' :
     phase === 'flat' ? (hold === 1 ? holdSee : hold === 2 ? 'Hold your breath (' + Math.max(0, Math.ceil(HOLD_SEC - ((performance.now() - recStart) / 1000 - holdFromT))) + ')' : hold === 3 ? 'Breathe normally.' :
       'Motion check: stay still and breathe gently (' + Math.max(0, Math.ceil(FLAT_SEC - ((performance.now() - recStart) / 1000 - flatFrom))) + ' s left)') :
@@ -1828,13 +1836,14 @@ function stopMotionOnly(silent) {
   if (ph.startsWith('flat')) speak(flatTo ? 'Done. You can get up now.' : noHeart ? 'I couldn\u2019t feel a clear heartbeat, so I\u2019ve stopped. Check where the phone sits, and try again.' : 'Done.');
   $('startany').hidden = true;
   if (!flatTo) { say(flatNote || 'Stopped before the motion check finished. Tap Record to try again.'); coachIdle(); return; }
-  const src = { S: motion.slice(), win: [flatFrom, flatTo], hold: holdSpan, spoken: spokenSec.map(([a, b]) => [a - flatFrom - 0.3, b - flatFrom + 0.4]).filter(([a, b]) => b > 0), pos: mpos(), when: new Date(), rec: { phone: phoneNow(), app: APP_VER, pauses } };
+  const src = { S: motion.slice(), win: [flatFrom, flatTo], hold: holdSpan, spoken: spokenSec.map(([a, b]) => [a - flatFrom - 0.3, b - flatFrom + 0.4]).filter(([a, b]) => b > 0), paused: pausedAt.map(([a, b]) => [a - flatFrom, b - flatFrom]).filter(([a]) => a < flatTo - flatFrom), pos: mpos(), when: new Date(), rec: { phone: phoneNow(), app: APP_VER, pauses } };
   sess = null; $('sesscard').hidden = true; showMotion(buildMotion(src)); keepRec('motion', { mot: src });
 }
 function buildMotion(src) {
   const { S, win, hold, spoken } = src;
   let flat = null; try { flat = DSP.mcg(S, win[0], win[1], { spoken, count: true }); } catch (e) { console.warn(e); }
-  return { motionOnly: true, rec: src.rec || null, when: src.when, loc: '', pos: src.pos, mot: { breath: breathOf(S, win, hold), S, edgeWin: null, flatWin: win, edge: null, flat, note: '', asked: true } };
+  const stops = src.paused || []; if (flat) flat.paused = stops;
+  return { motionOnly: true, rec: src.rec || null, when: src.when, loc: '', pos: src.pos, mot: { spoken: spoken || [], paused: stops, breath: breathOf(S, win, hold, stops), S, edgeWin: null, flatWin: win, edge: null, flat, note: '', asked: true } };
 }
 function showMotion(c) {
   stopPlay(); cur = c;
@@ -1888,7 +1897,7 @@ function heartArgs(from, edge, where) {
   const heart = all.map(c => Float32Array.from(c.subarray(from, edge))), room = tour && tour.room ? tour.room : all.map(c => Float32Array.from(c.subarray(Math.round(0.3 * recFs), roomEnd)));
   const mv = motionState === 'granted' ? movedSpans(from / recFs, edge / recFs) : null;
   return [heart.length > 1 ? heart : heart[0], recFs, 'Live recording', where, room.length > 1 && heart.length > 1 ? room : room[0], { x: heart[0], fs: recFs },
-    { keep: { mic: micSet, phone: phoneNow(), app: APP_VER, pauses }, moved: mv, motionState: mv ? 'used' : motionState === 'granted' ? 'nodata' : motionState,
+    { keep: { mic: micSet, phone: phoneNow(), app: APP_VER, pauses }, paused: pausedAt.map(r => (r - from) / recFs).filter(t => t > 0 && t < (edge - from) / recFs), moved: mv, motionState: mv ? 'used' : motionState === 'granted' ? 'nodata' : motionState,
       spoken: spokenSpans.map(([a, b]) => [Math.max(0, (a - from) / recFs - 0.3), (b - from) / recFs + 0.4]).filter(([a, b]) => b > 0),
       held: holdFrom > from && (holdEnd || edge) - holdFrom >= 2 * recFs ? { kind: heldKind, span: [(holdFrom - from) / recFs, (Math.min(edge, holdEnd || edge) - from) / recFs] } : null,
       motion: motionState === 'granted' && motion.length ? { hold: holdSpan, S: motion.slice(), edge: [from / recFs, edge / recFs], flat: null, note: '', asked: false } : null }];
@@ -1943,15 +1952,15 @@ function cutTalk(o) {
   const joins = []; let j = 0; for (const [a, b] of keep.slice(0, -1)) joins.push(j += b - a);
   const cuts = []; at = 0; for (const [a, b] of keep.concat([[D, D]])) { if (a > at) cuts.push([at, a]); at = b; }
   const map = L => (L || []).map(([a, b]) => [to(a), to(b)]).filter(([a, b]) => b - a > 0.05), H = o.held && map([o.held.span])[0];
-  return { x: Array.isArray(o.x) ? x : x[0], moved: map(o.moved), spoken: joins.map(t => [Math.max(0, t - 0.25), t + 0.25]), held: H ? Object.assign({}, o.held, { span: H }) : null, talk: { cuts, moved: o.moved || [], keep } };
+  return { x: Array.isArray(o.x) ? x : x[0], paused: (o.paused || []).map(to).filter(t => t > 0.05 && t < j - 0.05 + keep[keep.length - 1][1] - keep[keep.length - 1][0]), moved: map(o.moved), spoken: joins.map(t => [Math.max(0, t - 0.25), t + 0.25]), held: H ? Object.assign({}, o.held, { span: H }) : null, talk: { cuts, moved: o.moved || [], keep } };
 }
 const talkBack = (T, t) => { for (const [a, b] of T.keep) { if (t <= b - a) return a + t; t -= b - a; } return T.keep[T.keep.length - 1][1]; };
 // the untouched sound, before anything is removed: 16 bits scaled to its own peak, with the true level kept in `peak`
 const pack16 = x => { let peak = 1e-9; for (const v of x) peak = Math.max(peak, Math.abs(v)); const y = new Int16Array(x.length); for (let i = 0; i < y.length; i++) y[i] = Math.round(x[i] / peak * 32767); return { peak, y }; };
 function buildSound(x, fs, name, where, room, raw, extra) {
   extra = extra || {};
-  const orig = extra.keep ? Object.assign({ fs, ch: (Array.isArray(x) ? x : [x]).map(pack16), room: room ? (Array.isArray(room) ? room : [room]).map(pack16) : [], spoken: extra.spoken || [], moved: extra.moved || [], held: extra.held || null }, extra.keep) : null;
-  { const c = cutTalk({ x, fs, spoken: extra.spoken, moved: extra.moved, held: extra.held }); if (c) { x = c.x; raw = { x: Array.isArray(x) ? x[0] : x, fs }; extra = Object.assign({}, extra, { spoken: c.spoken, moved: c.moved, held: c.held, talk: c.talk }); } }
+  const orig = extra.keep ? Object.assign({ fs, ch: (Array.isArray(x) ? x : [x]).map(pack16), room: room ? (Array.isArray(room) ? room : [room]).map(pack16) : [], spoken: extra.spoken || [], moved: extra.moved || [], held: extra.held || null, paused: extra.paused || [] }, extra.keep) : null;
+  { const c = cutTalk({ x, fs, spoken: extra.spoken, moved: extra.moved, held: extra.held, paused: extra.paused }); if (c) { x = c.x; raw = { x: Array.isArray(x) ? x[0] : x, fs }; extra = Object.assign({}, extra, { spoken: c.spoken, moved: c.moved, held: c.held, paused: c.paused, talk: c.talk }); } }
   raw = raw || { x: Array.isArray(x) ? x[0] : x, fs };
   // everything is analysed at ~8 kHz: heart sounds and the noise checks fit well below 4 kHz, and phones are ~5x faster
   if (fs > 12000) {
@@ -1979,7 +1988,7 @@ function buildSound(x, fs, name, where, room, raw, extra) {
       before: before.error ? '–' : before.quality.grade, after: after.error ? '–' : after.quality.grade, ancUsed };
     if (useSub) x = sub.y;
   }
-  const c = buildCore({ orig, x, fs, raw, name, micNote, roomInfo, motionState: extra.motionState || 'none', loc: where, when: new Date(), moved: extra.moved || [], spoken: extra.spoken || [], held: extra.held || null, talk: extra.talk || null, motion: extra.motion || null });
+  const c = buildCore({ orig, x, fs, raw, name, micNote, roomInfo, motionState: extra.motionState || 'none', loc: where, when: new Date(), moved: extra.moved || [], spoken: extra.spoken || [], held: extra.held || null, paused: extra.paused || [], talk: extra.talk || null, motion: extra.motion || null });
   if (c.error) { say(c.error); return null; } return c;
 }
 // the analysis itself, from the cleaned-up sound: also used to open a saved recording. in: what gets saved
@@ -1987,6 +1996,7 @@ function buildCore(src) {
   // saved before the talking was cut out: cut it now
   if (!src.talk && src.spoken && src.spoken.length) { const c = cutTalk(src); if (c) src = Object.assign({}, src, c); }
   const { x, fs, raw, name, micNote, roomInfo, motionState, loc, when } = src, a = DSP.analyze(x, fs, { moved: src.moved, spoken: src.spoken }); if (a.error) return { error: a.error };
+  a.paused = src.paused || [];
   try { DSP.picJoin(a.ai, x, fs, (p, q) => (src.moved || []).concat(src.spoken || []).some(([u, v]) => q > u && p < v)); } catch (e) { console.warn(e); }
   const cur = { src, held: src.held || null, x, fs, raw: raw || { x, fs }, name, micNote, roomInfo, motionState, loc, when, a, spec: DSP.spectrogram(a.pcg, a.fd, 128, 16, 500), segs: DSP.scan(x, fs, 6, 1), ens: DSP.ensemble(a) };
   // the stretch to show first: the best one without a join in it, if there is one
@@ -2226,7 +2236,7 @@ function render() {
   const a = cur.a, q = a.quality;
   $('micnote').textContent = micTxt(cur);
   if (sess) $('answer').innerHTML = ''; else showAnswer($('answer'), answerFrom(factsOf(cur)));      // a guided session has its one answer above
-  $('cutleg').hidden = !(a.spoken || []).length;
+  $('cutleg').hidden = !(a.spoken || []).length; $('pausenote').hidden = !a.paused.length; $('pausenote').textContent = pauseTxt(a.paused);
   $('murleg').hidden = !(a.ai && a.ai.pMur !== null && (a.ai.beats || []).some(b => b.pm >= a.ai.thMur));
   $('dropleg').hidden = !(a.af && (a.af.dropped || []).length); $('movleg').hidden = !(a.moved || []).length;
   $('othleg').hidden = !a.peaks.some(p => p.label !== 'S1' && p.label !== 'S2');
@@ -2506,6 +2516,15 @@ const colOf = l => l === 'S1' ? css('--acc') : l === 'S2' ? css('--s2') : '#8892
 
 // where the app's talking was cut out: the pieces on either side did not follow each other
 function joinLine(g, x, y, h) { g.save(); g.strokeStyle = 'rgb(175,82,222)'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + h); g.stroke(); g.restore(); }
+// where the recording was paused: a dashed line and the word, so the break isn't taken for a missed beat. X: across, Y: middle of the word
+const PAUSE_COL = 'rgb(140,50,190)';
+function pauseTag(g, x, y, w, px) {
+  const f = px || 11; g.save(); g.font = '600 ' + f + 'px -apple-system, system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  const tw = g.measureText('Paused').width + f, x0 = Math.max(w[0], Math.min(w[1] - tw, x - tw / 2)), H = f * 1.6;
+  g.fillStyle = PAUSE_COL; g.beginPath(); if (g.roundRect) g.roundRect(x0, y - H / 2, tw, H, H / 2); else g.rect(x0, y - H / 2, tw, H); g.fill(); g.fillStyle = '#fff'; g.fillText('Paused', x0 + f / 2, y + f * 0.36); g.restore();
+}
+// in words. L: times in the recording (sound) or [from, to] (Motion)
+const pauseTxt = L => { const t = (L || []).map(p => (Array.isArray(p) ? p[0] : p).toFixed(1) + ' s'); return t.length ? 'You paused at ' + t.join(', ').replace(/, ([^,]*)$/, ' and $1') + '. The break is marked, and it isn\u2019t counted in the rhythm.' : ''; };
 // the breath hold: a small label and a bracket in a strip of its own above the trace. Returns the height left for the trace
 const HOLD_H = 18;
 function holdMark(g, w, h, X) {
@@ -2532,6 +2551,7 @@ function drawOverview() {
   }
   g.stroke();
   for (const p of a.peaks) { g.fillStyle = colOf(p.label); g.fillRect(p.t / a.dur * w - 1, 0, 2, 7); }
+  for (const t of a.paused) pauseTag(g, t / a.dur * w, 18, [0, w]);
   for (const s of cur.segs) { const c = (s.t0 + s.t1) / 2; g.fillStyle = css('--' + s.grade.toLowerCase()); g.fillRect((c - 0.5) / a.dur * w, h - 5, 1 / a.dur * w + 1, 5); }
   const s = viewStart();
   g.fillStyle = 'rgba(224,17,95,.12)'; g.fillRect(s / a.dur * w, 0, win() / a.dur * w, h);
@@ -2561,6 +2581,7 @@ function drawDetail() {
   g.fillStyle = 'rgba(10,132,255,.16)';
   for (const [t0, t1] of a.moved || []) if (t1 > s && t0 < s + W) g.fillRect(X(Math.max(s, t0)), top, X(Math.min(s + W, t1)) - X(Math.max(s, t0)), H);
   for (const [t0, t1] of a.spoken || []) if (t1 > s && t0 < s + W) joinLine(g, X((t0 + t1) / 2), top, H);
+  for (const t of a.paused) if (t > s && t < s + W) pauseTag(g, X(t), top + H - 10, [0, w]);
   if (a.af && a.af.dropped) {
     g.fillStyle = 'rgba(142,142,147,.22)';
     for (const b of a.af.dropped) if (b.t3 > s && b.t1 < s + W) g.fillRect(X(b.t1), top, X(b.t3) - X(b.t1), H);
@@ -2665,6 +2686,8 @@ function paintRoom(g, w, h, r, C) {
   g.lineWidth = 1;
 }
 
+// the line in the intervals chart stops where something was cut out between two gaps: 'pause', 'cut' or nothing
+const rrBreak = (a, i) => { const p = a.rrT[i - 1], q = a.rrT[i], on = t => t > p - 0.05 && t < q; return a.paused.some(on) ? 'pause' : (a.spoken || []).some(([u, v]) => on((u + v) / 2)) ? 'cut' : ''; };
 function drawRR() {
   const a = cur.a, { g, w, h } = prep($('rrc')), rr = a.rr;
   if (rr.length < 2) { $('rrnote').textContent = 'Not enough consecutive S1 sounds to chart beat-to-beat intervals.'; return; }
@@ -2672,9 +2695,11 @@ function drawRR() {
   g.strokeStyle = css('--line'); g.fillStyle = css('--mute'); g.font = '11px -apple-system, system-ui, sans-serif';
   for (const v of [0.5, 1.0]) { g.beginPath(); g.moveTo(40, y(v)); g.lineTo(w, y(v)); g.stroke(); g.fillText(v.toFixed(1) + ' s', 2, y(v) + 4); }
   g.strokeStyle = css('--acc'); g.lineWidth = 2; g.beginPath();
-  rr.forEach((v, i) => { const X = 44 + i / (rr.length - 1) * (w - 52); i ? g.lineTo(X, y(v)) : g.moveTo(X, y(v)); });
+  const XR = i => 44 + i / (rr.length - 1) * (w - 52), brk = i => rrBreak(a, i);
+  rr.forEach((v, i) => { i && !brk(i) ? g.lineTo(XR(i), y(v)) : g.moveTo(XR(i), y(v)); });
   g.stroke(); g.lineWidth = 1;
-  $('rrnote').textContent = 'Time between beats. A flat line is a steady rhythm; gentle waves with breathing are normal.';
+  rr.forEach((v, i) => { if (i && brk(i) === 'pause') { joinLine(g, XR(i - 0.5), 6, h - 22); pauseTag(g, XR(i - 0.5), h - 26, [44, w]); } });
+  $('rrnote').textContent = 'Time between beats. A flat line is a steady rhythm; gentle waves with breathing are normal. ' + pauseTxt(a.paused);
 }
 
 // choosing where to listen: tap or drag on the overview, detail trace or spectrogram, or drag the slider.
@@ -2817,6 +2842,7 @@ function motFrame(c, m, s, W, opts) {
   motTrace(g, m, s, W, w, top, H, opts.view);
   if (opts.s1) { g.fillStyle = css('--acc'); for (const t of opts.s1) if (t >= s && t <= s + W) g.fillRect(X(t) - 1, 0, 2, 8); }
   g.fillStyle = '#30d158'; for (const t of m.beats) if (t >= s && t <= s + W) { g.beginPath(); g.arc(X(t), top + 4, 3, 0, 2 * Math.PI); g.fill(); }
+  for (const [a, b] of m.paused || []) { const p = Math.max(s, a), q = Math.min(s + W, b); if (q > p) pauseTag(g, X((p + q) / 2), top + H / 2, [0, w]); }
   if (opts.centre) centreLine(g, w, h, css('--ink'));
 }
 function drawMotEdge() {
@@ -2850,6 +2876,7 @@ function drawMotReview() {
   $('mtime').textContent = ph.toFixed(1) + ' / ' + m.dur.toFixed(1) + ' s';
   if (!mscrub) $('mseek').value = Math.round(ph / m.dur * 1000);
 }
+const motBreak = (m, p, q) => m.art.some(([a, b]) => q > a && p < b);      // something was left out between these two beats
 function drawMotRR() {
   const m = mrec(); if (!m) return;
   const { g, w, h } = prep($('mrr')), inArt = (a, b) => m.art.some(([x, y]) => b > x && a < y), pts = [];
@@ -2859,8 +2886,9 @@ function drawMotRR() {
   g.strokeStyle = css('--line'); g.fillStyle = css('--mute'); g.font = '11px -apple-system, system-ui, sans-serif';
   for (const v of [0.5, 1.0]) { g.beginPath(); g.moveTo(40, y(v)); g.lineTo(w, y(v)); g.stroke(); g.fillText(v.toFixed(1) + ' s', 2, y(v) + 4); }
   g.fillStyle = '#30d158'; for (const [t, d] of pts) { g.beginPath(); g.arc(X(t), y(d), 2.5, 0, 2 * Math.PI); g.fill(); }
-  g.strokeStyle = 'rgba(48,209,88,.5)'; g.lineWidth = 1.2; g.beginPath(); pts.forEach(([t, d], i) => i ? g.lineTo(X(t), y(d)) : g.moveTo(X(t), y(d))); g.stroke(); g.lineWidth = 1;
-  $('mrrnote').textContent = 'Each dot is the time between two beats. A flat band is a steady rhythm; AF scatters the dots.';
+  g.strokeStyle = 'rgba(48,209,88,.5)'; g.lineWidth = 1.2; g.beginPath(); pts.forEach(([t, d], i) => i && !motBreak(m, pts[i - 1][0], t) ? g.lineTo(X(t), y(d)) : g.moveTo(X(t), y(d))); g.stroke(); g.lineWidth = 1;
+  for (const [a, b] of m.paused || []) { g.fillStyle = 'rgba(142,142,147,.22)'; g.fillRect(X(a), 4, X(b) - X(a), h - 20); pauseTag(g, X((a + b) / 2), h - 28, [44, w]); }
+  $('mrrnote').textContent = 'Each dot is the time between two beats. A flat band is a steady rhythm; AF scatters the dots. ' + pauseTxt(m.paused);
 }
 function msetPh(t) { const m = mrec(); if (!m) return; cur.mph = Math.max(0, Math.min(m.dur, t)); drawMotReview(); }
 function mstop() {
@@ -2890,6 +2918,7 @@ function mplay(from) {
 }
 function renderMotReview() {
   const m = mrec(); $('motrev').hidden = !m; if (!m) return;
+  $('mpausenote').hidden = !(m.paused || []).length; $('mpausenote').textContent = pauseTxt(m.paused);
   mstop(); cur.mph = 0; drawMotReview(); drawMotRR();
 }
 $('mplay').addEventListener('click', () => { if (mplayer) mstop(); else mplay(cur.mph || 0); });
@@ -3394,6 +3423,7 @@ async function sheetCanvas() {
     trace(a.pcg, a.fd, t0, t0 + rowDur, M, y, CW, 168, marks, mx);
     spec(cur.img, cur.spec, t0, t0 + rowDur, M, y + 172, CW, 66);
     for (const [ja, jb] of a.spoken || []) { const t = (ja + jb) / 2; if (t > t0 && t < t0 + rowDur) joinLine(g, M + (t - t0) / rowDur * CW, y, 238); }
+    for (const t of a.paused) if (t > t0 && t < t0 + rowDur) pauseTag(g, M + (t - t0) / rowDur * CW, y + 156, [M, W - M], 15);
     text(t0.toFixed(1) + ' s', M, y + 258, F(400, 14), MUTE); text((t0 + rowDur).toFixed(1) + ' s', W - M, y + 258, F(400, 14), MUTE, 'right');
   }
 
@@ -3404,6 +3434,7 @@ async function sheetCanvas() {
   if (cur.held) { const [t0, t1] = cur.held.span; g.fillStyle = 'rgba(48,176,199,.22)'; g.fillRect(M + t0 / a.dur * CW, y + 12, (t1 - t0) / a.dur * CW, 84); }
   y += 12; trace(a.pcg, a.fd, 0, a.dur, M, y, CW, 84, marks.filter(k => k[0] === 'S1' || k[0] === 'S2').map(k => [k[0], k[1], 1]));
   for (const [ja, jb] of a.spoken || []) joinLine(g, M + (ja + jb) / 2 / a.dur * CW, y, 84);
+  for (const t of a.paused) pauseTag(g, M + t / a.dur * CW, y + 72, [M, W - M], 15);
   for (const sg of cur.segs) { const cc = (sg.t0 + sg.t1) / 2; g.fillStyle = GC[sg.grade]; g.fillRect(M + (cc - 0.5) / a.dur * CW, y + 88, CW / a.dur + 1, 6); }
   g.strokeStyle = RED; g.lineWidth = 2; g.strokeRect(M + s0 / a.dur * CW, y, span / a.dur * CW, 84);
 
@@ -3413,7 +3444,7 @@ async function sheetCanvas() {
     if (rr.length < 2) text('Not enough consecutive S1 sounds to chart.', M, y + 30, F(400, 16), MUTE);
     else { const lo = Math.max(0, Math.min(...rr) - .15), hi = Math.max(...rr) + .15, Y = v => top + h - (v - lo) / (hi - lo) * h, X = i => M + 60 + i / (rr.length - 1) * (CW - 70), stp = hi - lo > 0.8 ? .5 : .2;
       for (let v = Math.ceil(lo / stp) * stp; v <= hi; v += stp) { g.fillStyle = LINE; g.fillRect(M + 56, Y(v), CW - 56, 1); text(v.toFixed(1) + ' s', M, Y(v) + 5, F(400, 14), MUTE); }
-      g.strokeStyle = RED; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); rr.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke(); g.fillStyle = RED; rr.forEach((v, i) => { g.beginPath(); g.arc(X(i), Y(v), 3, 0, 7); g.fill(); }); g.lineWidth = 1; } }
+      g.strokeStyle = RED; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); rr.forEach((v, i) => i && !rrBreak(a, i) ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke(); rr.forEach((v, i) => { if (i && rrBreak(a, i) === 'pause') { joinLine(g, X(i - .5), top, h); pauseTag(g, X(i - .5), top + h - 12, [M + 60, W - M], 15); } }); g.lineWidth = 2; g.fillStyle = RED; rr.forEach((v, i) => { g.beginPath(); g.arc(X(i), Y(v), 3, 0, 7); g.fill(); }); g.lineWidth = 1; } }
   text(sess ? 'Every number behind these results: next page.' : 'Every number behind these results: page 2. How sure the app is of each one: page 3.', M, SHEET_H - 108, F(500, 16), MUTE);
 
   // page 2: details; page 3: confidence
@@ -3423,6 +3454,7 @@ async function sheetCanvas() {
   // notes
   text('Notes', M, y, F(700, 24)); y += 34;
   const notes = [
+    ...(a.paused.length ? [pauseTxt(a.paused).replace('You paused', 'The recording was paused')] : []),
     'Sounds were labelled by ' + (a.segUsed ? 'a neural network trained on 2,114 children\u2019s stethoscope recordings (CirCor DigiScope).' : 'the rule-based detector (the neural network\u2019s timing was less consistent on this recording).'),
     '* Murmur screen: two AIs, one judging each beat\u2019s systole against its diastole, one judging the spectrogram; diastolic murmurs are not checked. In unseen children it flagged 42 of 53 with a murmur and 11 of 189 without one. Not yet tested on adults or real phone recordings.',
     '* AF screen: measures how irregular the S1-to-S1 gaps are, after dropping beats whose S1-to-S2 timing does not fit. A math rule (beat-to-beat variation) and an AI model must both agree to flag; in 13 unseen AF patients 89% of AF stretches came out "likely" (7% more "possible"), and about 3% of heart-sound recordings without AF came out "likely". Not yet tested on heart sounds recorded in AF. Both are screening flags, not diagnoses: a flag means get an ECG or echo.'
@@ -3500,6 +3532,7 @@ async function motSheetCanvas() {
         g.moveTo(x + px + .5, mid - Math.min(1, hi / mx) * half); g.lineTo(x + px + .5, mid - Math.max(-1, lo / mx) * half + 1); } }
     else for (let i = i0; i < i1; i++) { const px = X(i / m.fs), py = mid - Math.max(-1, Math.min(1, sig[i] / mx)) * half; i === i0 ? g.moveTo(px, py) : g.lineTo(px, py); }
     g.stroke(); g.lineWidth = 1;
+    for (const [a, b] of m.paused || []) { const p = Math.max(t0, a), q = Math.min(t1, b); if (q > p) pauseTag(g, X((p + q) / 2), mid, [x, x + w], 15); }
     let lastX = -1e9;
     for (let k = 0; k < m.beats.length; k++) { const t = m.beats[k]; if (t < t0 || t > t1) continue;
       g.fillStyle = GRN; g.beginPath(); g.arc(X(t), y + 10, opts.thin ? 3 : 5, 0, 2 * Math.PI); g.fill();
@@ -3526,7 +3559,7 @@ async function motSheetCanvas() {
   // whole recording
   let y = y0 + 16 + rows * 232 + 22;
   text('Whole recording', M, y, F(700, 20));
-  text('grey: left out (moved, speaking, sensor gap, bump)', W - M, y, F(400, 15), MUTE, 'right');
+  text('grey: left out (moved, speaking, paused, sensor gap, bump)', W - M, y, F(400, 15), MUTE, 'right');
   y += 12; trace(0, secs, M, y, CW, 90, { thin: true });
   g.strokeStyle = RED; g.lineWidth = 2; g.strokeRect(M + s0 / secs * CW, y, span / secs * CW, 90); g.lineWidth = 1;
   for (let t = 0; t <= secs; t += secs > 90 ? 30 : 10) text(t + ' s', M + t / secs * CW, y + 108, F(400, 13), MUTE, t ? 'center' : 'left');
@@ -3539,7 +3572,8 @@ async function motSheetCanvas() {
     for (let k = 1; k < m.beats.length; k++) { const d = m.beats[k] - m.beats[k - 1]; if (d < 2 && !inArt(m.beats[k - 1], m.beats[k])) pts.push([m.beats[k], d]); }
     const lo = 0.3, hi = Math.max(1.4, ...pts.map(p => p[1] + 0.1)), Y = v => top + h - (v - lo) / (hi - lo) * h, X = t => M + 60 + t / secs * (CW - 60);
     g.strokeStyle = LINE; for (const v of [0.5, 1.0]) { g.beginPath(); g.moveTo(M + 56, Y(v)); g.lineTo(W - M, Y(v)); g.stroke(); text(v.toFixed(1) + ' s', M, Y(v) + 5, F(400, 14), MUTE); }
-    if (pts.length >= 2) { g.strokeStyle = 'rgba(31,157,73,.45)'; g.lineWidth = 1.5; g.beginPath(); pts.forEach(([t, d], i) => i ? g.lineTo(X(t), Y(d)) : g.moveTo(X(t), Y(d))); g.stroke(); g.lineWidth = 1;
+    if (pts.length >= 2) { g.strokeStyle = 'rgba(31,157,73,.45)'; g.lineWidth = 1.5; g.beginPath(); pts.forEach(([t, d], i) => i && !motBreak(m, pts[i - 1][0], t) ? g.lineTo(X(t), Y(d)) : g.moveTo(X(t), Y(d))); g.stroke(); g.lineWidth = 1;
+      for (const [a, b] of m.paused || []) { g.fillStyle = 'rgba(142,142,147,.22)'; g.fillRect(X(a), top, X(b) - X(a), h); pauseTag(g, X((a + b) / 2), top + h - 14, [M + 60, W - M], 15); }
       g.fillStyle = GRN; for (const [t, d] of pts) { g.beginPath(); g.arc(X(t), Y(d), 3.5, 0, 2 * Math.PI); g.fill(); } }
     else text('Not enough consecutive beats to chart.', M + 60, top + h / 2, F(400, 16), MUTE);
     y = top + h + 36; }
@@ -3551,6 +3585,7 @@ async function motSheetCanvas() {
   // notes
   text('Notes', M, y, F(700, 24)); y += 34;
   const notes = [
+    ...((m.paused || []).length ? [pauseTxt(m.paused).replace('You paused', 'The recording was paused')] : []),
     'Seismocardiography: the phone lay flat, screen up, ' + ((MPOS[cur.pos] || MPOS.sternum).studied ? 'along the breastbone, as in the studies' : (MPOS[cur.pos]).short + ' (not the position used in the studies, which was the lower breastbone)') + ', and its motion sensor felt each heartbeat move the chest. No sound was recorded, so murmurs cannot be checked from this recording.',
     'Heart rate variability (steady rhythm only; rough in short recordings): ' + hrvLine(ms.hrv) + '.',
     breathLine(cur.mot.breath) + '.',
@@ -3653,13 +3688,13 @@ async function makePackage(useCode, entered) {
   try {
     for (const c of sess ? sess.sites.filter(o => o.c).map(o => o.c) : [cur]) {
       cur = c; const pre = sess ? c.loc + '-' : '';
-      if (c.motionOnly) { const M = c.mot, r = c.rec || {}; Object.assign(info, { app: r.app || '', phone: Object.assign({}, r.phone || info.phone, info.phone.model ? { model: info.phone.model } : {}) }); L.push(['motion.csv', motCsv(M.S)]); info.parts.push({ position: c.pos, pauses: r.pauses || 0, window: M.flatWin, held: M.breath && M.breath.hold || null, results: factsOf(c), beats: M.flat ? M.flat.beats : [] }); continue; }
+      if (c.motionOnly) { const M = c.mot, r = c.rec || {}; Object.assign(info, { app: r.app || '', phone: Object.assign({}, r.phone || info.phone, info.phone.model ? { model: info.phone.model } : {}) }); L.push(['motion.csv', motCsv(M.S)]); info.parts.push({ position: c.pos, pauses: r.pauses || 0, pausedAt: M.paused || [], appTalking: M.spoken || [], window: M.flatWin, held: M.breath && M.breath.hold || null, results: factsOf(c), beats: M.flat ? M.flat.beats : [] }); continue; }
       const { data, rate } = loudPcg(); let m = 1e-9; for (const v of data) m = Math.max(m, Math.abs(v));
       L.push([pre + 'sound-filtered.wav', new Uint8Array(DSP.encodeWav(data.map(v => v * 0.9 / m), Math.round(rate)))]);
       const o = c.src && c.src.orig, part = { site: c.loc, quality: c.a.quality, heartRate: c.a.hr, results: factsOf(c), scores: { murmur: c.a.ai ? murScore(c.a.ai) : null, af: c.a.af ? c.a.af.p : null }, motionSensor: c.motionState };
       if (o) {
         L.push([pre + 'sound-original.wav', wav24(o.ch, o.fs)]); if (o.room.length) L.push([pre + 'room-original.wav', wav24(o.room, o.fs)]);
-        Object.assign(part, { sampleRate: o.fs, microphone: o.mic, appTalking: o.spoken, phoneMoved: o.moved, breathHold: o.held, pauses: o.pauses || 0 }); info.app = o.app; info.phone = Object.assign({}, o.phone, info.phone.model ? { model: info.phone.model } : {});
+        Object.assign(part, { sampleRate: o.fs, microphone: o.mic, appTalking: o.spoken, phoneMoved: o.moved, breathHold: o.held, pauses: o.pauses || 0, pausedAt: o.paused || [] }); info.app = o.app; info.phone = Object.assign({}, o.phone, info.phone.model ? { model: info.phone.model } : {});
       } else lost = true;
       if (c.src && c.src.motion) { L.push([pre + 'motion.csv', motCsv(c.src.motion.S)]); part.soundWindowInMotion = c.src.motion.edge; }
       info.parts.push(part);
@@ -3842,7 +3877,12 @@ function flOpen(fresh) {
   FL.note = ''; $('flow').hidden = false; lockPage(true); flVoice('en'); flSettings(false); drawCol();
 }
 function flClose() { clearInterval(FL.poll); $('flow').hidden = true; lockPage(false); flUnset(); COL.on = false; colSave(); flVoice(localStorage.getItem('hp-vlang') || 'en'); }
-// uploads, storage and starting over: a screen beside the steps
+// a new code and a clean start: under the code on the first page, and at the bottom of the others. Asks twice once something was entered or recorded for this person
+function flNew() {
+  const F = COL.flow, b = mk('button', 'flnew', 'New person'); b.type = 'button';
+  b.addEventListener('click', () => { const used = Object.keys(F.tries).length || Object.values(person()).some(v => !empty(v)); if (!used || sure(b, 'Tap again for a new person')) flOpen(true); }); return b;
+}
+// uploads and storage: a screen beside the steps
 function flSettings(on) {
   $('flbody').hidden = on; $('colup').hidden = !on; $('flset').hidden = on; if (!on) { flGo(COL.flow.step); return; }
   clearInterval(FL.poll); drawCol(); $('colup').scrollTop = 0; $('flstep').textContent = ''; $('flback').hidden = true; $('flnext').hidden = $('flnext').disabled = false; $('flnext').textContent = 'Done'; $('flnext').onclick = () => flSettings(false);
@@ -3875,9 +3915,10 @@ function flGo(step) {
   const at = FL_STEPS.indexOf(step), h = mk('h2'); h.id = 'fltitle'; h.tabIndex = -1; B.append(h); $('flbar').style.width = Math.round(at / (FL_STEPS.length - 1) * 100) + '%';
   $('flstep').textContent = F.code + ' \u00b7 ' + (at < 7 ? 'Questions' : at < 9 ? 'Heart sounds' : at < 11 ? 'Motion' : 'Done'); $('flback').hidden = step === 'code' || step === 'done'; $('flback').textContent = 'Back'; $('flback').disabled = $('flx').disabled = $('flset').disabled = $('flnext').disabled = false; $('flnext').hidden = false; $('flnext').textContent = 'Next';
   const to = (n, b) => { $('flnext').onclick = () => flGo(n); $('flback').onclick = () => flGo(b || FL_STEPS[at - 1]); }, ask = (...L) => { const V = () => L.filter(k => k !== 'notes' && (!field(k)[3] || field(k)[3](PER_F.includes(field(k)) ? person() : COL.rec)) && empty((PER_F.includes(field(k)) ? person() : COL.rec)[k])).length; for (const k of L) B.append(flAsk(k, PER_F.includes(field(k)))); flLeft = V; flDraw(); };
+  if (step !== 'code' && step !== 'done') queueMicrotask(() => B.append(flNew()));      // after the page's own content
   const tell = () => { if (FL.note) { const p = mk('p', 'msg', FL.note); p.setAttribute('role', 'status'); B.append(p); FL.note = ''; } };
   if (step === 'code') {
-    h.textContent = 'Next person'; B.append(mk('p', '', 'Ask them to lie on their back now, so they can rest while you answer the questions.'), mk('div', 'flcode', F.code), mk('p', '', 'Write this code next to their name in your private list.'));
+    h.textContent = 'Next person'; B.append(mk('p', '', 'Ask them to lie on their back now, so they can rest while you answer the questions.'), mk('div', 'flcode', F.code), flNew(), mk('p', '', 'Write this code next to their name in your private list.'));
     const q = mk('div', 'flq'), i = mk('input'); q.style.marginTop = '28px'; q.append(mk('span', '', 'Recorded them before? Enter their code'), i); i.id = 'flcode'; i.maxLength = 12; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'characters'); i.setAttribute('aria-label', 'Code of someone recorded before'); B.append(q);
     i.addEventListener('input', () => { i.value = cleanCode(i.value); }); $('flnext').onclick = () => { const v = i.value; if (v && v !== F.code) { F.code = v; F.id = v + '-' + Date.now().toString(36).toUpperCase(); setCode(v); FL.note = Object.hasOwn(PEOPLE, v) ? '' : 'This phone has no answers for ' + v + ' yet, so please fill them in.'; } flGo(missing(PER_F, person()).length ? 'about' : 'today'); };
   } else if (step === 'about') { h.textContent = 'About them'; tell(); ask('age', 'sex'); to('body');
@@ -3917,7 +3958,7 @@ const flOne = l => { flSet('sound', l); return flRun(SITE[l], 'soundok', l); };
 const LV = $('livewrap'), lvHome = LV.nextElementSibling;
 function flLive(on, what) {
   FL.live = on; $('flow').classList.toggle('live', on); $('flx').hidden = $('flset').hidden = on; if (!on) { lvHome.before(LV); return; }
-  const h = mk('h2', '', what === 'Four sites' ? 'Heart sounds' : what === 'Motion' ? 'Chest motion' : what); h.id = 'fltitle'; h.tabIndex = -1; $('flbody').replaceChildren(h, LV); $('flbody').scrollTop = 0;
+  const h = mk('h2', '', what === 'Four sites' ? 'Heart sounds' : what === 'Motion' ? 'Chest motion' : what); h.id = 'fltitle'; h.tabIndex = -1; $('flstep').textContent = COL.flow.code + ' \u00b7 ' + h.textContent; $('flbody').replaceChildren(h, LV); $('flbody').scrollTop = 0;
   $('flback').hidden = false; $('flback').onclick = () => { if (recording) stop(); }; $('flnext').onclick = () => { if (paused) resumeRec(); else pauseRec(); }; pauseUi();
 }
 async function flRun(what, next, site) {
@@ -3933,7 +3974,7 @@ async function flRun(what, next, site) {
   const rank = { Good: 2, Fair: 1, Poor: 0 }; if (g.kept) for (const o of g.sites) if (o.g && !(rank[(F.sites[o.loc] || {}).g] >= rank[o.g])) F.sites[o.loc] = { g: o.g }; if (g.kept && g.kind === 'motion') F.felt = F.felt || g.felt;
   if (!g.kept) FL.note = 'This recording could NOT be kept for data collection. Free up space on the phone, then record again.'; colKeep(); flGo(next === 'motionok' && !g.kept ? 'motion' : next);
 }
-$('flnew').addEventListener('click', () => { if (sure($('flnew'), 'Tap again for a new person')) flOpen(true); }); $('flset').addEventListener('click', () => flSettings(true)); $('flx').addEventListener('click', flClose);
+$('flset').addEventListener('click', () => flSettings(true)); $('flx').addEventListener('click', flClose);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('flow').hidden && $('placepop').hidden && !$('flx').disabled && !FL.live) flClose(); });
 
 drawCol(); if (COL.on) flOpen(false); setTimeout(() => openLink(startHash), 0);      // a phone left in data collection opens in it

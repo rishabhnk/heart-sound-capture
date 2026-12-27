@@ -841,11 +841,11 @@
 
     // rhythm from consecutive S1s
     const s1 = peaks.filter(p => p.label === 'S1').map(p => p.t);
-    let rr = [];
-    for (let k = 1; k < s1.length; k++) { const dd = s1[k] - s1[k - 1]; if (dd >= 0.3 && dd <= 2.2 && !acrossTalk(s1[k - 1], s1[k])) rr.push(dd); }
+    let rr = [], rrT = [];      // rrT: when each gap ends
+    for (let k = 1; k < s1.length; k++) { const dd = s1[k] - s1[k - 1]; if (dd >= 0.3 && dd <= 2.2 && !acrossTalk(s1[k - 1], s1[k])) { rr.push(dd); rrT.push(s1[k]); } }
     const rrMed = median(rr);
     const gaps = rr.filter(v => v > 1.75 * rrMed).length;
-    rr = rr.filter(v => v <= 1.75 * rrMed);
+    rrT = rrT.filter((t, k) => rr[k] <= 1.75 * rrMed); rr = rr.filter(v => v <= 1.75 * rrMed);
     const hrBeats = rr.length >= 3 ? 60 / median(rr) : null;
     // when beat-by-beat labelling skipped many beats, its rate is a fraction of the true one; trust the
     // autocorrelation then (S1-to-S1 gaps near 2x or 3x the cycle)
@@ -901,7 +901,7 @@
     const beat = rhythmSound(peaks, hitMoved, shape); if (grade === 'Poor' && beat.cv !== null) { beat.cv = beat.rmssd = null; beat.word = 'unclear'; }
     return {
       fs, fd, dur, pcg, env, envRate: rate, edge, peaks, T, sys, periodicity, autocorr: r,
-      hr, hrAuto, hrBeats, rr, cv: beat.cv, rmssd: beat.rmssd, rhythm: beat.word, beat, gaps,
+      hr, hrAuto, hrBeats, rr, rrT, cv: beat.cv, rmssd: beat.rmssd, rhythm: beat.word, beat, gaps,
       murmur: { sys: sysR.length ? median(sysR) : null, dia: diaR.length ? median(diaR) : null, nSys: sysR.length, nDia: diaR.length },
       rhythmReliable: grade === 'Good', orient, flipP, segUsed,
       ai: opts.mur === false ? null : murmurModel(d.x, fd, peaks, edge, hitMoved, bandsOnce()),
