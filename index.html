@@ -943,7 +943,7 @@ if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.
 </main>
 
 <div id="flow" class="flow" hidden role="dialog" aria-modal="true" aria-labelledby="fltitle">
- <div class="flhead"><b id="flstep"></b><button id="flset" type="button">Settings</button><button id="flx" type="button">Exit</button></div>
+ <div class="flhead"><b id="flstep"></b><button id="flset" type="button">Settings</button><button id="flskip" type="button" hidden>Skip</button><button id="flx" type="button">Exit</button></div>
  <div class="flbar" aria-hidden="true"><i id="flbar"></i></div>
  <div class="flbody" id="flbody" tabindex="-1"></div>
  <div class="flbody" id="colup" hidden>
@@ -1063,7 +1063,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '44';      // same number as CACHE in sw.js
+const APP_VER = '45';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1417,13 +1417,14 @@ function drawTour() {
   $('tourbar').innerHTML = GUIDE.map((l, i) => { const g = tour.segs[i]; return '<span class="' + (g ? g.args ? 'done' : 'skip' : i === tour.i ? 'now' : '') + '">' + SITE[l] + (g ? g.args ? ' \u2713' : ' \u2013' : '') + '</span>'; }).join('');
 }
 // this site is over (ok: recorded; else no heartbeat found): on to the next, or finish
-function tourNext(ok) {
-  const l = GUIDE[tour.i]; tour.segs.push(ok ? { loc: l, args: heartArgs(heartStart, total, l) } : { loc: l, why: 'no clear heartbeat heard' });
+const movedOn = i => () => { if (tour && tour.i === i) tour.moveAt = performance.now(); };      // not when that site was skipped mid-sentence
+function tourNext(ok, skipped) {
+  const l = GUIDE[tour.i]; tour.segs.push(ok ? { loc: l, args: heartArgs(heartStart, total, l) } : { loc: l, why: skipped ? 'skipped' : 'no clear heartbeat heard', skipped });
   tour.i++; if (tour.i >= GUIDE.length) { drawTour(); phase = 'tourend'; stop(); return; }
   pauses = 0; pausedAt = []; chunks = []; chunks2 = []; blkE = []; total = 0; recStart = performance.now(); motion = []; speakDoneAt = 0; heartStart = placedAt = placeStart = 0; maxSamples = Infinity; placeMissed = false;
   findReset(); hold = 0; holdFrom = 0; holdEnd = 0; spokenSpans = []; holdSpan = null; pulse = DSP.makePulse(); liveSkip = 0; $('bpm').textContent = '\u2013'; $('beatmsg').textContent = 'Not listening for your heartbeat yet';
   phase = 'move'; tour.moveAt = Infinity; tour.moved = false; drawTour();
-  speak((ok ? 'Good. That site is done. ' : 'I couldn\u2019t hear a clear heartbeat there, so let\u2019s move on. ') + TOUR_SAY[GUIDE[tour.i]], () => { if (tour) tour.moveAt = performance.now(); });
+  speak((skipped ? '' : ok ? 'Good. That site is done. ' : 'I couldn\u2019t hear a clear heartbeat there, so let\u2019s move on. ') + TOUR_SAY[GUIDE[tour.i]], movedOn(tour.i));
 }
 // moved, then steady against the chest again; without a motion sensor, a fixed time to move
 function tourMove() {
@@ -1714,7 +1715,7 @@ function stepPhase() {
         holdFrom = total; });
     } else if (hold === 2 && total - holdFrom >= HOLD_SEC * recFs) {
       hold = 3; const s0 = cueAt = holdEnd = total;
-      speak('Breathe normally.', () => { if (total > s0) { spokenSpans.push([s0, total]); maxSamples += total - s0 + Math.round(CUE_PAD * recFs); } hold = 4; if (holdSpan) holdSpan[1] = total / recFs + 1; });
+      speak('Breathe normally.', () => { if (hold !== 3) return; if (total > s0) { spokenSpans.push([s0, total]); maxSamples += total - s0 + Math.round(CUE_PAD * recFs); } hold = 4; if (holdSpan) holdSpan[1] = total / recFs + 1; });
     }
   }
 }
@@ -1740,7 +1741,7 @@ function resumeRec() {
     phase = 'intro'; introDoneT = Infinity; chunks = []; chunks2 = []; blkE = []; total = 0; $('roomlvl').textContent = 'waiting\u2026';
     speak('Hold the phone in the air, away from your body, and stay quiet.', () => { introDoneT = performance.now(); });
   } else if (ph === 'place') { phase = 'place'; placeStart = total; speak(tour ? TOUR_SAY.aortic : ONE_SAY[loc()] || 'Now press the bottom edge of the phone firmly onto your bare chest.');
-  } else if (ph === 'move') { phase = 'move'; tour.moveAt = Infinity; tour.moved = false; speak(TOUR_SAY[GUIDE[tour.i]], () => { if (tour) tour.moveAt = performance.now(); });
+  } else if (ph === 'move') { phase = 'move'; tour.moveAt = Infinity; tour.moved = false; speak(TOUR_SAY[GUIDE[tour.i]], movedOn(tour.i));
   } else { const was = placeMissed; findReset(); pulse = DSP.makePulse(); placed(true); placeMissed = was; }
 }
 // the same two buttons in both modes: under the instruction on the Record page, at the bottom of the screen in data collection
@@ -1908,7 +1909,7 @@ function stop(silent) {
   if (silent || !was) { phase = 'idle'; tour = null; drawTour(); return; }
   if (tour) {                // guided session: keep what was finished, including this site if 10 s or more was recorded
     const T = tour, early = phase !== 'tourend'; if (early && phase === 'heart' && total - heartStart >= 10 * recFs) T.segs.push({ loc: GUIDE[T.i], args: heartArgs(heartStart, total, GUIDE[T.i]) });
-    phase = 'idle'; tour = null; drawTour(); const got = T.segs.some(g => g.args);
+    phase = 'idle'; tour = null; drawTour(); const got = T.segs.some(g => g.args); if (!got && !early && T.segs.every(g => g.skipped)) { FL.skip = 'motion'; coachIdle(); return; }
     speak(!early && got ? 'All done. You can move the phone now.' : got ? 'Done.' : early ? 'Stopped.' : 'I couldn\u2019t hear a clear heartbeat, so I\u2019ve stopped. Check where the phone sits, and try again.');
     if (got) finishTour(T.segs, early); else { say(early ? 'Stopped before any site was recorded. Tap Record to start again.' : 'No clear heartbeat was heard at any site. Press the bottom edge firmly on bare skin, in a quiet room, then try again.'); coachIdle(); }
     return;
@@ -2246,7 +2247,7 @@ function answerFrom(f) {     // f: { poor, af, murmur, fast, rhythm, missing[], 
   if (f.af === 'border') return A('again', 'Rhythm needs another check', 'The rhythm was a little irregular. Sit still and record again. If this comes up again, ask your doctor for an ECG.' + also);
   if (f.rhythm === 'irregular') return A('again', 'Uneven heartbeat', 'The beats were uneven, but not in the pattern of AF. Record again. If it keeps happening, tell your doctor.' + also);
   if (f.mid) return A('again', 'Can\u2019t tell if there is a murmur', midBefore() ? 'The recording before this one couldn\u2019t tell either' + (f.where ? '. This time it was the ' + f.where : '') + '. Ask a doctor or nurse to listen to your heart.' : 'There may be an extra sound' + at + ', but it isn\u2019t clear. Record again in a quiet room, pressing firmly on bare skin. If this comes up again, ask a doctor or nurse to listen to your heart.', NOTDX + ' ' + URGENT);
-  if (f.missing.length) return A('again', 'Only partly checked', 'Nothing was flagged, but the app couldn\u2019t check ' + f.missing.join(' or ') + '. Record again, for 30 seconds or longer.', 'This can\u2019t rule out heart disease. If you have symptoms, see your doctor.');
+  if (f.missing.length) return A('again', 'Only partly checked', 'Nothing was flagged, but the app ' + (f.missing.some(x => / site$/.test(x)) ? 'didn\u2019t check ' + f.missing.join(' or ') + '. Record again to check everything.' : 'couldn\u2019t check ' + f.missing.join(' or ') + '. Record again, for 30 seconds or longer.'), 'This can\u2019t rule out heart disease. If you have symptoms, see your doctor.');
   return A('ok', 'Nothing flagged', f.motion ? 'No AF pattern was found. Motion can\u2019t check for murmurs.' : 'No systolic murmur and no AF pattern were found.', 'This can\u2019t rule out heart disease. If you have symptoms, see your doctor.');
 }
 function factsOf(c) {
@@ -3959,7 +3960,7 @@ function flUnset() {
   setLoc(w.loc); syncTour(); $('dur').value = w.dur; $('voice').checked = w.voice; $('breath').checked = w.breath; $('pops').checked = w.pops; if (w.posture) COL.rec.posture = w.posture; else delete COL.rec.posture; coachIdle();
 }
 function flOpen(fresh) {
-  if (recording || working || packing) return; FL.self = false; $('flset').hidden = false; $('flnext').classList.add('primary'); COL.on = true; if (!COL.dev) COL.dev = newCode().slice(1, 5); if (fresh || !COL.flow || COL.flow.step === 'done') {
+  if (recording || working || packing) return; FL.self = false; $('flskip').hidden = true; $('flset').hidden = false; $('flnext').classList.add('primary'); COL.on = true; if (!COL.dev) COL.dev = newCode().slice(1, 5); if (fresh || !COL.flow || COL.flow.step === 'done') {
     setCode(newCode()); COL.flow = { id: COL.code + '-' + Date.now().toString(36).toUpperCase(), code: COL.code, step: 'code', sites: {}, felt: null, tries: {} }; }
   else if (COL.code !== COL.flow.code) setCode(COL.flow.code);
   FL.note = ''; $('flow').hidden = false; lockPage(true); flVoice('en'); flSettings(false); drawCol();
@@ -4081,7 +4082,7 @@ async function keepScreen(kind, d) {
 async function meSave() { const S = FL.sc; S.entered = meEntered(); showSess(S); await keepRec1('full', { sites: S.sites, mot: S.mot, who: FL.me.name, entered: S.entered }, ''); }
 function meGo(step) {
   const F = FL.me, B = $('flbody'), at = ME_STEPS.indexOf(step), h = mk('h2'), nx = $('flnext'), bk = $('flback'); F.step = step; B.replaceChildren(h); B.scrollTop = 0; flLeft = null; h.id = 'fltitle'; h.tabIndex = -1; $('flbar').style.width = Math.round(at / (ME_STEPS.length - 1) * 100) + '%';
-  nx.classList.toggle('primary', step !== 'done'); $('flstep').textContent = 'Comprehensive screen'; bk.hidden = step === 'intro' || step === 'done'; bk.textContent = 'Back'; bk.disabled = $('flx').disabled = nx.disabled = nx.hidden = false; nx.textContent = 'Next';
+  nx.classList.toggle('primary', step !== 'done'); $('flstep').textContent = at > 0 && at < 6 ? 'Questions' : at < 6 || at > 9 ? 'Comprehensive screen' : at < 8 ? 'Heart sounds' : 'Chest motion'; { const k = $('flskip'); k.hidden = !(at > 0 && at < 7 || step === 'motion'); k.textContent = at < 6 ? 'Skip questions' : 'Skip'; } bk.hidden = step === 'intro' || step === 'done'; bk.textContent = 'Back'; bk.disabled = $('flx').disabled = nx.disabled = nx.hidden = false; nx.textContent = 'Next';
   const p = (t, c) => { const e = mk('p', c || '', t); B.append(e); return e; }, to = (n, b) => { nx.onclick = () => meGo(n); bk.onclick = () => meGo(b || ME_STEPS[at - 1]); }, ask = (...L) => { for (const k of L) B.append(flAsk(k)); flDraw(); }, tell = () => { if (FL.note) { p(FL.note, 'msg').setAttribute('role', 'status'); FL.note = ''; } };
   if (step === 'intro') {
     h.textContent = 'Comprehensive screen'; p('Lie on your back now, so you rest while you answer the questions. You need a quiet room and a bare chest.');
@@ -4099,13 +4100,16 @@ function meGo(step) {
     h.textContent = 'Record your heart sounds'; tell(); B.append(flList(['Lie on your back. You\u2019ve rested for 5 minutes.', 'Your chest is bare, with any bra off.', 'The phone is out of its case.', 'The room is quiet, and nobody talks.']), flTips('sndtips'), mk('p', '', 'Turn the sound up. The app says where to put the phone: four spots, 20 seconds each. It takes about 5 minutes.'));
     flSet('sound', 'all'); flHow('all'); to('soundok'); nx.textContent = 'Start recording'; nx.onclick = () => flRun('Four sites', 'soundok');
   } else if (step === 'soundok') {
-    const bad = flBad(); h.textContent = bad.length === 4 ? 'No clear recording yet' : bad.length ? 'Some spots need another try' : 'All four spots are clear'; tell();
-    for (const l of GUIDE) { const g = (F.sites[l] || {}).g; B.append(flRow(SITE[l], g === 'Good' ? 'Clear' : g === 'Fair' ? 'Clear enough' : g === 'Poor' ? 'Too noisy' : 'Not recorded', flGood(g), flGood(g) ? null : ['Try again', () => flOne(l)])); }
-    if (bad.length) { p('Check the phone is on bare skin and the room is quiet. After two tries, it\u2019s fine to move on.', 'note'); B.append(flTips('sndtips')); }
+    const bad = flBad(), sk = l => !(F.sites[l] || {}).g && !!FL.sc && FL.sc.sites.some(x => x.loc === l && x.why === 'skipped'), redo = bad.filter(l => !sk(l)); h.textContent = bad.length === 4 ? 'No clear recording yet' : redo.length ? 'Some spots need another try' : bad.length ? 'Some spots were skipped' : 'All four spots are clear'; tell();
+    for (const l of GUIDE) { const g = (F.sites[l] || {}).g; B.append(flRow(SITE[l], g === 'Good' ? 'Clear' : g === 'Fair' ? 'Clear enough' : g === 'Poor' ? 'Too noisy' : sk(l) ? 'Skipped' : 'Not recorded', flGood(g), flGood(g) ? null : [sk(l) ? 'Record' : 'Try again', () => flOne(l)])); }
+    if (bad.length && !redo.length) p('You can record them now, or move on. Your results will say they weren\u2019t checked.', 'note');
+    if (redo.length) { p('Check the phone is on bare skin and the room is quiet. After two tries, it\u2019s fine to move on.', 'note'); B.append(flTips('sndtips')); }
     bk.onclick = () => meGo('sound'); nx.textContent = bad.length ? 'Move on' : 'Next: motion'; nx.onclick = () => meGo('motion');
   } else if (step === 'motion') {
     h.textContent = 'Record your chest motion'; tell(); B.append(flList(['Stay on your back.', 'Lay the phone on the middle of your breastbone, screen up. The back of the phone should touch bare skin all along, with no gap. Then let go.']), flTips('mottips'), mk('p', '', 'The app starts by itself once it feels your heartbeat, then records for 60 seconds.'));
-    flSet('motion'); flHow(); bk.onclick = () => meGo('soundok'); nx.textContent = 'Start recording'; nx.onclick = () => flRun('Motion', 'motionok'); const b = mk('button', 'flnew', 'Skip this part'); b.type = 'button'; b.addEventListener('click', () => meGo('done')); B.append(b);
+    flSet('motion'); flHow(); bk.onclick = () => meGo('soundok'); nx.textContent = 'Start recording'; nx.onclick = () => flRun('Motion', 'motionok');
+  } else if (step === 'motionok' && !(FL.sc && FL.sc.motion)) {
+    h.textContent = 'Chest motion skipped'; p('You can record it now, or go on. Your results will use the heart sounds only.'); const b = mk('button', '', 'Record it'); b.type = 'button'; b.addEventListener('click', () => meGo('motion')); B.append(b); bk.onclick = () => meGo('motion'); nx.textContent = 'See my results'; nx.onclick = () => meGo('done');
   } else if (step === 'motionok') {
     h.textContent = F.felt ? 'The motion recording is clear' : 'Your heartbeat wasn\u2019t felt clearly'; tell(); p(F.felt ? 'You can get up now.' : 'Check that the back of the phone lies flat on bare skin with no gap, and nobody touches it. After two tries, it\u2019s fine to move on.');
     if (!F.felt) { const b = mk('button', '', 'Try again'); b.type = 'button'; b.addEventListener('click', () => meGo('motion')); B.append(b); } bk.onclick = () => meGo('motion'); nx.textContent = 'See my results'; nx.onclick = () => meGo('done');
@@ -4114,7 +4118,7 @@ function meGo(step) {
 }
 async function meDone(h, p) {
   const F = FL.me, S = FL.sc, B = $('flbody'), nx = $('flnext'); nx.textContent = 'Finish'; nx.onclick = meExit; h.textContent = 'Your results';
-  if (!S) { p('Nothing was recorded, so there are no results.'); return; }
+  if (!S) { p('Nothing was recorded, so there are no results.'); $('flback').hidden = false; $('flback').onclick = () => meGo('motion'); return; }
   const A = mk('div', 'answer'), box = mk('div', 'flsend'), m = p('Getting your files ready\u2026', 'msg'), bs = ['View results', 'Download results', 'Send results'].map(t => { const b = mk('button', '', t); b.type = 'button'; b.disabled = true; box.append(b); return b; }), [v, d, s] = bs; m.setAttribute('role', 'status'); s.className = 'primary';
   showAnswer(A, answerFrom(sessFacts(S))); const ok = 4 - flBad().length, kept = p('', 'note'); B.append(A, flRow('Heart sounds', ok + ' of 4 spots clear', ok === 4), flRow('Chest motion', F.felt ? 'Clear' : S.motion ? 'Not clear' : 'Not recorded', !!F.felt), box, m, kept);
   packing = true; let r = null, again = false;
@@ -4129,23 +4133,31 @@ $('fullgo').addEventListener('click', () => meOpen(false)); $('pcopen').addEvent
 const LV = $('livewrap'), lvHome = LV.nextElementSibling;
 function flLive(on, what) {
   FL.live = on; $('flow').classList.toggle('live', on); $('flx').hidden = on; $('flset').hidden = on || FL.self; if (!on) { lvHome.before(LV); return; }
-  const h = mk('h2', '', what === 'Four sites' ? 'Heart sounds' : what === 'Motion' ? 'Chest motion' : what); h.id = 'fltitle'; h.tabIndex = -1; $('flstep').textContent = (FL.self ? 'Comprehensive screen' : COL.flow.code) + ' \u00b7 ' + h.textContent; $('flbody').replaceChildren(h, LV); $('flbody').scrollTop = 0;
+  const h = mk('h2', '', what === 'Four sites' ? 'Heart sounds' : what === 'Motion' ? 'Chest motion' : what); h.id = 'fltitle'; h.tabIndex = -1; $('flstep').textContent = (FL.self ? '' : COL.flow.code + ' \u00b7 ') + h.textContent; $('flbody').replaceChildren(h, LV); $('flbody').scrollTop = 0;
   $('flback').hidden = false; $('flback').onclick = () => { if (recording) stop(); }; $('flnext').onclick = () => { if (paused) resumeRec(); else pauseRec(); }; pauseUi();
 }
+// Skip while recording (comprehensive screen): in the four-site run, once the phone is on the chest, only the site being recorded; otherwise the whole part
+const siteNow = () => !!tour && !['intro', 'room'].includes(paused ? paused.ph : phase);
+function skipLive() {
+  if (!recording) return;
+  if (siteNow()) { quiet(); speaking = false; if (paused && ac && ac.state !== 'running') ac.resume().catch(() => {}); paused = resumeAt = null; tourNext(false, true); if (recording) pauseUi(); return; }
+  FL.skip = FL.what === 'Motion' ? 'motionok' : FL.what === 'Four sites' ? 'motion' : 'soundok'; stop(true);
+}
 async function flRun(what, next, site) {
-  const F = flF(); F.tries[what] = FL.n = (F.tries[what] || 0) + 1; colKeep(); FL.what = what; FL.got = null; FL.wait = true; flLive(true, what);
+  const F = flF(); F.tries[what] = FL.n = (F.tries[what] || 0) + 1; colKeep(); FL.what = what; FL.got = FL.skip = null; FL.wait = true; flLive(true, what);
   try {
-    await begin(); while (recording) await new Promise(q => setTimeout(q, 200));
+    await begin(); while (recording) { if (FL.self) { const w = siteNow() ? 'Skip site' : 'Skip'; if ($('flskip').textContent !== w) $('flskip').textContent = w; $('flskip').hidden = false; } await new Promise(q => setTimeout(q, 200)); }
+    $('flskip').hidden = true;
     flLive(false); $('flbody').replaceChildren(mk('h2', '', 'Checking the recording\u2026'), mk('p', '', 'This takes a few seconds. Keep the app open.')); $('flback').textContent = 'Back'; $('flnext').textContent = 'Next'; $('flback').disabled = $('flx').disabled = $('flset').disabled = $('flnext').disabled = true;
     do await new Promise(q => setTimeout(q, 200)); while (working);
   } catch (e) { console.warn(e); }
-  const g = FL.got; FL.wait = false; if (FL.live) flLive(false);
-  if (!g) { F.tries[what]--; if (!F.tries[what]) delete F.tries[what]; FL.note = $('msg').textContent.replace(/tap Record again/gi, 'start again').replace(/Tap Record/g, 'Start again') || 'Nothing was recorded. Please try again.'; flGo(what === 'Motion' ? 'motion' : site ? 'soundok' : 'sound'); return; }
+  const g = FL.got; FL.wait = false; $('flskip').hidden = true; if (FL.live) flLive(false);
+  if (!g) { F.tries[what]--; if (!F.tries[what]) delete F.tries[what]; if (FL.skip) { flGo(FL.skip); return; } FL.note = $('msg').textContent.replace(/tap Record again/gi, 'start again').replace(/Tap Record/g, 'Start again') || 'Nothing was recorded. Please try again.'; flGo(what === 'Motion' ? 'motion' : site ? 'soundok' : 'sound'); return; }
   // a second try only counts if it's better
   const rank = { Good: 2, Fair: 1, Poor: 0 }; if (g.kept) for (const o of g.sites) if (o.g && !(rank[(F.sites[o.loc] || {}).g] >= rank[o.g])) F.sites[o.loc] = { g: o.g }; if (g.kept && g.kind === 'motion') F.felt = F.felt || g.felt;
   if (!g.kept) FL.note = 'This recording could NOT be kept for data collection. Free up space on the phone, then record again.'; colKeep(); flGo(next === 'motionok' && !g.kept ? 'motion' : next);
 }
-$('flset').addEventListener('click', () => flSettings(true)); $('flx').addEventListener('click', () => FL.self ? meExit() : flClose());
+$('flset').addEventListener('click', () => flSettings(true)); $('flskip').addEventListener('click', () => { if (FL.live) skipLive(); else if (FL.self) { const at = ME_STEPS.indexOf(FL.me.step); meGo(at < 6 ? 'sound' : at < 8 ? 'motion' : 'motionok'); } }); $('flx').addEventListener('click', () => FL.self ? meExit() : flClose());
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('flow').hidden && $('placepop').hidden && $('pdfview').hidden && !$('flx').disabled && !FL.live) $('flx').click(); });
 
 drawCol(); if (COL.on) flOpen(false); setTimeout(() => openLink(startHash), 0);      // a phone left in data collection opens in it
