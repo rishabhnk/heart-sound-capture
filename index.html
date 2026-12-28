@@ -530,8 +530,8 @@ if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.
    </div>
    <p class="note" style="text-align:center">Shown as you face the person. Tap a site to learn more and choose it.</p>
    <ul class="sites">
-    <li data-loc="aortic" tabindex="0" role="button"><i>A</i><span><b>Aortic</b>2nd space right of the breastbone. Best for aortic stenosis.</span></li>
-    <li data-loc="pulmonic" tabindex="0" role="button"><i>P</i><span><b>Pulmonic</b>2nd space left of the breastbone. Best for pulmonic stenosis.</span></li>
+    <li data-loc="aortic" tabindex="0" role="button"><i>A</i><span><b>Aortic</b>2nd space right of the breastbone. Feel for the gap with a finger, and lay the phone’s bottom edge along it. Best for aortic stenosis.</span></li>
+    <li data-loc="pulmonic" tabindex="0" role="button"><i>P</i><span><b>Pulmonic</b>2nd space left of the breastbone. Find the gap the same way. Best for pulmonic stenosis.</span></li>
     <li data-loc="tricuspid" tabindex="0" role="button"><i>T</i><span><b>Tricuspid</b>Just left of the lower breastbone (the person's left), not on the bone. Best for tricuspid regurgitation.</span></li>
     <li data-loc="mitral" tabindex="0" role="button"><i>M</i><span><b>Mitral (apex)</b>5th space, below the left nipple. Best for mitral regurgitation.</span></li>
    </ul>
@@ -1063,7 +1063,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '45';      // same number as CACHE in sw.js
+const APP_VER = '46';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1182,11 +1182,11 @@ let placeBack = null;
 const PLACE_NAMES = { aortic: ['Aortic', '2nd space right of the breastbone'], pulmonic: ['Pulmonic', '2nd space left of the breastbone'], tricuspid: ['Tricuspid', 'just to the left of your lower breastbone (your left side), in the gap between the ribs, not on the bone itself'], mitral: ['Mitral', '5th space, below the left nipple'] };
 // tips for each sound site, shown like the Motion ones; 'all' is for the guided session
 const SITE_TIPS = {
-  aortic: ['To find it: feel for the bony ridge across the upper breastbone, slide to your right, and press in the soft gap between the ribs just below.', 'Press on the gap between two ribs, right beside the breastbone, not on the collarbone.', 'Sit up and lean forward a little. This brings the valve closer to the chest wall.'],
-  pulmonic: ['To find it: go straight across from the aortic site to the left side of the breastbone.', 'Press on the gap between two ribs, right beside the breastbone.', 'If breast tissue is in the way, ease it down and outward so the phone rests on the ribs.'],
+  aortic: ['To find it: with a finger, feel for the bony ridge across the upper breastbone, then slide to your right, into the soft gap between two ribs just below.', '<b>Lay the bottom edge horizontally along that gap,</b> right beside the breastbone, and press firmly.', 'Sit up and lean forward a little. This brings the valve closer to the chest wall.'],
+  pulmonic: ['To find it: go straight across from the aortic site to the left side of the breastbone, and feel with a finger for the soft gap between two ribs.', '<b>Lay the bottom edge horizontally along that gap,</b> right beside the breastbone, and press firmly.', 'If breast tissue is in the way, ease it down and outward so the phone rests on the ribs.'],
   tricuspid: ['To find it: from the pulmonic site, slide down <b>your left side</b> of the breastbone until you are near its lower end.', 'Press in the gap between two ribs, right beside the bone, not on it. Going too low puts the phone on your stomach.', 'Take your bra off, and ease your left breast outward so the phone rests on the ribs.'],
   mitral: ['To find it: feel for the spot where your heartbeat taps against your chest, and press there.', 'If breast tissue is in the way, lift it and press just underneath.', 'If the heartbeat is faint, lie down and roll partly onto your left side. This brings the heart closer to the chest wall.'],
-  all: ['Take your bra off before you start, so you can reach all four sites.', 'Press on the gaps between the ribs, right beside the breastbone for the first three sites.', 'If breast tissue is in the way, ease it aside or lift it, so the phone presses on the chest wall.', 'Stay in the same position for all four sites.'] };
+  all: ['Take your bra off before you start, so you can reach all four sites.', 'For the first two sites, feel with a finger for the soft gap between two ribs, then lay the bottom edge horizontally along it.', 'At the third site, press between the ribs too, right beside the breastbone.', 'If breast tissue is in the way, ease it aside or lift it, so the phone presses on the chest wall.', 'Stay in the same position for all four sites.'] };
 const PLACE_PICK = $('placepick').innerHTML;
 function showPlacement(site) {
   const m = mode(), one = typeof site === 'string' && PLACE_NAMES[site];
@@ -1400,17 +1400,21 @@ const ROOM_SEC = 3;
 // ---------- guided session: all four sites in one go ----------
 // One room check, then for each site: spoken move -> hold still -> heartbeat found -> the chosen length. Analysed at the end, so nothing waits.
 let tour = null;      // { i, segs: [{ loc, args } | { loc, why }], room, moveAt, moved }
+// aortic and pulmonic: the gap beside the upper breastbone is easy to feel, so find it with a finger first
+const GAP = ' Find the soft gap between two ribs. Lay the bottom edge of the phone horizontally along that gap, and press firmly on your bare skin.', feelFirst = l => l === 'aortic' || l === 'pulmonic';
+const placeSec = () => feelFirst(tour ? GUIDE[tour.i] : loc()) ? 12 : 5;      // time to feel for it before the app moves on by itself
 const TOUR_SAY = {
-  aortic: 'First, the aortic site. Press the bottom edge of the phone firmly onto your bare chest, high up, just to the right of your breastbone. It is about three finger widths below your collarbone.',
-  pulmonic: 'Next, the pulmonic site. Move the phone straight across, to just left of your breastbone. Press firmly, in the gap between two ribs.',
+  aortic: 'First, the aortic site. With a finger, feel just to the right of your breastbone, about three finger widths below your collarbone.' + GAP,
+  pulmonic: 'Next, the pulmonic site. With a finger, feel straight across, just to the left of your breastbone.' + GAP,
   tricuspid: 'Next, the tricuspid site. Move the phone down, to just left of your lower breastbone, on your left side. Press firmly beside the bone, in the gap between two ribs, not on the bone itself.',
   mitral: 'Last, the mitral site. Move the phone to just below your left nipple. If breast tissue is in the way, lift it, and press firmly on the bare skin just underneath.' };
 // single-site recordings: where, plus the one tip that matters most there (the rest are in the pop-up)
 const PRESS = 'Press the bottom edge of the phone firmly onto your bare chest, ', ONE_SAY = {
-  aortic: PRESS + 'high up, just to the right of your breastbone. It is about three finger widths below your collarbone.',
-  pulmonic: PRESS + 'high up, just to the left of your breastbone. It is about three finger widths below your collarbone.',
+  aortic: 'With a finger, feel just to the right of your breastbone, about three finger widths below your collarbone.' + GAP,
+  pulmonic: 'With a finger, feel just to the left of your breastbone, about three finger widths below your collarbone.' + GAP,
   tricuspid: PRESS + 'just left of your lower breastbone, on your left side. Press beside the bone, in the gap between two ribs, not on the bone itself.',
   mitral: PRESS + 'just below your left nipple. If breast tissue is in the way, lift it, and press firmly on the bare skin just underneath.' };
+const FEEL_TXT = 'With a finger, feel for the soft gap between two ribs. Lay the bottom edge horizontally along it, and press firmly on bare skin.';
 const TOUR_TXT = { aortic: 'high up, just right of your breastbone', pulmonic: 'straight across, just left of your breastbone', tricuspid: 'just left of your lower breastbone (your left side), beside the bone, not on it', mitral: 'just below your left nipple' };
 function drawTour() {
   $('tourbar').hidden = !tour; if (!tour) return;
@@ -1431,7 +1435,7 @@ function tourMove() {
   const m = recentMotion(0.4), busy = m.some(q => q.r > 25 || (q.a && Math.hypot(q.a[0], q.a[1], q.a[2]) > 1)); if (busy) tour.moved = true;
   const t = (performance.now() - tour.moveAt) / 1000; if (!(t > 0) || speaking) return;
   const sensor = motionState === 'granted' && motion.length > 20, calm = !recentMotion(1.2).some(q => q.r > 15 || (q.a && Math.hypot(q.a[0], q.a[1], q.a[2]) > 0.6));
-  if (sensor ? (tour.moved && calm && t > 2.5) || t > (voiceOn() ? 12 : 20) : t > (voiceOn() ? 7 : 12)) placed(false);
+  if (sensor ? (tour.moved && calm && t > (feelFirst(GUIDE[tour.i]) ? 6 : 2.5)) || t > (voiceOn() ? 12 : 20) : t > (voiceOn() ? feelFirst(GUIDE[tour.i]) ? 12 : 7 : 12)) placed(false);
 }
 let ac = null, stream = null, node = null, sink = null, recording = false, chunks = [], recFs = 48000, recStart = 0;
 let disp = [], dispRate = 375, flt = null, liveTimer = 0, raf = 0, maxSamples = 0;
@@ -1696,7 +1700,7 @@ function stepPhase() {
     const W = Math.round(0.5 * bps), avg = a => a.reduce((s, v) => s + v, 0) / a.length;
     const l1 = Math.log(avg(blkE.slice(-W)) / roomRef), l0 = Math.log(avg(blkE.slice(-2 * W, -W)) / roomRef);
     if (total - placeStart > 2 * W * 128 && Math.abs(l0) > Math.log(3) && Math.sign(l1) === Math.sign(l0) && Math.abs(l1) > Math.log(2)) placed(false);
-    else if (total - placeStart > 5 * recFs) placed(true);
+    else if (total - placeStart > placeSec() * recFs) placed(true);
   } else if (phase === 'move') { tourMove();
   } else if (phase === 'settle' && total - placedAt >= recFs && !speaking && total - speakDoneAt >= 0.5 * recFs) {
     phase = 'find'; findFrom = total; findHits = 0;
@@ -1839,7 +1843,7 @@ function drawLive() {
     phase === 'paused' ? 'Paused. Make any change you need, then tap Resume.' :
     phase === 'intro' ? 'Step 1: hold the phone in the air, away from your body, and stay quiet.' :
     phase === 'room' ? 'Step 1: hold the phone in the air and stay quiet (' + Math.ceil(ROOM_SEC - total / recFs) + ')' :
-    phase === 'place' ? 'Step 2: press the bottom edge firmly onto your bare chest' + (speaking ? '.' : '. Continuing in ' + Math.max(0, Math.ceil(5 - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".') :
+    phase === 'place' ? 'Step 2: ' + (feelFirst(loc()) ? 'just ' + (loc() === 'aortic' ? 'right' : 'left') + ' of your upper breastbone. ' + FEEL_TXT : 'press the bottom edge firmly onto your bare chest.') + (speaking ? '' : ' Continuing in ' + Math.max(0, Math.ceil(placeSec() - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".') :
     phase === 'settle' ? (placeMissed ? 'Keep the phone pressed firmly on your bare chest, and hold still…' : 'Got it. Keep pressing firmly, and hold still…') :
     phase === 'find' ? (findTry === 0 ? 'Hold still. Listening for your heartbeat. The time starts when it is heard.' : findTry === 1 ? 'No clear heartbeat yet. Press a little more firmly, then hold still.' : 'Still no clear heartbeat. Move the phone slightly, press firmly, and hold still.') :
     phase === 'found' || phase === 'flatfound' ? 'Starting now. Hold still…' :
@@ -1857,7 +1861,7 @@ function drawLive() {
     if (rec.some(m => m.r > 25 || (m.a && Math.hypot(m.a[0], m.a[1], m.a[2]) > 1.2))) $('coach').textContent = 'The phone moved. Hold it still on your chest…';
   }
   $('placed').hidden = phase !== 'place' && phase !== 'move';
-  if (tour && (phase === 'place' || phase === 'move')) $('coach').textContent = 'Site ' + (tour.i + 1) + ' of 4, ' + SITE[GUIDE[tour.i]] + ': ' + TOUR_TXT[GUIDE[tour.i]] + '. Press the bottom edge firmly on bare skin.';
+  if (tour && (phase === 'place' || phase === 'move')) $('coach').textContent = 'Site ' + (tour.i + 1) + ' of 4, ' + SITE[GUIDE[tour.i]] + ': ' + TOUR_TXT[GUIDE[tour.i]] + '. ' + (feelFirst(GUIDE[tour.i]) ? FEEL_TXT : 'Press the bottom edge firmly on bare skin.');
   else if (tour && phase !== 'intro' && phase !== 'room') $('coach').textContent = SITE[GUIDE[tour.i]] + ' (' + (tour.i + 1) + ' of 4). ' + $('coach').textContent.replace(/^Step 3: h/, 'H');
   $('tm').textContent = phase === 'paused' ? 'paused' : phase === 'flat' ? heardSec().toFixed(1) + ' s / ' + (+$('dur').value) + ' s' : phase === 'find' || phase === 'flatfind' ? 'starts with heartbeat' : phase === 'found' || phase === 'flatfound' ? 'starting' : phase.startsWith('flat') ? 'motion check' : phase === 'heart' ? heardSec().toFixed(1) + ' s / ' + D + ' s' : phase === 'intro' ? 'starting' : phase === 'move' ? 'move the phone' : 'calibrating';
   const last = chunks[chunks.length - 1];
