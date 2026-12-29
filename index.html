@@ -347,13 +347,12 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
 #siterow[hidden],#posrow[hidden],#fbrow[hidden],#lenrow[hidden],#breathrow[hidden]{display:none}
 #placehow,#watchhow{min-height:44px;padding:6px 14px;font-size:14px}
 #watchcard h2{margin:0 0 8px;font-size:24px}#watchcard p{margin:0 0 16px}.watchgo{display:flex;gap:10px}.watchgo button{flex:1;min-height:52px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}.watchgo svg{width:20px;height:20px;flex:none}
-#watchpop{z-index:220}#watchpop svg{background:var(--bg);border-radius:16px;margin:10px 0}
-#watchcap{min-height:4.4em;margin:0 0 8px;font-size:17px;line-height:1.4}
+#watchpop{z-index:220}#watchbox{position:relative;aspect-ratio:4/3;margin:10px 0;border-radius:16px;overflow:hidden;background:#dfe6ee}#watchvid{display:block;width:100%;height:100%;object-fit:cover}#watchwait{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;color:#1d1d1f;font-size:17px}#watchall{margin:0 0 12px;padding-left:22px;font-size:17px;line-height:1.4}#watchall li{margin:0 0 8px}
+#watchcap{min-height:5.6em;margin:0 0 8px;font-size:17px;line-height:1.4}
 #watchwho{display:flex;gap:8px}#watchwho button{flex:1;min-height:44px}#watchwho button[aria-pressed=true]{background:var(--acc);color:#fff}
 #watchdots{display:flex;justify-content:center;margin:0 0 10px}#watchdots button{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center}
 #watchdots button::before{content:"";width:9px;height:9px;border-radius:9px;background:var(--mute);opacity:.45}#watchdots button[aria-current]::before{background:var(--acc);opacity:1;width:20px}
 #watchdots button:focus-visible{outline:2px solid var(--acc);border-radius:8px}
-#watchpop .wt{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
 #watchpop .placebtns{justify-content:space-between}
 .pdfbar{display:flex;justify-content:flex-end;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
 .pdfpage{flex:1;overflow:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 16px);-webkit-overflow-scrolling:touch}
@@ -680,10 +679,9 @@ if (!asPhone && !deskAndroid && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigat
  </section>
  <section class="card phoneonly" id="watchcard">
   <h2>Watch how to do it</h2>
-  <p>Short animations, under 30 seconds each.</p>
+  <p>Short videos, about 30 seconds each.</p>
   <div class="watchgo"><button type="button" class="primary" data-watch="sound" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Sound</button><button type="button" class="primary" data-watch="motion" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Motion</button></div>
  </section>
- <p class="safe phoneonly" id="pacewarn"><b>Pacemaker or ICD? Don’t hold the phone on your chest.</b> Phones contain magnets that can affect these devices. Keep the phone at least 6 inches (15 cm) away from the device, and ask your heart doctor.</p>
  <section class="card phoneonly" id="fullcard">
   <h2>Comprehensive screen</h2>
   <p>All the checks in one go. The app walks you through each step, then you can view, download or send your results. About 15 minutes.</p>
@@ -700,6 +698,7 @@ if (!asPhone && !deskAndroid && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigat
  </section>
  <section class="card phoneonly">
   <h2 class="onehead">Or record one part</h2>
+  <details class="colset2" id="pacewarn"><summary>Pacemaker or ICD? Don’t record.</summary><p>Phones contain magnets that can affect these devices. Keep the phone at least 6 inches (15 cm) away from the device, and ask your heart doctor.</p></details>
   <div class="ctl">
    <div class="row">
     <button id="rec" type="button"><i></i><span>Record</span></button>
@@ -1072,9 +1071,10 @@ if (!asPhone && !deskAndroid && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigat
 <div id="watchpop" class="placepop" hidden role="dialog" aria-modal="true" aria-labelledby="watchtitle">
  <div class="placecard">
   <h3 id="watchtitle">Watch how</h3>
-  <div id="watchwho" role="group" aria-label="Whose chest is drawn"><button type="button" data-who="woman" aria-pressed="true">Woman</button><button type="button" data-who="man" aria-pressed="false">Man</button></div>
-  <svg id="watchsvg" viewBox="0 0 330 250" role="img" aria-labelledby="watchcap"></svg>
+  <div id="watchwho" role="group" aria-label="Whose chest is shown"><button type="button" data-who="woman" aria-pressed="true">Woman</button><button type="button" data-who="man" aria-pressed="false">Man</button></div>
+  <div id="watchbox"><video id="watchvid" muted playsinline preload="auto" disablepictureinpicture aria-labelledby="watchcap"></video><p id="watchwait" role="status" hidden></p></div>
   <p id="watchcap" aria-live="polite"></p>
+  <ol id="watchall" hidden></ol>
   <p id="watchnote" class="note" hidden>This shows the usual Breastbone position. For Upper breastbone, see "How to place it".</p>
   <div id="watchdots"></div>
   <div class="placebtns"><button id="watchplay" type="button">Pause</button><button id="watchok" type="button" class="pri">Got it</button></div>
@@ -1102,7 +1102,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '52';      // same number as CACHE in sw.js
+const APP_VER = '53';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1845,110 +1845,60 @@ function joined(lastSec, list) {
 // the flashing heart (Sound mode): one flash for each first heart sound as it is heard (DSP.makePulse, tested in ml/live_heart).
 // Bright at once, then fading, so the flash itself adds no delay.
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-// "Watch how": two short drawn clips, one for Sound and one for Motion, on a man's or a woman's chest. Plain outlines, drawn from the
-// time alone (watchDraw), so pausing, stepping and replaying are just a different time.
-const WT = { kind: 'sound', who: 'woman', t: 0, on: false, raf: 0, last: 0, step: -1, back: null, once: false };
-const wE = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };                 // ease in and out
-const wR = (p, a, b) => wE((p - a) / (b - a)), wL = (a, b, k) => a + (b - a) * k, w1 = x => x.toFixed(1);
+// "Watch how": short 3D videos, one for Sound and one for Motion, with a woman's or a man's chest (made by ml/anim, no real person).
+// The words are under the video, not in it. The step lengths match STEPS in ml/anim/clips.js.
+const WT = { kind: 'sound', who: 'woman', raf: 0, step: -1, back: null, url: '', load: 0 }, WV = $('watchvid');
 const WSTEPS = {
   sound: who => [
-    ['off', 3.5, 'Take the case off. Record on a bare chest, never over clothing.'],
-    ['feel', 5, 'With a finger, feel for the soft gap between two ribs, just beside the breastbone.'],
-    ...(who === 'woman' ? [['ease', 4.5, 'If breast tissue is in the way, ease it aside or lift it with your other hand, so the phone reaches the chest wall.']] : []),
-    ['press', 5, 'Lay the bottom edge in the gap, with the phone pointing straight out. Press firmly.'],
-    ['still', 4.5, 'Keep pressing. Stay still and breathe gently while it listens.'],
-    ['sites', 7, 'When the voice tells you, move to the next site: A, P, T, then M.']],
+    [4.5, 'Take the phone out of its case and uncover your chest. The microphone is on the bottom edge of the phone.'],
+    [6.5, 'Slide a fingertip down the side of your breastbone. You will feel hard ribs with soft gaps between them. Stop at a soft gap.'],
+    ...(who === 'woman' ? [[5, 'If breast tissue is in the way, lift it or move it aside with your other hand, so the phone can reach your chest wall.']] : []),
+    [5.5, 'Place the bottom edge of the phone in the gap, with the phone pointing straight out from your chest. Press firmly.'],
+    [5, 'Keep pressing firmly. Stay still and breathe gently while the phone listens.'],
+    [9, 'When the voice tells you to, move the phone to the next spot: aortic, pulmonic, tricuspid, then mitral.' + (who === 'woman' ? ' Lift your breast for the last one if you need to.' : '')]],
   motion: who => [
-    ['lie', 3.5, 'Lie flat on your back with a bare chest. Take the case off the phone.'],
-    ['edge', 5, 'Screen up, lay one long edge along your breastbone.'],
-    ['rest', 5.5, 'Let the back of the phone come down onto your left chest.' + (who === 'woman' ? ' If it tilts a lot, ease your left breast outward first.' : '')],
-    ['gap', 3.5, 'Check all along the phone: it touches bare skin, with no gap.'],
-    ['hands', 5, 'Take your hands off. Stay still and breathe gently until it says "done".']] };
-const wP = (d, o = '') => '<path d="' + d + '" fill="none" stroke="var(--pt)" stroke-width="2.5" stroke-linecap="round" ' + o + '/>';
-const wT = (x, y, s, o = 'text-anchor="middle"', c = 'ps') => '<text x="' + x + '" y="' + y + '" ' + o + ' class="' + c + ' wt">' + s + '</text>';
-// a hand coming in from (x, y), pointing along angle a, with n fingers together
-const wHand = (x, y, a, n = 1) => { let f = ''; for (let i = 0; i < n; i++) f += '<rect x="0" y="' + (i * 9 - n * 4.5) + '" width="34" height="9" rx="4.5"/>';
-  return '<g transform="translate(' + w1(x) + ',' + w1(y) + ') rotate(' + a + ')" fill="var(--panel)" stroke="var(--ink)" stroke-width="2">' + f + '<path d="M30 ' + (-n * 4.5 - 4) + ' Q34 -17 48 -16 L92 -13 V13 L48 16 Q34 17 30 ' + (n * 4.5 + 4) + ' Z"/></g>'; };
-const WSITE = { A: [131, 82], P: [199, 82], T: [195, 152], M: [226, 190] };
-// the front of the chest. ease 0-1: the left breast eased outward; lift 0-1: lifted
-function wChest(who, ease = 0, lift = 0) {
-  const w = who === 'woman', ribs = [0, 1, 2, 3, 4].map(i => { const y = 64 + i * 35; return 'M178 ' + y + ' Q214 ' + (y - 3) + ' ' + (w ? 240 : 250) + ' ' + (y + 15) + ' M152 ' + y + ' Q116 ' + (y - 3) + ' ' + (w ? 90 : 80) + ' ' + (y + 15); }).join(' ');
-  const body = w ? 'M145 0 V20 Q143 32 112 37 Q74 42 62 64 Q54 82 50 116 M185 0 V20 Q187 32 218 37 Q256 42 268 64 Q276 82 280 116 M78 96 Q74 150 86 190 Q94 214 86 244 M252 96 Q256 150 244 190 Q236 214 244 244'
-    : 'M140 0 V20 Q138 32 100 37 Q58 42 46 66 Q38 84 34 116 M190 0 V20 Q192 32 230 37 Q272 42 284 66 Q292 84 296 116 M66 98 Q68 160 78 244 M264 98 Q262 160 252 244';
-  const dx = 15 * ease, dy = -20 * lift;
-  return wP(body) + wP('M165 40 V176', 'stroke-width="13" opacity=".45"') + wP(ribs, 'style="stroke-width:8;opacity:.28"') +
-    (w ? wP('M84 158 Q90 185 118 185 Q146 183 153 156') + '<g transform="translate(' + w1(dx) + ',' + w1(dy) + ')">' + wP('M177 156 Q184 183 212 185 Q240 185 246 158') + '</g>' : wP('M88 150 Q112 170 150 158 M242 150 Q218 170 180 158', 'opacity=".55"')) +
-    wT(8, 16, 'your right', '') + wT(322, 16, 'your left', 'text-anchor="end"');
-}
-// the phone seen end-on, pressed against the chest: only its bottom edge shows
-const wEnd = (x, y, k = 1) => '<g transform="translate(' + w1(x) + ',' + w1(y) + ') scale(' + k.toFixed(3) + ')"><rect x="-25" y="-5" width="50" height="10" rx="3.5" fill="var(--ink)"/><path d="M-19 0 H19" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/></g>';
-function wTrace(x, y, w, t) { let d = ''; for (let i = 0; i <= w; i += 1.5) { const u = ((i / 70 + t * 1.1) % 1 + 1) % 1, b = (c, a) => a * Math.exp(-(((u - c) / .035) ** 2)) * Math.sin((u - c) * 130); d += (i ? 'L' : 'M') + w1(x + i) + ' ' + w1(y - b(.2, 17) - b(.55, 11)); } return '<path d="' + d + '" fill="none" stroke="var(--good, #1e9b4b)" stroke-width="2.2"/>'; }
-// from the side, sitting: the phone points straight out. press 0-1
-function wSide(who, away, press, t) {
-  const w = who === 'woman', d = 6 * press, x = 139 - d + away, br = 1.4 * Math.sin(t * 1.9);
-  const front = 'L132 66 Q138 78 139 90 Q139 99 ' + w1(139 - d) + ' 104 Q139 109 140 118 ' + (w ? 'Q145 132 153 147 Q159 160 150 168 Q142 173 139 180 Q135 212 134 244' : 'Q147 136 143 158 Q136 190 135 244');
-  return '<circle cx="112" cy="28" r="22" fill="none" stroke="var(--pt)" stroke-width="2.5"/>' + '<g transform="translate(' + w1(br * .4) + ',0)">' + wP('M119 50 V58 ' + front) + wP('M100 48 Q98 62 86 74 Q70 98 74 150 Q80 190 72 244') + '</g>' +
-    '<rect x="' + w1(x) + '" y="98" width="98" height="12" rx="4" fill="var(--ink)"/><path d="M' + w1(x + 1.5) + ' 100 V108" stroke="var(--acc)" stroke-width="4" stroke-linecap="round"/>' + wHand(x + 52, 104, 0, 2) + wT(322, 16, 'side view, sitting or lying', 'text-anchor="end"');
-}
-// seen from the feet, lying down. gap: how far the phone's outer side is above the skin, in degrees
-function wCut(who, gap, ease, bad) {
-  const w = who === 'woman', a = w ? 20 - 7 * ease : 8, top = 122 - Math.tan(a * Math.PI / 180) * 96, sh = w ? 14 * ease : 0;
-  const skin = w ? 'M20 196 Q24 104 88 92 Q132 86 155 120 L163 122 L' + w1(259) + ' ' + w1(top) + ' Q' + w1(300 + sh) + ' ' + w1(top - 6) + ' ' + w1(310 + sh * .5) + ' 196 Z' : 'M20 196 Q26 122 80 111 Q130 104 155 120 L163 122 L259 ' + w1(top) + ' Q302 112 310 196 Z';
-  const g = a + gap, R = g * Math.PI / 180, ex = 163 + 112 * Math.cos(R), ey = 122 - 112 * Math.sin(R);
-  return '<path d="' + skin + '" fill="var(--bg)" stroke="var(--pt)" stroke-width="2.5" stroke-linejoin="round"/><rect x="146" y="130" width="34" height="12" rx="6" fill="var(--pt)" opacity=".5"/>' +
-    (bad > 0 ? '<path d="M163 122 L259 ' + w1(top) + ' L' + w1(ex) + ' ' + w1(ey) + ' Z" fill="var(--acc)" opacity="' + (.35 * bad).toFixed(2) + '"/>' : '') +
-    '<g transform="rotate(' + w1(-g) + ' 163 122)"><rect x="163" y="110" width="112" height="12" rx="4" fill="var(--ink)"/><path d="M165 112 V120" stroke="var(--acc)" stroke-width="4" stroke-linecap="round"/></g>' +
-    wT(165, 16, 'Seen from your feet', undefined, 'pl') + wT(163, 160, 'breastbone') + wT(44, 214, 'your right') + wT(286, 214, 'your left');
-}
-// lying down, from the side
-function wLie(who, phone, t) {
-  const w = who === 'woman', b = 2 * Math.sin(t * 1.9) * (phone ? 1 : .6), y = w ? 118 : 124;
-  return wP('M14 178 H316', 'stroke-width="4"') + '<ellipse cx="50" cy="168" rx="32" ry="9" fill="var(--pt)" opacity=".35"/><circle cx="56" cy="140" r="21" fill="var(--panel)" stroke="var(--pt)" stroke-width="2.5"/>' +
-    '<path d="M78 150 Q84 ' + w1(130 - b) + ' 104 ' + w1(y + 4 - b) + ' ' + (w ? 'Q130 ' + w1(y - 12 - b) + ' 152 ' + w1(y + 6 - b) : 'Q128 ' + w1(y - 2 - b) + ' 152 ' + w1(y + 3 - b)) + ' Q176 ' + w1(136 - b * .5) + ' 204 138 Q250 134 304 160 V174 H86 Q76 168 78 150 Z" fill="var(--panel)" stroke="var(--pt)" stroke-width="2.5" stroke-linejoin="round"/>' +
-    (phone ? '<rect x="101" y="' + w1(y - 14 - b) + '" width="52" height="9" rx="3" fill="var(--ink)"/>' : '');
-}
-function watchDraw(kind, who, k, p, t) {
-  if (kind === 'sound') {
-    if (k === 'off') { const o = wR(p, .25, .75); return '<g transform="translate(165,122)"><g transform="translate(' + w1(-62 * o) + ',0)"><rect x="-41" y="-82" width="82" height="164" rx="17" fill="none" stroke="var(--pt)" stroke-width="7"/></g><g transform="translate(' + w1(62 * o) + ',0)"><rect x="-36" y="-77" width="72" height="154" rx="12" fill="var(--ink)"/><rect x="-31" y="-71" width="62" height="140" rx="8" fill="#3a3a3c"/><path d="M-19 74 H19" stroke="var(--acc)" stroke-width="4" stroke-linecap="round"/></g></g>' + (o > .9 ? wT(103, 228, 'case off') + wT(227, 228, 'bottom edge: the mic') : ''); }
-    if (k === 'feel') { const y = p < .55 ? 64 + 18 * Math.sin(p / .55 * Math.PI * 2.5) : wL(82, 82, 1), q = wR(p, .55, .7); return wChest(who) + (q ? '<rect x="180" y="74" width="50" height="16" rx="8" fill="var(--acc)" opacity="' + (.35 * q).toFixed(2) + '"/>' : '') + wHand(192, y, 8, 1) + (q > .5 ? wT(118, 86, 'soft gap', undefined, 'pl') : ''); }
-    if (k === 'ease') { const e = wR(p, .25, .6); return wChest(who, e, e) + (e > .95 ? wEnd(...WSITE.M) : '') + wHand(wL(252, 262, e), wL(178, 166, e), 14, 4) + (e > .95 ? wT(165, 234, 'phone goes just underneath', undefined, 'pl') : ''); }
-    if (k === 'press') { const a = wR(p, .05, .45), f = wR(p, .5, .75); return wSide(who, 60 * (1 - a), f, 0) + (f ? '<g opacity="' + f.toFixed(2) + '" stroke="var(--acc)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M' + w1(232 - 10 * f) + ' 78 H176 M184 70 L174 78 L184 86"/></g>' + wT(205, 64, 'press firmly', undefined, 'pl') : '') + wT(205, 142, 'straight out'); }
-    if (k === 'still') { let r = ''; for (let i = 0; i < 3; i++) { const u = (t * .8 + i / 3) % 1; r += '<path d="M' + w1(130 - 28 * u) + ' ' + w1(104 - 6 - 16 * u) + ' Q' + w1(121 - 36 * u) + ' 104 ' + w1(130 - 28 * u) + ' ' + w1(104 + 6 + 16 * u) + '" fill="none" stroke="var(--acc)" stroke-width="2.5" opacity="' + (1 - u).toFixed(2) + '"/>'; } return wSide(who, 0, 1, t) + r + wTrace(178, 206, 134, t) + wT(245, 238, 'listening'); }
-    const o = ['A', 'P', 'T', 'M'], f = Math.min(3.999, p * 4.2), i = Math.floor(f), m = i ? wR(f - i, 0, .4) : 1, a = WSITE[o[Math.max(0, i - 1)]], b = WSITE[o[i]], w = who === 'woman', e = w ? (i === 3 ? 1 : i === 2 ? .5 * m : 0) : 0, li = w && i === 3 ? m : 0;
-    return wChest(who, i === 3 ? wL(.5, 1, m) * (w ? 1 : 0) : e, li) + o.map((q, j) => j === i && m > .9 ? '' : '<g opacity="' + (j <= i ? .9 : .4) + '"><circle cx="' + WSITE[q][0] + '" cy="' + WSITE[q][1] + '" r="11" fill="var(--panel)" stroke="var(--acc)" stroke-width="2"/>' + wT(WSITE[q][0], WSITE[q][1] + 4.5, q, undefined, 'pl') + '</g>').join('') +
-      wEnd(wL(a[0], b[0], m), wL(a[1], b[1], m), 1 + .25 * Math.sin(Math.PI * m) * (i ? 1 : 0)) + wT(165, 234, { A: 'A: aortic', P: 'P: pulmonic', T: 'T: tricuspid', M: 'M: mitral' }[o[i]], undefined, 'pl');
-  }
-  if (k === 'lie') return wLie(who, false, t) + wT(165, 210, 'rest for 5 minutes first');
-  if (k === 'edge') { const m = wR(p, .1, .6), x = wL(262, 165, m), y = wL(60, 74, m), g = wR(p, .65, .8); return wChest(who) + '<g transform="translate(' + w1(x) + ',' + w1(y) + ')"><rect x="0" y="0" width="54" height="104" rx="9" fill="var(--ink)"/><rect x="5" y="6" width="44" height="92" rx="6" fill="#3a3a3c"/><path d="M2 9 V95" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"/>' + wT(27, 56, 'screen', 'text-anchor="middle" style="fill:#fff;stroke:none"') + '</g>' + (m < 1 || p < .8 ? wHand(x + 48, y + 72, 20, 3) : '') + (g > .5 ? wT(108, 122, 'long edge', undefined, 'pl') + wT(108, 137, 'on the bone', undefined, 'pl') : ''); }
-  if (k === 'rest') { const w = who === 'woman', e = w ? wR(p, .3, .5) : 0, g = 26 * (1 - wR(p, .5, .82)), b = Math.min(1, g / 8); return wCut(who, g, e, b) + (b > .5 ? wT(120, 60, 'gap: too high', undefined, 'pl') : g < .5 ? wT(120, 60, 'no gap', undefined, 'pl') : '') + (w && p > .15 && p < .55 ? wHand(wL(278, 290, e), wL(104, 112, e), 40, 2) : ''); }
-  if (k === 'gap') { const u = wR(p, .1, .8), a = who === 'woman' ? 13 : 8, R = a * Math.PI / 180, L = 98 * u; return wCut(who, 0, who === 'woman' ? 1 : 0, 0) + '<path d="M164 122 L' + w1(164 + L * Math.cos(R)) + ' ' + w1(122 - L * Math.sin(R)) + '" stroke="var(--good, #1e9b4b)" stroke-width="5" stroke-linecap="round"/>' + (u > .95 ? wT(214, 56, 'touching all along', undefined, 'pl') : ''); }
-  const h = wR(p, .1, .45); return wLie(who, true, t) + (h < 1 ? '<g opacity="' + (1 - h).toFixed(2) + '">' + wHand(wL(140, 190, h), wL(98, 50, h), -35, 3) + '</g>' : wTrace(98, 58, 134, t) + wT(165, 90, 'feeling each heartbeat')) + wT(165, 210, 'hands off, stay still');
-}
+    [4, 'Take the phone out of its case. Lie flat on your back with your chest bare, and rest for 5 minutes.'],
+    [5.5, 'With the screen facing up, place one long edge of the phone along your breastbone.'],
+    [5, 'Lower the phone until its back rests on the left side of your chest.' + (who === 'woman' ? ' If it tilts, move your left breast outward first.' : '')],
+    [4, 'Check that the back of the phone is touching your skin, with no gap underneath.'],
+    [5, 'Take your hands off the phone. Stay still and breathe gently until the voice says you are done.']] };
+const watchLen = () => WSTEPS[WT.kind](WT.who).reduce((q, s) => q + s[0], 0);
 function watchShow() {
-  const S = WSTEPS[WT.kind](WT.who), T = S.reduce((q, s) => q + s[1], 0); WT.t = Math.max(0, Math.min(T, WT.t));
-  let i = 0, a = 0; while (i < S.length - 1 && WT.t >= a + S[i][1]) a += S[i++][1];
-  $('watchsvg').innerHTML = watchDraw(WT.kind, WT.who, S[i][0], Math.min(1, (WT.t - a) / S[i][1]), WT.t);
-  if (WT.step !== i || $('watchdots').children.length !== S.length) { WT.step = i; $('watchcap').textContent = S[i][2];
+  const S = WSTEPS[WT.kind](WT.who); let i = 0, a = 0; while (i < S.length - 1 && WV.currentTime >= a + S[i][0] - .02) a += S[i++][0];
+  if (WT.step !== i || $('watchdots').children.length !== S.length) { WT.step = i; $('watchcap').textContent = S[i][1];
     $('watchdots').replaceChildren(...S.map((s, j) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Step ' + (j + 1) + ' of ' + S.length); if (j === i) b.setAttribute('aria-current', 'step'); b.addEventListener('click', () => watchTo(j)); return b; })); }
-  $('watchplay').textContent = WT.on ? 'Pause' : WT.t >= T ? 'Watch again' : 'Play'; return T;
+  $('watchplay').textContent = !WV.paused && !WV.ended ? 'Pause' : WV.ended ? 'Watch again' : 'Play';
 }
 // a step chosen by hand shows its finished picture when the phone asks for less motion, else it plays from there
-function watchTo(j) { const S = WSTEPS[WT.kind](WT.who), a = S.slice(0, j).reduce((q, s) => q + s[1], 0); if (calm.matches) { watchPlay(false); WT.t = a + S[j][1] * .97; } else { WT.t = a; watchPlay(true); } watchShow(); }
-function watchPlay(on) { WT.on = on; WT.last = 0; cancelAnimationFrame(WT.raf); if (on) WT.raf = requestAnimationFrame(watchTick); }
-function watchTick(n) { if (!WT.on || $('watchpop').hidden) return; if (WT.last) WT.t += Math.min(1, (n - WT.last) / 1000); WT.last = n; const T = WSTEPS[WT.kind](WT.who).reduce((q, s) => q + s[1], 0); if (WT.t >= T) { WT.t = T; WT.on = false; } watchShow(); if (WT.on) WT.raf = requestAnimationFrame(watchTick); }
+function watchTo(j) { const S = WSTEPS[WT.kind](WT.who), a = S.slice(0, j).reduce((q, s) => q + s[0], 0); if (calm.matches) { WV.pause(); WV.currentTime = a + S[j][0] * .9; } else { WV.currentTime = a + .01; watchPlay(true); } watchShow(); }
+function watchPlay(on) { cancelAnimationFrame(WT.raf); if (!on) { WV.pause(); return; } const p = WV.play(); if (p) p.catch(() => {}); WT.raf = requestAnimationFrame(watchTick); }
+function watchTick() { if ($('watchpop').hidden) return; watchShow(); if (!WV.paused && !WV.ended) WT.raf = requestAnimationFrame(watchTick); }
+// the whole clip is fetched first, so stepping works everywhere and it is kept for offline use; if that fails, all the steps are shown as text
+function watchMsg(m) { $('watchwait').textContent = m; $('watchwait').hidden = !m; }
+async function watchLoad() {
+  const me = ++WT.load, f = 'how-' + WT.kind + '-' + WT.who + '.mp4'; WV.pause(); WV.removeAttribute('src'); WV.load(); WT.step = -1; $('watchall').hidden = true; $('watchcap').hidden = $('watchdots').hidden = $('watchplay').hidden = false; watchMsg('Loading the video…'); watchShow();
+  if (WT.url) { URL.revokeObjectURL(WT.url); WT.url = ''; }
+  const open = src => new Promise((ok, no) => { WV.onloadeddata = ok; WV.onerror = no; WV.src = src; WV.load(); });
+  try {
+    try { const q = await fetch(f); if (!q.ok) throw 0; const b = await q.blob(); if (me !== WT.load) return; WT.url = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); await open(WT.url); }
+    catch (e) { if (me !== WT.load) return; await open(f); }
+    if (me !== WT.load || $('watchpop').hidden) return; watchMsg(''); if (calm.matches) watchTo(0); else { watchPlay(true); watchShow(); }
+  } catch (e) { if (me !== WT.load) return; watchMsg('The video could not load. Here are the steps.'); $('watchall').replaceChildren(...WSTEPS[WT.kind](WT.who).map(s => { const l = document.createElement('li'); l.textContent = s[1]; return l; })); $('watchall').hidden = false; $('watchcap').hidden = $('watchdots').hidden = $('watchplay').hidden = true; }
+}
+['pause', 'play', 'ended', 'seeked'].forEach(e => WV.addEventListener(e, watchShow));
 function watchWho(v) { WT.who = v; document.querySelectorAll('#watchwho button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.who === v))); }
 function showWatch(kind) {      // kind: 'sound' or 'motion' from the buttons at the top of the page; anything else follows the Record menu
-  WT.kind = kind === 'sound' || kind === 'motion' ? kind : mode() === 'motion' ? 'motion' : 'sound'; watchWho(WT.who); WT.t = 0; WT.step = -1;
+  WT.kind = kind === 'sound' || kind === 'motion' ? kind : mode() === 'motion' ? 'motion' : 'sound'; watchWho(WT.who);
   $('watchtitle').textContent = WT.kind === 'motion' ? 'Motion: watch how' : 'Sound: watch how';
   $('watchnote').hidden = !(WT.kind === 'motion' && mpos() === 'upper');
   WT.back = document.activeElement; $('watchpop').hidden = false; if ($('placepop').hidden && $('flow').hidden) lockPage(true);
-  if (calm.matches) watchTo(0); else { watchPlay(true); watchShow(); } $('watchok').focus({ preventScroll: true });
+  watchLoad(); $('watchok').focus({ preventScroll: true });
 }
-function hideWatch() { if ($('watchpop').hidden) return; watchPlay(false); $('watchpop').hidden = true; if ($('placepop').hidden && $('flow').hidden) lockPage(false); if (WT.back && WT.back.focus) WT.back.focus({ preventScroll: true }); }
+function hideWatch() { if ($('watchpop').hidden) return; WT.load++; watchPlay(false); $('watchpop').hidden = true; if ($('placepop').hidden && $('flow').hidden) lockPage(false); if (WT.back && WT.back.focus) WT.back.focus({ preventScroll: true }); }
 document.querySelectorAll('[data-watch]').forEach(b => b.addEventListener('click', () => { if (!recording) showWatch(b.dataset.watch); }));
 $('watchhow').addEventListener('click', showWatch); $('watchin').addEventListener('click', showWatch); $('watchok').addEventListener('click', hideWatch);
-$('watchplay').addEventListener('click', () => { const T = watchShow(); if (!WT.on && WT.t >= T) WT.t = 0; watchPlay(!WT.on); watchShow(); });
-document.querySelectorAll('#watchwho button').forEach(b => b.addEventListener('click', () => { watchWho(b.dataset.who); WT.t = 0; WT.step = -1; if (calm.matches) watchTo(0); else { watchPlay(true); watchShow(); } }));
+$('watchplay').addEventListener('click', () => { if (WV.ended) WV.currentTime = 0; watchPlay(WV.paused || WV.ended); watchShow(); });
+document.querySelectorAll('#watchwho button').forEach(b => b.addEventListener('click', () => { if (b.dataset.who !== WT.who) { watchWho(b.dataset.who); watchLoad(); } }));
 $('watchpop').addEventListener('click', e => { if (e.target === $('watchpop')) hideWatch(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('watchpop').hidden) { e.stopImmediatePropagation(); hideWatch(); } }, true);
 function thump(el) {
