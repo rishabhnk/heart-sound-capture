@@ -346,6 +346,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
 .placebtns{display:flex;justify-content:flex-end}
 #siterow[hidden],#posrow[hidden],#fbrow[hidden],#lenrow[hidden],#breathrow[hidden]{display:none}
 #placehow,#watchhow{min-height:44px;padding:6px 14px;font-size:14px}
+#watchcard h2{margin:0 0 8px;font-size:24px}#watchcard p{margin:0 0 16px}.watchgo{display:flex;gap:10px}.watchgo button{flex:1;min-height:52px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}.watchgo svg{width:20px;height:20px;flex:none}
 #watchpop{z-index:220}#watchpop svg{background:var(--bg);border-radius:16px;margin:10px 0}
 #watchcap{min-height:4.4em;margin:0 0 8px;font-size:17px;line-height:1.4}
 #watchwho{display:flex;gap:8px}#watchwho button{flex:1;min-height:44px}#watchwho button[aria-pressed=true]{background:var(--acc);color:#fff}
@@ -377,8 +378,11 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
 </head>
 <body>
 <script>
-// a computer can't be held to the chest: there the app shows results instead of recording (add ?phone to the address to see the phone version)
-if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) && !(/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.body.classList.add('pc');
+// a computer can't be held to the chest: there the app shows results instead of recording (add ?phone to the address to see the phone version).
+// Folding phones and tablets often ask for the "desktop site": Android then calls itself plain Linux, but still has a touch screen
+const deskAndroid = /Linux/.test(navigator.userAgent) && !/Android|CrOS/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+let asPhone = /[?&]phone\b/.test(location.search); try { asPhone = asPhone || localStorage.getItem('hp-asphone') === '1'; } catch (e) {}
+if (!asPhone && !deskAndroid && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) && !(/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.body.classList.add('pc');
 </script>
 <div class="glow" aria-hidden="true"></div>
 <nav aria-label="Pages">
@@ -672,6 +676,12 @@ if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.
   </ol>
   <div class="cta"><button class="pri" type="button" id="pcopen">Open my results</button></div>
   <p class="note">Your files stay on this computer. Nothing is uploaded. Recording needs a phone: open <b>tinyurl.com/heartphone-screen</b> on yours.</p>
+  <button type="button" id="asphone">I’m on a phone: let me record</button>
+ </section>
+ <section class="card phoneonly" id="watchcard">
+  <h2>Watch how to do it</h2>
+  <p>Short animations, under 30 seconds each.</p>
+  <div class="watchgo"><button type="button" class="primary" data-watch="sound" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Sound</button><button type="button" class="primary" data-watch="motion" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Motion</button></div>
  </section>
  <p class="safe phoneonly" id="pacewarn"><b>Pacemaker or ICD? Don’t hold the phone on your chest.</b> Phones contain magnets that can affect these devices. Keep the phone at least 6 inches (15 cm) away from the device, and ask your heart doctor.</p>
  <section class="card phoneonly" id="fullcard">
@@ -1092,7 +1102,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '50';      // same number as CACHE in sw.js
+const APP_VER = '52';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1199,7 +1209,7 @@ showPosWhy();
 // "Put it on your phone" (Home): one-tap install where the browser offers it, otherwise the steps; hidden steps once installed
 { let deferred = null;
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const ua = navigator.userAgent, android = /Android/i.test(ua), ios = !android && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  const ua = navigator.userAgent, android = /Android/i.test(ua) || deskAndroid, ios = !android && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
   // only this phone's steps (both on a computer); on Android the one-tap button replaces the steps when offered
   document.querySelectorAll('.gethow').forEach(el => { el.hidden = ios ? el.dataset.os !== 'ios' : android ? el.dataset.os !== 'android' : false; });
   // with the one-tap button (Android, or Chrome on a computer) the manual steps aren't needed
@@ -1927,14 +1937,15 @@ function watchTo(j) { const S = WSTEPS[WT.kind](WT.who), a = S.slice(0, j).reduc
 function watchPlay(on) { WT.on = on; WT.last = 0; cancelAnimationFrame(WT.raf); if (on) WT.raf = requestAnimationFrame(watchTick); }
 function watchTick(n) { if (!WT.on || $('watchpop').hidden) return; if (WT.last) WT.t += Math.min(1, (n - WT.last) / 1000); WT.last = n; const T = WSTEPS[WT.kind](WT.who).reduce((q, s) => q + s[1], 0); if (WT.t >= T) { WT.t = T; WT.on = false; } watchShow(); if (WT.on) WT.raf = requestAnimationFrame(watchTick); }
 function watchWho(v) { WT.who = v; document.querySelectorAll('#watchwho button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.who === v))); }
-function showWatch() {
-  WT.kind = mode() === 'motion' ? 'motion' : 'sound'; watchWho(WT.who); WT.t = 0; WT.step = -1;
+function showWatch(kind) {      // kind: 'sound' or 'motion' from the buttons at the top of the page; anything else follows the Record menu
+  WT.kind = kind === 'sound' || kind === 'motion' ? kind : mode() === 'motion' ? 'motion' : 'sound'; watchWho(WT.who); WT.t = 0; WT.step = -1;
   $('watchtitle').textContent = WT.kind === 'motion' ? 'Motion: watch how' : 'Sound: watch how';
   $('watchnote').hidden = !(WT.kind === 'motion' && mpos() === 'upper');
   WT.back = document.activeElement; $('watchpop').hidden = false; if ($('placepop').hidden && $('flow').hidden) lockPage(true);
   if (calm.matches) watchTo(0); else { watchPlay(true); watchShow(); } $('watchok').focus({ preventScroll: true });
 }
 function hideWatch() { if ($('watchpop').hidden) return; watchPlay(false); $('watchpop').hidden = true; if ($('placepop').hidden && $('flow').hidden) lockPage(false); if (WT.back && WT.back.focus) WT.back.focus({ preventScroll: true }); }
+document.querySelectorAll('[data-watch]').forEach(b => b.addEventListener('click', () => { if (!recording) showWatch(b.dataset.watch); }));
 $('watchhow').addEventListener('click', showWatch); $('watchin').addEventListener('click', showWatch); $('watchok').addEventListener('click', hideWatch);
 $('watchplay').addEventListener('click', () => { const T = watchShow(); if (!WT.on && WT.t >= T) WT.t = 0; watchPlay(!WT.on); watchShow(); });
 document.querySelectorAll('#watchwho button').forEach(b => b.addEventListener('click', () => { watchWho(b.dataset.who); WT.t = 0; WT.step = -1; if (calm.matches) watchTo(0); else { watchPlay(true); watchShow(); } }));
@@ -4288,6 +4299,7 @@ async function meDone(h, p) {
   s.onclick = async () => { s.disabled = true; again = await sharePack(r, m, again); s.disabled = false; s.textContent = again ? 'Ready: tap to send' : 'Send results'; };
 }
 $('fullgo').addEventListener('click', () => meOpen(false)); $('pcopen').addEventListener('click', () => { location.href = 'view.html'; });
+$('asphone').addEventListener('click', () => { try { localStorage.setItem('hp-asphone', '1'); } catch (e) {} location.replace(location.pathname + '?phone#rec'); });
 // one recording, on a screen of the guide: the app's own live view moves in here for as long as it lasts
 const LV = $('livewrap'), lvHome = LV.nextElementSibling;
 function flLive(on, what) {
