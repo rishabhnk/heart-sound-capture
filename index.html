@@ -180,6 +180,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 .pill.Good{background:var(--goodf)}.pill.Fair{background:var(--fairf)}.pill.Poor{background:var(--accf)}
 .msg{padding:12px 16px;background:var(--tint);border-radius:14px;margin:14px 0 0;font-size:15px}
 .msg:empty{display:none}
+.safe{margin:0 0 16px;padding:14px 18px;border:2px solid #c4001d;border-radius:18px;background:var(--bg);font-size:15px;line-height:1.45;text-align:left}.safe b{display:block}.flbody .safe{margin:16px 0}#s-how .safe{margin:20px 0 28px}
 .note{color:var(--mute);font-size:14px}
 
 /* how-to */
@@ -500,7 +501,8 @@ if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.
  <div class="sect" id="s-how">
   <h2>How to use it.</h2>
   <p class="sub">Take the comprehensive screen, or record one part with <b>Sound</b> or <b>Motion</b>. The app talks you through each step.</p>
-  <h3 class="minor">Comprehensive screen: about 15 minutes</h3>
+  <p class="safe"><b>Pacemaker or ICD? Don’t hold the phone on your chest.</b> Phones contain magnets that can affect these devices. Keep the phone at least 6 inches (15 cm) away from the device, and ask your heart doctor.</p>
+ <h3 class="minor">Comprehensive screen: about 15 minutes</h3>
   <div class="grid" style="margin-top:0">
    <div class="card"><span class="n">1</span><h3>Rest and answer</h3><p>Lie on your back for 5 minutes. Meanwhile, answer a few questions about your heart, or skip them.</p></div>
    <div class="card"><span class="n">2</span><h3>Heart sounds</h3><p>20 seconds at each of the four spots. Checks for a murmur, an AFib rhythm and your heart rate.</p></div>
@@ -664,6 +666,7 @@ if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.
   <div class="cta"><button class="pri" type="button" id="pcopen">Open my results</button></div>
   <p class="note">Your files stay on this computer. Nothing is uploaded. Recording needs a phone: open <b>tinyurl.com/heartphone-screen</b> on yours.</p>
  </section>
+ <p class="safe phoneonly" id="pacewarn"><b>Pacemaker or ICD? Don’t hold the phone on your chest.</b> Phones contain magnets that can affect these devices. Keep the phone at least 6 inches (15 cm) away from the device, and ask your heart doctor.</p>
  <section class="card phoneonly" id="fullcard">
   <h2>Comprehensive screen</h2>
   <p>All the checks in one go. The app walks you through each step, then you can view, download or send your results. About 15 minutes.</p>
@@ -1063,7 +1066,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '46';      // same number as CACHE in sw.js
+const APP_VER = '47';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -3980,6 +3983,9 @@ function flSettings(on) {
   $('flbody').hidden = on; $('colup').hidden = !on; $('flset').hidden = on; if (!on) { flGo(COL.flow.step); return; }
   clearInterval(FL.poll); drawCol(); $('colup').scrollTop = 0; $('flstep').textContent = ''; $('flback').hidden = true; $('flnext').hidden = $('flnext').disabled = false; $('flnext').textContent = 'Done'; $('flnext').onclick = () => flSettings(false);
 }
+// phones contain magnets: nobody with a pacemaker or ICD should have one held on the chest
+function flSafe(them) { const d = mk('p', 'safe'); d.append(mk('b', '', them ? 'Pacemaker or ICD? Don\u2019t record this person.' : 'Pacemaker or ICD? Don\u2019t hold the phone on your chest.'), them ? ' Phones contain magnets that can affect these devices. Keep the phone at least 6 inches (15 cm) away from the device.' : ' Phones contain magnets that can affect these devices. Keep the phone at least 6 inches (15 cm) away from the device, and ask your heart doctor.'); return d; }
+const flPacer = a => (a.device || []).includes('pacer');
 // one question as big buttons (or the phone's own picker for height, weight and dates)
 function flAsk(k, per) {
   const [, label, kind, when] = field(k), set = FL.self ? (k, v) => { FL.me.a[k] = v; } : per ? setPer : setRec, get = FL.self ? () => FL.me.a : () => (per ? person() : COL.rec), q = mk('div', 'flq'); q.append(mk('span', '', label)); q.setAttribute('role', 'group'); q.setAttribute('aria-label', label); let draw;
@@ -3988,8 +3994,8 @@ function flAsk(k, per) {
     for (const [v, t] of L) { const b = mk('button', '', t); b.type = 'button'; b.dataset.v = v; box.append(b); b.addEventListener('click', () => {
       if (!multi) { set(k, get()[k] === v ? '' : v); if (k === 'heldBy' && !FL.self) { COL.lastHeld = v; colKeep(); } }
       else { let on = (get()[k] || []).slice(); on = on.includes(v) ? on.filter(x => x !== v) : v === 'none' || v === 'unknown' ? [v] : on.filter(x => x !== 'none' && x !== 'unknown').concat(v); set(k, on); } flDraw(); }); }
-    q.append(box); if (sug) { const n = mk('p', 'note', 'Last time: ' + sug + '. Tap to confirm.'); n.style.margin = '8px 0 0'; q.append(n); q._n = n; }
-    draw = () => { const v = get()[k]; for (const b of box.children) { b.setAttribute('aria-pressed', multi ? (v || []).includes(b.dataset.v) : v === b.dataset.v); b.classList.toggle('sug', !!sug && empty(v) && b.dataset.v === sug); } if (q._n) q._n.hidden = !empty(v); };
+    q.append(box); if (k === 'device') { q._safe = flSafe(!FL.self); q.append(q._safe); } if (sug) { const n = mk('p', 'note', 'Last time: ' + sug + '. Tap to confirm.'); n.style.margin = '8px 0 0'; q.append(n); q._n = n; }
+    draw = () => { const v = get()[k]; for (const b of box.children) { b.setAttribute('aria-pressed', multi ? (v || []).includes(b.dataset.v) : v === b.dataset.v); b.classList.toggle('sug', !!sug && empty(v) && b.dataset.v === sug); } if (q._n) q._n.hidden = !empty(v); if (q._safe) q._safe.hidden = !flPacer(get()); };
   } else {
     let i; if (kind === 'height') { i = mk('select'); i.append(new Option('Choose', '')); for (let h = 36; h <= 84; h++) i.append(new Option(Math.floor(h / 12) + ' ft ' + h % 12 + ' in', h)); i.addEventListener('change', () => { set(k, i.value ? +i.value : ''); flDraw(); }); }
     else { i = mk('input'); i.type = kind; i.autocomplete = 'off'; if (kind === 'number') i.inputMode = 'numeric'; if (kind === 'text') i.maxLength = 200; i.addEventListener('change', () => { const n = +i.value; set(k, kind !== 'number' ? i.value.trim() : n >= 20 && n <= 900 ? n : ''); if (kind === 'number') i.value = get()[k] ?? ''; flDraw(); }); }
@@ -4012,7 +4018,7 @@ function flGo(step) {
   if (step !== 'code' && step !== 'done') queueMicrotask(() => { if (h.isConnected) B.append(flNew()); });      // after the page's own content
   const tell = () => { if (FL.note) { const p = mk('p', 'msg', FL.note); p.setAttribute('role', 'status'); B.append(p); FL.note = ''; } };
   if (step === 'code') {
-    h.textContent = 'Next person'; B.append(mk('p', '', 'Ask them to lie on their back now, so they can rest while you answer the questions.'), mk('div', 'flcode', F.code), flNew(), mk('p', '', 'Write this code next to their name in your private list.'));
+    h.textContent = 'Next person'; B.append(mk('p', '', 'Ask them to lie on their back now, so they can rest while you answer the questions.'), flSafe(true), mk('div', 'flcode', F.code), flNew(), mk('p', '', 'Write this code next to their name in your private list.'));
     const q = mk('div', 'flq'), i = mk('input'); q.style.marginTop = '28px'; q.append(mk('span', '', 'Recorded them before? Enter their code'), i); i.id = 'flcode'; i.maxLength = 12; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'characters'); i.setAttribute('aria-label', 'Code of someone recorded before'); B.append(q);
     i.addEventListener('input', () => { i.value = cleanCode(i.value); }); $('flnext').onclick = () => { const v = i.value; if (v && v !== F.code) { F.code = v; F.id = v + '-' + Date.now().toString(36).toUpperCase(); setCode(v); FL.note = Object.hasOwn(PEOPLE, v) ? '' : 'This phone has no answers for ' + v + ' yet, so please fill them in.'; } flGo(missing(PER_F, person()).length ? 'about' : 'today'); };
   } else if (step === 'about') { h.textContent = 'About them'; tell(); ask('age', 'sex'); to('body');
@@ -4022,7 +4028,7 @@ function flGo(step) {
   } else if (step === 'device') { h.textContent = 'Heart device or surgery'; ask('device'); to('today');
   } else if (step === 'today') { h.textContent = 'Right now'; ask('heldBy', 'rhythm', 'rhythmBy', 'notes'); to(FL.fill ? 'done' : 'sound', missing(PER_F, person()).length ? 'device' : 'code');
   } else if (step === 'sound') {
-    h.textContent = 'Record the heart sounds'; tell(); B.append(flList(['They are lying on their back and have rested for 5 minutes.', 'Their chest is bare, with any bra off.', 'The phone is out of its case.', 'The room is quiet, and nobody talks.']), flTips('sndtips'), mk('p', '', 'The app says where to put the phone: four sites, 20 seconds each. It takes about 5 minutes.'));
+    h.textContent = 'Record the heart sounds'; tell(); if (flPacer(person())) B.append(flSafe(true)); B.append(flList(['They are lying on their back and have rested for 5 minutes.', 'Their chest is bare, with any bra off.', 'The phone is out of its case.', 'The room is quiet, and nobody talks.']), flTips('sndtips'), mk('p', '', 'The app says where to put the phone: four sites, 20 seconds each. It takes about 5 minutes.'));
     flSet('sound', 'all'); flHow('all'); to('soundok'); $('flnext').textContent = 'Start recording'; $('flnext').onclick = () => flRun('Four sites', 'soundok');
   } else if (step === 'soundok') {
     const bad = flBad(); h.textContent = bad.length === 4 ? 'No clear recording yet' : bad.length ? 'Some sites need another try' : 'All four sites are clear'; tell();
@@ -4030,7 +4036,7 @@ function flGo(step) {
     if (bad.length) B.append(mk('p', 'note', 'Check it\u2019s on bare skin and the room is quiet. After two tries, it\u2019s fine to move on.'), flTips('sndtips'));
     $('flback').onclick = () => flGo('sound'); $('flnext').textContent = bad.length ? 'Move on' : 'Next: motion'; $('flnext').onclick = () => flGo('motion');
   } else if (step === 'motion') {
-    h.textContent = 'Record the chest motion'; tell(); B.append(flList(['They stay on their back.', 'Lay the phone on the middle of the breastbone, screen up. The back of the phone should touch bare skin all along, with no gap. Then let go.']), flTips('mottips'), mk('p', '', 'The app starts by itself once it feels the heartbeat, then records for 60 seconds.'));
+    h.textContent = 'Record the chest motion'; tell(); if (flPacer(person())) B.append(flSafe(true)); B.append(flList(['They stay on their back.', 'Lay the phone on the middle of the breastbone, screen up. The back of the phone should touch bare skin all along, with no gap. Then let go.']), flTips('mottips'), mk('p', '', 'The app starts by itself once it feels the heartbeat, then records for 60 seconds.'));
     flSet('motion'); flHow(); $('flback').onclick = () => flGo('soundok'); $('flnext').textContent = 'Start recording'; $('flnext').onclick = () => flRun('Motion', 'motionok');
   } else if (step === 'motionok') {
     h.textContent = F.felt ? 'The motion recording is clear' : 'The heartbeat wasn\u2019t felt clearly'; tell(); if (!F.felt) B.append(mk('p', '', 'Check that the back of the phone lies flat on bare skin with no gap, and nobody touches it. After two tries, it\u2019s fine to move on.')); else B.append(mk('p', '', 'They can get up now.'));
@@ -4089,7 +4095,7 @@ function meGo(step) {
   nx.classList.toggle('primary', step !== 'done'); $('flstep').textContent = at > 0 && at < 6 ? 'Questions' : at < 6 || at > 9 ? 'Comprehensive screen' : at < 8 ? 'Heart sounds' : 'Chest motion'; { const k = $('flskip'); k.hidden = !(at > 0 && at < 7 || step === 'motion'); k.textContent = at < 6 ? 'Skip questions' : 'Skip'; } bk.hidden = step === 'intro' || step === 'done'; bk.textContent = 'Back'; bk.disabled = $('flx').disabled = nx.disabled = nx.hidden = false; nx.textContent = 'Next';
   const p = (t, c) => { const e = mk('p', c || '', t); B.append(e); return e; }, to = (n, b) => { nx.onclick = () => meGo(n); bk.onclick = () => meGo(b || ME_STEPS[at - 1]); }, ask = (...L) => { for (const k of L) B.append(flAsk(k)); flDraw(); }, tell = () => { if (FL.note) { p(FL.note, 'msg').setAttribute('role', 'status'); FL.note = ''; } };
   if (step === 'intro') {
-    h.textContent = 'Comprehensive screen'; p('Lie on your back now, so you rest while you answer the questions. You need a quiet room and a bare chest.');
+    h.textContent = 'Comprehensive screen'; p('Lie on your back now, so you rest while you answer the questions. You need a quiet room and a bare chest.'); B.append(flSafe());
     B.append(flList(['A few questions. You can skip any of them.', 'Heart sounds: four spots, 20 seconds each.', 'Chest motion: 60 seconds with the phone lying on your chest.', 'Your results, to view, download or send.']), mk('p', '', 'It takes about 15 minutes, and the app tells you what to do out loud.'));
     const q = mk('div', 'flq'), i = mk('input'), c = mk('div', 'chips'); i.type = 'text'; i.maxLength = 40; i.autocomplete = 'off'; i.setAttribute('autocapitalize', 'words'); i.value = F.name; i.setAttribute('aria-label', 'Who is this for? Optional'); q.append(mk('span', '', 'Who is this for? (optional)'), i, c); c.style.marginTop = '10px'; B.append(q);
     for (const n of names().slice(0, 6)) { const b = mk('button', '', n); b.type = 'button'; b.addEventListener('click', () => { i.value = n; }); c.append(b); } p('The name stays on this phone. It isn\u2019t in the files you send.', 'note');
@@ -4101,7 +4107,7 @@ function meGo(step) {
   } else if (step === 'tests') { h.textContent = 'Your heart tests'; ask('echo', 'echoMonth', 'ecg', 'ecgWhen'); to('today');
   } else if (step === 'today') { h.textContent = 'Before you record'; ask('heldBy', 'notes'); to('sound');
   } else if (step === 'sound') {
-    h.textContent = 'Record your heart sounds'; tell(); B.append(flList(['Lie on your back. You\u2019ve rested for 5 minutes.', 'Your chest is bare, with any bra off.', 'The phone is out of its case.', 'The room is quiet, and nobody talks.']), flTips('sndtips'), mk('p', '', 'Turn the sound up. The app says where to put the phone: four spots, 20 seconds each. It takes about 5 minutes.'));
+    h.textContent = 'Record your heart sounds'; tell(); if (flPacer(F.a)) B.append(flSafe()); B.append(flList(['Lie on your back. You\u2019ve rested for 5 minutes.', 'Your chest is bare, with any bra off.', 'The phone is out of its case.', 'The room is quiet, and nobody talks.']), flTips('sndtips'), mk('p', '', 'Turn the sound up. The app says where to put the phone: four spots, 20 seconds each. It takes about 5 minutes.'));
     flSet('sound', 'all'); flHow('all'); to('soundok'); nx.textContent = 'Start recording'; nx.onclick = () => flRun('Four sites', 'soundok');
   } else if (step === 'soundok') {
     const bad = flBad(), sk = l => !(F.sites[l] || {}).g && !!FL.sc && FL.sc.sites.some(x => x.loc === l && x.why === 'skipped'), redo = bad.filter(l => !sk(l)); h.textContent = bad.length === 4 ? 'No clear recording yet' : redo.length ? 'Some spots need another try' : bad.length ? 'Some spots were skipped' : 'All four spots are clear'; tell();
@@ -4110,7 +4116,7 @@ function meGo(step) {
     if (redo.length) { p('Check the phone is on bare skin and the room is quiet. After two tries, it\u2019s fine to move on.', 'note'); B.append(flTips('sndtips')); }
     bk.onclick = () => meGo('sound'); nx.textContent = bad.length ? 'Move on' : 'Next: motion'; nx.onclick = () => meGo('motion');
   } else if (step === 'motion') {
-    h.textContent = 'Record your chest motion'; tell(); B.append(flList(['Stay on your back.', 'Lay the phone on the middle of your breastbone, screen up. The back of the phone should touch bare skin all along, with no gap. Then let go.']), flTips('mottips'), mk('p', '', 'The app starts by itself once it feels your heartbeat, then records for 60 seconds.'));
+    h.textContent = 'Record your chest motion'; tell(); if (flPacer(F.a)) B.append(flSafe()); B.append(flList(['Stay on your back.', 'Lay the phone on the middle of your breastbone, screen up. The back of the phone should touch bare skin all along, with no gap. Then let go.']), flTips('mottips'), mk('p', '', 'The app starts by itself once it feels your heartbeat, then records for 60 seconds.'));
     flSet('motion'); flHow(); bk.onclick = () => meGo('soundok'); nx.textContent = 'Start recording'; nx.onclick = () => flRun('Motion', 'motionok');
   } else if (step === 'motionok' && !(FL.sc && FL.sc.motion)) {
     h.textContent = 'Chest motion skipped'; p('You can record it now, or go on. Your results will use the heart sounds only.'); const b = mk('button', '', 'Record it'); b.type = 'button'; b.addEventListener('click', () => meGo('motion')); B.append(b); bk.onclick = () => meGo('motion'); nx.textContent = 'See my results'; nx.onclick = () => meGo('done');
