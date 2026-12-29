@@ -269,7 +269,7 @@ canvas{display:block;width:100%;border-radius:14px;background:var(--canvas)}
 @media(max-height:760px){.flow.live #beatrow{margin:6px 0 0;gap:2px}.flow.live #beatrow .beat{width:54px}.flow.live .bpm b{font-size:36px}.flow.live p.coach{margin-top:6px;padding:6px 0 4px;font-size:18px;min-height:0}.flow.live #livewrap .tips4{margin-top:6px;gap:5px}.flow.live .tips4 li{min-height:30px;padding:3px 10px;font-size:13px}.flow.live #live,.flow.live #livemot{height:118px;margin:8px 0 6px}.flow.live .flfoot button{min-height:50px}}
 .flfoot{display:flex;gap:10px;padding-top:12px;flex:none}.flfoot button{min-height:56px;font-size:18px}.flfoot #flnext{flex:1}
 .pconly,.pc .phoneonly{display:none!important}.pc .pconly{display:block!important}#pccard h2{font-size:clamp(26px,3.6vw,36px);text-align:left;margin:0 0 10px}#pccard ol{margin:0 0 20px;padding-left:24px}#pccard li{margin:8px 0}#pccard .cta{justify-content:flex-start;margin:0 0 18px}#pccard .cta a{text-decoration:none}
-#fullcard h2,.onehead{font-size:clamp(26px,3.6vw,36px);text-align:left;margin:0 0 10px}.onehead{font-size:22px!important;margin-bottom:16px!important}#fullcard p{margin:0 0 16px}#fullgo{width:100%;min-height:58px;font-size:19px}#fullcard ul{margin:8px 0 14px;padding-left:22px}#fullcard li{margin:8px 0}#fullcard details p{margin:0}.flsend{display:grid;gap:10px;margin:18px 0 12px}.flsend button{min-height:56px;font-size:18px;background:var(--panel);border:1.5px solid var(--line)}.flow .answer{background:var(--panel)}
+#fullcard h2,.onehead{font-size:clamp(26px,3.6vw,36px);text-align:left;margin:0 0 10px}.onehead{font-size:22px!important}.onehead+p{margin:0 0 16px}#fullcard p{margin:0 0 16px}#fullgo{width:100%;min-height:58px;font-size:19px}#fullcard ul{margin:8px 0 14px;padding-left:22px}#fullcard li{margin:8px 0}#fullcard details p{margin:0}.flsend{display:grid;gap:10px;margin:18px 0 12px}.flsend button{min-height:56px;font-size:18px;background:var(--panel);border:1.5px solid var(--line)}.flow .answer{background:var(--panel)}
 .colset2{margin-top:16px}.colset2 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.colset2 summary::before{content:'\203A';margin-right:10px;transition:transform .2s}.colset2[open] summary::before{transform:rotate(90deg)}#colup .colstat{margin:4px 0 0;color:var(--ink);font-weight:600}
 .allnote{margin-top:12px}.allnote .phonerow{margin-top:10px;gap:10px}.allnote .phonerow[hidden]{display:none}.allnote input{flex:1;min-width:0;min-height:44px;font-size:16px}
 #who{margin-bottom:18px;padding:14px 16px;background:var(--bg);border-radius:18px}#who[hidden],#who [hidden]{display:none}
@@ -372,6 +372,8 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
 .q .bar b{display:block;height:100%;border-radius:4px}
 .q span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+#slowload{position:fixed;left:16px;right:16px;bottom:110px;z-index:60;max-width:420px;margin:0 auto;padding:14px 16px;border-radius:18px;background:#1c1c1e;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center}
+#slowload p{margin:0;flex:1;font-size:15px;line-height:1.4;color:#fff}#slowload button{flex:none}#slowload button[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -382,6 +384,19 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
 const deskAndroid = /Linux/.test(navigator.userAgent) && !/Android|CrOS/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
 let asPhone = /[?&]phone\b/.test(location.search); try { asPhone = asPhone || localStorage.getItem('hp-asphone') === '1'; } catch (e) {}
 if (!asPhone && !deskAndroid && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) && !(/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.body.classList.add('pc');
+// until the app's code has loaded, the buttons can do nothing: say so instead of staying silent, remember what was tapped, and open it once ready
+{
+  let ready = false, want = null, box = null, why = '';
+  const show = (m, stuck) => {
+    if (!box) { box = document.createElement('div'); box.id = 'slowload'; box.setAttribute('role', 'status'); box.innerHTML = '<p></p><button type="button">Try again</button>'; box.lastChild.onclick = () => location.reload(); document.body.append(box); }
+    box.firstChild.textContent = m; box.lastChild.hidden = !stuck;
+  };
+  const stuck = () => show(why ? 'Heart Phone could not start. ' + why : 'Heart Phone can\u2019t finish loading. Your connection may be too weak or blocking it. On a phone, turn Wi-Fi off, then tap Try again.', true);
+  const timer = setTimeout(() => { if (!ready) stuck(); }, 9000);
+  addEventListener('error', e => { if (ready || why) return; if (e.target && e.target.tagName === 'SCRIPT') why = 'Part of the app did not load. Check your connection.'; else if (e.message) why = 'Please send this line to the study team: ' + e.message + ' (line ' + e.lineno + ')'; else return; stuck(); }, true);
+  document.addEventListener('click', e => { const b = !ready && e.target.closest && e.target.closest('[data-page],[data-go]'); if (!b || b.classList.contains('panel')) return; want = b; if (!box) show('Still loading\u2026'); });
+  window.appReady = () => { ready = true; clearTimeout(timer); if (box) box.remove(); if (want) want.click(); };
+}
 </script>
 <div class="glow" aria-hidden="true"></div>
 <nav aria-label="Pages">
@@ -698,6 +713,7 @@ if (!asPhone && !deskAndroid && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigat
  </section>
  <section class="card phoneonly">
   <h2 class="onehead">Or record one part</h2>
+  <p>Just your heart sounds or just your chest motion. Choose one, then tap Record. About a minute.</p>
   <details class="colset2" id="pacewarn"><summary>Pacemaker or ICD? Don’t record.</summary><p>Phones contain magnets that can affect these devices. Keep the phone at least 6 inches (15 cm) away from the device, and ask your heart doctor.</p></details>
   <div class="ctl">
    <div class="row">
@@ -1089,7 +1105,16 @@ if (!asPhone && !deskAndroid && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigat
 // trained heart-sound segmentation network; the rule-based detector is used until (or unless) it loads
 // offline support: lets the app open without internet, and lets Android offer the one-tap install
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.info('offline support unavailable here:', e && e.message)));
+{
+  // sw.js opens the saved copy at once and fetches a new version in the background. When one has just arrived and the person is still
+  // on the home page, switch to it now; otherwise it is used the next time the app opens
+  const had = navigator.serviceWorker.controller, t0 = Date.now(); let moved = false;
+  addEventListener('pointerdown', () => { moved = true; }, { capture: true, once: true });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !moved && Date.now() - t0 < 30000 && /^#?(home)?$/.test(location.hash)) location.reload(); });
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => {
+    const look = () => r.update().catch(() => {}); if (had) look(); document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
+  }).catch(e => console.info('offline support unavailable here:', e && e.message)));
+}
 const voiceFile = l => l === 'es' || l === 'te' ? 'voice-' + l + '.json' : 'voice.json';
 window.voiceReady = fetch(voiceFile(localStorage.getItem('hp-vlang'))).then(r => r.ok ? r.json() : null).then(v => v && v.clips).catch(() => null);
 window.afReady = fetch('afnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setAfModel(w); return !!w; }).catch(() => false);
@@ -1102,7 +1127,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '56';      // same number as CACHE in sw.js
+const APP_VER = '57';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -4348,6 +4373,7 @@ $('save').addEventListener('click', async () => {
     say('Saved ' + filename + '.', $('msg2'));
   } else say('Saving files is not available in this view.', $('msg2'));
 });
+if (window.appReady) window.appReady();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

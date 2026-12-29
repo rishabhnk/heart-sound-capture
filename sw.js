@@ -1,12 +1,17 @@
 // Heart Phone offline support (service worker).
-// Network first: when online you always get the newest version, and each file fetched is saved.
-// When offline, the saved copy is used, so the app still opens and analyses recordings.
-const CACHE = 'heartphone-v56';      // same number as APP_VER in index.html
+// The saved copy opens first, so a weak or filtered connection can't leave the app half loaded. A new version is fetched in the background,
+// all its files together, and only replaces the old one when every file has arrived and they belong together.
+const V = '57', CACHE = 'heartphone-v' + V;      // same number as APP_VER in index.html
 const FILES = ['./', 'index.html', 'dsp.js', 'afnet.json', 'murnet.json', 'picnet.json', 'segnet.json', 'voice.json', 'manifest.webmanifest',
   'icon.svg', 'icon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const DEV = self.location.port === '8765';       // the preview on the computer always shows the newest files
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(async f => {
+    const res = await fetch(f + '?v=' + V, { cache: 'reload' }); if (!res.ok) throw new Error(f + ' ' + res.status);
+    if ((f === './' || f === 'index.html') && !(await res.clone().text()).includes("APP_VER = '" + V + "'")) throw new Error('page and worker are different versions');      // the browser tries again later
+    await c.put(f, res);
+  }))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -17,14 +22,10 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  e.respondWith(
-    fetch(req, { cache: 'no-cache' })
-      .then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(req, { ignoreSearch: true })
-        .then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error())))
-  );
+  if (DEV || req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE), hit = await c.match(req, { ignoreSearch: true }); if (hit) return hit;
+    try { const res = await fetch(req, { cache: 'no-cache' }); if (res.status === 200) { const copy = res.clone(); e.waitUntil(c.put(req, copy).catch(() => {})); } return res; }
+    catch (err) { return (req.mode === 'navigate' && await c.match('index.html')) || Response.error(); }
+  })());
 });
