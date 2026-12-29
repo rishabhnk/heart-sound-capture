@@ -506,7 +506,7 @@ if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.
   <div class="grid" style="margin-top:0">
    <div class="card"><span class="n">1</span><h3>Rest and answer</h3><p>Lie on your back for 5 minutes. Meanwhile, answer a few questions about your heart, or skip them.</p></div>
    <div class="card"><span class="n">2</span><h3>Heart sounds</h3><p>20 seconds at each of the four spots. Checks for a murmur, an AFib rhythm and your heart rate.</p></div>
-   <div class="card"><span class="n">3</span><h3>Chest motion</h3><p>60 seconds with the phone flat on your breastbone. Checks your rhythm again, and your breathing rate.</p></div>
+   <div class="card"><span class="n">3</span><h3>Chest motion</h3><p>60 seconds with the phone lying on your chest, one long edge on the breastbone. Checks your rhythm again, and your breathing rate.</p></div>
    <div class="card"><span class="n">4</span><h3>Your results</h3><p>One plain answer. View, download or send the PDF and recordings. Also saved under Past recordings.</p></div>
   </div>
   <p class="note">It can’t find blocked arteries, heart failure, high blood pressure or murmurs after the second heart sound. A clear result can’t rule out heart disease.</p>
@@ -543,12 +543,11 @@ if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.
   <h3 class="minor">Motion: lying down</h3>
   <div class="grid" style="margin-top:0">
    <div class="card"><span class="n">1</span><h3>Lie down</h3><p>Choose Motion, tap Record, and lie flat on your back on something firm.</p></div>
-   <div class="card"><span class="n">2</span><h3>Place the phone</h3><p>Lay it flat, screen up, lengthwise:</p>
+   <div class="card"><span class="n">2</span><h3>Place the phone</h3><p>Lay it on your chest, screen up. <b>The back must touch bare skin, with no gap.</b></p>
     <ul class="poslist">
-     <li><b>Breastbone</b> (default): best for most people.</li>
+     <li><b>Breastbone</b> (default): one long edge along the breastbone, the back resting on your left chest.</li>
      <li><b>Upper</b> breastbone: if breast tissue covers the middle.</li>
-     <li><b>Slightly left</b>: if the phone rocks on the breastbone.</li>
-    </ul><p class="note">Only the breastbone has been tested in studies.</p></div>
+    </ul><p class="note">The studies laid the phone centered on the breastbone.</p></div>
    <div class="card"><span class="n">3</span><h3>Stay still</h3><p>Take your hands off and breathe gently until it says "done". Longer recordings give a better rhythm check.</p></div>
   </div>
   <div class="card" style="margin-top:32px">
@@ -695,7 +694,7 @@ if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.
     <p id="vlangnote" class="vnote" aria-live="polite" hidden></p>
     <label id="fbrow" title="Motion: the app tells you out loud whether it can feel your heartbeat, and asks you to adjust if it's faint" hidden><input type="checkbox" id="livefb" checked><span class="lbl">Live feedback</span></label>
    </div>
-   <label class="row" style="gap:8px" title="Motion: lying down with the phone flat on your breastbone, screen up (motion sensor only, no sound)"><span class="lbl">Record</span>
+   <label class="row" style="gap:8px" title="Motion: lying down with the phone on your chest, one long edge on the breastbone, screen up (motion sensor only, no sound)"><span class="lbl">Record</span>
     <select id="mode"><option value="sound" selected>Sound</option><option value="motion">Motion (lie flat)</option></select>
    </label>
    <button id="placehow" type="button" aria-haspopup="dialog">How to place it</button>
@@ -714,9 +713,8 @@ if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.
   </div>
   <div class="row" id="posrow" style="margin-top:14px" hidden><span class="lbl">Position</span>
    <div class="seg" id="mposs" role="radiogroup" aria-label="Where the phone lies">
-    <label><input type="radio" name="mpos" value="sternum" checked>Breastbone</label>
+    <label><input type="radio" name="mpos" value="edge" checked>Breastbone</label>
     <label><input type="radio" name="mpos" value="upper">Upper</label>
-    <label><input type="radio" name="mpos" value="left">Slightly left</label>
    </div>
    <p class="note" id="mposwhy" style="margin:6px 0 0;flex-basis:100%"></p>
   </div>
@@ -725,7 +723,7 @@ if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.
   <p id="coach" class="coach" aria-live="polite">Rest for 5 minutes first. Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it firmly on your bare chest and stay still until it says "done".</p>
   <div id="beatrow" hidden><div class="beatline"><i class="beat" id="beat"><em class="halo"></em><svg viewBox="0 0 100 94" aria-hidden="true"><use href="#hheart"/></svg></i><div class="bpm" aria-label="Heart rate, average of the last 5 beats"><b id="bpm">–</b><small>bpm, last 5 beats</small></div></div><span id="beatmsg"></span></div>
   <ul class="tips4 sndtips" aria-label="While recording"><li>Press firmly</li><li>Between the ribs</li><li>Keep the phone still</li><li>Breathe gently</li></ul>
-  <ul class="tips4 mottips" aria-label="While recording"><li class="wide">Back of the phone flat on bare skin, no gap</li><li>Lying flat</li><li>Hands off the phone</li><li>Stay still</li><li>Breathe gently</li></ul>
+  <ul class="tips4 mottips" aria-label="While recording"><li class="wide">Back of the phone on bare skin, no gap</li><li class="wide">Long edge on the breastbone</li><li>Lying flat</li><li>Hands off the phone</li><li>Stay still</li><li>Breathe gently</li></ul>
   <div id="recbtns" hidden><button id="pause" type="button">Pause</button><button id="stop2" type="button">Stop</button></div>
   <button id="placed" type="button" hidden>It's on my chest</button>
   <button id="startany" type="button" hidden>Start anyway</button>
@@ -862,7 +860,7 @@ if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.
    </div>
    <h4 class="motsub">During the sound recording: swipe to move through it</h4>
    <canvas id="motedge" class="motc" aria-label="Chest motion during the sound recording, following the trace above"></canvas>
-   <div id="motflatwrap"><h4 class="motsub">Lying flat, phone on the breastbone</h4>
+   <div id="motflatwrap"><h4 class="motsub">Lying flat, phone on the chest</h4>
    <canvas id="motflat" class="motc" aria-label="Chest motion while lying flat, whole recording"></canvas></div>
    <div class="legend">
     <span id="mots1"><i style="background:var(--acc)"></i>S1 from the sound</span>
@@ -1006,7 +1004,7 @@ if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.
    <div id="spostips" class="mpostips"></div>
   </div>
   <div data-for="motion">
-   <svg viewBox="0 0 330 210" role="img" aria-label="Left: side view of a person lying on their back with the phone flat on the chest, screen up. Right: front of the chest with the phone lying along the breastbone, its bottom edge at the lower end of the breastbone.">
+   <svg viewBox="0 0 330 210" role="img" aria-label="Left: side view of a person lying on their back with the phone flat on the chest, screen up. Right: front of the chest with the phone's long edge along the breastbone and the rest of it on the left chest.">
     <text x="82" y="14" text-anchor="middle" class="pl">Lie on your back</text>
     <text x="250" y="14" text-anchor="middle" class="pl" id="mpostitle">Phone on the breastbone</text>
     <path d="M4 150 H162" stroke="var(--pt)" stroke-width="3" stroke-linecap="round"/>
@@ -1018,25 +1016,33 @@ if (!/[?&]phone\b/.test(location.search) && !/Android|iPhone|iPad|iPod|Mobile/i.
     <path d="M99.5 108 V112" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/>
     <path d="M81 100 V78" stroke="var(--acc)" stroke-width="2.5"/><path d="M75 84 L81 76 L87 84" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="81" y="70" text-anchor="middle" class="ps">screen up</text>
-    <text x="82" y="176" text-anchor="middle" class="ps">phone flat, hands off</text>
+    <text x="82" y="176" text-anchor="middle" class="ps">no gap, hands off</text>
     <g transform="translate(176,22) scale(.62)">
       <path d="M30 20 Q120 0 210 20 L222 220 L18 220 Z" fill="var(--bg)" stroke="var(--pt)" stroke-width="3"/>
       <path d="M120 22 V150" stroke="var(--pt)" stroke-width="10" stroke-linecap="round" opacity=".55"/>
       <path d="M60 70 Q90 80 112 72 M180 70 Q150 80 128 72 M56 110 Q88 122 112 112 M184 110 Q152 122 128 112 M58 150 Q90 162 112 152 M182 150 Q150 162 128 152" fill="none" stroke="var(--pt)" stroke-width="3" opacity=".55"/>
-      <rect class="mghost" data-pos="sternum" x="96" y="52" width="48" height="98" rx="9" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 6" opacity=".3"/>
+      <rect class="mghost" data-pos="edge" transform="translate(20,0)" x="96" y="52" width="48" height="98" rx="9" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 6" opacity=".3"/>
       <rect class="mghost" data-pos="upper" transform="translate(0,-28)" x="96" y="52" width="48" height="98" rx="9" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 6" opacity=".3"/>
-      <rect class="mghost" data-pos="left" transform="translate(31,6)" x="96" y="52" width="48" height="98" rx="9" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 6" opacity=".3"/>
-      <g id="mphone"><rect x="96" y="52" width="48" height="98" rx="9" fill="var(--ink)"/>
+      <g id="mphone" transform="translate(20,0)"><rect x="96" y="52" width="48" height="98" rx="9" fill="var(--ink)"/>
       <rect x="100" y="57" width="40" height="88" rx="6" fill="#3a3a3c"/>
       <path d="M100 150 H140" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/></g>
     </g>
     <text x="190" y="174" class="ps">right</text><text x="311" y="174" text-anchor="end" class="ps">left</text>
-    <text x="250" y="190" text-anchor="middle" class="ps" id="mposcap1">bottom edge at the lower</text>
-    <text x="250" y="204" text-anchor="middle" class="ps" id="mposcap2">end of the breastbone</text>
+    <text x="250" y="190" text-anchor="middle" class="ps" id="mposcap1">long edge on the breastbone,</text>
+    <text x="250" y="204" text-anchor="middle" class="ps" id="mposcap2">back on the left chest</text>
+   </svg>
+   <svg id="mposcut" viewBox="0 0 330 128" role="img" aria-label="The chest seen from the feet: one long edge of the phone is on the breastbone, and its back rests on the left chest with no gap.">
+    <text x="165" y="13" text-anchor="middle" class="pl">Seen from your feet</text>
+    <path d="M22 112 Q26 66 78 58 Q122 52 150 72 L222 48 Q292 44 308 112 Z" fill="var(--bg)" stroke="var(--pt)" stroke-width="2"/>
+    <rect x="138" y="78" width="26" height="9" rx="4.500" fill="var(--pt)" opacity=".55"/>
+    <g transform="rotate(-18.4 150 72)"><rect x="150" y="62" width="75" height="9" rx="3" fill="var(--ink)"/><path d="M151.500 63 V70" stroke="var(--acc)" stroke-width="4" stroke-linecap="round"/></g>
+    <text x="142" y="42" text-anchor="end" class="ps">edge on the</text><text x="142" y="55" text-anchor="end" class="ps">breastbone</text>
+    <text x="238" y="77" text-anchor="middle" class="ps">back on the left</text><text x="238" y="90" text-anchor="middle" class="ps">chest, no gap</text>
+    <text x="34" y="124" class="ps">right</text><text x="300" y="124" text-anchor="end" class="ps">left</text>
    </svg>
    <ul>
     <li><b>Rest for 5 minutes first</b>, lying flat on your back.</li>
-    <li id="mposhow">Lay the phone flat, <b>screen up</b>, lengthwise along your breastbone, with its <b>bottom edge at the lower end</b> of the breastbone. <b>The back of the phone must touch bare skin, with no gap.</b></li>
+    <li id="mposhow">Lay the phone on your chest, <b>screen up</b>, with <b>one long edge along your breastbone</b>, and let its <b>back rest on your left chest</b>. <b>The back of the phone must touch bare skin, with no gap.</b></li>
     <li>Take your hands off. Stay still and breathe gently for the length you chose.</li>
    </ul>
    <div id="mpostips" class="mpostips"></div>
@@ -1066,7 +1072,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '48';      // same number as CACHE in sw.js
+const APP_VER = '49';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1121,10 +1127,20 @@ function liveClarity(now, from) {
 // what to record, one or the other: sound (phone edge on the chest; the motion sensor is logged alongside), or
 // motion (lying flat, phone on the breastbone, motion sensor only, no sound)
 const mode = () => $('mode').value;
-// where the phone lies for a Motion recording. Breastbone is what the hospital studies used; Upper breastbone and
-// Slightly left are for when the phone can't rest on the lower breastbone (e.g. a larger chest); neither tested in studies.
+// where the phone lies for a Motion recording. The standard (edge) keeps one long edge on the
+// breastbone with the back resting on the left chest, no gap (the user's choice, v49; the hospital studies centred it on the bone). Upper is for larger chests.
 const MPOS = {
-  sternum: { label: 'Breastbone', short: 'on the breastbone', studied: true, tf: '',
+  edge: { label: 'Breastbone', short: 'edge on the breastbone, back on the left chest', studied: false, tf: 'translate(20,0)',
+    best: 'most people. Start here.',
+    why: 'The breastbone carries each heartbeat to the phone, and the left chest lies over the heart. The studies laid the phone centered on the breastbone, so this exact position hasn\u2019t been tested.',
+    tips: ['Take your bra off, so the back of the phone lies on bare skin.', 'Check all along the phone for gaps. If there is one, tilt the phone until its back rests on your chest.', 'At least the long edge must stay on the breastbone.'],
+    say: 'with one long edge along your breastbone, and its back resting on your left chest',
+    speak: 'Lie down on your back, and lay the phone on your chest, screen up, with one long edge along your breastbone. Let the back of the phone rest on the left side of your chest. ',
+    fix: 'Keep one long edge on your breastbone, and rest the back of the phone against your left chest, then stay still.',
+    how: 'with <b>one long edge along your breastbone</b>, and let its <b>back rest on your left chest</b>. The bottom of the phone is level with the lower end of the breastbone',
+    cap: ['long edge on the breastbone,', 'back on the left chest'] },
+  // old: kept only so recordings made before v49 still say where the phone was
+  sternum: { old: true, label: 'Breastbone', short: 'on the breastbone', studied: true, tf: '',
     best: 'most people. Start here.',
     why: 'Solid bone carries each heartbeat straight to the phone, and it\u2019s where the studies tested this.',
     tips: ['Lie fully flat so your chest settles to the sides.', 'Take your bra off, so the back of the phone lies on bare skin with no gap.'],
@@ -1138,7 +1154,7 @@ const MPOS = {
     say: 'on the upper part of your breastbone, just below your collarbones',
     how: 'lengthwise along the <b>upper part of your breastbone</b>, with its <b>top edge just below the notch</b> at the base of your neck',
     cap: ['top edge just below the', 'notch at the base of the neck'] },
-  left: { label: 'Slightly left', short: 'just left of the breastbone', studied: false, tf: 'translate(31,6)',
+  left: { old: true, label: 'Slightly left', short: 'just left of the breastbone', studied: false, tf: 'translate(31,6)',
     best: 'when the phone rocks or won\u2019t lie flat on the breastbone.',
     why: 'It sits right over the heart, so it may feel the beat through the ribs. Not yet tested in studies.',
     tips: ['Ease your left breast outward so the phone rests on the ribs.', 'Take your bra off, so the back of the phone lies on bare skin with no gap.'],
@@ -1147,7 +1163,7 @@ const MPOS = {
     cap: ['just left of the breastbone,', 'over the heart'] }
 };
 const posLock = on => document.querySelectorAll('input[name=mpos]').forEach(r => { r.disabled = on; });
-const mpos = () => { const r = document.querySelector('input[name=mpos]:checked'); return r && MPOS[r.value] ? r.value : 'sternum'; };
+const mpos = () => { const r = document.querySelector('input[name=mpos]:checked'); return r && MPOS[r.value] ? r.value : 'edge'; };
 { const v = localStorage.getItem('hp-mpos'); if (MPOS[v]) document.querySelector('input[name=mpos][value=' + v + ']').checked = true; }
 const posBestWhy = P => '<b>Best for</b> ' + P.best + ' <b>Why:</b> ' + P.why;
 const showPosWhy = () => { $('mposwhy').innerHTML = posBestWhy(MPOS[mpos()]); };
@@ -1209,9 +1225,9 @@ function showPlacement(site) {
     // like the sound sites: the chosen position solid, the others faint and dashed
     $('mphone').setAttribute('transform', P.tf);
     document.querySelectorAll('#placepop .mghost').forEach(g => { g.style.display = g.dataset.pos === k ? 'none' : ''; });
-    $('mpostitle').textContent = 'Where: ' + P.label;
+    $('mpostitle').textContent = 'Where: ' + P.label; $('mposcut').style.display = k === 'edge' ? '' : 'none';
     $('mposcap1').textContent = P.cap[0]; $('mposcap2').textContent = P.cap[1];
-    $('mposhow').innerHTML = 'Lay the phone flat, <b>screen up</b>, ' + P.how + '. <b>The back of the phone must touch bare skin, with no gap.</b><span class="why">' + posBestWhy(P) + '</span>';
+    $('mposhow').innerHTML = 'Lay the phone on your chest, <b>screen up</b>, ' + P.how + '. <b>The back of the phone must touch bare skin, with no gap.</b><span class="why">' + posBestWhy(P) + '</span>';
     $('mpostips').innerHTML = '<b>Tips for this position:</b><ul>' + P.tips.map(t => '<li>' + t + '</li>').join('') + '<li><b>Listen for the app:</b> it tells you if it can feel your heartbeat. If it says faint, ease your chest to the sides with your hands (not on the phone), or try another position.</li></ul>'; }
   placeBack = document.activeElement; $('placepop').hidden = false; lockPage(true); $('placeok').focus({ preventScroll: true });
   $('placepop').scrollTop = document.querySelector('.placecard').scrollTop = 0;      // start at the picture
@@ -1231,9 +1247,9 @@ function startFlat(words) {
 }
 function flatStep() {
   if (phase === 'flatwait') {
-    // flat = gravity almost all on the screen axis, and the phone still, for 1.5 s
+    // lying on the chest = screen up, tilted by up to about 35 degrees (its back may rest on the left breast), and still, for 1.5 s
     const rec = recentMotion(1.5);
-    const flatNow = rec.length > 15 && rec.every(m => m.g && Math.abs(m.g[2]) > 8.6 && Math.hypot(m.g[0], m.g[1]) < 3.5 && m.r < 20);
+    const flatNow = rec.length > 15 && rec.every(m => m.g && Math.abs(m.g[2]) > 8 && Math.hypot(m.g[0], m.g[1]) < 5.7 && m.r < 20);
     if (flatNow && performance.now() > flatAsked) {
       phase = 'flatsettle';
       speak('Got it. Stay still while I feel for your heartbeat.', () => { setTimeout(() => { if (phase === 'flatsettle') { phase = 'flatfind'; findFrom = (performance.now() - recStart) / 1000; findHits = 0; } }, 500); });
@@ -1249,10 +1265,10 @@ function flatStep() {
     if (findTry >= FIND_TRIES) { if (resumeAt !== null) { startFlat('Recording now. Stay still, and breathe gently.'); return; } noHeart = true; flatNote = 'No clear heartbeat was felt, so the recording did not start. Check the picture under "How to place it", or try another Position, then tap Record again.'; stop(); return; }
     $('startany').hidden = false;
     if (findTry === 1) {
-      const tip = 'or switch Position to ' + Object.keys(MPOS).filter(k => k !== mpos()).map(k => MPOS[k].label).join(' or ') + '.';
-      repoMsg = 'The heartbeat is faint: the phone may not be resting on the bone. Ease your chest to the sides so the phone sits flat on the bone, ' + tip + ' The time starts once your heartbeat is felt.';
+      const tip = 'or switch Position to ' + Object.keys(MPOS).filter(k => !MPOS[k].old && k !== mpos()).map(k => MPOS[k].label).join(' or ') + '.';
+      repoMsg = 'The heartbeat is faint: the phone may not be resting on the bone. ' + (MPOS[mpos()].fix ? 'Keep one long edge on your breastbone and rest its back against your left chest, with no gap, ' : 'Ease your chest to the sides so the phone sits flat on the bone, ') + tip + ' The time starts once your heartbeat is felt.';
       phase = 'flatwait'; $('lclar').textContent = '–'; $('lclar').className = 'pill'; flatAsked = performance.now() + 1e9;
-      speak('The heartbeat is faint. The phone may not be touching the bone. ' + SKIN + 'Gently ease your chest to the sides so the phone lies flat on the bone, then stay still.', () => { flatAsked = performance.now() + (voiceOn() ? 1500 : 8000); });   // time to read it and move
+      speak('The heartbeat is faint. The phone may not be touching the bone. ' + SKIN + (MPOS[mpos()].fix || 'Gently ease your chest to the sides so the phone lies flat on the bone, then stay still.'), () => { flatAsked = performance.now() + (voiceOn() ? 1500 : 8000); });   // time to read it and move
     } else speak('Your heartbeat is still faint. Stay as still as you can.', () => { findFrom = (performance.now() - recStart) / 1000 + 0.3; });
   } else if (phase === 'flat') {
     const now = (performance.now() - recStart) / 1000, t = now - flatFrom;
@@ -1264,7 +1280,7 @@ function flatStep() {
         if (cm.clear && !feltSaid) { feltSaid = true; sayFlat('That\u2019s better. I can feel your heartbeat now. Stay still.'); }
         else if (clarFaint >= 3 && !lostSaid) {
           lostSaid = true;
-          sayFlat(feltSaid ? 'I\u2019ve lost your heartbeat. Keep the phone flat on the bone, and stay still.' : 'Your heartbeat is still faint. Stay as still as you can.');
+          sayFlat(feltSaid ? 'I\u2019ve lost your heartbeat. Keep the back of the phone against your skin, with no gap, and stay still.' : 'Your heartbeat is still faint. Stay as still as you can.');
         }
       }
     }
@@ -1317,10 +1333,11 @@ const heldTxt = h => h ? 'held after breathing ' + h.kind + ', ' + h.span[0].toF
 const HOLD_SEC = 8, breathOn = () => $('breath').checked && +$('dur').value >= 20;
 const holdAt = D => Math.max(8, D / 2 - 5);
 { const v = localStorage.getItem('hp-breath'); if (v !== null) $('breath').checked = v === '1'; $('breath').addEventListener('change', () => localStorage.setItem('hp-breath', $('breath').checked ? '1' : '0')); }
+const laySay = () => { const P = MPOS[mpos()]; return P.speak || 'Lie down on your back, and lay the phone flat, screen up, ' + P.say + '. '; };
 const SKIN = 'Make sure the back of the phone touches your bare skin, with no gap. ';
 const REST = 'Rest for 5 minutes first. ', RESTED = 'Before you start, make sure you\u2019ve rested for five minutes. ';
 function coachIdle() {
-  if ($('mode').value === 'motion') { $('coach').textContent = REST + 'Tap Record, then lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. Stay still for ' + lenWords(+$('dur').value || 30) + (breathOn() ? ', and hold your breath for 8 seconds when asked,' : '') + (voiceOn() ? ' until it says "done".' : ' until it stops by itself.'); return; }
+  if ($('mode').value === 'motion') { $('coach').textContent = REST + 'Tap Record, then lie on your back and lay the phone on your chest, screen up, ' + MPOS[mpos()].say + '. Stay still for ' + lenWords(+$('dur').value || 30) + (breathOn() ? ', and hold your breath for 8 seconds when asked,' : '') + (voiceOn() ? ' until it says "done".' : ' until it stops by itself.'); return; }
   if (loc() === 'all') { $('coach').textContent = REST + 'Take the case off and tap Record. The voice walks you through all four sites: hold the phone in the air for 3 seconds, then move it when it tells you. ' + (voiceOn() ? '' : 'Spoken instructions are off, so keep the screen in view.'); return; }
   $('coach').textContent = REST + (voiceOn()
     ? 'Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it firmly on your bare chest and stay still until it says "done".'
@@ -1582,7 +1599,7 @@ async function startMotionOnly() {
   edgeEnd = 0; flatFrom = flatTo = null; flatNote = ''; hold = 0; phase = 'flatwait'; flatAsked = performance.now() + 1e9;
   findReset(); clarAt = 0; clarFaint = 0; repoMsg = ''; feltSaid = false; lostSaid = false; $('lclar').textContent = '–'; $('lclar').className = 'pill';
   recording = true; recStart = performance.now();
-  speak(RESTED + 'Lie down on your back, and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. ' + SKIN + 'Then stay still.', () => { flatAsked = performance.now(); });
+  speak(RESTED + laySay() + SKIN + 'Then stay still.', () => { flatAsked = performance.now(); });
   $('rec').classList.add('on'); $('rec').querySelector('span').textContent = 'Stop';
   $('mic').textContent = 'not used (motion only)'; $('lq').className = 'pill'; $('lq').textContent = '–'; $('lhr').textContent = '–'; $('roomlvl').textContent = '–';
   flatTimer = setInterval(() => { if (recording && !paused) flatStep(); }, 50); pauseUi();
@@ -1740,7 +1757,7 @@ function resumeRec() {
   if (!recording || !paused) return; const { at, ph } = paused; paused = null; recStart += performance.now() - at; pauseUi();
   if (motionOnly) {
     phase = 'flatwait'; findReset(); repoMsg = ''; flatAsked = performance.now() + 1e9;
-    speak('Lie down on your back, and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. ' + SKIN + 'Then stay still.', () => { flatAsked = performance.now(); }); return;
+    speak(laySay() + SKIN + 'Then stay still.', () => { flatAsked = performance.now(); }); return;
   }
   if (ac && ac.state !== 'running') ac.resume().catch(() => {});
   $('beatmsg').textContent = 'Not listening for your heartbeat yet';
@@ -1851,7 +1868,7 @@ function drawLive() {
     phase === 'find' ? (findTry === 0 ? 'Hold still. Listening for your heartbeat. The time starts when it is heard.' : findTry === 1 ? 'No clear heartbeat yet. Press a little more firmly, then hold still.' : 'Still no clear heartbeat. Move the phone slightly, press firmly, and hold still.') :
     phase === 'found' || phase === 'flatfound' ? 'Starting now. Hold still…' :
     phase === 'flatfind' ? (findTry < 2 ? 'Stay still. Feeling for your heartbeat. The time starts when it is felt.' : 'Your heartbeat is still faint. Stay as still as you can.') :
-    phase === 'flatwait' ? (repoMsg || 'Motion check: lie on your back and lay the phone flat, screen up, ' + MPOS[mpos()].say + '. The back of the phone must touch bare skin, with no gap.') :
+    phase === 'flatwait' ? (repoMsg || 'Motion check: lie on your back and lay the phone on your chest, screen up, ' + MPOS[mpos()].say + '. The back of the phone must touch bare skin, with no gap.') :
     phase === 'flatsettle' ? 'Got it. Stay still…' :
     phase === 'flat' ? (hold === 1 ? holdSee : hold === 2 ? 'Hold your breath (' + Math.max(0, Math.ceil(HOLD_SEC - ((performance.now() - recStart) / 1000 - holdFromT))) + ')' : hold === 3 ? 'Breathe normally.' :
       'Motion check: stay still and breathe gently (' + Math.max(0, Math.ceil(FLAT_SEC - ((performance.now() - recStart) / 1000 - flatFrom))) + ' s left)') :
@@ -2245,7 +2262,7 @@ const URGENT = 'If you have chest pain, fainting or trouble breathing, get emerg
 function answerFrom(f) {     // f: { poor, af, murmur, fast, rhythm, missing[], where, hr, motion }
   const A = (k, head, body, small) => ({ k, head, body, small: small || NOTDX });
   if (f.poor && f.pmur) return A('warn', 'Possible heart murmur', 'The recording was poor, but the app may have heard a murmur' + (f.where ? ' (' + f.where + ')' : '') + '. Record again in a quiet room, pressing firmly on bare skin. Even if it doesn\u2019t come up again, ask a doctor or nurse to listen to your heart.', NOTDX + ' ' + URGENT);
-  if (f.poor) return A('poor', 'Not clear enough to check', f.motion ? 'Your heartbeat wasn\u2019t felt clearly. Lie flat, keep the phone flat on the bone, stay still, and record again.' : 'Record again in a quiet room, on bare skin, with the bottom edge pressed firmly.', 'This doesn\u2019t mean anything is wrong with your heart. ' + URGENT);
+  if (f.poor) return A('poor', 'Not clear enough to check', f.motion ? 'Your heartbeat wasn\u2019t felt clearly. Lie flat, keep one long edge of the phone on the breastbone and its back on bare skin with no gap, stay still, and record again.' : 'Record again in a quiet room, on bare skin, with the bottom edge pressed firmly.', 'This doesn\u2019t mean anything is wrong with your heart. ' + URGENT);
   const fast = f.fast ? ' Your heart rate was also fast (' + Math.round(f.hr) + ' a minute): get checked soon.' : '', at = f.where ? ' (' + f.where + ')' : '', again = f.unsure ? ' That recording was poor, so record it again too.' : '', also = f.mid ? ' The murmur check couldn\u2019t tell either way' + at + '.' : '';
   if (f.af === 'flag' && f.murmur) return A('alert', 'Irregular rhythm, and a possible murmur', 'The rhythm looks like atrial fibrillation (AF), and a murmur may be present' + at + '. Show your doctor the results sheet, and ask about an ECG and a heart ultrasound.' + again + fast, NOTDX + ' ' + URGENT);
   if (f.af === 'flag') return A('alert', 'Irregular rhythm that could be AF', 'The rhythm looks like atrial fibrillation (AF). Show your doctor the results sheet, and ask for an ECG.' + fast + also, NOTDX + ' ' + URGENT);
@@ -3572,7 +3589,7 @@ async function motSheetCanvas() {
   text(cur.when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }), W - M, 130, F(400, 20), MUTE, 'right');
   g.fillStyle = RED; g.fillRect(M, 160, CW, 4);
   const sensors = (m.have.slice(0, 3).some(Boolean) ? 'accelerometer' : '') + (m.have.slice(3).some(Boolean) ? (m.have.slice(0, 3).some(Boolean) ? ' + gyroscope' : 'gyroscope') : '');
-  text('Lying flat, phone ' + (MPOS[cur.pos] || MPOS.sternum).short + '     Length: ' + secs.toFixed(1) + ' s     Sensors: ' + sensors + ', ' + Math.round(m.fs) + ' readings/s', M, 196, F(400, 19), MUTE);
+  text('Lying flat, phone ' + (MPOS[cur.pos] || MPOS.sternum).short + '     Length: ' + secs.toFixed(1) + ' s     Sensors: ' + sensors + ', ' + Math.round(m.fs) + ' readings/s', M, 196, F(400, 17), MUTE);
 
   // tiles
   const felt = motFelt(m);
@@ -3886,7 +3903,7 @@ async function collect(kind, code) {
   try {
     // the phone lies flat in Motion mode, so the body position is known
     const rec = Object.assign({}, COL.rec, kind === 'motion' ? { posture: 'Lying on back' } : {}), entered = { person: answers(PER_F, person()), recording: answers(REC_F, rec) }, left = missing(PER_F, person()).concat(missing(REC_F, rec));
-    if (FL.wait) Object.assign(entered.recording, { plan: 'standard 1', session: COL.flow.id, step: FL.what, attempt: FL.n });
+    if (FL.wait) Object.assign(entered.recording, { plan: 'standard 2', session: COL.flow.id, step: FL.what, attempt: FL.n });
     const r = await makePackage(code, entered);
     await cdo('readwrite', S => S.add({ name: r.filename, code, when: +(sess || cur).when, what: infoOf(kind, cur, sess).what, size: r.blob.size, blob: r.blob, entered, info: JSON.parse(JSON.stringify(r.info)) }));
     kept = true; COL.lastCode = code; delete COL.rec.notes; colSave();
@@ -3959,7 +3976,7 @@ const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 function flSet(m, site) {
   if (!FL.was) FL.was = { mode: mode(), loc: loc(), dur: $('dur').value, voice: $('voice').checked, breath: $('breath').checked, pops: $('pops').checked, pos: mpos(), posture: COL.rec.posture };
   $('pops').checked = false; if ($('mode').value !== m) { $('mode').value = m; $('mode').dispatchEvent(new Event('change')); localStorage.setItem('hp-mode', FL.was.mode); }
-  if (m === 'sound') { setLoc(site); syncTour(); } else flPos('sternum'); $('voice').checked = true; $('breath').checked = false; $('dur').value = String(m === 'motion' ? PLAN.motion : PLAN.site); COL.rec.posture = PLAN.posture; coachIdle();
+  if (m === 'sound') { setLoc(site); syncTour(); } else flPos('edge'); $('voice').checked = true; $('breath').checked = false; $('dur').value = String(m === 'motion' ? PLAN.motion : PLAN.site); COL.rec.posture = PLAN.posture; coachIdle();
 }
 const flPos = v => { document.querySelector('input[name=mpos][value=' + v + ']').checked = true; showPosWhy(); };
 function flUnset() {
@@ -4042,10 +4059,10 @@ function flGo(step) {
     if (bad.length) B.append(mk('p', 'note', 'Check it\u2019s on bare skin and the room is quiet. After two tries, it\u2019s fine to move on.'), flTips('sndtips'));
     $('flback').onclick = () => flGo('sound'); $('flnext').textContent = bad.length ? 'Move on' : 'Next: motion'; $('flnext').onclick = () => flGo('motion');
   } else if (step === 'motion') {
-    h.textContent = 'Record the chest motion'; tell(); B.append(flList(['They stay on their back.', 'Lay the phone on the middle of the breastbone, screen up. The back of the phone should touch bare skin all along, with no gap. Then let go.']), flTips('mottips'), mk('p', '', 'The app starts by itself once it feels the heartbeat, then records for 60 seconds.'));
+    h.textContent = 'Record the chest motion'; tell(); B.append(flList(['They stay on their back.', 'Lay the phone on the chest, screen up, with one long edge along the breastbone.', 'Let the back of the phone rest on their left chest. It must touch bare skin all along, with no gap. Then let go.']), flTips('mottips'), mk('p', '', 'The app starts by itself once it feels the heartbeat, then records for 60 seconds.'));
     flSet('motion'); flHow(); $('flback').onclick = () => flGo('soundok'); $('flnext').textContent = 'Start recording'; $('flnext').onclick = () => flRun('Motion', 'motionok');
   } else if (step === 'motionok') {
-    h.textContent = F.felt ? 'The motion recording is clear' : 'The heartbeat wasn\u2019t felt clearly'; tell(); if (!F.felt) B.append(mk('p', '', 'Check that the back of the phone lies flat on bare skin with no gap, and nobody touches it. After two tries, it\u2019s fine to move on.')); else B.append(mk('p', '', 'They can get up now.'));
+    h.textContent = F.felt ? 'The motion recording is clear' : 'The heartbeat wasn\u2019t felt clearly'; tell(); if (!F.felt) B.append(mk('p', '', 'Check that one long edge is on the breastbone, the back touches bare skin with no gap, and nobody touches the phone. After two tries, it\u2019s fine to move on.')); else B.append(mk('p', '', 'They can get up now.'));
     if (!F.felt) { const b = mk('button', '', 'Try again'); b.type = 'button'; b.addEventListener('click', () => flGo('motion')); B.append(b); } $('flback').onclick = () => flGo('motion'); $('flnext').textContent = 'Finish'; $('flnext').onclick = () => flGo('done');
   } else {
     FL.fill = false; const bad = flBad().length, left = missing(PER_F, person()).concat(missing(REC_F, COL.rec)); h.textContent = F.code + ' is done'; tell();
@@ -4075,7 +4092,7 @@ function meWords(e) {
   return ME_F.filter(f => !empty(v[f[0]]) && v[f[0]] !== 'not entered').map(f => f[4] + ': ' + say1(f[0], v[f[0]]));
 }
 const field2 = k => ME_F.find(f => f[0] === k);
-const meEntered = () => ({ person: answers(ME_F.filter(f => !ME_REC.includes(f[0])), FL.me.a), recording: Object.assign(answers(ME_F.filter(f => ME_REC.includes(f[0])), FL.me.a), { posture: PLAN.posture, plan: 'comprehensive 1' }) });
+const meEntered = () => ({ person: answers(ME_F.filter(f => !ME_REC.includes(f[0])), FL.me.a), recording: Object.assign(answers(ME_F.filter(f => ME_REC.includes(f[0])), FL.me.a), { posture: PLAN.posture, plan: 'comprehensive 2' }) });
 function meOpen(fresh) {
   if (recording || working || packing || COL.on) return; if (fresh || !FL.me) { FL.me = { step: 'intro', sites: {}, felt: null, tries: {}, a: {}, name: '' }; FL.sc = FL.pack = null; }
   FL.self = true; FL.note = ''; $('flset').hidden = true; $('colup').hidden = true; $('flbody').hidden = false; $('flow').hidden = false; lockPage(true); meGo(FL.me.step);
@@ -4123,12 +4140,12 @@ function meGo(step) {
     if (redo.length) { p('Check the phone is on bare skin and the room is quiet. After two tries, it\u2019s fine to move on.', 'note'); B.append(flTips('sndtips')); }
     bk.onclick = () => meGo('sound'); nx.textContent = bad.length ? 'Move on' : 'Next: motion'; nx.onclick = () => meGo('motion');
   } else if (step === 'motion') {
-    h.textContent = 'Record your chest motion'; tell(); B.append(flList(['Stay on your back.', 'Lay the phone on the middle of your breastbone, screen up. The back of the phone should touch bare skin all along, with no gap. Then let go.']), flTips('mottips'), mk('p', '', 'The app starts by itself once it feels your heartbeat, then records for 60 seconds.'));
+    h.textContent = 'Record your chest motion'; tell(); B.append(flList(['Stay on your back.', 'Lay the phone on your chest, screen up, with one long edge along your breastbone.', 'Let the back of the phone rest on your left chest. It must touch bare skin all along, with no gap. Then let go.']), flTips('mottips'), mk('p', '', 'The app starts by itself once it feels your heartbeat, then records for 60 seconds.'));
     flSet('motion'); flHow(); bk.onclick = () => meGo('soundok'); nx.textContent = 'Start recording'; nx.onclick = () => flRun('Motion', 'motionok');
   } else if (step === 'motionok' && !(FL.sc && FL.sc.motion)) {
     h.textContent = 'Chest motion skipped'; p('You can record it now, or go on. Your results will use the heart sounds only.'); const b = mk('button', '', 'Record it'); b.type = 'button'; b.addEventListener('click', () => meGo('motion')); B.append(b); bk.onclick = () => meGo('motion'); nx.textContent = 'See my results'; nx.onclick = () => meGo('done');
   } else if (step === 'motionok') {
-    h.textContent = F.felt ? 'The motion recording is clear' : 'Your heartbeat wasn\u2019t felt clearly'; tell(); p(F.felt ? 'You can get up now.' : 'Check that the back of the phone lies flat on bare skin with no gap, and nobody touches it. After two tries, it\u2019s fine to move on.');
+    h.textContent = F.felt ? 'The motion recording is clear' : 'Your heartbeat wasn\u2019t felt clearly'; tell(); p(F.felt ? 'You can get up now.' : 'Check that one long edge is on the breastbone, the back touches bare skin with no gap, and nobody touches the phone. After two tries, it\u2019s fine to move on.');
     if (!F.felt) { const b = mk('button', '', 'Try again'); b.type = 'button'; b.addEventListener('click', () => meGo('motion')); B.append(b); } bk.onclick = () => meGo('motion'); nx.textContent = 'See my results'; nx.onclick = () => meGo('done');
   } else meDone(h, p);
   h.focus({ preventScroll: true });
