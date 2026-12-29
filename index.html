@@ -1102,7 +1102,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '54';      // same number as CACHE in sw.js
+const APP_VER = '55';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1882,8 +1882,16 @@ function watchShow() {
 function watchTo(j) { WA.pause(); if (calm.matches) { watchPlay(false); WV.currentTime = wStart(j) + WSTEPS[WT.kind](WT.who)[j][0] * .9; watchShow(); watchSay(j); } else { WV.currentTime = wStart(j) + .01; WT.said = -1; watchPlay(true); } }
 function watchRun() { const p = WV.play(); if (p) p.catch(e => { if (e.name === 'NotAllowedError') watchPlay(false); }); }
 function watchPlay(on) { cancelAnimationFrame(WT.raf); WT.on = on; if (!on) { WV.pause(); WA.pause(); watchShow(); return; } if (WT.said >= 0 && WA.currentTime > 0 && !WA.ended) { const p = WA.play(); if (p) p.catch(() => {}); } if (!WV.ended) watchRun(); WT.raf = requestAnimationFrame(watchTick); }
+// a clip with cues ([seconds in the clip, seconds in the step], the four sites): the picture follows the voice, so each spot is reached as it is named
+function watchSync(j) {
+  const c = WT.clips && WT.clips[vkey(WSTEPS[WT.kind](WT.who)[j][1])], Q = c && c[2]; if (!Q) return false;
+  const a = WA.currentTime; let i = 0; while (i < Q.length - 2 && a >= Q[i + 1][0]) i++; const [a0, v0] = Q[i], [a1, v1] = Q[i + 1], k = (v1 - v0) / (a1 - a0), off = v0 + k * Math.min(a1 - a0, a - a0) - (WV.currentTime - wStart(j));
+  if (off < -.12 || (k < .01 && off < .04)) { if (!WV.paused) WV.pause(); return true; }
+  const r = Math.max(.4, Math.min(2, k + off * 1.2)); if (Math.abs(r - WV.playbackRate) > .06) WV.playbackRate = r; if (WV.paused && !WV.ended) watchRun(); return true;
+}
 function watchTick() {
   if ($('watchpop').hidden || !WT.on) return; const S = WSTEPS[WT.kind](WT.who), n = WT.said, talk = talking();
+  if (n >= 0 && talk && watchShow() === n && watchSync(n)) { WT.raf = requestAnimationFrame(watchTick); return; }
   if (n >= 0 && talk && n < S.length - 1 && WV.currentTime >= wStart(n + 1) - .07) { if (!WV.paused) WV.pause(); if (WV.currentTime >= wStart(n + 1) - .02) WV.currentTime = wStart(n + 1) - .05; }
   else { if (WV.paused && !WV.ended) watchRun(); const i = watchShow(); if (i !== n) watchSay(i); if (WV.ended && !talk && i === n) { watchPlay(false); return; } }
   WT.raf = requestAnimationFrame(watchTick);
