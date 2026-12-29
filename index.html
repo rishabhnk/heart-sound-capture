@@ -1127,7 +1127,7 @@ window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '57';      // same number as CACHE in sw.js
+const APP_VER = '58';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1219,7 +1219,7 @@ const MPOS = {
 };
 const posLock = on => document.querySelectorAll('input[name=mpos]').forEach(r => { r.disabled = on; });
 const mpos = () => { const r = document.querySelector('input[name=mpos]:checked'); return r && MPOS[r.value] ? r.value : 'edge'; };
-{ const v = localStorage.getItem('hp-mpos'); if (MPOS[v]) document.querySelector('input[name=mpos][value=' + v + ']').checked = true; }
+{ const v = localStorage.getItem('hp-mpos'); const b = [...document.querySelectorAll('input[name=mpos]')].find(x => x.value === v); if (b) b.checked = true; else if (v !== null) localStorage.removeItem('hp-mpos'); }      // a position an older version offered may be saved: use the usual one
 const posBestWhy = P => '<b>Best for</b> ' + P.best + ' <b>Why:</b> ' + P.why;
 const showPosWhy = () => { $('mposwhy').innerHTML = posBestWhy(MPOS[mpos()]); };
 showPosWhy();
@@ -1228,7 +1228,7 @@ showPosWhy();
   // motion check: no site; Length also offers 2 and 3 min (the hospital studies used 3 min)
   const sync = () => { const mo = mode() === 'motion'; $('livewrap').classList.toggle('motmode', mo); $('siterow').hidden = mo; $('posrow').hidden = !mo; $('fbrow').hidden = !mo;
     document.querySelectorAll('#dur .motlen').forEach(o => { o.hidden = !mo; o.disabled = !mo; });
-    $('dur').value = localStorage.getItem(mo ? 'hp-len-motion' : 'hp-len-sound') || (mo ? '60' : '30'); };
+    $('dur').value = localStorage.getItem(mo ? 'hp-len-motion' : 'hp-len-sound') || ''; if (!$('dur').value || !mo && $('dur').selectedOptions[0].disabled) $('dur').value = mo ? '60' : '30'; };      // nothing saved, or a length no longer offered
   $('dur').addEventListener('change', () => { localStorage.setItem(mode() === 'motion' ? 'hp-len-motion' : 'hp-len-sound', $('dur').value); if (!recording) coachIdle(); });
   sync(); $('mode').addEventListener('change', () => { localStorage.setItem('hp-mode', mode()); sync(); if (!recording) coachIdle(); }); }
 // "Put it on your phone" (Home): one-tap install where the browser offers it, otherwise the steps; hidden steps once installed
