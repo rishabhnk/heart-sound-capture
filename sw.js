@@ -1,7 +1,7 @@
 // Heart Phone offline support (service worker).
 // The saved copy opens first, so a weak or filtered connection can't leave the app half loaded. A new version is fetched in the background,
 // all its files together, and only replaces the old one when every file has arrived and they belong together.
-const V = '62', CACHE = 'heartphone-v' + V;      // same number as APP_VER in index.html
+const V = '63', CACHE = 'heartphone-v' + V;      // same number as APP_VER in index.html
 const FILES = ['./', 'index.html', 'dsp.js', 'afnet.json', 'murnet.json', 'picnet.json', 'segnet.json', 'segfast.json', 'voice.json', 'manifest.webmanifest',
   'icon.svg', 'icon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const DEV = self.location.port === '8765';       // the preview on the computer always shows the newest files

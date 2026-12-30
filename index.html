@@ -1129,7 +1129,7 @@ window.segReady = Promise.all([fetch('segnet.json').then(r => r.ok ? r.json() : 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '62';      // same number as CACHE in sw.js
+const APP_VER = '63';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1883,7 +1883,7 @@ const WSTEPS = {
     ...(who === 'woman' ? [[5, 'If breast tissue is in the way, lift it or move it aside with your other hand, so the phone can reach your chest wall.']] : []),
     [5.5, 'Put the microphone hole right on the gap, not the middle of the phone. Point the phone straight out from your chest, and press firmly.'],
     [5, 'Keep pressing firmly. Stay still and breathe gently while the phone listens.'],
-    [9, 'When the voice tells you to, move the phone to the next spot: aortic, pulmonic, tricuspid, then mitral. Mitral is just below your left nipple.' + (who === 'woman' ? ' Move your breast aside, so the phone presses against your ribs.' : '')]],
+    [who === 'woman' ? 12.3 : 9, 'When the voice tells you to, move the phone to the next spot: aortic, pulmonic, tricuspid, then mitral. Mitral is just below your left nipple.' + (who === 'woman' ? ' Move your breast aside, so the phone presses against your ribs.' : '')]],
   motion: who => [
     [4, 'Take the phone out of its case. Lie flat on your back with your chest bare, and rest for 5 minutes.'],
     [5.5, 'With the screen facing up, place one long edge of the phone along your breastbone.'],
