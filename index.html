@@ -348,7 +348,7 @@ button.primary{background:var(--accf);color:#fff;font-weight:600}
 #placehow,#watchhow{min-height:44px;padding:6px 14px;font-size:14px}
 #watchcard h2{margin:0 0 8px;font-size:24px}#watchcard p{margin:0 0 16px}.watchgo{display:flex;gap:10px}.watchgo button{flex:1;min-height:52px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}.watchgo svg{width:20px;height:20px;flex:none}
 #watchpop{z-index:220}#watchbox{position:relative;aspect-ratio:4/3;margin:10px 0;border-radius:16px;overflow:hidden;background:#dfe6ee}#watchvid{display:block;width:100%;height:100%;object-fit:cover}#watchwait{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;color:#1d1d1f;font-size:17px}#watchall{margin:0 0 12px;padding-left:22px;font-size:17px;line-height:1.4}#watchall li{margin:0 0 8px}
-#watchcap{min-height:5.6em;margin:0 0 8px;font-size:17px;line-height:1.4}
+#watchcap{min-height:1.4em;margin:4px 0 10px;font-size:17px;font-weight:600;line-height:1.4;text-align:center}
 #watchwho{display:flex;gap:8px}#watchwho button{flex:1;min-height:44px}#watchwho button[aria-pressed=true]{background:var(--acc);color:#fff}
 #watchdots{display:flex;justify-content:center;margin:0 0 10px}#watchdots button{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center}
 #watchdots button::before{content:"";width:9px;height:9px;border-radius:9px;background:var(--mute);opacity:.45}#watchdots button[aria-current]::before{background:var(--acc);opacity:1;width:20px}
@@ -1129,7 +1129,7 @@ window.segReady = Promise.all([fetch('segnet.json').then(r => r.ok ? r.json() : 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '64';      // same number as CACHE in sw.js
+const APP_VER = '65';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1878,19 +1878,20 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const WT = { kind: 'sound', who: 'woman', raf: 0, step: -1, back: null, url: '', load: 0, on: false, said: -1, clips: null, aurl: '' }, WV = $('watchvid');
 const WSTEPS = {
   sound: who => [
-    [4.5, 'Take the phone out of its case and uncover your chest. Find the small microphone hole on the bottom edge. It is often on one side.'],
-    [6.5, 'Slide a fingertip down the side of your breastbone. You will feel hard ribs with soft gaps between them. Stop at a soft gap.'],
-    ...(who === 'woman' ? [[5, 'If breast tissue is in the way, lift it or move it aside with your other hand, so the phone can reach your chest wall.']] : []),
-    [5.5, 'Put the microphone hole right on the gap, not the middle of the phone. Point the phone straight out from your chest, and press firmly.'],
-    [5, 'Keep pressing firmly. Stay still and breathe gently while the phone listens.'],
-    [who === 'woman' ? 12.3 : 9, 'When the voice tells you to, move the phone so the microphone hole is right on the next spot. Aortic: beside your upper breastbone, on your right. Pulmonic: straight across, on your left. Tricuspid: beside your lower breastbone, on your left. Mitral: just below your left nipple.' + (who === 'woman' ? ' Move your breast aside, so the phone presses against your ribs.' : '')]],
+    [4.5, 'Take the phone out of its case and uncover your chest. Find the small microphone hole on the bottom edge. It is often on one side.', 'Case off, find the microphone hole'],
+    [6.5, 'Slide a fingertip down the side of your breastbone. You will feel hard ribs with soft gaps between them. Stop at a soft gap.', 'Feel for a soft gap between the ribs'],
+    ...(who === 'woman' ? [[5, 'If breast tissue is in the way, lift it or move it aside with your other hand, so the phone can reach your chest wall.', 'Move breast tissue aside']] : []),
+    [5.5, 'Put the microphone hole right on the gap, not the middle of the phone. Point the phone straight out from your chest, and press firmly.', 'Microphone on the gap, press firmly'],
+    [5, 'Keep pressing firmly. Stay still and breathe gently while the phone listens.', 'Stay still, breathe gently'],
+    [who === 'woman' ? 12.3 : 9, 'When the voice tells you to, move the phone so the microphone hole is right on the next spot. Aortic: beside your upper breastbone, on your right. Pulmonic: straight across, on your left. Tricuspid: beside your lower breastbone, on your left. Mitral: just below your left nipple.' + (who === 'woman' ? ' Move your breast aside, so the phone presses against your ribs.' : ''), 'Microphone hole on each spot']],
   motion: who => [
-    [4, 'Take the phone out of its case. Lie flat on your back with your chest bare, and rest for 5 minutes.'],
-    [5.5, 'With the screen facing up, place one long edge of the phone along your breastbone.'],
-    [5, 'Lower the phone until its back rests on the left side of your chest.' + (who === 'woman' ? ' If it tilts, move your left breast outward first.' : '')],
-    [4, 'Check that the back of the phone is touching your skin, with no gap underneath.'],
-    [5, 'Take your hands off the phone. Stay still and breathe gently until the voice says you are done.']] };
-// The captions are also read out in the app's own voice (voice-how.json, one clip per caption, made by ml/voice/make_how.py). The picture
+    [4, 'Take the phone out of its case. Lie flat on your back with your chest bare, and rest for 5 minutes.', 'Case off, lie flat, rest 5 minutes'],
+    [5.5, 'With the screen facing up, place one long edge of the phone along your breastbone.', 'Long edge on the breastbone'],
+    [5, 'Lower the phone until its back rests on the left side of your chest.' + (who === 'woman' ? ' If it tilts, move your left breast outward first.' : ''), 'Lower it onto your left chest'],
+    [4, 'Check that the back of the phone is touching your skin, with no gap underneath.', 'No gap, on bare skin'],
+    [5, 'Take your hands off the phone. Stay still and breathe gently until the voice says you are done.', 'Hands off, stay still']] };
+// Each step: seconds, what the voice says, the few words shown under the video. People watch rather than read, so the full sentences show only
+// if the voice can't load. The sentences are read out in the app's own voice (voice-how.json, one clip per step, made by ml/voice/make_how.py). The picture
 // waits: a step plays a little slower if its sentence is long, then holds still until the sentence is finished.
 const WA = new Audio(), WQUIET = URL.createObjectURL(new Blob([Uint8Array.from(atob('UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA=='), c => c.charCodeAt(0))], { type: 'audio/wav' }));
 const talking = () => !WA.paused && !WA.ended, wStart = j => WSTEPS[WT.kind](WT.who).slice(0, j).reduce((q, s) => q + s[0], 0);
@@ -1902,7 +1903,7 @@ function watchSay(j) {
 }
 function watchShow() {
   const S = WSTEPS[WT.kind](WT.who); let i = 0; while (i < S.length - 1 && WV.currentTime >= wStart(i + 1) - .02) i++;
-  if (WT.step !== i || $('watchdots').children.length !== S.length) { WT.step = i; $('watchcap').textContent = S[i][1];
+  if (WT.step !== i || $('watchdots').children.length !== S.length) { WT.step = i; $('watchcap').textContent = S[i][WT.mute ? 1 : 2];
     $('watchdots').replaceChildren(...S.map((s, j) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Step ' + (j + 1) + ' of ' + S.length); if (j === i) b.setAttribute('aria-current', 'step'); b.addEventListener('click', () => watchTo(j)); return b; })); }
   $('watchplay').textContent = WT.on ? 'Pause' : WV.ended ? 'Watch again' : 'Play'; return i;
 }
@@ -1934,7 +1935,7 @@ async function watchLoad() {
   try {
     try { const q = await fetch(f); if (!q.ok) throw 0; const b = await q.blob(); if (me !== WT.load) return; WT.url = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); await open(WT.url); }
     catch (e) { if (me !== WT.load) return; await open(f); }
-    await words; if (me !== WT.load || $('watchpop').hidden) return; watchMsg(''); if (calm.matches) watchTo(0); else watchPlay(true);
+    await words; if (me !== WT.load || $('watchpop').hidden) return; WT.mute = !WT.clips; WT.step = -1; watchMsg(''); if (calm.matches) watchTo(0); else watchPlay(true);
   } catch (e) { if (me !== WT.load) return; watchMsg('The video could not load. Here are the steps.'); $('watchall').replaceChildren(...WSTEPS[WT.kind](WT.who).map(s => { const l = document.createElement('li'); l.textContent = s[1]; return l; })); $('watchall').hidden = false; $('watchcap').hidden = $('watchdots').hidden = $('watchplay').hidden = true; }
 }
 ['ended', 'seeked'].forEach(e => WV.addEventListener(e, watchShow));
