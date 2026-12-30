@@ -1129,7 +1129,7 @@ window.segReady = Promise.all([fetch('segnet.json').then(r => r.ok ? r.json() : 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '63';      // same number as CACHE in sw.js
+const APP_VER = '64';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1262,7 +1262,7 @@ const SITE_TIPS = {
   pulmonic: ['To find it: go straight across from the aortic site to the left side of the breastbone, and feel with a finger for the soft gap between two ribs.', '<b>Lay the bottom edge horizontally along that gap,</b> right beside the breastbone, and press firmly.', 'If breast tissue is in the way, ease it down and outward so the phone rests on the ribs.'],
   tricuspid: ['To find it: from the pulmonic site, slide down <b>your left side</b> of the breastbone until you are near its lower end.', 'Press in the gap between two ribs, right beside the bone, not on it. Going too low puts the phone on your stomach.', 'Take your bra off, and ease your left breast outward so the phone rests on the ribs.'],
   mitral: ['To find it: feel for the spot where your heartbeat taps against your chest, and press there.', 'If breast tissue is in the way, <b>move it aside so the phone presses against your ribs</b>, not on soft tissue.', 'If the heartbeat is faint, lie down and roll partly onto your left side. This brings the heart closer to the chest wall.'],
-  all: ['Take your bra off before you start, so you can reach all four sites.', 'For the first two sites, feel with a finger for the soft gap between two ribs, then lay the bottom edge horizontally along it.', 'At the third site, press between the ribs too, right beside the breastbone.', 'If breast tissue is in the way, ease it aside or lift it, so the phone presses on the chest wall.', 'Stay in the same position for all four sites.'] };
+  all: ['Take your bra off before you start, so you can reach all four sites.', 'For the first two sites, feel with a finger for the soft gap between two ribs, then lay the bottom edge horizontally along it, with the microphone hole right on the spot.', 'At the third site, press between the ribs too, right beside the breastbone.', 'If breast tissue is in the way, ease it aside or lift it, so the phone presses on the chest wall.', 'Stay in the same position for all four sites.'] };
 const PLACE_PICK = $('placepick').innerHTML;
 function showPlacement(site) {
   const m = mode(), one = typeof site === 'string' && PLACE_NAMES[site];
@@ -1771,7 +1771,7 @@ function stepPhase() {
     $('roomlvl').textContent = Math.round(lv) + ' dBFS (' + roomWord(lv) + ')';
     phase = 'place'; placeStart = total;
     if (tour) tour.room = [joined()].concat(stereoDiff ? [joined(0, chunks2)] : []).map(c => Float32Array.from(c.subarray(Math.round(0.3 * recFs), roomEnd)));
-    speak(tour ? TOUR_SAY.aortic : ONE_SAY[loc()] || 'Now press the bottom edge of the phone firmly onto your bare chest.');
+    speak(tour ? TOUR_SAY.aortic : ONE_SAY[loc()] || MIC_SAY + 'Now press the bottom edge of the phone firmly onto your bare chest.' + ON_SPOT);
   } else if (phase === 'place') {
     if (speaking || total - speakDoneAt < 0.4 * recFs) { placeStart = total; return; }   // own voice isn't chest contact
     // contact must change the level for a full second (two half-second windows), so a bump does not count
@@ -1822,7 +1822,7 @@ function resumeRec() {
   if (ph === 'intro' || ph === 'room') {
     phase = 'intro'; introDoneT = Infinity; chunks = []; chunks2 = []; blkE = []; total = 0; $('roomlvl').textContent = 'waiting\u2026';
     speak('Hold the phone in the air, away from your body, and stay quiet.', () => { introDoneT = performance.now(); });
-  } else if (ph === 'place') { phase = 'place'; placeStart = total; speak(tour ? TOUR_SAY.aortic : ONE_SAY[loc()] || 'Now press the bottom edge of the phone firmly onto your bare chest.');
+  } else if (ph === 'place') { phase = 'place'; placeStart = total; speak(tour ? TOUR_SAY.aortic : ONE_SAY[loc()] || MIC_SAY + 'Now press the bottom edge of the phone firmly onto your bare chest.' + ON_SPOT);
   } else if (ph === 'move') { phase = 'move'; tour.moveAt = Infinity; tour.moved = false; speak(TOUR_SAY[GUIDE[tour.i]], movedOn(tour.i));
   } else { const was = placeMissed; findReset(); pulse = DSP.makePulse(); placed(true); placeMissed = was; }
 }
@@ -1857,7 +1857,7 @@ function findHeart() {
   if (findTry >= FIND_TRIES) { if (resumeAt !== null) { startHeart('Recording now.'); return; } if (tour) { tourNext(false); return; } noHeart = true; stop(); return; }
   $('startany').hidden = false; $('beatmsg').textContent = "Can't hear a clear heartbeat yet";
   const again = () => { findFrom = total + Math.round(0.5 * recFs); findHits = 0; };
-  findFrom = total; speak(findTry === 1 ? 'I can\u2019t hear your heartbeat yet. Press a little more firmly, then hold still.' : 'I still can\u2019t hear it. Move the phone slightly, press firmly, and hold still.', again);
+  findFrom = total; speak(findTry === 1 ? 'I can\u2019t hear your heartbeat yet. Press a little more firmly, then hold still.' : 'I still can\u2019t hear it. Check that the microphone hole is right on the spot. Move the phone slightly, press firmly, and hold still.', again);
 }
 $('startany').addEventListener('click', () => { if (!recording) return; if (phase === 'find') startHeart('Recording now.'); else if (/^flat(wait|settle|find)$/.test(phase)) startFlat('Recording now. Stay still, and breathe gently.'); });
 const roomLevel = (x, fs) => { x = DSP.quietPart(x, fs); let s = 0; for (const v of x) s += v * v; return 10 * Math.log10(s / Math.max(1, x.length) + 1e-14); };
@@ -1883,7 +1883,7 @@ const WSTEPS = {
     ...(who === 'woman' ? [[5, 'If breast tissue is in the way, lift it or move it aside with your other hand, so the phone can reach your chest wall.']] : []),
     [5.5, 'Put the microphone hole right on the gap, not the middle of the phone. Point the phone straight out from your chest, and press firmly.'],
     [5, 'Keep pressing firmly. Stay still and breathe gently while the phone listens.'],
-    [who === 'woman' ? 12.3 : 9, 'When the voice tells you to, move the phone to the next spot: aortic, pulmonic, tricuspid, then mitral. Mitral is just below your left nipple.' + (who === 'woman' ? ' Move your breast aside, so the phone presses against your ribs.' : '')]],
+    [who === 'woman' ? 12.3 : 9, 'When the voice tells you to, move the phone so the microphone hole is right on the next spot. Aortic: beside your upper breastbone, on your right. Pulmonic: straight across, on your left. Tricuspid: beside your lower breastbone, on your left. Mitral: just below your left nipple.' + (who === 'woman' ? ' Move your breast aside, so the phone presses against your ribs.' : '')]],
   motion: who => [
     [4, 'Take the phone out of its case. Lie flat on your back with your chest bare, and rest for 5 minutes.'],
     [5.5, 'With the screen facing up, place one long edge of the phone along your breastbone.'],
@@ -4190,7 +4190,7 @@ function flGo(step) {
   } else if (step === 'today') { h.textContent = 'Right now'; ask('heldBy', 'rhythm', 'rhythmBy', 'notes'); to(FL.fill ? 'done' : 'sound', missing(PER_F, person()).length ? 'device' : 'code');
   } else if ((step === 'sound' || step === 'motion') && flPacer(person())) { FL.note = ''; flOff(h, 'device'); $('flback').onclick = () => flGo(step === 'sound' ? 'today' : 'soundok');
   } else if (step === 'sound') {
-    h.textContent = 'Record the heart sounds'; tell(); B.append(flList(['They are lying on their back and have rested for 5 minutes.', 'Their chest is bare, with any bra off.', 'The phone is out of its case.', 'The room is quiet, and nobody talks.']), flTips('sndtips'), mk('p', '', 'The app says where to put the phone: four sites, 20 seconds each. It takes about 5 minutes.'));
+    h.textContent = 'Record the heart sounds'; tell(); B.append(flList(['They are lying on their back and have rested for 5 minutes.', 'Their chest is bare, with any bra off.', 'The phone is out of its case.', 'You\u2019ve found the microphone hole on the bottom edge of the phone. It is often on one side.', 'The room is quiet, and nobody talks.']), flTips('sndtips'), mk('p', '', 'The app says where to put the phone: four sites, 20 seconds each. It takes about 5 minutes.'));
     flSet('sound', 'all'); flHow('all'); to('soundok'); $('flnext').textContent = 'Start recording'; $('flnext').onclick = () => flRun('Four sites', 'soundok');
   } else if (step === 'soundok') {
     const bad = flBad(); h.textContent = bad.length === 4 ? 'No clear recording yet' : bad.length ? 'Some sites need another try' : 'All four sites are clear'; tell();
@@ -4270,7 +4270,7 @@ function meGo(step) {
   } else if (step === 'today') { h.textContent = 'Before you record'; ask('heldBy', 'notes'); to('sound');
   } else if ((step === 'sound' || step === 'motion') && flPacer(F.a)) { FL.note = ''; flOff(h, 'history'); bk.onclick = () => meGo(step === 'sound' ? 'today' : 'soundok');
   } else if (step === 'sound') {
-    h.textContent = 'Record your heart sounds'; tell(); B.append(flList(['Lie on your back. You\u2019ve rested for 5 minutes.', 'Your chest is bare, with any bra off.', 'The phone is out of its case.', 'The room is quiet, and nobody talks.']), flTips('sndtips'), mk('p', '', 'Turn the sound up. The app says where to put the phone: four spots, 20 seconds each. It takes about 5 minutes.'));
+    h.textContent = 'Record your heart sounds'; tell(); B.append(flList(['Lie on your back. You\u2019ve rested for 5 minutes.', 'Your chest is bare, with any bra off.', 'The phone is out of its case.', 'You\u2019ve found the microphone hole on the bottom edge of the phone. It is often on one side.', 'The room is quiet, and nobody talks.']), flTips('sndtips'), mk('p', '', 'Turn the sound up. The app says where to put the phone: four spots, 20 seconds each. It takes about 5 minutes.'));
     flSet('sound', 'all'); flHow('all'); to('soundok'); nx.textContent = 'Start recording'; nx.onclick = () => flRun('Four sites', 'soundok');
   } else if (step === 'soundok') {
     const bad = flBad(), sk = l => !(F.sites[l] || {}).g && !!FL.sc && FL.sc.sites.some(x => x.loc === l && x.why === 'skipped'), redo = bad.filter(l => !sk(l)); h.textContent = bad.length === 4 ? 'No clear recording yet' : redo.length ? 'Some spots need another try' : bad.length ? 'Some spots were skipped' : 'All four spots are clear'; tell();
