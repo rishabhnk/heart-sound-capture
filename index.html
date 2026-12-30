@@ -1120,14 +1120,15 @@ window.voiceReady = fetch(voiceFile(localStorage.getItem('hp-vlang'))).then(r =>
 window.afReady = fetch('afnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setAfModel(w); return !!w; }).catch(() => false);
 window.murReady = Promise.all([fetch('murnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setMurModel(w); return !!w; }).catch(() => false),
   fetch('picnet.json').then(r => r.ok ? r.json() : null).then(w => { DSP.setPicModel(w); }).catch(() => {})]).then(v => v[0]);      // the second, picture AI: without it the first one answers alone
-window.segReady = fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setSegModel(w); return !!w; }).catch(() => false);
+window.segReady = Promise.all([fetch('segnet.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setSegModel(w); return !!w; }).catch(() => false),
+  fetch('segfast.json').then(r => r.ok ? r.json() : null).then(w => { if (w) DSP.setSegFast(w); }).catch(() => {})]).then(v => v[0]);      // segfast: the same network trained further on fast hearts
 </script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '58';      // same number as CACHE in sw.js
+const APP_VER = '59';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };

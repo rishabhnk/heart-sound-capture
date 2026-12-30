@@ -600,7 +600,9 @@
   }
 
   function setSegModel(w) { SEG = w; }
-  const SEG_RATE = 50, SEG_BANDS = [[25, 45], [45, 80], [80, 150], [150, 400]], SEG_DIL = [1, 2, 4, 8, 16, 32];
+  let SEGF = null;      // the same network trained further on fast hearts (ml/fast); used only when the heart is fast
+  function setSegFast(w) { SEGF = w; }
+  const FAST_NET = 155, SEG_RATE = 50, SEG_BANDS = [[25, 45], [45, 80], [80, 150], [150, 400]], SEG_DIL = [1, 2, 4, 8, 16, 32];
   function segFeatures(pcg, fd) {
     const chans = [pcg].concat(SEG_BANDS.map(([lo, hi]) => filtfilt(bandpass(lo, hi, fd), pcg, fd)));
     return chans.map(y => {
@@ -626,8 +628,8 @@
     }
     return out;
   }
-  function segNet(F) {
-    const W = SEG, relu = a => a.map(y => y.map(v => v > 0 ? v : 0));
+  function segNet(F, W) {
+    const relu = a => a.map(y => y.map(v => v > 0 ? v : 0));
     let h = conv(F, W['inp.weight'], W['inp.bias'], 1, true);
     SEG_DIL.forEach((d, i) => {
       const c = conv(h, W['blocks.' + i + '.weight'], W['blocks.' + i + '.bias'], d, true);
@@ -649,8 +651,8 @@
     for (let t = T - 1; t > 0; t--) path[t - 1] = bp[t * 4 + path[t]];
     return path;
   }
-  function segPeaks(pcg, fd, env, rate) {
-    const L = segNet(segFeatures(pcg, fd)), path = segViterbi(L), out = [];
+  function segPeaks(pcg, fd, env, rate, W) {
+    const L = segNet(segFeatures(pcg, fd), W || SEG), path = segViterbi(L), out = [];
     // the network's certainty that a frame is in state s (softmax of its four outputs)
     const prob = (s, t) => { const m = Math.max(L[0][t], L[1][t], L[2][t], L[3][t]); let z = 0; for (let k = 0; k < 4; k++) z += Math.exp(L[k][t] - m); return Math.exp(L[s][t] - m) / z; };
     for (let t = 0; t < path.length;) {
@@ -728,6 +730,18 @@
       const lo = Math.round(0.35 * rate), lim = 0.75 * r[L];
       for (let l = Math.max(1, lo); l < L; l++)
         if (r[l] >= r[l - 1] && r[l] >= r[l + 1] && r[l] >= lim) { L = l; break; }
+    }
+    let fastMemo = null; const fastPeaks = () => fastMemo || (fastMemo = SEGF && opts.seg !== false ? segPeaks(pcg, fd, env, rate, SEGF).filter(p => p.t >= e0 / rate && p.t <= e1 / rate) : []);
+    // very fast hearts (about 171-230 bpm): a cycle under 0.35 s. The S1-to-S2 gap falls here too at ordinary rates, so it counts as a
+    // cycle only if the sound repeats just as well at 2 and 3 times the gap (ml/fast)
+    if (L > 0) {
+      const top = (a, b) => { let v = -Infinity; for (let l = a; l <= Math.min(b, maxLag); l++) if (r[l] > v) v = r[l]; return v; };
+      let l0 = -1; for (let l = Math.round(0.26 * rate); l <= Math.round(0.35 * rate); l++) if (r[l] >= r[l - 1] && r[l] >= r[l + 1] && (l0 < 0 || r[l] > r[l0])) l0 = l;
+      if (l0 > 0 && l0 < L && r[l0] >= 0.25 && r[l0] >= top(2 * l0 - 2, 2 * l0 + 2) && top(3 * l0 - 3, 3 * l0 + 3) >= 0.7 * r[l0]) {
+        // and only if the sounds really come that close together: two a cycle, so under 0.24 s apart
+        const f = fastPeaks(), g = []; for (let k = 1; k < f.length; k++) g.push(f[k].t - f[k - 1].t);
+        if (g.length >= 10 && median(g) < 0.24) L = l0;
+      }
     }
     let periodicity = 0, T = 0;
     if (L > 0) {
@@ -823,10 +837,12 @@
     // It learned from children's stethoscope recordings, so on other recordings it can be wrong where the
     // rules are right. Systole barely varies, so if the network's S1-to-S2 timing is erratic (over 40 ms spread)
     // and the rules' is at least twice as steady, keep the rules.
-    let segUsed = false;
+    let segUsed = false, segFast = false;
     if (SEG && opts.seg !== false) {
       const lo = e0 / rate, hi = e1 / rate;
-      const net = segPeaks(pcg, fd, env, rate).filter(p => p.t >= lo && p.t <= hi);
+      let net = segPeaks(pcg, fd, env, rate).filter(p => p.t >= lo && p.t <= hi);
+      const rateOf = ps => { const t = ps.filter(p => p.label === 'S1').map(p => p.t), d = []; for (let k = 1; k < t.length; k++) if (t[k] - t[k - 1] >= 0.26 && t[k] - t[k - 1] <= 2.2 && !acrossTalk(t[k - 1], t[k])) d.push(t[k] - t[k - 1]); return d.length >= 8 ? 60 / median(d) : 0; };
+      if (SEGF && (T && T < 0.5 || rateOf(net) >= 110) && rateOf(fastPeaks()) >= FAST_NET) { net = fastPeaks(); segFast = true; }
       const steadiness = ps => {
         const m = ps.filter(p => p.label === 'S1' || p.label === 'S2'), d = [];
         for (let k = 0; k + 1 < m.length; k++) if (m[k].label === 'S1' && m[k + 1].label === 'S2' && !acrossTalk(m[k].t, m[k + 1].t)) d.push(m[k + 1].t - m[k].t);
@@ -842,7 +858,7 @@
     // rhythm from consecutive S1s
     const s1 = peaks.filter(p => p.label === 'S1').map(p => p.t);
     let rr = [], rrT = [];      // rrT: when each gap ends
-    for (let k = 1; k < s1.length; k++) { const dd = s1[k] - s1[k - 1]; if (dd >= 0.3 && dd <= 2.2 && !acrossTalk(s1[k - 1], s1[k])) { rr.push(dd); rrT.push(s1[k]); } }
+    for (let k = 1; k < s1.length; k++) { const dd = s1[k] - s1[k - 1]; if (dd >= (segFast ? 0.26 : 0.3) && dd <= 2.2 && !acrossTalk(s1[k - 1], s1[k])) { rr.push(dd); rrT.push(s1[k]); } }
     const rrMed = median(rr);
     const gaps = rr.filter(v => v > 1.75 * rrMed).length;
     rrT = rrT.filter((t, k) => rr[k] <= 1.75 * rrMed); rr = rr.filter(v => v <= 1.75 * rrMed);
@@ -903,7 +919,7 @@
       fs, fd, dur, pcg, env, envRate: rate, edge, peaks, T, sys, periodicity, autocorr: r,
       hr, hrAuto, hrBeats, rr, rrT, cv: beat.cv, rmssd: beat.rmssd, rhythm: beat.word, beat, gaps,
       murmur: { sys: sysR.length ? median(sysR) : null, dia: diaR.length ? median(diaR) : null, nSys: sysR.length, nDia: diaR.length },
-      rhythmReliable: grade === 'Good', orient, flipP, segUsed,
+      rhythmReliable: grade === 'Good', orient, flipP, segUsed, segFast,
       ai: opts.mur === false ? null : murmurModel(d.x, fd, peaks, edge, hitMoved, bandsOnce()),
       af: opts.af === false ? null : afModel(peaks, hitMoved, shape),
       shape,
@@ -1210,7 +1226,7 @@
   // check (gaps, phone moved, app speaking, bursts far above the heartbeat) -> per-axis heartbeat clarity
   // (autocorrelation of the energy envelope at 0.33-1.6 s) -> combined envelope weighted by clarity -> beats.
   // opts: { s1: [times of S1 from the sound], moved: [[a,b]], spoken: [[a,b]] }
-  const MCG_SEEN = 1.1, MCG_FAINT = 0.95;          // spikiness: noise alone about 0.6-0.8 in simulation
+  const MCG_HALF = 0.7, MCG_SEEN = 1.1, MCG_FAINT = 0.95;          // spikiness: noise alone about 0.6-0.8 in simulation
   const MCG_NAMES = ['Acc X', 'Acc Y', 'Acc Z', 'Rot α', 'Rot β', 'Rot γ'];
   function mcg(S, t0, t1, opts) {
     opts = opts || {};
@@ -1239,7 +1255,9 @@
     // Motion results (opts.count): beats are counted again by their shape, and the 4-40 Hz band is used whenever it is good enough,
     // because the slow band often counts body sway as beats (ml/motcount)
     if (opts.count) {
-      for (const r of runs) { r.beats = motRecount(r, null); const d = []; for (let k = 1; k < r.beats.length; k++) { const q = r.beats[k] - r.beats[k - 1]; if (q < 2) d.push(q); } r.hr = r.seen !== 'not seen' && d.length >= 3 ? 60 / median(d) : null; }
+      for (const r of runs) { r.beats = motRecount(r, null); const d = []; for (let k = 1; k < r.beats.length; k++) { const q = r.beats[k] - r.beats[k - 1]; if (q < 2) d.push(q); } r.hr = r.seen !== 'not seen' && d.length >= 3 ? 60 / median(d) : null;
+        if (r.hr && r.fast && r.q >= 0.5 && r.hr < 0.75 * 60 / r.L) r.hr = 60 / r.L; }      // fast and steady, but beats were skipped: the repeat time is the better rate
+     
       out = motJudge(runs[0]).ok ? runs[0] : motJudge(runs[1]).ok ? runs[1] : out;
     }
     out.other = runs[0] === out ? { band: runs[1].band, vis: runs[1].vis, q: runs[1].q } : { band: runs[0].band, vis: runs[0].vis, q: runs[0].q };
@@ -1271,9 +1289,14 @@
       const m = ok.reduce((s, v) => s + v, 0) / ok.length, z = new Float32Array(n);
       for (let i = 0; i < n; i++) z[i] = art[i] ? 0 : e[i] - m;
       let e0 = 0; for (let i = 0; i < n; i++) e0 += z[i] * z[i];
-      let best = 0, L = null;
-      for (let l = L0; l <= L1; l++) { let s = 0; for (let i = 0; i + l < n; i++) s += z[i] * z[i + l]; s /= e0 * (n - l) / n || 1; if (s > best) { best = s; L = l; } }
-      return { q: best, L: L ? L / fs : null };
+      let best = 0, L = null; const ac = new Float32Array(L1 + 1), LF = Math.round(0.27 * fs);
+      for (let l = LF; l <= L1; l++) { let s = 0; for (let i = 0; i + l < n; i++) s += z[i] * z[i + l]; s /= e0 * (n - l) / n || 1; ac[l] = s; if (l >= L0 && s > best) { best = s; L = l; } }
+      // fast hearts: two or three cycles repeat as well as one. List the half, third and quarter if the signal repeats there nearly as well
+      const half = []; if (L) for (const k of [4, 3, 2]) {
+        const c = L / k; if (c < LF + 1) continue; let q = -1; for (let l = Math.max(LF + 1, Math.floor(c - 0.03 * fs)); l <= Math.ceil(c + 0.03 * fs); l++) if (ac[l] >= ac[l - 1] && ac[l] >= ac[l + 1] && (q < 0 || ac[l] > ac[q])) q = l;
+        if (q > 0 && ac[q] >= MCG_HALF * best) half.push(q);
+      }
+      return { q: best, L: L ? L / fs : null, half };
     }
     // spikiness: heartbeats make short bumps well above the quiet between them; steady noise doesn't.
     // log(p95 / p50) of the energy envelope. Works whatever the rhythm.
@@ -1284,12 +1307,28 @@
     const env = new Float32Array(n); eC.forEach((e, c) => { if (w[c]) for (let i = 0; i < n; i++) env[i] += w[c] * e[i] / ws; });
     for (let i = 0; i < n; i++) env[i] = Math.sqrt(env[i]);
     const cl = clarity(env), best = pk.indexOf(pmax), vis = spiky(env.map(v => v * v));
+    // is the shorter interval a whole beat, or just the gap between the two bumps (S1 and S2) of one beat? In a fast heart each bump looks like
+    // the next one; S1 and S2 differ, so there every second bump looks alike and neighbours don't (ml/fast)
+    const alike = l => {
+      const H = Math.round(0.09 * fs), G = Math.round(0.7 * l), at = [];
+      for (let i = H + 3; i < n - H - 3; i++) { if (art[i]) continue; let ok = true; for (let k = Math.max(0, i - G); k <= Math.min(n - 1, i + G); k++) if (env[k] > env[i] || env[k] === env[i] && k < i) { ok = false; break; } if (ok) at.push(i); }
+      const ax = filt.map((x, c) => c).filter(c => have[c] && pk[c] >= 0.6 * pmax);
+      const cor = (i, j) => { let b = -1; for (let d = -3; d <= 3; d++) { let p = 0, u = 0, v = 0; for (const c of ax) { const x = filt[c], g = 1 / scale[c] ** 2; for (let k = -H; k <= H; k++) { const a = x[i + k], e = x[j + d + k]; p += a * e * g; u += a * a * g; v += e * e * g; } } b = Math.max(b, p / (Math.sqrt(u * v) + 1e-9)); } return b; };
+      const near = [], skip = [], even = [];
+      for (let k = 0; k + 2 < at.length; k++) { const d1 = at[k + 1] - at[k], d2 = at[k + 2] - at[k + 1]; if (Math.abs(d1 / l - 1) > 0.35 || Math.abs(d2 / l - 1) > 0.35) continue; near.push(cor(at[k], at[k + 1])); skip.push(cor(at[k], at[k + 2])); even.push(Math.abs(d1 - d2) / l); }
+      return near.length < 6 ? null : { near: median(near), skip: median(skip), uneven: median(even), n: near.length / (n / l) };
+    };
+    // fast: a steady cycle under 0.6 s (over 100 bpm) that passed this check. Every fast-heart rule below needs it
+    cl.fast = false;
+    if (cl.q >= 0.3 && cl.L) for (const l of cl.half.concat(cl.L < 0.6 ? [Math.round(cl.L * fs)] : [])) {
+      const w = alike(l); if (w && w.near >= 0.5 && w.near >= w.skip - 0.15 && w.uneven <= 0.17 && w.n >= 0.35) { cl.L = l / fs; cl.fast = cl.L < 0.6; break; }
+    }
 
     // beats: strongest bump in each cycle, away from artifacts
     const beats = [];
     {
       // shortest gap between beats: 0.33 s, or 45% of a clear regular cycle (keeps the second bump of a beat out)
-      const R = Math.round((cl.q >= 0.3 && cl.L ? Math.max(0.3, Math.min(0.6, 0.45 * cl.L)) : 0.3) * fs), W = Math.round(2 * fs);
+      const R = Math.round((cl.q >= 0.3 && cl.L ? cl.fast && cl.L < 0.43 ? 0.7 * cl.L : Math.max(0.3, Math.min(0.6, 0.45 * cl.L)) : 0.3) * fs), W = Math.round(2 * fs);
       const gv = []; for (let i = 0; i < n; i += 2) if (!art[i]) gv.push(env[i]); const floor = 1.5 * percentile(gv, 0.2);
       for (let i = 1; i < n - 1; i++) {
         if (art[i] || env[i] < env[i - 1] || env[i] < env[i + 1]) continue;
@@ -1317,7 +1356,7 @@
       match = { n: s1.length, hit, share: hit / s1.length, offset: off };
     }
     const spans = []; for (let i = 0; i < n; i++) if (art[i]) { if (spans.length && i - spans[spans.length - 1][2] <= 1) { spans[spans.length - 1][1] = (i + 1) / fs; spans[spans.length - 1][2] = i; } else spans.push([i / fs, (i + 1) / fs, i]); }
-    return { fs, rate, dur: n / fs, names: MCG_NAMES, have, raw, filt, env, art: spans.map(s => [s[0], s[1]]), artSec: artN / fs, qc, pk, q: cl.q, L: cl.L, vis, seen, best, beats, hr, match, band: [lo, Math.round(hi)] };
+    return { fs, rate, dur: n / fs, names: MCG_NAMES, have, raw, filt, env, art: spans.map(s => [s[0], s[1]]), artSec: artN / fs, qc, pk, q: cl.q, L: cl.L, fast: cl.fast, vis, seen, best, beats, hr, match, band: [lo, Math.round(hi)] };
     }
   }
 
@@ -1326,7 +1365,7 @@
   // what follows, so the second bump of a beat does not pass for a beat) is slid along the recording; of the bumps
   // already found, the set that fits best is kept. Nothing here assumes an even rhythm: the only timing rule is the shortest possible gap.
   function motRecount(m, P) {
-    P = Object.assign({ gap: 0.33, wl: 0.45, mix: 0.7, th: 0.6, its: 3, keep: 1 }, P || {});
+    P = Object.assign({ gap: m.fast && m.L < 0.43 ? 0.77 * m.L : 0.33, wl: 0.45, mix: 0.7, th: 0.6, its: 3, keep: 1 }, P || {});
     const { fs, filt, have, env, art, pk } = m, n = env.length, H = Math.round(0.12 * fs), A = Math.round(0.15 * fs), Z = Math.round(P.wl * fs), bad = new Uint8Array(n);
     for (const [a, b] of art) for (let i = Math.max(0, Math.floor(a * fs)); i < Math.min(n, b * fs); i++) bad[i] = 1;
     const pmax = Math.max(...pk), use = []; filt.forEach((x, c) => { if (!have[c] || pk[c] < 0.6 * pmax) return; const v = []; for (let i = 0; i < n; i += 2) if (!bad[i]) v.push(Math.abs(x[i])); const s = median(v) || 1e-9, y = new Float32Array(n); for (let i = 0; i < n; i++) y[i] = Math.max(-12, Math.min(12, x[i] / s)); use.push(y); });
@@ -1379,10 +1418,11 @@
     const score = (i, r) => { const [c, at] = near(i, T, r); return { c, at, w: cl((c - 0.1) / 0.5) * cl((env[i] / hs - 0.15) / 0.35) }; };
     let B = m.beats.map(t => { const s = score(Math.round(t * fs), 2); return { t, w: s.w, c: s.c }; });
     // look inside long gaps for a weak beat that still has the typical shape
+    const T0 = m.fast && m.q >= 0.5 ? m.L : 0;      // a fast, steady cycle
     const ds = []; for (let k = 1; k < B.length; k++) ds.push(B[k].t - B[k - 1].t); const md = median(ds), add = [];
     for (let k = 1; k < B.length; k++) {
-      const a = B[k - 1].t, b = B[k].t; if (b - a < Math.max(0.7, 1.35 * md) || b - a > 4 || art.some(([x, y]) => b > x && a < y)) continue;
-      const lo = Math.round((a + 0.33) * fs), hi = Math.round((b - 0.3) * fs); let best = null;
+      const a = B[k - 1].t, b = B[k].t; if (b - a < (T0 ? 1.5 * T0 : Math.max(0.7, 1.35 * md)) || b - a > 4 || art.some(([x, y]) => b > x && a < y)) continue;
+      const lo = Math.round((a + (T0 ? 0.77 * T0 : 0.33)) * fs), hi = Math.round((b - (T0 ? 0.77 * T0 : 0.3)) * fs); let best = null;
       for (let i = lo; i <= hi; i++) { if (env[i] < env[i - 1] || env[i] < env[i + 1] || inArt(i / fs)) continue; const s = score(i, 1); if (s.c >= 0.55 && (!best || s.c > best.c)) best = { t: i / fs, w: s.w, c: s.c }; }
       if (best) add.push(best);
     }
@@ -1731,6 +1771,6 @@
     const longest = Math.max(...wins.map(w => w[1])) / fs, good = longest >= 14 ? clear >= o.min && agree >= 0.6 : clear >= 0.7 && agree === 1; return { rate: good ? rate : null, guess: rate, clear, agree, secs, why: good ? '' : 'unclear' };
   }
 
-  const DSP = { setPicModel, picScore, picJoin, rhythmSound, rhythmMotion, confSound, confRhythm, confMurmur, confAf, confAfMotion, breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, holdCompare, beatShape, motAverage, analyze, spectrogram, synth, encodeWav, percentile, median };
+  const DSP = { setPicModel, picScore, picJoin, rhythmSound, rhythmMotion, confSound, confRhythm, confMurmur, confAf, confAfMotion, breath, motVoteScore, motTiming, motSignal, makePulse, motJudge, motFit, motRing, motBeats, motAfScore, motVote, afMotion, mcg, afFromBeats, hrv, setAfModel, afBeats, afClean, afFeatures, afModel, shapeCorr, setMurModel, murBands, murBeats, murmurModel, setSegModel, setSegFast, segPeaks, welch, findPlacement, quietPart, roomSubtract, anc, bandRms, denoise, scan, ensemble, biquad, butter4, bandpass, filtfilt, makeStream, decimate, envelope, holdCompare, beatShape, motAverage, analyze, spectrogram, synth, encodeWav, percentile, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP; else root.DSP = DSP;
 })(typeof self !== 'undefined' ? self : this);
