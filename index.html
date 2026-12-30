@@ -541,7 +541,7 @@ if (!asPhone && !deskAndroid && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigat
   <div class="grid steps" style="margin-top:0">
    <div class="card"><span class="n">1</span><h3>Rest first</h3><p><b>Rest for 5 minutes</b> in a quiet room. Take the phone out of its case, then lie back or sit still.</p></div>
    <div class="card"><span class="n">2</span><h3>Room check</h3><p>Tap Record and hold the phone in the air for 3 seconds.</p></div>
-   <div class="card"><span class="n">3</span><h3>On the chest</h3><p>When told, press the bottom edge <b>firmly onto bare skin</b> and keep pressing. Hold still until it says "done".</p></div>
+   <div class="card"><span class="n">3</span><h3>On the chest</h3><p>When told, press the bottom edge <b>firmly onto bare skin</b>, with the <b>microphone hole right on the spot</b>, and keep pressing. Hold still until it says "done".</p></div>
   </div>
   <div class="card">
    <h3 style="font-size:22px;margin-bottom:14px">Where to place it</h3>
@@ -561,7 +561,7 @@ if (!asPhone && !deskAndroid && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigat
     <li data-loc="aortic" tabindex="0" role="button"><i>A</i><span><b>Aortic</b>2nd space right of the breastbone. Feel for the gap with a finger, and lay the phone’s bottom edge along it. Best for aortic stenosis.</span></li>
     <li data-loc="pulmonic" tabindex="0" role="button"><i>P</i><span><b>Pulmonic</b>2nd space left of the breastbone. Find the gap the same way. Best for pulmonic stenosis.</span></li>
     <li data-loc="tricuspid" tabindex="0" role="button"><i>T</i><span><b>Tricuspid</b>Just left of the lower breastbone (the person's left), not on the bone. Best for tricuspid regurgitation.</span></li>
-    <li data-loc="mitral" tabindex="0" role="button"><i>M</i><span><b>Mitral (apex)</b>5th space, below the left nipple. Best for mitral regurgitation.</span></li>
+    <li data-loc="mitral" tabindex="0" role="button"><i>M</i><span><b>Mitral (apex)</b>5th space, just below the left nipple. Move breast tissue aside so the phone presses against the ribs. Best for mitral regurgitation.</span></li>
    </ul>
    <p class="note">Not sure? The <b>comprehensive screen</b> covers all four.</p>
   </div>
@@ -587,7 +587,7 @@ if (!asPhone && !deskAndroid && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigat
    <h4 class="tiph">Sound</h4>
    <ol class="tips">
     <li><b>Press firmly.</b> This matters most. A loose phone slides and scratches, which can hide a murmur or sound like one.</li>
-    <li><b>Keep your fingers off the mic holes</b> on the bottom edge.</li>
+    <li><b>Put the microphone hole on the spot.</b> It is on the bottom edge, often on one side of the charging port, not in the middle. Keep your fingers off it.</li>
     <li><b>Hold your breath when asked</b> (8 seconds). It can make some murmurs easier to hear. Don't strain. If you feel dizzy, just breathe.</li>
     <li><b>Try again if it's Poor.</b> Press a little more firmly, or try another site.</li>
    </ol>
@@ -756,7 +756,7 @@ if (!asPhone && !deskAndroid && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigat
   <div class="tour" id="tourbar" hidden aria-label="Progress through the four sites"></div>
   <p id="coach" class="coach" aria-live="polite">Rest for 5 minutes first. Take the case off and tap Record. The app tells you out loud what to do: hold the phone in the air for 3 seconds, then press it firmly on your bare chest and stay still until it says "done".</p>
   <div id="beatrow" hidden><div class="beatline"><i class="beat" id="beat"><em class="halo"></em><svg viewBox="0 0 100 94" aria-hidden="true"><use href="#hheart"/></svg></i><div class="bpm" aria-label="Heart rate, average of the last 5 beats"><b id="bpm">–</b><small>bpm, last 5 beats</small></div></div><span id="beatmsg"></span></div>
-  <ul class="tips4 sndtips" aria-label="While recording"><li>Press firmly</li><li>Between the ribs</li><li>Keep the phone still</li><li>Breathe gently</li></ul>
+  <ul class="tips4 sndtips" aria-label="While recording"><li class="wide">Microphone hole on the spot</li><li>Press firmly</li><li>Between the ribs</li><li>Keep the phone still</li><li>Breathe gently</li></ul>
   <ul class="tips4 mottips" aria-label="While recording"><li class="wide">Back of the phone on bare skin, no gap</li><li class="wide">Long edge on the breastbone</li><li>Lying flat</li><li>Hands off the phone</li><li>Stay still</li><li>Breathe gently</li></ul>
   <div id="recbtns" hidden><button id="pause" type="button">Pause</button><button id="stop2" type="button">Stop</button></div>
   <button id="placed" type="button" hidden>It's on my chest</button>
@@ -1022,7 +1022,7 @@ if (!asPhone && !deskAndroid && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigat
     <ellipse cx="288" cy="123" rx="17" ry="13" fill="var(--pt)" opacity=".55"/>
     <path d="M318 100 H252" stroke="var(--acc)" stroke-width="2.5"/><path d="M258 94 L250 100 L258 106" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="328" y="150" text-anchor="end" class="ps">bottom edge</text>
-    <text x="328" y="164" text-anchor="end" class="ps">(mic) on skin</text>
+    <text x="328" y="164" text-anchor="end" class="ps">mic hole on spot</text>
     <text x="20" y="178" class="ps">your right</text><text x="141" y="178" text-anchor="end" class="ps">your left</text>
    </svg>
    <p class="firm"><b>Press firmly on bare skin.</b> No case, no clothing, no gap. Keep the same firm press until it says "done". It should feel snug, not painful.</p>
@@ -1031,7 +1031,8 @@ if (!asPhone && !deskAndroid && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigat
     <li id="placepick">Choose one of the four sites under <b>Site</b>: <b>A</b> aortic, <b>P</b> pulmonic, <b>T</b> tricuspid or <b>M</b> mitral.</li>
     <li><b>Rest for 5 minutes first.</b> Don't record right after exercise.</li>
     <li>Take the case off. Hold the phone by its top half.</li>
-    <li>Use the <b>bottom edge</b>, where the mic holes are, with the phone pointing straight out from your chest.</li>
+    <li><b>Find the microphone hole</b> on the bottom edge. It is often on one side of the charging port, not in the middle. <b>Put that hole right on the spot</b>, not the middle of the phone.</li>
+    <li>Point the phone straight out from your chest.</li>
     <li>Keep your fingers off the mic holes and stay still.</li>
     <li id="placebreath" hidden></li>
    </ul>
@@ -1128,7 +1129,7 @@ window.segReady = Promise.all([fetch('segnet.json').then(r => r.ok ? r.json() : 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '61';      // same number as CACHE in sw.js
+const APP_VER = '62';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -1254,13 +1255,13 @@ function lockPage(on) {
 }
 let placeBack = null;
 // site given (picked on the Record page): that site stands out; no site (How to place it): all four, general
-const PLACE_NAMES = { aortic: ['Aortic', '2nd space right of the breastbone'], pulmonic: ['Pulmonic', '2nd space left of the breastbone'], tricuspid: ['Tricuspid', 'just to the left of your lower breastbone (your left side), in the gap between the ribs, not on the bone itself'], mitral: ['Mitral', '5th space, below the left nipple'] };
+const PLACE_NAMES = { aortic: ['Aortic', '2nd space right of the breastbone'], pulmonic: ['Pulmonic', '2nd space left of the breastbone'], tricuspid: ['Tricuspid', 'just to the left of your lower breastbone (your left side), in the gap between the ribs, not on the bone itself'], mitral: ['Mitral', '5th space between the ribs, just below your left nipple'] };
 // tips for each sound site, shown like the Motion ones; 'all' is for the guided session
 const SITE_TIPS = {
   aortic: ['To find it: with a finger, feel for the bony ridge across the upper breastbone, then slide to your right, into the soft gap between two ribs just below.', '<b>Lay the bottom edge horizontally along that gap,</b> right beside the breastbone, and press firmly.', 'Sit up and lean forward a little. This brings the valve closer to the chest wall.'],
   pulmonic: ['To find it: go straight across from the aortic site to the left side of the breastbone, and feel with a finger for the soft gap between two ribs.', '<b>Lay the bottom edge horizontally along that gap,</b> right beside the breastbone, and press firmly.', 'If breast tissue is in the way, ease it down and outward so the phone rests on the ribs.'],
   tricuspid: ['To find it: from the pulmonic site, slide down <b>your left side</b> of the breastbone until you are near its lower end.', 'Press in the gap between two ribs, right beside the bone, not on it. Going too low puts the phone on your stomach.', 'Take your bra off, and ease your left breast outward so the phone rests on the ribs.'],
-  mitral: ['To find it: feel for the spot where your heartbeat taps against your chest, and press there.', 'If breast tissue is in the way, lift it and press just underneath.', 'If the heartbeat is faint, lie down and roll partly onto your left side. This brings the heart closer to the chest wall.'],
+  mitral: ['To find it: feel for the spot where your heartbeat taps against your chest, and press there.', 'If breast tissue is in the way, <b>move it aside so the phone presses against your ribs</b>, not on soft tissue.', 'If the heartbeat is faint, lie down and roll partly onto your left side. This brings the heart closer to the chest wall.'],
   all: ['Take your bra off before you start, so you can reach all four sites.', 'For the first two sites, feel with a finger for the soft gap between two ribs, then lay the bottom edge horizontally along it.', 'At the third site, press between the ribs too, right beside the breastbone.', 'If breast tissue is in the way, ease it aside or lift it, so the phone presses on the chest wall.', 'Stay in the same position for all four sites.'] };
 const PLACE_PICK = $('placepick').innerHTML;
 function showPlacement(site) {
@@ -1269,7 +1270,7 @@ function showPlacement(site) {
   const all = m === 'sound' && (site === 'all' || (!one && loc() === 'all'));
   $('placewhere').textContent = one ? 'Where: ' + one[0] : all ? 'In order: A, P, T, M' : 'Where: one of 4 sites';
   $('placeall').hidden = !all; if (all) { const D = +$('dur').value; $('placeall').innerHTML = '<b>All four, one after the other.</b> The voice walks you through the aortic, pulmonic, tricuspid and mitral sites. It records <b>' + lenWords(D) + ' at each site</b>, so allow about ' + Math.ceil((4 * D + (breathOn() ? 250 : 165)) / 60) + ' minutes in total, including the spoken directions and moving the phone. Move the phone only when it tells you to.'; }
-  $('placepick').innerHTML = all ? '<b>A</b> then <b>P</b>: high on the chest, right then left of the breastbone. <b>T</b>: just left of the lower breastbone (your left side), beside the bone, not on it. <b>M</b>: just below the left nipple.' : one ? '<b>' + one[0] + '</b>: ' + one[1] + ', shown in red.' : PLACE_PICK;
+  $('placepick').innerHTML = all ? '<b>A</b> then <b>P</b>: high on the chest, right then left of the breastbone. <b>T</b>: just left of the lower breastbone (your left side), beside the bone, not on it. <b>M</b>: just below your left nipple, with any breast tissue moved aside.' : one ? '<b>' + one[0] + '</b>: ' + one[1] + ', shown in red.' : PLACE_PICK;
   { const k = one ? site : loc(), i = 'take a full breath <b>in</b>', o = 'breathe all the way <b>out</b>';      // the breath hold for this site
     $('placebreath').hidden = !breathOn(); $('placebreath').innerHTML = '<b>Breath hold:</b> when asked, ' + (all ? o + ' at A and M, or ' + i + ' at P and T,' : (HOLD_IN[k] ? i : o) + ',') + ' then hold for 8 seconds. Don\u2019t strain. If you feel dizzy, breathe normally.'; }
   { const k = all ? 'all' : one ? site : loc();
@@ -1477,21 +1478,22 @@ const ROOM_SEC = 3;
 // One room check, then for each site: spoken move -> hold still -> heartbeat found -> the chosen length. Analysed at the end, so nothing waits.
 let tour = null;      // { i, segs: [{ loc, args } | { loc, why }], room, moveAt, moved }
 // aortic and pulmonic: the gap beside the upper breastbone is easy to feel, so find it with a finger first
-const GAP = ' Find the soft gap between two ribs. Lay the bottom edge of the phone horizontally along that gap, and press firmly on your bare skin.', feelFirst = l => l === 'aortic' || l === 'pulmonic';
+const GAP = ' Find the soft gap between two ribs. Lay the bottom edge of the phone horizontally along that gap, with the microphone hole right on that spot, and press firmly on your bare skin.', feelFirst = l => l === 'aortic' || l === 'pulmonic';
 const placeSec = () => feelFirst(tour ? GUIDE[tour.i] : loc()) ? 12 : 5;      // time to feel for it before the app moves on by itself
+const MIC_SAY = 'Find the small microphone hole on the bottom edge of your phone. It is often on one side, not in the middle. ', ON_SPOT = ' Keep the microphone hole right on that spot.', ASIDE = ' If breast tissue is in the way, move it aside, so the phone presses firmly against your ribs, on bare skin.';
 const TOUR_SAY = {
-  aortic: 'First, the aortic site. With a finger, feel just to the right of your breastbone, about three finger widths below your collarbone.' + GAP,
+  aortic: MIC_SAY + 'First, the aortic site. With a finger, feel just to the right of your breastbone, about three finger widths below your collarbone.' + GAP,
   pulmonic: 'Next, the pulmonic site. With a finger, feel straight across, just to the left of your breastbone.' + GAP,
-  tricuspid: 'Next, the tricuspid site. Move the phone down, to just left of your lower breastbone, on your left side. Press firmly beside the bone, in the gap between two ribs, not on the bone itself.',
-  mitral: 'Last, the mitral site. Move the phone to just below your left nipple. If breast tissue is in the way, lift it, and press firmly on the bare skin just underneath.' };
+  tricuspid: 'Next, the tricuspid site. Move the phone down, to just left of your lower breastbone, on your left side. Press firmly beside the bone, in the gap between two ribs, not on the bone itself.' + ON_SPOT,
+  mitral: 'Last, the mitral site. Move the phone to just below your left nipple.' + ASIDE + ON_SPOT };
 // single-site recordings: where, plus the one tip that matters most there (the rest are in the pop-up)
 const PRESS = 'Press the bottom edge of the phone firmly onto your bare chest, ', ONE_SAY = {
-  aortic: 'With a finger, feel just to the right of your breastbone, about three finger widths below your collarbone.' + GAP,
-  pulmonic: 'With a finger, feel just to the left of your breastbone, about three finger widths below your collarbone.' + GAP,
-  tricuspid: PRESS + 'just left of your lower breastbone, on your left side. Press beside the bone, in the gap between two ribs, not on the bone itself.',
-  mitral: PRESS + 'just below your left nipple. If breast tissue is in the way, lift it, and press firmly on the bare skin just underneath.' };
-const FEEL_TXT = 'With a finger, feel for the soft gap between two ribs. Lay the bottom edge horizontally along it, and press firmly on bare skin.';
-const TOUR_TXT = { aortic: 'high up, just right of your breastbone', pulmonic: 'straight across, just left of your breastbone', tricuspid: 'just left of your lower breastbone (your left side), beside the bone, not on it', mitral: 'just below your left nipple' };
+  aortic: MIC_SAY + 'With a finger, feel just to the right of your breastbone, about three finger widths below your collarbone.' + GAP,
+  pulmonic: MIC_SAY + 'With a finger, feel just to the left of your breastbone, about three finger widths below your collarbone.' + GAP,
+  tricuspid: MIC_SAY + PRESS + 'just left of your lower breastbone, on your left side. Press beside the bone, in the gap between two ribs, not on the bone itself.' + ON_SPOT,
+  mitral: MIC_SAY + PRESS + 'just below your left nipple.' + ASIDE + ON_SPOT };
+const FEEL_TXT = 'With a finger, feel for the soft gap between two ribs. Lay the bottom edge horizontally along it, with the microphone hole on that spot, and press firmly on bare skin.';
+const TOUR_TXT = { aortic: 'high up, just right of your breastbone', pulmonic: 'straight across, just left of your breastbone', tricuspid: 'just left of your lower breastbone (your left side), beside the bone, not on it', mitral: 'just below your left nipple, with any breast tissue moved aside' };
 function drawTour() {
   $('tourbar').hidden = !tour; if (!tour) return;
   $('tourbar').innerHTML = GUIDE.map((l, i) => { const g = tour.segs[i]; return '<span class="' + (g ? g.args ? 'done' : 'skip' : i === tour.i ? 'now' : '') + '">' + SITE[l] + (g ? g.args ? ' \u2713' : ' \u2013' : '') + '</span>'; }).join('');
@@ -1876,12 +1878,12 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const WT = { kind: 'sound', who: 'woman', raf: 0, step: -1, back: null, url: '', load: 0, on: false, said: -1, clips: null, aurl: '' }, WV = $('watchvid');
 const WSTEPS = {
   sound: who => [
-    [4.5, 'Take the phone out of its case and uncover your chest. The microphone is on the bottom edge of the phone.'],
+    [4.5, 'Take the phone out of its case and uncover your chest. Find the small microphone hole on the bottom edge. It is often on one side.'],
     [6.5, 'Slide a fingertip down the side of your breastbone. You will feel hard ribs with soft gaps between them. Stop at a soft gap.'],
     ...(who === 'woman' ? [[5, 'If breast tissue is in the way, lift it or move it aside with your other hand, so the phone can reach your chest wall.']] : []),
-    [5.5, 'Place the bottom edge of the phone in the gap, with the phone pointing straight out from your chest. Press firmly.'],
+    [5.5, 'Put the microphone hole right on the gap, not the middle of the phone. Point the phone straight out from your chest, and press firmly.'],
     [5, 'Keep pressing firmly. Stay still and breathe gently while the phone listens.'],
-    [9, 'When the voice tells you to, move the phone to the next spot: aortic, pulmonic, tricuspid, then mitral.' + (who === 'woman' ? ' Lift your breast for the last one if you need to.' : '')]],
+    [9, 'When the voice tells you to, move the phone to the next spot: aortic, pulmonic, tricuspid, then mitral. Mitral is just below your left nipple.' + (who === 'woman' ? ' Move your breast aside, so the phone presses against your ribs.' : '')]],
   motion: who => [
     [4, 'Take the phone out of its case. Lie flat on your back with your chest bare, and rest for 5 minutes.'],
     [5.5, 'With the screen facing up, place one long edge of the phone along your breastbone.'],
@@ -2000,7 +2002,7 @@ function drawLive() {
     phase === 'paused' ? 'Paused. Make any change you need, then tap Resume.' :
     phase === 'intro' ? 'Step 1: hold the phone in the air, away from your body, and stay quiet.' :
     phase === 'room' ? 'Step 1: hold the phone in the air and stay quiet (' + Math.ceil(ROOM_SEC - total / recFs) + ')' :
-    phase === 'place' ? 'Step 2: ' + (feelFirst(loc()) ? 'just ' + (loc() === 'aortic' ? 'right' : 'left') + ' of your upper breastbone. ' + FEEL_TXT : 'press the bottom edge firmly onto your bare chest.') + (speaking ? '' : ' Continuing in ' + Math.max(0, Math.ceil(placeSec() - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".') :
+    phase === 'place' ? 'Step 2: ' + (feelFirst(loc()) ? 'just ' + (loc() === 'aortic' ? 'right' : 'left') + ' of your upper breastbone. ' + FEEL_TXT : 'press the bottom edge firmly onto your bare chest, with the microphone hole on the spot.') + (speaking ? '' : ' Continuing in ' + Math.max(0, Math.ceil(placeSec() - (total - placeStart) / recFs)) + ' s, or tap "It\'s on my chest".') :
     phase === 'settle' ? (placeMissed ? 'Keep the phone pressed firmly on your bare chest, and hold still…' : 'Got it. Keep pressing firmly, and hold still…') :
     phase === 'find' ? (findTry === 0 ? 'Hold still. Listening for your heartbeat. The time starts when it is heard.' : findTry === 1 ? 'No clear heartbeat yet. Press a little more firmly, then hold still.' : 'Still no clear heartbeat. Move the phone slightly, press firmly, and hold still.') :
     phase === 'found' || phase === 'flatfound' ? 'Starting now. Hold still…' :
@@ -2018,7 +2020,7 @@ function drawLive() {
     if (rec.some(m => m.r > 25 || (m.a && Math.hypot(m.a[0], m.a[1], m.a[2]) > 1.2))) $('coach').textContent = 'The phone moved. Hold it still on your chest…';
   }
   $('placed').hidden = phase !== 'place' && phase !== 'move';
-  if (tour && (phase === 'place' || phase === 'move')) $('coach').textContent = 'Site ' + (tour.i + 1) + ' of 4, ' + SITE[GUIDE[tour.i]] + ': ' + TOUR_TXT[GUIDE[tour.i]] + '. ' + (feelFirst(GUIDE[tour.i]) ? FEEL_TXT : 'Press the bottom edge firmly on bare skin.');
+  if (tour && (phase === 'place' || phase === 'move')) $('coach').textContent = 'Site ' + (tour.i + 1) + ' of 4, ' + SITE[GUIDE[tour.i]] + ': ' + TOUR_TXT[GUIDE[tour.i]] + '. ' + (feelFirst(GUIDE[tour.i]) ? FEEL_TXT : 'Press firmly on bare skin, with the microphone hole on that spot.');
   else if (tour && phase !== 'intro' && phase !== 'room') $('coach').textContent = SITE[GUIDE[tour.i]] + ' (' + (tour.i + 1) + ' of 4). ' + $('coach').textContent.replace(/^Step 3: h/, 'H');
   $('tm').textContent = phase === 'paused' ? 'paused' : phase === 'flat' ? heardSec().toFixed(1) + ' s / ' + (+$('dur').value) + ' s' : phase === 'find' || phase === 'flatfind' ? 'starts with heartbeat' : phase === 'found' || phase === 'flatfound' ? 'starting' : phase.startsWith('flat') ? 'motion check' : phase === 'heart' ? heardSec().toFixed(1) + ' s / ' + D + ' s' : phase === 'intro' ? 'starting' : phase === 'move' ? 'move the phone' : 'calibrating';
   const last = chunks[chunks.length - 1];
