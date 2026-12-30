@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Heart Phone</title>
-<meta name="claude:search" content="Heart Phone, a phonocardiogram feasibility tool in three pages: home (purpose), information (what it checks, how to place the phone, how it works) and a recorder that captures heart sounds through the phone microphone. Results show the filtered waveform with S1 and S2 marked, a spectrogram, heart rate, rhythm regularity and a signal-quality grade. Clean white product-page style with red accents and frosted-glass controls, like a digital stethoscope app.">
+<meta name="claude:search" content="Heart Phone, a phonocardiogram feasibility tool in three pages: home (purpose), information (what it checks, how to place the phone) and a recorder that captures heart sounds through the phone microphone. Results show the filtered waveform with S1 and S2 marked, a spectrogram, heart rate, rhythm regularity and a signal-quality grade. Clean white product-page style with red accents and frosted-glass controls, like a digital stethoscope app.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -609,16 +609,6 @@ if (!asPhone && !deskAndroid && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigat
    <div class="card"><h3>You choose who sees it</h3><p>Nothing leaves your phone unless you share it. If you feel unwell, seek care. Don't wait for a reply.</p></div>
   </div>
  </div>
- <div class="sect" id="s-works">
-  <h2>How it works.</h2>
-  <p class="sub">Everything happens on your phone.</p>
-  <div class="grid">
-   <div class="card"><span class="big">1</span><h3>Listening</h3><p>Sound mode records your heart through the microphone, after first hearing the room.</p></div>
-   <div class="card"><span class="big">2</span><h3>Feeling</h3><p>Motion mode feels each heartbeat move your chest. It doesn't use the microphone.</p></div>
-   <div class="card"><span class="big">3</span><h3>Cleaning up</h3><p>Room noise, the app's voice and moments when the phone moved are left out.</p></div>
-   <div class="card"><span class="big">4</span><h3>Checking</h3><p>AI trained on thousands of recordings finds each heartbeat, then checks for a murmur or an AF-like rhythm.</p></div>
-  </div>
- </div>
  <div class="sect" id="s-detail">
   <h2>The checks in detail.</h2>
   <p class="sub">For clinicians: how each check works, and how well so far.</p>
@@ -1129,7 +1119,7 @@ window.segReady = Promise.all([fetch('segnet.json').then(r => r.ok ? r.json() : 
 const $ = id => document.getElementById(id);
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-const APP_VER = '65';      // same number as CACHE in sw.js
+const APP_VER = '66';      // same number as CACHE in sw.js
 let chunks2 = [], stereoDiff = false, micBase = '', micSet = null;
 // what phone this is, for the "Share everything" file. iPhones don't tell web pages their model, so it can be typed in once.
 const phoneInfo = { browser: navigator.userAgent, screen: screen.width + ' x ' + screen.height + ' @' + devicePixelRatio, model: '' };
@@ -2974,7 +2964,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => requ
 const PC = document.body.classList.contains('pc');
 const PAGES = {
   home: { panel: 'p-about', secs: [['s-top', 'Purpose'], ['s-why', 'Why it might work'], ['s-get', 'Get the app']] },
-  info: { panel: 'p-info', secs: [['s-checks', 'What it checks'], ['s-how', 'How to use'], ['s-send', 'What you get'], ['s-works', 'How it works'], ['s-detail', 'In detail']] },
+  info: { panel: 'p-info', secs: [['s-checks', 'What it checks'], ['s-how', 'How to use'], ['s-send', 'What you get'], ['s-detail', 'In detail']] },
   rec: { panel: 'p-rec', secs: [['s-rec', PC ? 'My results' : 'New recording'], ['s-past', PC ? 'Samples' : 'Past recordings']] }
 };
 const pageBtns = [...document.querySelectorAll('#navbar button')];
